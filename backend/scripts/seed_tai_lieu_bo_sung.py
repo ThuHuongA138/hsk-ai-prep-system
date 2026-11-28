@@ -26,7 +26,7 @@ from app.modules.materials.services import material_service
 from app.storage.private_files import delete_file, save_document
 
 DATA_DIR = Path(__file__).resolve().parent / "data" / "cam_nang"
-SOURCE = "Nhóm Xianglingo biên soạn; bám sát khung từ vựng và ngữ pháp HSK 2.0 (国家汉办)"
+SOURCE = "Nhóm Xianglingo biên soạn; bám sát khung từ vựng và cấu trúc đề chuẩn HSK 3.0 (CTI 2027)"
 
 WIN_FONTS = Path(r"C:\Windows\Fonts")
 FONT_VI = WIN_FONTS / "segoeui.ttf"
@@ -117,7 +117,7 @@ class StudyPdf(FPDF):
 
 VOCAB_TIPS = {
     1: [
-        "HSK 1 tập trung vào 150 từ giao tiếp sinh tồn: đại từ nhân xưng, số đếm, thời gian, gia đình, ăn uống và đi lại.",
+        "HSK 1 (Chuẩn HSK 3.0) bao quát 300 từ giao tiếp thiết yếu: đại từ nhân xưng, số đếm, thời gian, gia đình, ăn uống, mua sắm và đi lại.",
         "Học từ luôn gắn kèm lượng từ chuẩn: 一个人 (một người), 一本书 (một quyển sách), 一杯茶 (một tách trà), 一件衣服 (một chiếc áo).",
         "Đọc to câu ví dụ theo Pinyin 3 lần trước khi che Pinyin để mắt quen mặt chữ Hán tự nhiên.",
     ],

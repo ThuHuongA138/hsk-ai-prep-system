@@ -42,7 +42,7 @@ export const deleteExam = (token, id) => http.delete(`/api/giang-vien/de-thi/${i
 // Ghép đề với AI: AI chọn câu đã duyệt; Giảng viên trao đổi, tạo đề nháp rồi tự Đăng
 export const aiComposeExam = (token, body) => http.post("/api/giang-vien/de-thi/ai-ghep", body, { token });
 export const aiCreateExam = (token, body) => http.post("/api/giang-vien/de-thi/ai-tao", body, { token });
-// Soạn đề mới với AI theo từng phần HSK 2.0 (kèm tạo hình, giọng đọc)
+// Soạn đề mới với AI theo từng phần chuẩn HSK 3.0 (kèm tạo hình, giọng đọc)
 export const getExamBlueprint = (token, capDoId, signal) =>
   http.get(`/api/giang-vien/de-thi/ai-cau-truc${query({ cap_do_id: capDoId })}`, { token, signal });
 export const aiGeneratePart = (token, body) => http.post("/api/giang-vien/de-thi/ai-phan/soan", body, { token });

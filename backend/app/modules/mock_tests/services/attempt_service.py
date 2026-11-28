@@ -27,9 +27,9 @@ from app.modules.practice.services import path_view
 
 _STANDARD_SPECS = {
     1: {"so_cau": 40, "thoi_luong_phut": 40, "ky_nang": ["nghe", "doc"]},
-    2: {"so_cau": 60, "thoi_luong_phut": 55, "ky_nang": ["nghe", "doc"]},
-    3: {"so_cau": 80, "thoi_luong_phut": 90, "ky_nang": ["nghe", "doc", "viet"]},
-    4: {"so_cau": 100, "thoi_luong_phut": 105, "ky_nang": ["nghe", "doc", "viet"]},
+    2: {"so_cau": 60, "thoi_luong_phut": 60, "ky_nang": ["nghe", "doc", "viet"]},
+    3: {"so_cau": 70, "thoi_luong_phut": 85, "ky_nang": ["nghe", "doc", "viet"]},
+    4: {"so_cau": 70, "thoi_luong_phut": 85, "ky_nang": ["nghe", "doc", "viet"]},
 }
 
 

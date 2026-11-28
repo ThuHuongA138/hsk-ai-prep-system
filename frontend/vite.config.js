@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    headers: {
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+    },
     proxy: {
       "/api": { target: BACKEND_URL, changeOrigin: true },
       "/media": { target: BACKEND_URL, changeOrigin: true },

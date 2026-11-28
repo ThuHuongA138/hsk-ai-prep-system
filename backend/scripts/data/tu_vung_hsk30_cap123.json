@@ -1,0 +1,3712 @@
+{
+  "tu": [
+    {
+      "cap": "HSK1",
+      "chu_han": "你们",
+      "pinyin": "nǐmen",
+      "nghia": "các bạn",
+      "vd_cau": "你们是哪个学校的学生？",
+      "vd_pinyin": "Nǐmen shì nǎge xuéxiào de xuésheng?",
+      "vd_nghia": "Các bạn là học sinh trường nào?"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "他们",
+      "pinyin": "tāmen",
+      "nghia": "họ, bọn họ",
+      "vd_cau": "他们都在教室里学习汉语。",
+      "vd_pinyin": "Tāmen dōu zài jiàoshì lǐ xuéxí Hànyǔ.",
+      "vd_nghia": "Họ đều đang học tiếng Hán trong lớp học."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "她们",
+      "pinyin": "tāmen",
+      "nghia": "họ, các cô ấy (nữ)",
+      "vd_cau": "她们两个都是我的好朋友。",
+      "vd_pinyin": "Tāmen liǎng gè dōu shì wǒ de hǎo péngyou.",
+      "vd_nghia": "Hai cô ấy đều là bạn tốt của tôi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "这里",
+      "pinyin": "zhèlǐ",
+      "nghia": "ở đây, chỗ này",
+      "vd_cau": "这里的苹果很大，也很好吃。",
+      "vd_pinyin": "Zhèlǐ de píngguǒ hěn dà, yě hěn hǎochī.",
+      "vd_nghia": "Táo ở đây rất to và cũng rất ngon."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "那里",
+      "pinyin": "nàlǐ",
+      "nghia": "ở đó, chỗ kia",
+      "vd_cau": "我爸爸在那里工作。",
+      "vd_pinyin": "Wǒ bàba zài nàlǐ gōngzuò.",
+      "vd_nghia": "Bố tôi làm việc ở đó."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "哪里",
+      "pinyin": "nǎlǐ",
+      "nghia": "ở đâu; đâu có",
+      "vd_cau": "请问，书店在哪里？",
+      "vd_pinyin": "Qǐngwèn, shūdiàn zài nǎlǐ?",
+      "vd_nghia": "Xin hỏi, hiệu sách ở đâu?"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "这边",
+      "pinyin": "zhèbiān",
+      "nghia": "bên này, phía này",
+      "vd_cau": "老师，请往这边走。",
+      "vd_pinyin": "Lǎoshī, qǐng wǎng zhèbiān zǒu.",
+      "vd_nghia": "Thầy ơi, xin mời đi lối bên này."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "那边",
+      "pinyin": "nàbiān",
+      "nghia": "bên kia, phía kia",
+      "vd_cau": "那边的商店有很多衣服。",
+      "vd_pinyin": "Nàbiān de shāngdiàn yǒu hěn duō yīfu.",
+      "vd_nghia": "Cửa hàng bên kia có rất nhiều quần áo."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "有的",
+      "pinyin": "yǒude",
+      "nghia": "có người, có cái, một số",
+      "vd_cau": "这些书有的大，有的小。",
+      "vd_pinyin": "Zhèxiē shū yǒude dà, yǒude xiǎo.",
+      "vd_nghia": "Những quyển sách này có quyển to, có quyển nhỏ."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "别的",
+      "pinyin": "biéde",
+      "nghia": "khác, cái khác",
+      "vd_cau": "你还要买别的东西吗？",
+      "vd_pinyin": "Nǐ hái yào mǎi biéde dōngxi ma?",
+      "vd_nghia": "Bạn còn muốn mua thứ gì khác không?"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "下午好",
+      "pinyin": "xiàwǔ hǎo",
+      "nghia": "chào buổi chiều",
+      "vd_cau": "老师下午好，我们开始上课吧。",
+      "vd_pinyin": "Lǎoshī xiàwǔ hǎo, wǒmen kāishǐ shàngkè ba.",
+      "vd_nghia": "Chào buổi chiều thầy giáo, chúng ta bắt đầu học nhé."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "晚安",
+      "pinyin": "wǎn'ān",
+      "nghia": "chúc ngủ ngon",
+      "vd_cau": "十点了，妈妈对我说晚安。",
+      "vd_pinyin": "Shí diǎn le, māma duì wǒ shuō wǎn'ān.",
+      "vd_nghia": "Mười giờ rồi, mẹ nói chúc ngủ ngon với tôi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "请问",
+      "pinyin": "qǐngwèn",
+      "nghia": "xin hỏi",
+      "vd_cau": "请问，您是王老师吗？",
+      "vd_pinyin": "Qǐngwèn, nín shì Wáng lǎoshī ma?",
+      "vd_nghia": "Xin hỏi, thầy có phải là thầy Vương không ạ?"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "请进",
+      "pinyin": "qǐngjìn",
+      "nghia": "mời vào",
+      "vd_cau": "门开着呢，请进吧！",
+      "vd_pinyin": "Mén kāizhe ne, qǐngjìn ba!",
+      "vd_nghia": "Cửa đang mở đấy, mời vào nhé!"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "请坐",
+      "pinyin": "qǐngzuò",
+      "nghia": "mời ngồi",
+      "vd_cau": "你好，请坐，想喝点茶吗？",
+      "vd_pinyin": "Nǐ hǎo, qǐngzuò, xiǎng hē diǎn chá ma?",
+      "vd_nghia": "Chào bạn, mời ngồi, bạn có muốn uống chút trà không?"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "没事",
+      "pinyin": "méishì",
+      "nghia": "không sao, không có việc gì",
+      "vd_cau": "我今天下午没事，可以去你家。",
+      "vd_pinyin": "Wǒ jīntiān xiàwǔ méishì, kěyǐ qù nǐ jiā.",
+      "vd_nghia": "Chiều nay tôi không bận gì, có thể đến nhà bạn."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "不用",
+      "pinyin": "búyòng",
+      "nghia": "không cần",
+      "vd_cau": "我有笔，不用买新的了。",
+      "vd_pinyin": "Wǒ yǒu bǐ, búyòng mǎi xīn de le.",
+      "vd_nghia": "Tôi có bút rồi, không cần mua cái mới nữa."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "好久不见",
+      "pinyin": "hǎojiǔ bújiàn",
+      "nghia": "đã lâu không gặp",
+      "vd_cau": "老同学，好久不见，你最近好吗？",
+      "vd_pinyin": "Lǎo tóngxué, hǎojiǔ bújiàn, nǐ zuìjìn hǎo ma?",
+      "vd_nghia": "Bạn học cũ ơi, đã lâu không gặp, dạo này bạn khỏe không?"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "家人",
+      "pinyin": "jiārén",
+      "nghia": "người nhà, gia đình",
+      "vd_cau": "周末我喜欢和家人一起吃饭。",
+      "vd_pinyin": "Zhōumò wǒ xǐhuan hé jiārén yìqǐ chīfàn.",
+      "vd_nghia": "Cuối tuần tôi thích ăn cơm cùng người nhà."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "老人",
+      "pinyin": "lǎorén",
+      "nghia": "người già, cụ già",
+      "vd_cau": "那位老人今年八十岁了。",
+      "vd_pinyin": "Nà wèi lǎorén jīnnián bāshí suì le.",
+      "vd_nghia": "Cụ già kia năm nay đã tám mươi tuổi rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "小朋友",
+      "pinyin": "xiǎopéngyou",
+      "nghia": "bạn nhỏ, thiếu nhi",
+      "vd_cau": "公园里有很多小朋友在玩。",
+      "vd_pinyin": "Gōngyuán lǐ yǒu hěn duō xiǎopéngyou zài wán.",
+      "vd_nghia": "Trong công viên có rất nhiều bạn nhỏ đang chơi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "男生",
+      "pinyin": "nánshēng",
+      "nghia": "nam sinh, bạn nam",
+      "vd_cau": "我们班有十二个男生。",
+      "vd_pinyin": "Wǒmen bān yǒu shí'èr gè nánshēng.",
+      "vd_nghia": "Lớp chúng tôi có mười hai bạn nam."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "女生",
+      "pinyin": "nǚshēng",
+      "nghia": "nữ sinh, bạn nữ",
+      "vd_cau": "那个穿红衣服的女生是我妹妹。",
+      "vd_pinyin": "Nàge chuān hóng yīfu de nǚshēng shì wǒ mèimei.",
+      "vd_nghia": "Bạn nữ mặc áo đỏ kia là em gái tôi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "男孩",
+      "pinyin": "nánhái",
+      "nghia": "cậu bé, bé trai",
+      "vd_cau": "这个小男孩今年六岁。",
+      "vd_pinyin": "Zhège xiǎo nánhái jīnnián liù suì.",
+      "vd_nghia": "Cậu bé này năm nay sáu tuổi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "女孩",
+      "pinyin": "nǚhái",
+      "nghia": "cô bé, bé gái",
+      "vd_cau": "那个小女孩很喜欢唱歌。",
+      "vd_pinyin": "Nàge xiǎo nǚhái hěn xǐhuan chànggē.",
+      "vd_nghia": "Cô bé kia rất thích hát."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "男人",
+      "pinyin": "nánrén",
+      "nghia": "đàn ông, người đàn ông",
+      "vd_cau": "前面的那个男人是我叔叔。",
+      "vd_pinyin": "Qiánmian de nàge nánrén shì wǒ shūshu.",
+      "vd_nghia": "Người đàn ông ở phía trước kia là chú tôi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "女人",
+      "pinyin": "nǚrén",
+      "nghia": "phụ nữ, người phụ nữ",
+      "vd_cau": "照片里的女人是我妈妈。",
+      "vd_pinyin": "Zhàopiàn lǐ de nǚrén shì wǒ māma.",
+      "vd_nghia": "Người phụ nữ trong bức ảnh là mẹ tôi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "大学生",
+      "pinyin": "dàxuéshēng",
+      "nghia": "sinh viên đại học",
+      "vd_cau": "我姐姐是一名大学生。",
+      "vd_pinyin": "Wǒ jiějie shì yì míng dàxuéshēng.",
+      "vd_nghia": "Chị gái tôi là một sinh viên đại học."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "中学生",
+      "pinyin": "zhōngxuéshēng",
+      "nghia": "học sinh trung học",
+      "vd_cau": "我弟弟现在是中学生了。",
+      "vd_pinyin": "Wǒ dìdi xiànzài shì zhōngxuéshēng le.",
+      "vd_nghia": "Em trai tôi bây giờ đã là học sinh trung học rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "小学生",
+      "pinyin": "xiǎoxuéshēng",
+      "nghia": "học sinh tiểu học",
+      "vd_cau": "每天早上有很多小学生去上学。",
+      "vd_pinyin": "Měitiān zǎoshang yǒu hěn duō xiǎoxuéshēng qù shàngxué.",
+      "vd_nghia": "Mỗi buổi sáng có rất nhiều học sinh tiểu học đi học."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "外公",
+      "pinyin": "wàigōng",
+      "nghia": "ông ngoại",
+      "vd_cau": "我外公每天早上都去公园。",
+      "vd_pinyin": "Wǒ wàigōng měitiān zǎoshang dōu qù gōngyuán.",
+      "vd_nghia": "Ông ngoại tôi sáng nào cũng đi công viên."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "外婆",
+      "pinyin": "wàipó",
+      "nghia": "bà ngoại",
+      "vd_cau": "外婆做的米饭和菜最好吃。",
+      "vd_pinyin": "Wàipó zuò de mǐfàn hé cài zuì hǎochī.",
+      "vd_nghia": "Cơm và thức ăn bà ngoại nấu là ngon nhất."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "病人",
+      "pinyin": "bìngrén",
+      "nghia": "bệnh nhân, người bệnh",
+      "vd_cau": "医生正在医院里看病人。",
+      "vd_pinyin": "Yīshēng zhèngzài yīyuàn lǐ kàn bìngrén.",
+      "vd_nghia": "Bác sĩ đang khám cho bệnh nhân trong bệnh viện."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "工人",
+      "pinyin": "gōngrén",
+      "nghia": "công nhân",
+      "vd_cau": "他的爸爸是一位工人。",
+      "vd_pinyin": "Tā de bàba shì yí wèi gōngrén.",
+      "vd_nghia": "Bố của cậu ấy là một người công nhân."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "今年",
+      "pinyin": "jīnnián",
+      "nghia": "năm nay",
+      "vd_cau": "我儿子今年七岁了。",
+      "vd_pinyin": "Wǒ érzi jīnnián qī suì le.",
+      "vd_nghia": "Con trai tôi năm nay bảy tuổi rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "明年",
+      "pinyin": "míngnián",
+      "nghia": "năm sau, sang năm",
+      "vd_cau": "明年我想去北京学习汉语。",
+      "vd_pinyin": "Míngnián wǒ xiǎng qù Běijīng xuéxí Hànyǔ.",
+      "vd_nghia": "Sang năm tôi muốn đi Bắc Kinh học tiếng Hán."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "前天",
+      "pinyin": "qiántiān",
+      "nghia": "hôm kia",
+      "vd_cau": "前天我和妈妈去了书店。",
+      "vd_pinyin": "Qiántiān wǒ hé māma qù le shūdiàn.",
+      "vd_nghia": "Hôm kia tôi và mẹ đã đi hiệu sách."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "后天",
+      "pinyin": "hòutiān",
+      "nghia": "ngày kia",
+      "vd_cau": "后天是星期六，我们不上课。",
+      "vd_pinyin": "Hòutiān shì xīngqīliù, wǒmen bú shàngkè.",
+      "vd_nghia": "Ngày kia là thứ Bảy, chúng tôi không lên lớp."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "每天",
+      "pinyin": "měitiān",
+      "nghia": "mỗi ngày, hằng ngày",
+      "vd_cau": "我每天都喝两杯水。",
+      "vd_pinyin": "Wǒ měitiān dōu hē liǎng bēi shuǐ.",
+      "vd_nghia": "Mỗi ngày tôi đều uống hai cốc nước."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "白天",
+      "pinyin": "báitiān",
+      "nghia": "ban ngày",
+      "vd_cau": "他白天工作，晚上学习。",
+      "vd_pinyin": "Tā báitiān gōngzuò, wǎnshang xuéxí.",
+      "vd_nghia": "Anh ấy ban ngày làm việc, buổi tối học bài."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "半天",
+      "pinyin": "bàntiān",
+      "nghia": "nửa ngày; hồi lâu",
+      "vd_cau": "我在商店门口等了你半天。",
+      "vd_pinyin": "Wǒ zài shāngdiàn ménkǒu děng le nǐ bàntiān.",
+      "vd_nghia": "Tôi đã đợi bạn ở cửa hàng cả buổi rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "半夜",
+      "pinyin": "bànyè",
+      "nghia": "nửa đêm",
+      "vd_cau": "昨天半夜外面下大雨了。",
+      "vd_pinyin": "Zuótiān bànyè wàimian xià dàyǔ le.",
+      "vd_nghia": "Nửa đêm hôm qua bên ngoài trời mưa to."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "星期天",
+      "pinyin": "xīngqītiān",
+      "nghia": "Chủ nhật",
+      "vd_cau": "星期天我们一家人去看电影。",
+      "vd_pinyin": "Xīngqītiān wǒmen yìjiārén qù kàn diànyǐng.",
+      "vd_nghia": "Chủ nhật cả nhà chúng tôi đi xem phim."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "星期日",
+      "pinyin": "xīngqīrì",
+      "nghia": "Chủ nhật",
+      "vd_cau": "图书馆星期日也开门。",
+      "vd_pinyin": "Túshūguǎn xīngqīrì yě kāimén.",
+      "vd_nghia": "Thư viện ngày Chủ nhật cũng mở cửa."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "春天",
+      "pinyin": "chūntiān",
+      "nghia": "mùa xuân",
+      "vd_cau": "春天来了，公园里的花开了。",
+      "vd_pinyin": "Chūntiān lái le, gōngyuán lǐ de huā kāi le.",
+      "vd_nghia": "Mùa xuân đến rồi, hoa trong công viên nở rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "夏天",
+      "pinyin": "xiàtiān",
+      "nghia": "mùa hè",
+      "vd_cau": "夏天天气很热，我喜欢吃西瓜。",
+      "vd_pinyin": "Xiàtiān tiānqì hěn rè, wǒ xǐhuan chī xīguā.",
+      "vd_nghia": "Mùa hè thời tiết rất nóng, tôi thích ăn dưa hấu."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "秋天",
+      "pinyin": "qiūtiān",
+      "nghia": "mùa thu",
+      "vd_cau": "北京的秋天不冷也不热。",
+      "vd_pinyin": "Běijīng de qiūtiān bù lěng yě bú rè.",
+      "vd_nghia": "Mùa thu ở Bắc Kinh không lạnh cũng không nóng."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "冬天",
+      "pinyin": "dōngtiān",
+      "nghia": "mùa đông",
+      "vd_cau": "冬天很冷，你要多穿点衣服。",
+      "vd_pinyin": "Dōngtiān hěn lěng, nǐ yào duō chuān diǎn yīfu.",
+      "vd_nghia": "Mùa đông rất lạnh, bạn phải mặc thêm quần áo."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "早饭",
+      "pinyin": "zǎofàn",
+      "nghia": "bữa sáng, cơm sáng",
+      "vd_cau": "我早上七点半在家吃早饭。",
+      "vd_pinyin": "Wǒ zǎoshang qī diǎn bàn zài jiā chī zǎofàn.",
+      "vd_nghia": "Tôi ăn sáng ở nhà lúc bảy giờ rưỡi sáng."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "午饭",
+      "pinyin": "wǔfàn",
+      "nghia": "bữa trưa, cơm trưa",
+      "vd_cau": "今天中午你在哪儿吃午饭？",
+      "vd_pinyin": "Jīntiān zhōngwǔ nǐ zài nǎr chī wǔfàn?",
+      "vd_nghia": "Trưa nay bạn ăn cơm trưa ở đâu?"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "晚饭",
+      "pinyin": "wǎnfàn",
+      "nghia": "bữa tối, cơm tối",
+      "vd_cau": "妈妈每天晚上六点做晚饭。",
+      "vd_pinyin": "Māma měitiān wǎnshang liù diǎn zuò wǎnfàn.",
+      "vd_nghia": "Mẹ nấu bữa tối lúc sáu giờ mỗi tối."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "有时候",
+      "pinyin": "yǒushíhou",
+      "nghia": "có lúc, thỉnh thoảng",
+      "vd_cau": "周末我有时候在家看书。",
+      "vd_pinyin": "Zhōumò wǒ yǒushíhou zài jiā kànshū.",
+      "vd_nghia": "Cuối tuần thỉnh thoảng tôi đọc sách ở nhà."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "上面",
+      "pinyin": "shàngmian",
+      "nghia": "bên trên, phía trên",
+      "vd_cau": "桌子上面放着一个水杯。",
+      "vd_pinyin": "Zhuōzi shàngmian fàngzhe yí gè shuǐbēi.",
+      "vd_nghia": "Phía trên bàn có đặt một chiếc cốc nước."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "下面",
+      "pinyin": "xiàmian",
+      "nghia": "bên dưới, phía dưới",
+      "vd_cau": "椅子下面有一只小猫。",
+      "vd_pinyin": "Yǐzi xiàmian yǒu yì zhī xiǎo māo.",
+      "vd_nghia": "Phía dưới ghế có một chú mèo nhỏ."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "里面",
+      "pinyin": "lǐmian",
+      "nghia": "bên trong",
+      "vd_cau": "书包里面有三本汉语书。",
+      "vd_pinyin": "Shūbāo lǐmian yǒu sān běn Hànyǔ shū.",
+      "vd_nghia": "Bên trong cặp sách có ba quyển sách tiếng Hán."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "外面",
+      "pinyin": "wàimian",
+      "nghia": "bên ngoài",
+      "vd_cau": "外面下雨了，我们别出去了。",
+      "vd_pinyin": "Wàimian xiàyǔ le, wǒmen bié chūqù le.",
+      "vd_nghia": "Bên ngoài mưa rồi, chúng ta đừng ra ngoài nữa."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "东边",
+      "pinyin": "dōngbian",
+      "nghia": "phía đông",
+      "vd_cau": "学校东边有一个大超市。",
+      "vd_pinyin": "Xuéxiào dōngbian yǒu yí gè dà chāoshì.",
+      "vd_nghia": "Phía đông trường học có một siêu thị lớn."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "西边",
+      "pinyin": "xībian",
+      "nghia": "phía tây",
+      "vd_cau": "火车站在我们学校的西边。",
+      "vd_pinyin": "Huǒchēzhàn zài wǒmen xuéxiào de xībian.",
+      "vd_nghia": "Ga tàu hỏa nằm ở phía tây trường chúng tôi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "南边",
+      "pinyin": "nánbian",
+      "nghia": "phía nam",
+      "vd_cau": "医院南边有一家水果店。",
+      "vd_pinyin": "Yīyuàn nánbian yǒu yì jiā shuǐguǒdiàn.",
+      "vd_nghia": "Phía nam bệnh viện có một tiệm trái cây."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "北边",
+      "pinyin": "běibian",
+      "nghia": "phía bắc",
+      "vd_cau": "我家北边是一个漂亮的公园。",
+      "vd_pinyin": "Wǒ jiā běibian shì yí gè piàoliang de gōngyuán.",
+      "vd_nghia": "Phía bắc nhà tôi là một công viên đẹp."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "楼上",
+      "pinyin": "lóushàng",
+      "nghia": "tầng trên, trên lầu",
+      "vd_cau": "我的房间在楼上。",
+      "vd_pinyin": "Wǒ de fángjiān zài lóushàng.",
+      "vd_nghia": "Phòng của tôi ở trên lầu."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "楼下",
+      "pinyin": "lóuxià",
+      "nghia": "tầng dưới, dưới lầu",
+      "vd_cau": "爸爸正在楼下看报纸。",
+      "vd_pinyin": "Bàba zhèngzài lóuxià kàn bàozhǐ.",
+      "vd_nghia": "Bố đang đọc báo ở dưới lầu."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "门口",
+      "pinyin": "ménkǒu",
+      "nghia": "cổng, cửa ra vào",
+      "vd_cau": "我在学校门口等你。",
+      "vd_pinyin": "Wǒ zài xuéxiào ménkǒu děng nǐ.",
+      "vd_nghia": "Tôi đợi bạn ở cổng trường."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "路上",
+      "pinyin": "lùshang",
+      "nghia": "trên đường",
+      "vd_cau": "早上路上的车非常多。",
+      "vd_pinyin": "Zǎoshang lùshang de chē fēicháng duō.",
+      "vd_nghia": "Buổi sáng xe cộ trên đường rất nhiều."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "家里",
+      "pinyin": "jiālǐ",
+      "nghia": "trong nhà, ở nhà",
+      "vd_cau": "今天家里有五个人吃饭。",
+      "vd_pinyin": "Jīntiān jiālǐ yǒu wǔ gè rén chīfàn.",
+      "vd_nghia": "Hôm nay ở nhà có năm người ăn cơm."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "身上",
+      "pinyin": "shēnshang",
+      "nghia": "trên người, trong người",
+      "vd_cau": "我身上没有带钱。",
+      "vd_pinyin": "Wǒ shēnshang méiyǒu dài qián.",
+      "vd_nghia": "Trong người tôi không mang theo tiền."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "南方",
+      "pinyin": "nánfāng",
+      "nghia": "miền Nam, phương Nam",
+      "vd_cau": "我的老师是南方人。",
+      "vd_pinyin": "Wǒ de lǎoshī shì nánfāng rén.",
+      "vd_nghia": "Thầy giáo của tôi là người miền Nam."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "大学",
+      "pinyin": "dàxué",
+      "nghia": "trường đại học",
+      "vd_cau": "这所大学有很多外国学生。",
+      "vd_pinyin": "Zhè suǒ dàxué yǒu hěn duō wàiguó xuésheng.",
+      "vd_nghia": "Trường đại học này có rất nhiều sinh viên nước ngoài."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "中学",
+      "pinyin": "zhōngxué",
+      "nghia": "trường trung học",
+      "vd_cau": "我妈妈在一所中学教书。",
+      "vd_pinyin": "Wǒ māma zài yì suǒ zhōngxué jiāoshū.",
+      "vd_nghia": "Mẹ tôi dạy học ở một trường trung học."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "小学",
+      "pinyin": "xiǎoxué",
+      "nghia": "trường tiểu học",
+      "vd_cau": "我家旁边有一所小学。",
+      "vd_pinyin": "Wǒ jiā pángbiān yǒu yì suǒ xiǎoxué.",
+      "vd_nghia": "Bên cạnh nhà tôi có một trường tiểu học."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "上学",
+      "pinyin": "shàngxué",
+      "nghia": "đi học, đến trường",
+      "vd_cau": "弟弟每天早上八点去上学。",
+      "vd_pinyin": "Dìdi měitiān zǎoshang bā diǎn qù shàngxué.",
+      "vd_nghia": "Em trai đi học lúc tám giờ mỗi sáng."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "放学",
+      "pinyin": "fàngxué",
+      "nghia": "tan học",
+      "vd_cau": "下午四点半学生们就放学了。",
+      "vd_pinyin": "Xiàwǔ sì diǎn bàn xuéshengmen jiù fàngxué le.",
+      "vd_nghia": "Bốn giờ rưỡi chiều các học sinh đã tan học rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "上课",
+      "pinyin": "shàngkè",
+      "nghia": "vào lớp, lên lớp",
+      "vd_cau": "八点了，我们快去教室上课吧。",
+      "vd_pinyin": "Bā diǎn le, wǒmen kuài qù jiàoshì shàngkè ba.",
+      "vd_nghia": "Tám giờ rồi, chúng ta mau đến phòng học vào lớp thôi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "下课",
+      "pinyin": "xiàkè",
+      "nghia": "tan lớp, hết giờ học",
+      "vd_cau": "下课以后我们一起去打球吧。",
+      "vd_pinyin": "Xiàkè yǐhòu wǒmen yìqǐ qù dǎqiú ba.",
+      "vd_nghia": "Sau khi tan lớp chúng mình cùng đi chơi bóng nhé."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "读书",
+      "pinyin": "dúshū",
+      "nghia": "đọc sách; đi học",
+      "vd_cau": "姐姐喜欢安静地坐在房间里读书。",
+      "vd_pinyin": "Jiějie xǐhuan ānjìng de zuò zài fángjiān lǐ dúshū.",
+      "vd_nghia": "Chị gái thích ngồi yên tĩnh đọc sách trong phòng."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "看书",
+      "pinyin": "kànshū",
+      "nghia": "đọc sách",
+      "vd_cau": "我每天晚上睡前都看书。",
+      "vd_pinyin": "Wǒ měitiān wǎnshang shuìqián dōu kànshū.",
+      "vd_nghia": "Mỗi tối trước khi ngủ tôi đều đọc sách."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "写字",
+      "pinyin": "xiězì",
+      "nghia": "viết chữ",
+      "vd_cau": "妹妹正在桌子上用铅笔写字。",
+      "vd_pinyin": "Mèimei zhèngzài zhuōzi shàng yòng qiānbǐ xiězì.",
+      "vd_nghia": "Em gái đang dùng bút chì viết chữ trên bàn."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "书包",
+      "pinyin": "shūbāo",
+      "nghia": "cặp sách, ba lô đi học",
+      "vd_cau": "这个蓝色的书包是谁的？",
+      "vd_pinyin": "Zhège lánsè de shūbāo shì shéi de?",
+      "vd_nghia": "Chiếc cặp sách màu xanh lam này là của ai?"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "本子",
+      "pinyin": "běnzi",
+      "nghia": "quyển vở, sổ tay",
+      "vd_cau": "请把你的名字写在本子上。",
+      "vd_pinyin": "Qǐng bǎ nǐ de míngzi xiě zài běnzi shàng.",
+      "vd_nghia": "Vui lòng viết tên của bạn lên quyển vở."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "课本",
+      "pinyin": "kèběn",
+      "nghia": "sách giáo khoa",
+      "vd_cau": "请大家打开汉语课本。",
+      "vd_pinyin": "Qǐng dàjiā dǎkāi Hànyǔ kèběn.",
+      "vd_nghia": "Mời mọi người mở sách giáo khoa tiếng Hán ra."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "汉字",
+      "pinyin": "Hànzì",
+      "nghia": "chữ Hán",
+      "vd_cau": "我现在会写二百多个汉字了。",
+      "vd_pinyin": "Wǒ xiànzài huì xiě èrbǎi duō gè Hànzì le.",
+      "vd_nghia": "Bây giờ tôi đã biết viết hơn hai trăm chữ Hán rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "英语",
+      "pinyin": "Yīngyǔ",
+      "nghia": "tiếng Anh",
+      "vd_cau": "王老师的英语说得非常好。",
+      "vd_pinyin": "Wáng lǎoshī de Yīngyǔ shuō de fēicháng hǎo.",
+      "vd_nghia": "Thầy Vương nói tiếng Anh rất giỏi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "外语",
+      "pinyin": "wàiyǔ",
+      "nghia": "ngoại ngữ",
+      "vd_cau": "学习一门外语很有意思。",
+      "vd_pinyin": "Xuéxí yì mén wàiyǔ hěn yǒu yìsi.",
+      "vd_nghia": "Học một môn ngoại ngữ rất thú vị."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "肉",
+      "pinyin": "ròu",
+      "nghia": "thịt",
+      "vd_cau": "弟弟喜欢吃肉，不喜欢吃菜。",
+      "vd_pinyin": "Dìdi xǐhuan chī ròu, bù xǐhuan chī cài.",
+      "vd_nghia": "Em trai thích ăn thịt, không thích ăn rau."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "牛肉",
+      "pinyin": "niúròu",
+      "nghia": "thịt bò",
+      "vd_cau": "今天中午我们吃牛肉面条。",
+      "vd_pinyin": "Jīntiān zhōngwǔ wǒmen chī niúròu miàntiáo.",
+      "vd_nghia": "Trưa nay chúng tôi ăn mì thịt bò."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "猪肉",
+      "pinyin": "zhūròu",
+      "nghia": "thịt lợn, thịt heo",
+      "vd_cau": "妈妈去超市买了一斤猪肉。",
+      "vd_pinyin": "Māma qù chāoshì mǎi le yì jīn zhūròu.",
+      "vd_nghia": "Mẹ đi siêu thị mua nửa cân thịt lợn."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "鸡肉",
+      "pinyin": "jīròu",
+      "nghia": "thịt gà",
+      "vd_cau": "这家饭馆的鸡肉很好吃。",
+      "vd_pinyin": "Zhè jiā fànguǎn de jīròu hěn hǎochī.",
+      "vd_nghia": "Thịt gà của quán ăn này rất ngon."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "青菜",
+      "pinyin": "qīngcài",
+      "nghia": "rau xanh",
+      "vd_cau": "多吃青菜对身体很好。",
+      "vd_pinyin": "Duō chī qīngcài duì shēntǐ hěn hǎo.",
+      "vd_nghia": "Ăn nhiều rau xanh rất tốt cho sức khỏe."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "白菜",
+      "pinyin": "báicài",
+      "nghia": "cải thảo, rau cải trắng",
+      "vd_cau": "冬天北方人常常买很多白菜。",
+      "vd_pinyin": "Dōngtiān běifāng rén chángcháng mǎi hěn duō báicài.",
+      "vd_nghia": "Mùa đông người miền Bắc thường mua rất nhiều cải thảo."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "土豆",
+      "pinyin": "tǔdòu",
+      "nghia": "khoai tây",
+      "vd_cau": "我最喜欢吃妈妈做的牛肉土豆。",
+      "vd_pinyin": "Wǒ zuì xǐhuan chī māma zuò de niúròu tǔdòu.",
+      "vd_nghia": "Tôi thích ăn nhất món thịt bò nấu khoai tây mẹ làm."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "馒头",
+      "pinyin": "mántou",
+      "nghia": "màn thầu, bánh bao chay",
+      "vd_cau": "爷爷早饭吃了一个鸡蛋和两个馒头。",
+      "vd_pinyin": "Yéye zǎofàn chī le yí gè jīdàn hé liǎng gè mántou.",
+      "vd_nghia": "Bữa sáng ông nội ăn một quả trứng gà và hai chiếc màn thầu."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "大米",
+      "pinyin": "dàmǐ",
+      "nghia": "gạo",
+      "vd_cau": "爸爸从超市买回一袋大米。",
+      "vd_pinyin": "Bàba cóng chāoshì mǎi huí yí dài dàmǐ.",
+      "vd_nghia": "Bố mua một bao gạo từ siêu thị về."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "热水",
+      "pinyin": "rèshuǐ",
+      "nghia": "nước nóng, nước ấm",
+      "vd_cau": "天冷了，请多喝一点热水。",
+      "vd_pinyin": "Tiān lěng le, qǐng duō hē yìdiǎn rèshuǐ.",
+      "vd_nghia": "Trời lạnh rồi, hãy uống nhiều nước ấm một chút."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "开水",
+      "pinyin": "kāishuǐ",
+      "nghia": "nước sôi",
+      "vd_cau": "杯子里的开水很热，请小心。",
+      "vd_pinyin": "Bēizi lǐ de kāishuǐ hěn rè, qǐng xiǎoxīn.",
+      "vd_nghia": "Nước sôi trong cốc rất nóng, xin hãy cẩn thận."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "绿茶",
+      "pinyin": "lǜchá",
+      "nghia": "trà xanh",
+      "vd_cau": "我爸爸每天下午都喝一杯绿茶。",
+      "vd_pinyin": "Wǒ bàba měitiān xiàwǔ dōu hē yì bēi lǜchá.",
+      "vd_nghia": "Bố tôi chiều nào cũng uống một tách trà xanh."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "红茶",
+      "pinyin": "hóngchá",
+      "nghia": "hồng trà, trà đen",
+      "vd_cau": "你想喝红茶还是喝咖啡？",
+      "vd_pinyin": "Nǐ xiǎng hē hóngchá háishi hē kāfēi?",
+      "vd_nghia": "Bạn muốn uống hồng trà hay uống cà phê?"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "可乐",
+      "pinyin": "kělè",
+      "nghia": "nước ngọt có ga (Coca)",
+      "vd_cau": "夏天喝冰可乐觉得很凉快。",
+      "vd_pinyin": "Xiàtiān hē bīng kělè juéde hěn liángkuai.",
+      "vd_nghia": "Mùa hè uống nước ngọt có ga ướp lạnh thấy rất mát."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "吃饭",
+      "pinyin": "chīfàn",
+      "nghia": "ăn cơm, dùng bữa",
+      "vd_cau": "十二点了，我们一起去吃饭吧。",
+      "vd_pinyin": "Shí'èr diǎn le, wǒmen yìqǐ qù chīfàn ba.",
+      "vd_nghia": "Mười hai giờ rồi, chúng ta cùng đi ăn cơm nhé."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "做饭",
+      "pinyin": "zuòfàn",
+      "nghia": "nấu cơm, nấu ăn",
+      "vd_cau": "星期天我在家帮妈妈做饭。",
+      "vd_pinyin": "Xīngqītiān wǒ zài jiā bāng māma zuòfàn.",
+      "vd_nghia": "Chủ nhật tôi ở nhà giúp mẹ nấu cơm."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "车",
+      "pinyin": "chē",
+      "nghia": "xe, xe cộ",
+      "vd_cau": "今天路上有很多车。",
+      "vd_pinyin": "Jīntiān lùshang yǒu hěn duō chē.",
+      "vd_nghia": "Hôm nay trên đường có rất nhiều xe cộ."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "汽车",
+      "pinyin": "qìchē",
+      "nghia": "xe ô tô, xe hơi",
+      "vd_cau": "我叔叔买了一辆新汽车。",
+      "vd_pinyin": "Wǒ shūshu mǎi le yí liàng xīn qìchē.",
+      "vd_nghia": "Chú tôi đã mua một chiếc ô tô mới."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "火车",
+      "pinyin": "huǒchē",
+      "nghia": "tàu hỏa, xe lửa",
+      "vd_cau": "我们坐火车去上海旅游。",
+      "vd_pinyin": "Wǒmen zuò huǒchē qù Shànghǎi lǚyóu.",
+      "vd_nghia": "Chúng tôi đi tàu hỏa tới Thượng Hải du lịch."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "自行车",
+      "pinyin": "zìxíngchē",
+      "nghia": "xe đạp",
+      "vd_cau": "我每天骑自行车去学校。",
+      "vd_pinyin": "Wǒ měitiān qí zìxíngchē qù xuéxiào.",
+      "vd_nghia": "Mỗi ngày tôi đạp xe đạp đến trường."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "开车",
+      "pinyin": "kāichē",
+      "nghia": "lái xe",
+      "vd_cau": "我爸爸会开车，妈妈不会。",
+      "vd_pinyin": "Wǒ bàba huì kāichē, māma bú huì.",
+      "vd_nghia": "Bố tôi biết lái xe, còn mẹ thì không biết."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "上车",
+      "pinyin": "shàngchē",
+      "nghia": "lên xe",
+      "vd_cau": "公共汽车来了，大家快上车吧。",
+      "vd_pinyin": "Gōnggòng qìchē lái le, dàjiā kuài shàngchē ba.",
+      "vd_nghia": "Xe buýt đến rồi, mọi người mau lên xe thôi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "下车",
+      "pinyin": "xiàchē",
+      "nghia": "xuống xe",
+      "vd_cau": "我们在前面的医院门口下车。",
+      "vd_pinyin": "Wǒmen zài qiánmian de yīyuàn ménkǒu xiàchē.",
+      "vd_nghia": "Chúng ta xuống xe ở cổng bệnh viện phía trước."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "打车",
+      "pinyin": "dǎchē",
+      "nghia": "bắt taxi, gọi xe",
+      "vd_cau": "太晚了，我们打车回家吧。",
+      "vd_pinyin": "Tài wǎn le, wǒmen dǎchē huíjiā ba.",
+      "vd_nghia": "Muộn quá rồi, chúng ta bắt taxi về nhà đi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "车站",
+      "pinyin": "chēzhàn",
+      "nghia": "nhà ga, bến xe",
+      "vd_cau": "我家离公共汽车车站很近。",
+      "vd_pinyin": "Wǒ jiā lí gōnggòng qìchē chēzhàn hěn jìn.",
+      "vd_nghia": "Nhà tôi cách bến xe buýt rất gần."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "马路",
+      "pinyin": "mǎlù",
+      "nghia": "đường cái, đường phố",
+      "vd_cau": "过马路的时候一定要小心。",
+      "vd_pinyin": "Guò mǎlù de shíhou yídìng yào xiǎoxīn.",
+      "vd_nghia": "Khi băng qua đường nhất định phải cẩn thận."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "路口",
+      "pinyin": "lùkǒu",
+      "nghia": "ngã đường, giao lộ",
+      "vd_cau": "走到前面的路口往左拐就到了。",
+      "vd_pinyin": "Zǒu dào qiánmian de lùkǒu wǎng zuǒ guǎi jiù dào le.",
+      "vd_nghia": "Đi đến ngã đường phía trước rẽ trái là tới."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "书店",
+      "pinyin": "shūdiàn",
+      "nghia": "hiệu sách, nhà sách",
+      "vd_cau": "星期六我想去书店买两本书。",
+      "vd_pinyin": "Xīngqīliù wǒ xiǎng qù shūdiàn mǎi liǎng běn shū.",
+      "vd_nghia": "Thứ Bảy tôi muốn đi hiệu sách mua hai cuốn sách."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "饭馆",
+      "pinyin": "fànguǎn",
+      "nghia": "quán ăn, tiệm cơm",
+      "vd_cau": "学校旁边有一家中国饭馆。",
+      "vd_pinyin": "Xuéxiào pángbiān yǒu yì jiā Zhōngguó fànguǎn.",
+      "vd_nghia": "Bên cạnh trường học có một quán ăn Trung Quốc."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "电影院",
+      "pinyin": "diànyǐngyuàn",
+      "nghia": "rạp chiếu phim",
+      "vd_cau": "晚上我和朋友去电影院看电影。",
+      "vd_pinyin": "Wǎnshang wǒ hé péngyou qù diànyǐngyuàn kàn diànyǐng.",
+      "vd_nghia": "Buổi tối tôi và bạn đi rạp chiếu phim xem phim."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "教学楼",
+      "pinyin": "jiàoxuélóu",
+      "nghia": "tòa nhà giảng đường",
+      "vd_cau": "我们的教室在第一教学楼。",
+      "vd_pinyin": "Wǒmen de jiàoshì zài dì-yī jiàoxuélóu.",
+      "vd_nghia": "Phòng học của chúng tôi ở tòa giảng đường số một."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "水杯",
+      "pinyin": "shuǐbēi",
+      "nghia": "cốc nước, bình nước",
+      "vd_cau": "我把水杯放在书桌上了。",
+      "vd_pinyin": "Wǒ bǎ shuǐbēi fàng zài shūzhuō shàng le.",
+      "vd_nghia": "Tôi đã đặt cốc nước ở trên bàn học rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "茶杯",
+      "pinyin": "chábēi",
+      "nghia": "tách trà, chén trà",
+      "vd_cau": "桌子上摆着四个漂亮的茶杯。",
+      "vd_pinyin": "Zhuōzi shàng bǎizhe sì gè piàoliang de chábēi.",
+      "vd_nghia": "Trên bàn bày bốn chiếc tách trà rất đẹp."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "书桌",
+      "pinyin": "shūzhuō",
+      "nghia": "bàn học, bàn viết",
+      "vd_cau": "弟弟的书桌非常干净。",
+      "vd_pinyin": "Dìdi de shūzhuō fēicháng gānjìng.",
+      "vd_nghia": "Bàn học của em trai rất sạch sẽ."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "床",
+      "pinyin": "chuáng",
+      "nghia": "cái giường",
+      "vd_cau": "我的房间里有一张大床。",
+      "vd_pinyin": "Wǒ de fángjiān lǐ yǒu yì zhāng dà chuáng.",
+      "vd_nghia": "Trong phòng của tôi có một chiếc giường lớn."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "鞋",
+      "pinyin": "xié",
+      "nghia": "giày, dép",
+      "vd_cau": "妈妈给我买了一双新鞋。",
+      "vd_pinyin": "Māma gěi wǒ mǎi le yì shuāng xīn xié.",
+      "vd_nghia": "Mẹ đã mua cho tôi một đôi giày mới."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "毛衣",
+      "pinyin": "máoyī",
+      "nghia": "áo len",
+      "vd_cau": "这件红色的毛衣很暖和。",
+      "vd_pinyin": "Zhè jiàn hóngsè de máoyī hěn nuǎnhuo.",
+      "vd_nghia": "Chiếc áo len màu đỏ này rất ấm áp."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "外套",
+      "pinyin": "wàitào",
+      "nghia": "áo khoác ngoài",
+      "vd_cau": "外面刮风了，穿上外套再出去吧。",
+      "vd_pinyin": "Wàimian guāfēng le, chuānshàng wàitào zài chūqù ba.",
+      "vd_nghia": "Bên ngoài nổi gió rồi, mặc áo khoác vào rồi hẵng ra ngoài."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "头",
+      "pinyin": "tóu",
+      "nghia": "cái đầu",
+      "vd_cau": "妹妹的头上戴着一顶漂亮的帽子。",
+      "vd_pinyin": "Mèimei de tóu shàng dàizhe yì dǐng piàoliang de màozi.",
+      "vd_nghia": "Trên đầu em gái đội một chiếc mũ xinh xắn."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "手",
+      "pinyin": "shǒu",
+      "nghia": "bàn tay, tay",
+      "vd_cau": "吃饭以前一定要先洗手。",
+      "vd_pinyin": "Chīfàn yǐqián yídìng yào xiān xǐshǒu.",
+      "vd_nghia": "Trước khi ăn cơm nhất định phải rửa tay trước."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "病",
+      "pinyin": "bìng",
+      "nghia": "bệnh; ốm",
+      "vd_cau": "他的病已经好了，明天可以上课。",
+      "vd_pinyin": "Tā de bìng yǐjīng hǎo le, míngtiān kěyǐ shàngkè.",
+      "vd_nghia": "Bệnh của cậu ấy đã khỏi rồi, ngày mai có thể đi học."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "看病",
+      "pinyin": "kànbìng",
+      "nghia": "khám bệnh",
+      "vd_cau": "奶奶身体不舒服，爸爸带她去看病。",
+      "vd_pinyin": "Nǎinai shēntǐ bù shūfu, bàba dài tā qù kànbìng.",
+      "vd_nghia": "Bà nội trong người không khỏe, bố đưa bà đi khám bệnh."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "黄",
+      "pinyin": "huáng",
+      "nghia": "màu vàng",
+      "vd_cau": "秋天到了，树上的叶子变黄了。",
+      "vd_pinyin": "Qiūtiān dào le, shù shàng de yèzi biàn huáng le.",
+      "vd_nghia": "Mùa thu đến rồi, lá trên cây đã chuyển sang màu vàng."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "风",
+      "pinyin": "fēng",
+      "nghia": "gió",
+      "vd_cau": "今天的风很大，天气有点儿冷。",
+      "vd_pinyin": "Jīntiān de fēng hěn dà, tiānqì yǒudiǎnr lěng.",
+      "vd_nghia": "Hôm nay gió rất to, thời tiết hơi lạnh."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "雨",
+      "pinyin": "yǔ",
+      "nghia": "mưa",
+      "vd_cau": "外面的雨停了，我们可以出去了。",
+      "vd_pinyin": "Wàimian de yǔ tíng le, wǒmen kěyǐ chūqù le.",
+      "vd_nghia": "Mưa bên ngoài đã tạnh rồi, chúng ta có thể ra ngoài rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "下雪",
+      "pinyin": "xiàxuě",
+      "nghia": "tuyết rơi",
+      "vd_cau": "北京的冬天常常下雪。",
+      "vd_pinyin": "Běijīng de dōngtiān chángcháng xiàxuě.",
+      "vd_nghia": "Mùa đông ở Bắc Kinh thường có tuyết rơi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "山",
+      "pinyin": "shān",
+      "nghia": "núi",
+      "vd_cau": "周末我和同学们一起去爬山。",
+      "vd_pinyin": "Zhōumò wǒ hé tóngxuémen yìqǐ qù páshān.",
+      "vd_nghia": "Cuối tuần tôi và các bạn cùng lớp đi leo núi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "河",
+      "pinyin": "hé",
+      "nghia": "sông",
+      "vd_cau": "我们学校后面有一条小河。",
+      "vd_pinyin": "Wǒmen xuéxiào hòumian yǒu yì tiáo xiǎo hé.",
+      "vd_nghia": "Phía sau trường chúng tôi có một con sông nhỏ."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "海",
+      "pinyin": "hǎi",
+      "nghia": "biển",
+      "vd_cau": "这是我第一次看见大海，海真漂亮！",
+      "vd_pinyin": "Zhè shì wǒ dì-yī cì kànjiàn dàhǎi, hǎi zhēn piàoliang!",
+      "vd_nghia": "Đây là lần đầu tiên tôi nhìn thấy biển lớn, biển đẹp thật!"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "回家",
+      "pinyin": "huíjiā",
+      "nghia": "về nhà",
+      "vd_cau": "爸爸每天下午六点回家。",
+      "vd_pinyin": "Bàba měitiān xiàwǔ liù diǎn huíjiā.",
+      "vd_nghia": "Bố về nhà lúc sáu giờ chiều mỗi ngày."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "下班",
+      "pinyin": "xiàbān",
+      "nghia": "tan làm, hết giờ làm",
+      "vd_cau": "妈妈下班以后去超市买菜。",
+      "vd_pinyin": "Māma xiàbān yǐhòu qù chāoshì mǎi cài.",
+      "vd_nghia": "Sau khi tan làm mẹ đi siêu thị mua thức ăn."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "开门",
+      "pinyin": "kāimén",
+      "nghia": "mở cửa",
+      "vd_cau": "这家商店早上八点开门。",
+      "vd_pinyin": "Zhè jiā shāngdiàn zǎoshang bā diǎn kāimén.",
+      "vd_nghia": "Cửa hàng này mở cửa lúc tám giờ sáng."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "关门",
+      "pinyin": "guānmén",
+      "nghia": "đóng cửa",
+      "vd_cau": "银行下午五点就关门了。",
+      "vd_pinyin": "Yínháng xiàwǔ wǔ diǎn jiù guānmén le.",
+      "vd_nghia": "Ngân hàng năm giờ chiều đã đóng cửa rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "打开",
+      "pinyin": "dǎkāi",
+      "nghia": "mở ra, bật lên",
+      "vd_cau": "房间里太热了，请打开窗户吧。",
+      "vd_pinyin": "Fángjiān lǐ tài rè le, qǐng dǎkāi chuānghu ba.",
+      "vd_nghia": "Trong phòng nóng quá, vui lòng mở cửa sổ ra nhé."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "关上",
+      "pinyin": "guānshàng",
+      "nghia": "đóng lại, khép lại",
+      "vd_cau": "出去的时候请把门关上。",
+      "vd_pinyin": "Chūqù de shíhou qǐng bǎ mén guānshàng.",
+      "vd_nghia": "Khi đi ra ngoài vui lòng đóng cửa lại."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "进来",
+      "pinyin": "jìnlái",
+      "nghia": "đi vào (hướng về người nói)",
+      "vd_cau": "外面很冷，快进来喝杯热茶吧。",
+      "vd_pinyin": "Wàimian hěn lěng, kuài jìnlái hē bēi rè chá ba.",
+      "vd_nghia": "Bên ngoài lạnh lắm, mau vào đây uống tách trà nóng đi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "出去",
+      "pinyin": "chūqù",
+      "nghia": "đi ra ngoài",
+      "vd_cau": "星期日我想和朋友出去玩。",
+      "vd_pinyin": "Xīngqīrì wǒ xiǎng hé péngyou chūqù wán.",
+      "vd_nghia": "Chủ nhật tôi muốn đi ra ngoài chơi với bạn bè."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "回来",
+      "pinyin": "huílái",
+      "nghia": "trở về, quay lại",
+      "vd_cau": "哥哥去北京了，明天才回来。",
+      "vd_pinyin": "Gēge qù Běijīng le, míngtiān cái huílái.",
+      "vd_nghia": "Anh trai đi Bắc Kinh rồi, ngày mai mới trở về."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "坐下",
+      "pinyin": "zuòxià",
+      "nghia": "ngồi xuống",
+      "vd_cau": "老师走进教室，请同学们坐下。",
+      "vd_pinyin": "Lǎoshī zǒujìn jiàoshì, qǐng tóngxuémen zuòxià.",
+      "vd_nghia": "Thầy giáo bước vào lớp, mời các bạn học sinh ngồi xuống."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "看到",
+      "pinyin": "kàndào",
+      "nghia": "nhìn thấy",
+      "vd_cau": "我在图书馆看到你的姐姐了。",
+      "vd_pinyin": "Wǒ zài túshūguǎn kàndào nǐ de jiějie le.",
+      "vd_nghia": "Tôi đã nhìn thấy chị gái bạn ở trong thư viện."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "听到",
+      "pinyin": "tīngdào",
+      "nghia": "nghe thấy",
+      "vd_cau": "你听到外面有人叫你吗？",
+      "vd_pinyin": "Nǐ tīngdào wàimian yǒu rén jiào nǐ ma?",
+      "vd_nghia": "Bạn có nghe thấy bên ngoài có người gọi bạn không?"
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "找到",
+      "pinyin": "zhǎodào",
+      "nghia": "tìm thấy",
+      "vd_cau": "我的手机已经在房间里找到了。",
+      "vd_pinyin": "Wǒ de shǒujī yǐjīng zài fángjiān lǐ zhǎodào le.",
+      "vd_nghia": "Điện thoại của tôi đã tìm thấy ở trong phòng rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "买到",
+      "pinyin": "mǎidào",
+      "nghia": "mua được",
+      "vd_cau": "我今天买到那本汉语词典了。",
+      "vd_pinyin": "Wǒ jīntiān mǎidào nà běn Hànyǔ cídiǎn le.",
+      "vd_nghia": "Hôm nay tôi đã mua được cuốn từ điển tiếng Hán đó rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "记住",
+      "pinyin": "jìzhù",
+      "nghia": "nhớ kỹ, ghi nhớ",
+      "vd_cau": "这几个新汉字我都记住了。",
+      "vd_pinyin": "Zhè jǐ gè xīn Hànzì wǒ dōu jìzhù le.",
+      "vd_nghia": "Mấy chữ Hán mới này tôi đều đã ghi nhớ rồi."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "洗手",
+      "pinyin": "xǐshǒu",
+      "nghia": "rửa tay",
+      "vd_cau": "弟弟从公园回来就去洗手了。",
+      "vd_pinyin": "Dìdi cóng gōngyuán huílái jiù qù xǐshǒu le.",
+      "vd_nghia": "Em trai từ công viên trở về liền đi rửa tay ngay."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "洗脸",
+      "pinyin": "xǐliǎn",
+      "nghia": "rửa mặt",
+      "vd_cau": "我每天早上起床以后先洗脸。",
+      "vd_pinyin": "Wǒ měitiān zǎoshang qǐchuáng yǐhòu xiān xǐliǎn.",
+      "vd_nghia": "Mỗi sáng sau khi thức dậy tôi rửa mặt trước tiên."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "唱",
+      "pinyin": "chàng",
+      "nghia": "hát",
+      "vd_cau": "她唱的中文歌真好听。",
+      "vd_pinyin": "Tā chàng de Zhōngwén gē zhēn hǎotīng.",
+      "vd_nghia": "Bài hát tiếng Trung cô ấy hát thật là hay."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "歌",
+      "pinyin": "gē",
+      "nghia": "bài hát",
+      "vd_cau": "我很喜欢听这首中文歌。",
+      "vd_pinyin": "Wǒ hěn xǐhuan tīng zhè shǒu Zhōngwén gē.",
+      "vd_nghia": "Tôi rất thích nghe bài hát tiếng Trung này."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "打球",
+      "pinyin": "dǎqiú",
+      "nghia": "chơi bóng, đánh bóng",
+      "vd_cau": "下午四点我们去学校打球吧。",
+      "vd_pinyin": "Xiàwǔ sì diǎn wǒmen qù xuéxiào dǎqiú ba.",
+      "vd_nghia": "Bốn giờ chiều chúng mình đến trường chơi bóng nhé."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "好看",
+      "pinyin": "hǎokàn",
+      "nghia": "đẹp; hay, hấp dẫn",
+      "vd_cau": "昨天看的那个电影非常好看。",
+      "vd_pinyin": "Zuótiān kàn de nàge diànyǐng fēicháng hǎokàn.",
+      "vd_nghia": "Bộ phim xem hôm qua vô cùng hay."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "好听",
+      "pinyin": "hǎotīng",
+      "nghia": "hay, êm tai",
+      "vd_cau": "你的名字真好听。",
+      "vd_pinyin": "Nǐ de míngzi zhēn hǎotīng.",
+      "vd_nghia": "Tên của bạn nghe thật là hay."
+    },
+    {
+      "cap": "HSK1",
+      "chu_han": "好玩",
+      "pinyin": "hǎowán",
+      "nghia": "vui, thú vị",
+      "vd_cau": "这个游戏很好玩，大家都很喜欢。",
+      "vd_pinyin": "Zhège yóuxì hěn hǎowán, dàjiā dōu hěn xǐhuan.",
+      "vd_nghia": "Trò chơi này rất vui, mọi người đều rất thích."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "父母",
+      "pinyin": "fùmǔ",
+      "nghia": "bố mẹ, cha mẹ",
+      "vd_cau": "周末我常常回家看望父母。",
+      "vd_pinyin": "Zhōumò wǒ chángcháng huíjiā kànwàng fùmǔ.",
+      "vd_nghia": "Cuối tuần tôi thường về nhà thăm bố mẹ."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "姥爷",
+      "pinyin": "lǎoye",
+      "nghia": "ông ngoại",
+      "vd_cau": "我姥爷喜欢每天早上在公园打太极拳。",
+      "vd_pinyin": "Wǒ lǎoye xǐhuan měitiān zǎoshang zài gōngyuán dǎ tàijíquán.",
+      "vd_nghia": "Ông ngoại tôi thích tập thái cực quyền ở công viên vào mỗi buổi sáng."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "姥姥",
+      "pinyin": "lǎolao",
+      "nghia": "bà ngoại",
+      "vd_cau": "星期天妈妈带我去姥姥家吃午饭。",
+      "vd_pinyin": "Xīngqītiān māma dài wǒ qù lǎolao jiā chī wǔfàn.",
+      "vd_nghia": "Chủ nhật mẹ đưa tôi đến nhà bà ngoại ăn cơm trưa."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "姑姑",
+      "pinyin": "gūgu",
+      "nghia": "cô (chị hoặc em gái của bố)",
+      "vd_cau": "我姑姑在一家大医院工作。",
+      "vd_pinyin": "Wǒ gūgu zài yì jiā dà yīyuàn gōngzuò.",
+      "vd_nghia": "Cô của tôi làm việc tại một bệnh viện lớn."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "舅舅",
+      "pinyin": "jiùjiu",
+      "nghia": "cậu (anh hoặc em trai của mẹ)",
+      "vd_cau": "舅舅送给我一辆漂亮的自行车。",
+      "vd_pinyin": "Jiùjiu sòng gěi wǒ yí liàng piàoliang de zìxíngchē.",
+      "vd_nghia": "Cậu đã tặng cho tôi một chiếc xe đạp rất đẹp."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "歌手",
+      "pinyin": "gēshǒu",
+      "nghia": "ca sĩ",
+      "vd_cau": "姐姐最喜欢那位年轻的男歌手。",
+      "vd_pinyin": "Jiějie zuì xǐhuan nà wèi niánqīng de nán gēshǒu.",
+      "vd_nghia": "Chị gái thích nhất nam ca sĩ trẻ tuổi kia."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "白色",
+      "pinyin": "báisè",
+      "nghia": "màu trắng",
+      "vd_cau": "他今天穿了一件白色的衬衫。",
+      "vd_pinyin": "Tā jīntiān chuān le yí jiàn báisè de chènshān.",
+      "vd_nghia": "Hôm nay anh ấy mặc một chiếc áo sơ mi màu trắng."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "黑色",
+      "pinyin": "hēisè",
+      "nghia": "màu đen",
+      "vd_cau": "那条黑色的裤子多少钱？",
+      "vd_pinyin": "Nà tiáo hēisè de kùzi duōshao qián?",
+      "vd_nghia": "Chiếc quần màu đen kia bao nhiêu tiền?"
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "红色",
+      "pinyin": "hóngsè",
+      "nghia": "màu đỏ",
+      "vd_cau": "妹妹非常喜欢这双红色的鞋。",
+      "vd_pinyin": "Mèimei fēicháng xǐhuan zhè shuāng hóngsè de xié.",
+      "vd_nghia": "Em gái rất thích đôi giày màu đỏ này."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "蓝色",
+      "pinyin": "lánsè",
+      "nghia": "màu xanh lam",
+      "vd_cau": "今天天气很好，天空是蓝色的。",
+      "vd_pinyin": "Jīntiān tiānqì hěn hǎo, tiānkōng shì lánsè de.",
+      "vd_nghia": "Hôm nay thời tiết rất đẹp, bầu trời màu xanh lam."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "绿色",
+      "pinyin": "lǜsè",
+      "nghia": "màu xanh lá cây",
+      "vd_cau": "春天到了，树和草都变成了绿色。",
+      "vd_pinyin": "Chūntiān dào le, shù hé cǎo dōu biànchéng le lǜsè.",
+      "vd_nghia": "Mùa xuân đến rồi, cây và cỏ đều chuyển sang màu xanh lá."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "晴天",
+      "pinyin": "qíngtiān",
+      "nghia": "ngày nắng, trời nắng",
+      "vd_cau": "明天如果是晴天，我们就去爬山。",
+      "vd_pinyin": "Míngtiān rúguǒ shì qíngtiān, wǒmen jiù qù páshān.",
+      "vd_nghia": "Ngày mai nếu trời nắng thì chúng tôi sẽ đi leo núi."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "阴天",
+      "pinyin": "yīntiān",
+      "nghia": "trời âm u, ngày râm",
+      "vd_cau": "今天是阴天，出门最好带一把伞。",
+      "vd_pinyin": "Jīntiān shì yīntiān, chūmén zuìhǎo dài yì bǎ sǎn.",
+      "vd_nghia": "Hôm nay trời âm u, ra ngoài tốt nhất nên mang theo một chiếc ô."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "多云",
+      "pinyin": "duōyún",
+      "nghia": "nhiều mây",
+      "vd_cau": "天气预报说今天下午多云，不太热。",
+      "vd_pinyin": "Tiānqì yùbào shuō jīntiān xiàwǔ duōyún, bú tài rè.",
+      "vd_nghia": "Dự báo thời tiết nói chiều nay nhiều mây, không nóng lắm."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "牙",
+      "pinyin": "yá",
+      "nghia": "răng",
+      "vd_cau": "弟弟每天早晚都认真刷牙。",
+      "vd_pinyin": "Dìdi měitiān zǎowǎn dōu rènzhēn shuāyá.",
+      "vd_nghia": "Em trai sáng tối mỗi ngày đều đánh răng cẩn thận."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "背",
+      "pinyin": "bèi",
+      "nghia": "lưng",
+      "vd_cau": "爷爷坐久了觉得背有点儿疼。",
+      "vd_pinyin": "Yéye zuò jiǔ le juéde bèi yǒudiǎnr téng.",
+      "vd_nghia": "Ông nội ngồi lâu thấy lưng hơi đau."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "脖子",
+      "pinyin": "bózi",
+      "nghia": "cổ",
+      "vd_cau": "一直看电脑会让脖子很不舒服。",
+      "vd_pinyin": "Yìzhí kàn diànnǎo huì ràng bózi hěn bù shūfu.",
+      "vd_nghia": "Nhìn máy tính liên tục sẽ khiến cổ rất khó chịu."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "头疼",
+      "pinyin": "tóuténg",
+      "nghia": "đau đầu",
+      "vd_cau": "昨天晚上没睡好，现在有点儿头疼。",
+      "vd_pinyin": "Zuótiān wǎnshang méi shuì hǎo, xiànzài yǒudiǎnr tóuténg.",
+      "vd_nghia": "Tối qua ngủ không ngon, bây giờ hơi đau đầu."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "吃药",
+      "pinyin": "chīyào",
+      "nghia": "uống thuốc",
+      "vd_cau": "医生让我每天饭后吃药。",
+      "vd_pinyin": "Yīshēng ràng wǒ měitiān fànhòu chīyào.",
+      "vd_nghia": "Bác sĩ bảo tôi mỗi ngày uống thuốc sau bữa ăn."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "住院",
+      "pinyin": "zhùyuàn",
+      "nghia": "nằm viện, nhập viện",
+      "vd_cau": "听说王大爷生病住院了，我们去看看他吧。",
+      "vd_pinyin": "Tīngshuō Wáng dàyé shēngbìng zhùyuàn le, wǒmen qù kànkan tā ba.",
+      "vd_nghia": "Nghe nói bác Vương bị ốm phải nằm viện rồi, chúng ta đi thăm bác ấy nhé."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "豆浆",
+      "pinyin": "dòujiāng",
+      "nghia": "sữa đậu nành",
+      "vd_cau": "我每天早上都喝一杯热豆浆。",
+      "vd_pinyin": "Wǒ měitiān zǎoshang dōu hē yì bēi rè dòujiāng.",
+      "vd_nghia": "Sáng nào tôi cũng uống một cốc sữa đậu nành nóng."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "奶茶",
+      "pinyin": "nǎichá",
+      "nghia": "trà sữa",
+      "vd_cau": "学校旁边的那家店卖的奶茶很好喝。",
+      "vd_pinyin": "Xuéxiào pángbiān de nà jiā diàn mài de nǎichá hěn hǎohē.",
+      "vd_nghia": "Trà sữa bán ở quán cạnh trường học uống rất ngon."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "酸奶",
+      "pinyin": "suānnǎi",
+      "nghia": "sữa chua",
+      "vd_cau": "晚饭以后喝一点儿酸奶对身体好。",
+      "vd_pinyin": "Wǎnfàn yǐhòu hē yìdiǎnr suānnǎi duì shēntǐ hǎo.",
+      "vd_nghia": "Sau bữa tối uống một chút sữa chua rất tốt cho sức khỏe."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "粥",
+      "pinyin": "zhōu",
+      "nghia": "cháo",
+      "vd_cau": "生病的时候妈妈给我做了一碗白米粥。",
+      "vd_pinyin": "Shēngbìng de shíhou māma gěi wǒ zuò le yì wǎn báimǐ zhōu.",
+      "vd_nghia": "Lúc tôi bị ốm mẹ đã nấu cho tôi một bát cháo trắng."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "黄瓜",
+      "pinyin": "huángguā",
+      "nghia": "dưa chuột, dưa leo",
+      "vd_cau": "夏天吃凉拌黄瓜觉得非常清爽。",
+      "vd_pinyin": "Xiàtiān chī liángbàn huángguā juéde fēicháng qīngshuǎng.",
+      "vd_nghia": "Mùa hè ăn dưa chuột trộn thấy rất thanh mát."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "草莓",
+      "pinyin": "cǎoméi",
+      "nghia": "dâu tây",
+      "vd_cau": "这些新鲜的草莓又红又甜。",
+      "vd_pinyin": "Zhèxiē xīnxiān de cǎoméi yòu hóng yòu tián.",
+      "vd_nghia": "Những quả dâu tây tươi này vừa đỏ vừa ngọt."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "桃子",
+      "pinyin": "táozi",
+      "nghia": "quả đào",
+      "vd_cau": "奶奶从水果店买回来几个大桃子。",
+      "vd_pinyin": "Nǎinai cóng shuǐguǒdiàn mǎi huílái jǐ gè dà táozi.",
+      "vd_nghia": "Bà nội mua mấy quả đào to từ tiệm trái cây về."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "糖",
+      "pinyin": "táng",
+      "nghia": "đường; kẹo",
+      "vd_cau": "喝咖啡的时候你喜欢放糖吗？",
+      "vd_pinyin": "Hē kāfēi de shíhou nǐ xǐhuan fàng táng ma?",
+      "vd_nghia": "Khi uống cà phê bạn có thích bỏ đường không?"
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "钢笔",
+      "pinyin": "gāngbǐ",
+      "nghia": "bút máy, bút mực",
+      "vd_cau": "生日那天爸爸送给我一支新钢笔。",
+      "vd_pinyin": "Shēngrì nà tiān bàba sòng gěi wǒ yì zhī xīn gāngbǐ.",
+      "vd_nghia": "Vào ngày sinh nhật bố đã tặng tôi một chiếc bút máy mới."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "尺子",
+      "pinyin": "chǐzi",
+      "nghia": "thước kẻ",
+      "vd_cau": "我可以借用一下你的尺子吗？",
+      "vd_pinyin": "Wǒ kěyǐ jièyòng yíxià nǐ de chǐzi ma?",
+      "vd_nghia": "Tôi có thể mượn thước kẻ của bạn một lát được không?"
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "操场",
+      "pinyin": "cāochǎng",
+      "nghia": "sân vận động, sân trường",
+      "vd_cau": "下午很多同学在操场上跑步。",
+      "vd_pinyin": "Xiàwǔ hěn duō tóngxué zài cāochǎng shàng pǎobù.",
+      "vd_nghia": "Buổi chiều rất nhiều bạn học chạy bộ trên sân trường."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "宿舍",
+      "pinyin": "sùshè",
+      "nghia": "ký túc xá",
+      "vd_cau": "我的学生宿舍离图书馆非常近。",
+      "vd_pinyin": "Wǒ de xuésheng sùshè lí túshūguǎn fēicháng jìn.",
+      "vd_nghia": "Ký túc xá sinh viên của tôi cách thư viện rất gần."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "食堂",
+      "pinyin": "shítáng",
+      "nghia": "nhà ăn, căng tin",
+      "vd_cau": "学校食堂的饭菜又便宜又好吃。",
+      "vd_pinyin": "Xuéxiào shítáng de fàncài yòu piányi yòu hǎochī.",
+      "vd_nghia": "Cơm nước ở nhà ăn trường học vừa rẻ lại vừa ngon."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "放假",
+      "pinyin": "fàngjià",
+      "nghia": "nghỉ lễ, được nghỉ",
+      "vd_cau": "下个星期我们学校就开始放假了。",
+      "vd_pinyin": "Xià gè xīngqī wǒmen xuéxiào jiù kāishǐ fàngjià le.",
+      "vd_nghia": "Tuần sau trường chúng tôi bắt đầu được nghỉ rồi."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "公交车",
+      "pinyin": "gōngjiāochē",
+      "nghia": "xe buýt",
+      "vd_cau": "坐十路公交车可以直接到火车站。",
+      "vd_pinyin": "Zuò shí lù gōngjiāochē kěyǐ zhíjiē dào huǒchēzhàn.",
+      "vd_nghia": "Đi xe buýt tuyến số mười có thể đến thẳng ga tàu hỏa."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "车票",
+      "pinyin": "chēpiào",
+      "nghia": "vé xe, vé tàu",
+      "vd_cau": "我已经从网上买好了明天的车票。",
+      "vd_pinyin": "Wǒ yǐjīng cóng wǎngshàng mǎi hǎo le míngtiān de chēpiào.",
+      "vd_nghia": "Tôi đã mua xong vé xe cho ngày mai ở trên mạng rồi."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "机票",
+      "pinyin": "jīpiào",
+      "nghia": "vé máy bay",
+      "vd_cau": "提前一个月买机票会便宜很多。",
+      "vd_pinyin": "Tíqián yí gè yuè mǎi jīpiào huì piányi hěn duō.",
+      "vd_nghia": "Mua vé máy bay trước một tháng sẽ rẻ hơn rất nhiều."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "动物园",
+      "pinyin": "dòngwùyuán",
+      "nghia": "sở thú, vườn bách thú",
+      "vd_cau": "孩子们周末最想去动物园看大熊猫。",
+      "vd_pinyin": "Háizimen zhōumò zuì xiǎng qù dòngwùyuán kàn dàxióngmāo.",
+      "vd_nghia": "Cuối tuần bọn trẻ muốn đến sở thú xem gấu trúc nhất."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "药店",
+      "pinyin": "yàodiàn",
+      "nghia": "hiệu thuốc, nhà thuốc",
+      "vd_cau": "小区门口有一家二十四小时药店。",
+      "vd_pinyin": "Xiǎoqū ménkǒu yǒu yì jiā èrshísì xiǎoshí yàodiàn.",
+      "vd_nghia": "Ở cổng khu dân cư có một hiệu thuốc mở cửa hai mươi tư giờ."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "花店",
+      "pinyin": "huādiàn",
+      "nghia": "tiệm hoa",
+      "vd_cau": "姐姐去花店买了一束漂亮的花送给妈妈。",
+      "vd_pinyin": "Jiějie qù huādiàn mǎi le yí shù piàoliang de huā sòng gěi māma.",
+      "vd_nghia": "Chị gái đến tiệm hoa mua một bó hoa đẹp tặng mẹ."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "大衣",
+      "pinyin": "dàyī",
+      "nghia": "áo khoác dài, áo măng tô",
+      "vd_cau": "下雪了，妈妈穿上了那件黑色的大衣。",
+      "vd_pinyin": "Xiàxuě le, māma chuānshàng le nà jiàn hēisè de dàyī.",
+      "vd_nghia": "Tuyết rơi rồi, mẹ đã mặc chiếc áo khoác dài màu đen kia vào."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "运动鞋",
+      "pinyin": "yùndòngxié",
+      "nghia": "giày thể thao",
+      "vd_cau": "去爬山的时候穿运动鞋最舒服。",
+      "vd_pinyin": "Qù páshān de shíhou chuān yùndòngxié zuì shūfu.",
+      "vd_nghia": "Khi đi leo núi thì đi giày thể thao là thoải mái nhất."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "手套",
+      "pinyin": "shǒutào",
+      "nghia": "găng tay",
+      "vd_cau": "冬天骑自行车最好戴上手套。",
+      "vd_pinyin": "Dōngtiān qí zìxíngchē zuìhǎo dàishàng shǒutào.",
+      "vd_nghia": "Mùa đông đạp xe đạp tốt nhất nên đeo găng tay vào."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "围巾",
+      "pinyin": "wéijīn",
+      "nghia": "khăn quàng cổ",
+      "vd_cau": "这条白色的羊毛围巾是妹妹送给我的。",
+      "vd_pinyin": "Zhè tiáo báisè de yángmáo wéijīn shì mèimei sòng gěi wǒ de.",
+      "vd_nghia": "Chiếc khăn quàng cổ bằng len màu trắng này là do em gái tặng tôi."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "钱包",
+      "pinyin": "qiánbāo",
+      "nghia": "ví tiền",
+      "vd_cau": "出门以前别忘了带手机和钱包。",
+      "vd_pinyin": "Chūmén yǐqián bié wàng le dài shǒujī hé qiánbāo.",
+      "vd_nghia": "Trước khi ra khỏi nhà đừng quên mang theo điện thoại và ví tiền."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "雨伞",
+      "pinyin": "yǔsǎn",
+      "nghia": "ô che mưa, dù",
+      "vd_cau": "外面下大雨了，我们两个人用一把雨伞吧。",
+      "vd_pinyin": "Wàimian xià dàyǔ le, wǒmen liǎng gè rén yòng yì bǎ yǔsǎn ba.",
+      "vd_nghia": "Bên ngoài mưa to rồi, hai chúng ta dùng chung một chiếc ô nhé."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "洗衣机",
+      "pinyin": "xǐyījī",
+      "nghia": "máy giặt",
+      "vd_cau": "我把脏衣服都放进洗衣机里洗了。",
+      "vd_pinyin": "Wǒ bǎ zāng yīfu dōu fàngjìn xǐyījī lǐ xǐ le.",
+      "vd_nghia": "Tôi đã cho hết quần áo bẩn vào máy giặt để giặt rồi."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "拍照",
+      "pinyin": "pāizhào",
+      "nghia": "chụp ảnh",
+      "vd_cau": "这里的风景真美，我们一起拍照吧。",
+      "vd_pinyin": "Zhèlǐ de fēngjǐng zhēn měi, wǒmen yìqǐ pāizhào ba.",
+      "vd_nghia": "Phong cảnh ở đây đẹp quá, chúng mình cùng chụp ảnh nhé."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "画画",
+      "pinyin": "huàhuà",
+      "nghia": "vẽ tranh",
+      "vd_cau": "我女儿五岁就开始学习画画了。",
+      "vd_pinyin": "Wǒ nǚ'ér wǔ suì jiù kāishǐ xuéxí huàhuà le.",
+      "vd_nghia": "Con gái tôi lên năm tuổi đã bắt đầu học vẽ tranh rồi."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "钓鱼",
+      "pinyin": "diàoyú",
+      "nghia": "câu cá",
+      "vd_cau": "爸爸星期六喜欢去河边安静地钓鱼。",
+      "vd_pinyin": "Bàba xīngqīliù xǐhuan qù hébiān ānjìng de diàoyú.",
+      "vd_nghia": "Thứ Bảy bố thích ra bờ sông yên tĩnh câu cá."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "有意思",
+      "pinyin": "yǒu yìsi",
+      "nghia": "thú vị, hay",
+      "vd_cau": "这本书里的故事非常有意思。",
+      "vd_pinyin": "Zhè běn shū lǐ de gùshi fēicháng yǒu yìsi.",
+      "vd_nghia": "Những câu chuyện trong cuốn sách này vô cùng thú vị."
+    },
+    {
+      "cap": "HSK2",
+      "chu_han": "不错",
+      "pinyin": "búcuò",
+      "nghia": "khá tốt, không tệ",
+      "vd_cau": "你这次汉语考试的成绩很不错。",
+      "vd_pinyin": "Nǐ zhè cì Hànyǔ kǎoshì de chéngjì hěn búcuò.",
+      "vd_nghia": "Điểm thi tiếng Hán lần này của bạn rất khá."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "伯伯",
+      "pinyin": "bóbo",
+      "nghia": "bác trai (anh của bố)",
+      "vd_cau": "我伯伯是一位中学数学老师，工作非常认真。",
+      "vd_pinyin": "Wǒ bóbo shì yí wèi zhōngxué shùxué lǎoshī, gōngzuò fēicháng rènzhēn.",
+      "vd_nghia": "Bác trai tôi là giáo viên toán trung học, làm việc rất nghiêm túc."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "婶婶",
+      "pinyin": "shěnshen",
+      "nghia": "thím (vợ của chú)",
+      "vd_cau": "每次去叔叔家，婶婶都会给我们做很多好吃的菜。",
+      "vd_pinyin": "Měi cì qù shūshu jiā, shěnshen dōu huì gěi wǒmen zuò hěn duō hǎochī de cài.",
+      "vd_nghia": "Mỗi lần đến nhà chú, thím đều nấu cho chúng tôi rất nhiều món ngon."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "表哥",
+      "pinyin": "biǎogē",
+      "nghia": "anh họ (con của cô, dì, cậu)",
+      "vd_cau": "表哥比我大两岁，今年刚刚考上大学。",
+      "vd_pinyin": "Biǎogē bǐ wǒ dà liǎng suì, jīnnián gānggāng kǎoshàng dàxué.",
+      "vd_nghia": "Anh họ lớn hơn tôi hai tuổi, năm nay vừa mới thi đỗ đại học."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "表姐",
+      "pinyin": "biǎojiě",
+      "nghia": "chị họ (con của cô, dì, cậu)",
+      "vd_cau": "周末我和表姐约好一起去商场买衣服。",
+      "vd_pinyin": "Zhōumò wǒ hé biǎojiě yuē hǎo yìqǐ qù shāngchǎng mǎi yīfu.",
+      "vd_nghia": "Cuối tuần tôi và chị họ đã hẹn nhau cùng đi trung tâm thương mại mua quần áo."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "表弟",
+      "pinyin": "biǎodì",
+      "nghia": "em trai họ (con của cô, dì, cậu)",
+      "vd_cau": "我的小表弟特别喜欢踢足球，每天放学都去练习。",
+      "vd_pinyin": "Wǒ de xiǎo biǎodì tèbié xǐhuan tī zúqiú, měitiān fàngxué dōu qù liànxí.",
+      "vd_nghia": "Em trai họ của tôi đặc biệt thích đá bóng, ngày nào tan học cũng đi tập luyện."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "表妹",
+      "pinyin": "biǎomèi",
+      "nghia": "em gái họ (con của cô, dì, cậu)",
+      "vd_cau": "姑姑家的表妹长得很可爱，唱歌也很好听。",
+      "vd_pinyin": "Gūgu jiā de biǎomèi zhǎng de hěn kě'ài, chànggē yě hěn hǎotīng.",
+      "vd_nghia": "Em gái họ nhà cô trông rất đáng yêu, hát cũng rất hay."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "孙女",
+      "pinyin": "sūnnǚ",
+      "nghia": "cháu gái (nội)",
+      "vd_cau": "奶奶每天下午都去小学门口接小孙女回家。",
+      "vd_pinyin": "Nǎinai měitiān xiàwǔ dōu qù xiǎoxué ménkǒu jiē xiǎo sūnnǚ huíjiā.",
+      "vd_nghia": "Chiều nào bà nội cũng ra cổng trường tiểu học đón cháu gái nhỏ về nhà."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "儿女",
+      "pinyin": "érnǚ",
+      "nghia": "con cái (con trai và con gái)",
+      "vd_cau": "老两口的儿女都在外地工作，周末常常打电话回来。",
+      "vd_pinyin": "Lǎoliǎngkǒu de érnǚ dōu zài wàidì gōngzuò, zhōumò chángcháng dǎ diànhuà huílái.",
+      "vd_nghia": "Con cái của hai ông bà cụ đều làm việc ở xa, cuối tuần thường gọi điện thoại về."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "主人",
+      "pinyin": "zhǔrén",
+      "nghia": "chủ nhà, chủ nhân",
+      "vd_cau": "这只聪明的小狗每天都在门口等着主人下班。",
+      "vd_pinyin": "Zhè zhī cōngming de xiǎo gǒu měitiān dōu zài ménkǒu děngzhe zhǔrén xiàbān.",
+      "vd_nghia": "Chú chó nhỏ thông minh này ngày nào cũng đợi chủ tan làm ở cửa."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "厨师",
+      "pinyin": "chúshī",
+      "nghia": "đầu bếp",
+      "vd_cau": "这家饭馆的厨师做北方菜做得特别地道。",
+      "vd_pinyin": "Zhè jiā fànguǎn de chúshī zuò běifāng cài zuò de tèbié dìdao.",
+      "vd_nghia": "Đầu bếp của quán ăn này nấu món miền Bắc đặc biệt chuẩn vị."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "画家",
+      "pinyin": "huàjiā",
+      "nghia": "họa sĩ",
+      "vd_cau": "他从小喜欢画画，长大以后成了一名著名的画家。",
+      "vd_pinyin": "Tā cóngxiǎo xǐhuan huàhuà, zhǎngdà yǐhòu chéng le yì míng zhùmíng de huàjiā.",
+      "vd_nghia": "Anh ấy thích vẽ từ nhỏ, sau khi lớn lên đã trở thành một họa sĩ nổi tiếng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "农民",
+      "pinyin": "nóngmín",
+      "nghia": "nông dân",
+      "vd_cau": "秋天到了，农民们正在田里忙着收玉米。",
+      "vd_pinyin": "Qiūtiān dào le, nóngmínmen zhèngzài tián lǐ mángzhe shōu yùmǐ.",
+      "vd_nghia": "Mùa thu đến rồi, những người nông dân đang bận rộn thu hoạch ngô ngoài đồng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "店员",
+      "pinyin": "diànyuán",
+      "nghia": "nhân viên cửa hàng",
+      "vd_cau": "书店的店员热情地帮我找到了那本中文词典。",
+      "vd_pinyin": "Shūdiàn de diànyuán rèqíng de bāng wǒ zhǎodào le nà běn Zhōngwén cídiǎn.",
+      "vd_nghia": "Nhân viên hiệu sách nhiệt tình giúp tôi tìm thấy cuốn từ điển tiếng Trung đó."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "队友",
+      "pinyin": "duìyǒu",
+      "nghia": "đồng đội",
+      "vd_cau": "在今天的篮球比赛中，他和队友们配合得非常好。",
+      "vd_pinyin": "Zài jīntiān de lánqiú bǐsài zhōng, tā hé duìyǒumen pèihé de fēicháng hǎo.",
+      "vd_nghia": "Trong trận đấu bóng rổ hôm nay, cậu ấy và các đồng đội phối hợp rất ăn ý."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "室友",
+      "pinyin": "shìyǒu",
+      "nghia": "bạn cùng phòng",
+      "vd_cau": "我的大学室友来自广州，我们平时经常一起去图书馆。",
+      "vd_pinyin": "Wǒ de dàxué shìyǒu láizì Guǎngzhōu, wǒmen píngshí jīngcháng yìqǐ qù túshūguǎn.",
+      "vd_nghia": "Bạn cùng phòng đại học của tôi đến từ Quảng Châu, ngày thường chúng tôi hay cùng đi thư viện."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "胡萝卜",
+      "pinyin": "húluóbo",
+      "nghia": "cà rốt",
+      "vd_cau": "小兔子最喜欢吃新鲜的胡萝卜和青菜。",
+      "vd_pinyin": "Xiǎo tùzi zuì xǐhuan chī xīnxiān de húluóbo hé qīngcài.",
+      "vd_nghia": "Chú thỏ nhỏ thích ăn nhất là cà rốt tươi và rau xanh."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "洋葱",
+      "pinyin": "yángcōng",
+      "nghia": "hành tây",
+      "vd_cau": "妈妈切洋葱的时候，眼睛总是容易流眼泪。",
+      "vd_pinyin": "Māma qiē yángcōng de shíhou, yǎnjing zǒngshì róngyì liú yǎnlèi.",
+      "vd_nghia": "Mỗi khi mẹ thái hành tây, mắt thường dễ bị chảy nước mắt."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "玉米",
+      "pinyin": "yùmǐ",
+      "nghia": "ngô, bắp",
+      "vd_cau": "早上吃一根热乎乎的甜玉米觉得很舒服。",
+      "vd_pinyin": "Zǎoshang chī yì gēn rèhūhū de tián yùmǐ juéde hěn shūfu.",
+      "vd_nghia": "Buổi sáng ăn một bắp ngô ngọt nóng hổi cảm thấy rất dễ chịu."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "豆腐",
+      "pinyin": "dòufu",
+      "nghia": "đậu phụ",
+      "vd_cau": "这道麻婆豆腐虽然有点儿辣，但是特别下饭。",
+      "vd_pinyin": "Zhè dào mápó dòufu suīrán yǒudiǎnr là, dànshì tèbié xiàfàn.",
+      "vd_nghia": "Món đậu phụ Tứ Xuyên này tuy hơi cay nhưng đặc biệt đưa cơm."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "蘑菇",
+      "pinyin": "mógu",
+      "nghia": "nấm",
+      "vd_cau": "冬天用新鲜的蘑菇和鸡肉一起煮汤非常鲜美。",
+      "vd_pinyin": "Dōngtiān yòng xīnxiān de mógu hé jīròu yìqǐ zhǔ tāng fēicháng xiānměi.",
+      "vd_nghia": "Mùa đông dùng nấm tươi nấu canh cùng thịt gà thì vô cùng ngọt thơm."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "茄子",
+      "pinyin": "qiézi",
+      "nghia": "cà tím",
+      "vd_cau": "爸爸做的红烧茄子是我们全家最爱吃的一道菜。",
+      "vd_pinyin": "Bàba zuò de hóngshāo qiézi shì wǒmen quánjiā zuì ài chī de yí dào cài.",
+      "vd_nghia": "Món cà tím kho bố nấu là món ăn cả nhà tôi thích ăn nhất."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "辣椒",
+      "pinyin": "làjiāo",
+      "nghia": "ớt",
+      "vd_cau": "我是南方人，做菜的时候不太习惯放很多辣椒。",
+      "vd_pinyin": "Wǒ shì nánfāng rén, zuòcài de shíhou bú tài xíguàn fàng hěn duō làjiāo.",
+      "vd_nghia": "Tôi là người miền Nam, khi nấu ăn không quen cho nhiều ớt lắm."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "大蒜",
+      "pinyin": "dàsuàn",
+      "nghia": "tỏi",
+      "vd_cau": "炒青菜的时候放一点儿大蒜味道会更香。",
+      "vd_pinyin": "Chǎo qīngcài de shíhou fàng yìdiǎnr dàsuàn wèidao huì gèng xiāng.",
+      "vd_nghia": "Khi xào rau xanh cho thêm một chút tỏi thì mùi vị sẽ thơm hơn."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "梨",
+      "pinyin": "lí",
+      "nghia": "quả lê",
+      "vd_cau": "秋天天气干燥，多吃点儿梨对嗓子很有好处。",
+      "vd_pinyin": "Qiūtiān tiānqì gānzào, duō chī diǎnr lí duì sǎngzi hěn yǒu hǎochù.",
+      "vd_nghia": "Mùa thu thời tiết hanh khô, ăn nhiều lê rất có lợi cho cổ họng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "橙子",
+      "pinyin": "chéngzi",
+      "nghia": "quả cam",
+      "vd_cau": "妈妈买了一袋橙子，切开以后又甜又多汁。",
+      "vd_pinyin": "Māma mǎi le yí dài chéngzi, qiēkāi yǐhòu yòu tián yòu duōzhī.",
+      "vd_nghia": "Mẹ mua một túi cam, sau khi bổ ra vừa ngọt lại vừa mọng nước."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "橘子",
+      "pinyin": "júzi",
+      "nghia": "quả quýt",
+      "vd_cau": "桌子上的橘子有点儿酸，你想尝一个吗？",
+      "vd_pinyin": "Zhuōzi shàng de júzi yǒudiǎnr suān, nǐ xiǎng cháng yí gè ma?",
+      "vd_nghia": "Quýt trên bàn hơi chua, bạn có muốn nếm thử một quả không?"
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "柠檬",
+      "pinyin": "níngméng",
+      "nghia": "quả chanh",
+      "vd_cau": "夏天在冰水里加两片柠檬喝起来特别解渴。",
+      "vd_pinyin": "Xiàtiān zài bīngshuǐ lǐ jiā liǎng piàn níngméng hē qǐlái tèbié jiěkě.",
+      "vd_nghia": "Mùa hè cho thêm hai lát chanh vào nước đá uống cực kỳ giải khát."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "芒果",
+      "pinyin": "mángguǒ",
+      "nghia": "quả xoài",
+      "vd_cau": "我去海南旅游的时候买了很多新鲜的芒果。",
+      "vd_pinyin": "Wǒ qù Hǎinán lǚyóu de shíhou mǎi le hěn duō xīnxiān de mángguǒ.",
+      "vd_nghia": "Khi đi du lịch Hải Nam tôi đã mua rất nhiều xoài tươi."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "菠萝",
+      "pinyin": "bōluó",
+      "nghia": "quả dứa, thơm",
+      "vd_cau": "这个菠萝闻起来很香，吃以前最好用盐水泡一下。",
+      "vd_pinyin": "Zhège bōluó wén qǐlái hěn xiāng, chī yǐqián zuìhǎo yòng yánshuǐ pào yíxià.",
+      "vd_nghia": "Quả dứa này ngửi rất thơm, trước khi ăn tốt nhất nên ngâm nước muối một lát."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "樱桃",
+      "pinyin": "yīngtáo",
+      "nghia": "quả anh đào (cherry)",
+      "vd_cau": "盘子里洗好的红樱桃看起来十分诱人。",
+      "vd_pinyin": "Pánzi lǐ xǐ hǎo de hóng yīngtáo kàn qǐlái shífēn yòurén.",
+      "vd_nghia": "Những quả anh đào đỏ đã rửa sạch trong đĩa trông vô cùng hấp dẫn."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "椰子",
+      "pinyin": "yēzi",
+      "nghia": "quả dừa",
+      "vd_cau": "在海边的沙滩上喝新鲜的椰子水真是太舒服了。",
+      "vd_pinyin": "Zài hǎibiān de shātān shàng hē xīnxiān de yēzishuǐ zhēn shì tài shūfu le.",
+      "vd_nghia": "Uống nước dừa tươi trên bãi cát ven biển thật sự quá tuyệt vời."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "海鲜",
+      "pinyin": "hǎixiān",
+      "nghia": "hải sản",
+      "vd_cau": "这座靠海的城市有很多好吃又不贵的海鲜饭馆。",
+      "vd_pinyin": "Zhè zuò kàohǎi de chéngshì yǒu hěn duō hǎochī yòu bú guì de hǎixiān fànguǎn.",
+      "vd_nghia": "Thành phố ven biển này có rất nhiều quán hải sản ngon mà không đắt."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "虾",
+      "pinyin": "xiā",
+      "nghia": "tôm",
+      "vd_cau": "奶奶知道我喜欢吃虾，特意去市场买了两斤回来。",
+      "vd_pinyin": "Nǎinai zhīdào wǒ xǐhuan chī xiā, tèyì qù shìchǎng mǎi le liǎng jīn huílái.",
+      "vd_nghia": "Bà nội biết tôi thích ăn tôm nên đã đặc biệt ra chợ mua một cân về."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "螃蟹",
+      "pinyin": "pángxiè",
+      "nghia": "cua",
+      "vd_cau": "每年十月都是吃螃蟹最好的季节。",
+      "vd_pinyin": "Měinián shíyuè dōu shì chī pángxiè zuì hǎo de jìjié.",
+      "vd_nghia": "Tháng Mười hằng năm đều là mùa ăn cua ngon nhất."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "香肠",
+      "pinyin": "xiāngcháng",
+      "nghia": "xúc xích, lạp xưởng",
+      "vd_cau": "弟弟早饭吃了一片面包和两根烤香肠。",
+      "vd_pinyin": "Dìdi zǎofàn chī le yí piàn miànbāo hé liǎng gēn kǎo xiāngcháng.",
+      "vd_nghia": "Bữa sáng em trai ăn một lát bánh mì và hai cây xúc xích nướng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "火腿",
+      "pinyin": "huǒtuǐ",
+      "nghia": "giăm bông, thịt nguội",
+      "vd_cau": "妈妈用鸡蛋、生菜和火腿给我做了一份早饭。",
+      "vd_pinyin": "Māma yòng jīdàn, shēngcài hé huǒtuǐ gěi wǒ zuò le yí fèn zǎofàn.",
+      "vd_nghia": "Mẹ dùng trứng gà, xà lách và giăm bông làm cho tôi một suất ăn sáng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "汉堡",
+      "pinyin": "hànbǎo",
+      "nghia": "bánh mì kẹp thịt (hamburger)",
+      "vd_cau": "中午时间太紧，我就在快餐店买了一个牛肉汉堡。",
+      "vd_pinyin": "Zhōngwǔ shíjiān tài jǐn, wǒ jiù zài kuàicāndiàn mǎi le yí gè niúròu hànbǎo.",
+      "vd_nghia": "Buổi trưa thời gian gấp quá nên tôi mua một chiếc hamburger bò ở tiệm đồ ăn nhanh."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "薯条",
+      "pinyin": "shǔtiáo",
+      "nghia": "khoai tây chiên",
+      "vd_cau": "小朋友们很喜欢吃炸薯条，不过平时不能吃太多。",
+      "vd_pinyin": "Xiǎopéngyoumen hěn xǐhuan chī zhá shǔtiáo, búguò píngshí bù néng chī tài duō.",
+      "vd_nghia": "Các bạn nhỏ rất thích ăn khoai tây chiên, nhưng ngày thường không nên ăn quá nhiều."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "三明治",
+      "pinyin": "sānmíngzhì",
+      "nghia": "bánh mì kẹp (sandwich)",
+      "vd_cau": "姐姐带了两个自己做的三明治去公园野餐。",
+      "vd_pinyin": "Jiějie dài le liǎng gè zìjǐ zuò de sānmíngzhì qù gōngyuán yěcān.",
+      "vd_nghia": "Chị gái mang theo hai chiếc bánh sandwich tự làm đi dã ngoại ở công viên."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "冰淇淋",
+      "pinyin": "bīngqílín",
+      "nghia": "kem",
+      "vd_cau": "虽然今天很热，但是一次也别吃太多冰淇淋。",
+      "vd_pinyin": "Suīrán jīntiān hěn rè, dànshì yí cì yě bié chī tài duō bīngqílín.",
+      "vd_nghia": "Tuy hôm nay trời rất nóng, nhưng một lần cũng đừng ăn quá nhiều kem."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "糖果",
+      "pinyin": "tángguǒ",
+      "nghia": "kẹo",
+      "vd_cau": "过节的时候，桌子上摆满了各种各样的水果和糖果。",
+      "vd_pinyin": "Guòjié de shíhou, zhuōzi shàng bǎimǎn le gèzhǒng gèyàng de shuǐguǒ hé tángguǒ.",
+      "vd_nghia": "Vào dịp lễ Tết, trên bàn bày đầy đủ các loại hoa quả và bánh kẹo."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "蜂蜜",
+      "pinyin": "fēngmì",
+      "nghia": "mật ong",
+      "vd_cau": "每天早上喝一杯温热的蜂蜜水对身体很有益。",
+      "vd_pinyin": "Měitiān zǎoshang hē yì bēi wēnrè de fēngmìshuǐ duì shēntǐ hěn yǒuyì.",
+      "vd_nghia": "Mỗi sáng uống một cốc nước mật ong ấm rất có ích cho cơ thể."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "酱油",
+      "pinyin": "jiàngyóu",
+      "nghia": "nước tương, xì dầu",
+      "vd_cau": "厨房里的酱油快用完了，下班顺便买一瓶回来吧。",
+      "vd_pinyin": "Chúfáng lǐ de jiàngyóu kuài yòngwán le, xiàbān shùnbiàn mǎi yì píng huílái ba.",
+      "vd_nghia": "Nước tương trong bếp sắp dùng hết rồi, tan làm tiện đường mua một chai về nhé."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "醋",
+      "pinyin": "cù",
+      "nghia": "giấm",
+      "vd_cau": "北方人吃饺子的时候大多喜欢蘸一点儿醋。",
+      "vd_pinyin": "Běifāng rén chī jiǎozi de shíhou dàduō xǐhuan zhàn yìdiǎnr cù.",
+      "vd_nghia": "Người miền Bắc khi ăn sủi cảo phần lớn đều thích chấm một chút giấm."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "油条",
+      "pinyin": "yóutiáo",
+      "nghia": "quẩy, bánh quẩy",
+      "vd_cau": "热豆浆配刚炸出来的油条是很受大家欢迎的早点。",
+      "vd_pinyin": "Rè dòujiāng pèi gāng zhá chūlái de yóutiáo shì hěn shòu dàjiā huānyíng de zǎodiǎn.",
+      "vd_nghia": "Sữa đậu nành nóng ăn kèm quẩy vừa rán xong là món điểm tâm rất được mọi người yêu thích."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "火锅",
+      "pinyin": "huǒguō",
+      "nghia": "lẩu",
+      "vd_cau": "冬天外边下着大雪，全家人围在一起吃火锅最暖和。",
+      "vd_pinyin": "Dōngtiān wàibian xiàzhe dàxuě, quánjiārén wéi zài yìqǐ chī huǒguō zuì nuǎnhuo.",
+      "vd_nghia": "Mùa đông bên ngoài tuyết rơi dày, cả nhà quây quần bên nhau ăn lẩu là ấm áp nhất."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "烧烤",
+      "pinyin": "shāokǎo",
+      "nghia": "đồ nướng, thịt nướng",
+      "vd_cau": "星期五晚上我和几个老同学去夜市吃了一顿烧烤。",
+      "vd_pinyin": "Xīngqīwǔ wǎnshang wǒ hé jǐ gè lǎo tóngxué qù yèshì chī le yí dùn shāokǎo.",
+      "vd_nghia": "Tối thứ Sáu tôi cùng mấy người bạn học cũ ra chợ đêm ăn một bữa đồ nướng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "盒饭",
+      "pinyin": "héfàn",
+      "nghia": "cơm hộp",
+      "vd_cau": "坐长途火车的时候，我们中午在车上买了两份盒饭。",
+      "vd_pinyin": "Zuò chángtú huǒchē de shíhou, wǒmen zhōngwǔ zài chē shàng mǎi le liǎng fèn héfàn.",
+      "vd_nghia": "Khi đi tàu hỏa đường dài, buổi trưa chúng tôi đã mua hai suất cơm hộp ở trên tàu."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "零食",
+      "pinyin": "língshí",
+      "nghia": "đồ ăn vặt",
+      "vd_cau": "快吃晚饭了，你现在别吃那么多零食。",
+      "vd_pinyin": "Kuài chī wǎnfàn le, nǐ xiànzài bié chī nàme duō língshí.",
+      "vd_nghia": "Sắp ăn cơm tối rồi, bây giờ bạn đừng ăn nhiều đồ ăn vặt như thế."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "汽水",
+      "pinyin": "qìshuǐ",
+      "nghia": "nước ngọt có ga",
+      "vd_cau": "打完篮球以后，大家去小卖部买了几瓶冰汽水。",
+      "vd_pinyin": "Dǎwán lánqiú yǐhòu, dàjiā qù xiǎomàibù mǎi le jǐ píng bīng qìshuǐ.",
+      "vd_nghia": "Sau khi chơi bóng rổ xong, mọi người ra căng tin nhỏ mua mấy chai nước ngọt ướp lạnh."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "黄色",
+      "pinyin": "huángsè",
+      "nghia": "màu vàng",
+      "vd_cau": "小学生过马路时戴着黄色的帽子，司机很容易看到。",
+      "vd_pinyin": "Xiǎoxuéshēng guò mǎlù shí dàizhe huángsè de màozi, sījī hěn róngyì kàndào.",
+      "vd_nghia": "Học sinh tiểu học khi qua đường đội mũ màu vàng nên tài xế rất dễ nhìn thấy."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "粉色",
+      "pinyin": "fěnsè",
+      "nghia": "màu hồng",
+      "vd_cau": "春天花园里开满了粉色的桃花，漂亮极了。",
+      "vd_pinyin": "Chūntiān huāyuán lǐ kāimǎn le fěnsè de táohuā, piàoliang jí le.",
+      "vd_nghia": "Mùa xuân trong vườn nở đầy hoa đào màu hồng, đẹp vô cùng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "紫色",
+      "pinyin": "zǐsè",
+      "nghia": "màu tím",
+      "vd_cau": "姐姐今天穿了一条紫色的长裙去参加朋友的生日聚会。",
+      "vd_pinyin": "Jiějie jīntiān chuān le yì tiáo zǐsè de chángqún qù cānjiā péngyou de shēngrì jùhuì.",
+      "vd_nghia": "Hôm nay chị gái mặc một chiếc váy dài màu tím đi dự tiệc sinh nhật của bạn."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "灰色",
+      "pinyin": "huīsè",
+      "nghia": "màu xám",
+      "vd_cau": "快要下大雨了，天空慢慢变成了灰色。",
+      "vd_pinyin": "Kuàiyào xià dàyǔ le, tiānkōng mànmàn biànchéng le huīsè.",
+      "vd_nghia": "Sắp mưa to rồi, bầu trời từ từ chuyển sang màu xám."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "棕色",
+      "pinyin": "zōngsè",
+      "nghia": "màu nâu",
+      "vd_cau": "门口那双棕色的皮鞋是爸爸上个星期刚买的。",
+      "vd_pinyin": "Ménkǒu nà shuāng zōngsè de píxié shì bàba shàng gè xīngqī gāng mǎi de.",
+      "vd_nghia": "Đôi giày da màu nâu ở cửa là bố vừa mới mua tuần trước."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "橙色",
+      "pinyin": "chéngsè",
+      "nghia": "màu cam",
+      "vd_cau": "傍晚的太阳把天边的云染成了美丽的橙色。",
+      "vd_pinyin": "Bàngwǎn de tàiyáng bǎ tiānbiān de yún rǎnchéng le měilì de chéngsè.",
+      "vd_nghia": "Mặt trời lúc chiều tà nhuộm những đám mây nơi chân trời thành màu cam tươi đẹp."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "金色",
+      "pinyin": "jīnsè",
+      "nghia": "màu vàng kim, vàng óng",
+      "vd_cau": "阳光照在海面上，到处闪着金色的光。",
+      "vd_pinyin": "Yángguāng zhào zài hǎimiàn shàng, dàochù shǎnzhe jīnsè de guāng.",
+      "vd_nghia": "Ánh nắng chiếu lên mặt biển, khắp nơi lấp lánh ánh vàng kim."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "银色",
+      "pinyin": "yínsè",
+      "nghia": "màu bạc",
+      "vd_cau": "哥哥新买了一台银色的笔记本电脑，既轻便又好看。",
+      "vd_pinyin": "Gēge xīn mǎi le yì tái yínsè de bǐjìběn diànnǎo, jì qīngbiàn yòu hǎokàn.",
+      "vd_nghia": "Anh trai mới mua một chiếc máy tính xách tay màu bạc, vừa gọn nhẹ lại vừa đẹp."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "浅色",
+      "pinyin": "qiǎnsè",
+      "nghia": "màu nhạt, màu sáng",
+      "vd_cau": "夏天天气热，穿浅色的衣服比穿深色的更凉快。",
+      "vd_pinyin": "Xiàtiān tiānqì rè, chuān qiǎnsè de yīfu bǐ chuān shēnsè de gèng liángkuai.",
+      "vd_nghia": "Mùa hè trời nóng, mặc quần áo màu sáng mát hơn so với mặc màu tối."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "深色",
+      "pinyin": "shēnsè",
+      "nghia": "màu đậm, màu sẫm",
+      "vd_cau": "洗衣服的时候最好把深色衣服和白色衣服分开洗。",
+      "vd_pinyin": "Xǐ yīfu de shíhou zuìhǎo bǎ shēnsè yīfu hé báisè yīfu fēnkāi xǐ.",
+      "vd_nghia": "Khi giặt quần áo tốt nhất nên tách riêng đồ màu đậm và đồ màu trắng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "手指",
+      "pinyin": "shǒuzhǐ",
+      "nghia": "ngón tay",
+      "vd_cau": "切菜的时候一定要集中注意力，小心别切到手指。",
+      "vd_pinyin": "Qiēcài de shíhou yídìng yào jízhōng zhùyìlì, xiǎoxīn bié qiēdào shǒuzhǐ.",
+      "vd_nghia": "Khi thái rau nhất định phải tập trung chú ý, cẩn thận kẻo cắt vào ngón tay."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "手腕",
+      "pinyin": "shǒuwàn",
+      "nghia": "cổ tay",
+      "vd_cau": "打羽毛球以前先活动一下手腕，这样不容易受伤。",
+      "vd_pinyin": "Dǎ yǔmáoqiú yǐqián xiān huódòng yíxià shǒuwàn, zhèyàng bù róngyì shòushāng.",
+      "vd_nghia": "Trước khi đánh cầu lông hãy khởi động cổ tay một chút để đỡ bị chấn thương."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "肩膀",
+      "pinyin": "jiānbǎng",
+      "nghia": "vai, bờ vai",
+      "vd_cau": "背着这么重的书包走了半个小时，我的肩膀有点儿酸。",
+      "vd_pinyin": "Bēizhe zhème zhòng de shūbāo zǒu le bàn gè xiǎoshí, wǒ de jiānbǎng yǒudiǎnr suān.",
+      "vd_nghia": "Đeo chiếc cặp sách nặng thế này đi bộ nửa tiếng đồng hồ làm vai tôi hơi mỏi."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "腰",
+      "pinyin": "yāo",
+      "nghia": "eo, thắt lưng",
+      "vd_cau": "在办公桌前坐了一个上午，他站起来活动了一下腰。",
+      "vd_pinyin": "Zài bàngōngzhuō qián zuò le yí gè shàngwǔ, tā zhàn qǐlái huódòng le yíxià yāo.",
+      "vd_nghia": "Ngồi trước bàn làm việc suốt cả buổi sáng, anh ấy đứng dậy vận động thắt lưng một chút."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "胸",
+      "pinyin": "xiōng",
+      "nghia": "ngực",
+      "vd_cau": "医生仔细检查了病人的胸和背，说问题不大。",
+      "vd_pinyin": "Yīshēng zǐxì jiǎnchá le bìngrén de xiōng hé bèi, shuō wèntí bú dà.",
+      "vd_nghia": "Bác sĩ kiểm tra kỹ ngực và lưng của bệnh nhân rồi nói vấn đề không nghiêm trọng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "牙齿",
+      "pinyin": "yáchǐ",
+      "nghia": "răng",
+      "vd_cau": "少吃甜食、早晚刷牙才能保护好我们的牙齿。",
+      "vd_pinyin": "Shǎo chī tiánshí, zǎowǎn shuāyá cái néng bǎohù hǎo wǒmen de yáchǐ.",
+      "vd_nghia": "Ăn ít đồ ngọt và đánh răng sáng tối mới có thể bảo vệ tốt hàm răng của chúng ta."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "舌头",
+      "pinyin": "shétou",
+      "nghia": "lưỡi",
+      "vd_cau": "这碗汤刚端上来太烫了，喝的时候小心烫到舌头。",
+      "vd_pinyin": "Zhè wǎn tāng gāng duān shànglái tài tàng le, hē de shíhou xiǎoxīn tàngdào shétou.",
+      "vd_nghia": "Bát canh này vừa bưng lên còn nóng bỏng, lúc uống cẩn thận kẻo bỏng lưỡi."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "眉毛",
+      "pinyin": "méimao",
+      "nghia": "lông mày",
+      "vd_cau": "弟弟有着浓浓的眉毛和大大的眼睛，看起来很精神。",
+      "vd_pinyin": "Dìdi yǒuzhe nóngnóng de méimao hé dàdà de yǎnjing, kàn qǐlái hěn jīngshen.",
+      "vd_nghia": "Em trai có hàng lông mày rậm và đôi mắt to, trông rất nhanh nhẹn."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "眼泪",
+      "pinyin": "yǎnlèi",
+      "nghia": "nước mắt",
+      "vd_cau": "看到电影里感人的地方，妹妹忍不住流下了眼泪。",
+      "vd_pinyin": "Kàndào diànyǐng lǐ gǎnrén de dìfang, mèimei rěnbuzhù liúxià le yǎnlèi.",
+      "vd_nghia": "Xem đến đoạn cảm động trong phim, em gái không kìm được mà rơi nước mắt."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "胡子",
+      "pinyin": "húzi",
+      "nghia": "râu",
+      "vd_cau": "爸爸每天早上洗脸的时候都会把胡子刮得干干净净。",
+      "vd_pinyin": "Bàba měitiān zǎoshang xǐliǎn de shíhou dōu huì bǎ húzi guā de gāngānjìngjìng.",
+      "vd_nghia": "Mỗi sáng khi rửa mặt bố đều cạo râu thật sạch sẽ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "膝盖",
+      "pinyin": "xīgài",
+      "nghia": "đầu gối",
+      "vd_cau": "小男孩跑步时不小心摔倒了，膝盖擦破了一点儿皮。",
+      "vd_pinyin": "Xiǎo nánhái pǎobù shí bù xiǎoxīn shuāidǎo le, xīgài cāpò le yìdiǎnr pí.",
+      "vd_nghia": "Cậu bé lúc chạy bộ không cẩn thận bị ngã, đầu gối bị trầy một chút da."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "嗓子",
+      "pinyin": "sǎngzi",
+      "nghia": "cổ họng",
+      "vd_cau": "王老师今天上了四节课，嗓子都有点儿哑了。",
+      "vd_pinyin": "Wáng lǎoshī jīntiān shàng le sì jié kè, sǎngzi dōu yǒudiǎnr yǎ le.",
+      "vd_nghia": "Hôm nay thầy Vương dạy bốn tiết học, cổ họng cũng hơi khàn rồi."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "胃",
+      "pinyin": "wèi",
+      "nghia": "dạ dày",
+      "vd_cau": "每天按时吃早饭是一个保护胃的好习惯。",
+      "vd_pinyin": "Měitiān ànshí chī zǎofàn shì yí gè bǎohù wèi de hǎo xíguàn.",
+      "vd_nghia": "Ăn sáng đúng giờ mỗi ngày là một thói quen tốt để bảo vệ dạ dày."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "牙疼",
+      "pinyin": "yáténg",
+      "nghia": "đau răng",
+      "vd_cau": "他昨天晚上牙疼得睡不着觉，今天一早就去了医院。",
+      "vd_pinyin": "Tā zuótiān wǎnshang yáténg de shuìbuzháo jiào, jīntiān yìzǎo jiù qù le yīyuàn.",
+      "vd_nghia": "Tối qua anh ấy đau răng đến mức không ngủ được, sáng sớm nay đã đến bệnh viện ngay."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "受伤",
+      "pinyin": "shòushāng",
+      "nghia": "bị thương",
+      "vd_cau": "踢足球的时候要注意安全，尽量别让自己受伤。",
+      "vd_pinyin": "Tī zúqiú de shíhou yào zhùyì ānquán, jǐnliàng bié ràng zìjǐ shòushāng.",
+      "vd_nghia": "Khi đá bóng phải chú ý an toàn, cố gắng đừng để bản thân bị thương."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "近视",
+      "pinyin": "jìnshì",
+      "nghia": "cận thị",
+      "vd_cau": "如果经常在光线太暗的地方看书，眼睛很容易近视。",
+      "vd_pinyin": "Rúguǒ jīngcháng zài guāngxiàn tài àn de dìfang kànshū, yǎnjing hěn róngyì jìnshì.",
+      "vd_nghia": "Nếu thường xuyên đọc sách ở nơi ánh sáng quá tối, mắt sẽ rất dễ bị cận thị."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "雨天",
+      "pinyin": "yǔtiān",
+      "nghia": "ngày mưa, trời mưa",
+      "vd_cau": "雨天路滑，骑自行车去学校的时候一定要慢一点儿。",
+      "vd_pinyin": "Yǔtiān lù huá, qí zìxíngchē qù xuéxiào de shíhou yídìng yào màn yìdiǎnr.",
+      "vd_nghia": "Ngày mưa đường trơn, khi đạp xe đến trường nhất định phải đi chậm một chút."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "打雷",
+      "pinyin": "dǎléi",
+      "nghia": "sấm, có sấm",
+      "vd_cau": "外面突然开始打雷，看来马上就要下大雨了。",
+      "vd_pinyin": "Wàimian tūrán kāishǐ dǎléi, kànlái mǎshàng jiùyào xià dàyǔ le.",
+      "vd_nghia": "Bên ngoài đột nhiên bắt đầu có sấm, xem ra sắp sửa mưa to rồi."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "闪电",
+      "pinyin": "shǎndiàn",
+      "nghia": "chớp, tia chớp",
+      "vd_cau": "夏天的夜晚，天空中划过一道明亮的闪电。",
+      "vd_pinyin": "Xiàtiān de yèwǎn, tiānkōng zhōng huáguò yí dào míngliàng de shǎndiàn.",
+      "vd_nghia": "Đêm mùa hè, trên bầu trời lóe lên một tia chớp sáng rực."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "雾",
+      "pinyin": "wù",
+      "nghia": "sương mù",
+      "vd_cau": "今天早上起了大雾，高速公路上的汽车都开得很慢。",
+      "vd_pinyin": "Jīntiān zǎoshang qǐ le dàwù, gāosù gōnglù shàng de qìchē dōu kāi de hěn màn.",
+      "vd_nghia": "Sáng nay có sương mù dày đặc, xe ô tô trên đường cao tốc đều chạy rất chậm."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "彩虹",
+      "pinyin": "cǎihóng",
+      "nghia": "cầu vồng",
+      "vd_cau": "大雨停了以后，蓝蓝的天空上出现了一道美丽的彩虹。",
+      "vd_pinyin": "Dàyǔ tíng le yǐhòu, lánlán de tiānkōng shàng chūxiàn le yí dào měilì de cǎihóng.",
+      "vd_nghia": "Sau khi cơn mưa lớn tạnh, trên bầu trời xanh thẳm xuất hiện một chiếc cầu vồng tuyệt đẹp."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "台风",
+      "pinyin": "táifēng",
+      "nghia": "bão",
+      "vd_cau": "因为明天有台风，学校通知大家在家休息一天。",
+      "vd_pinyin": "Yīnwèi míngtiān yǒu táifēng, xuéxiào tōngzhī dàjiā zài jiā xiūxi yì tiān.",
+      "vd_nghia": "Vì ngày mai có bão nên nhà trường thông báo cho mọi người nghỉ ở nhà một ngày."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "冰",
+      "pinyin": "bīng",
+      "nghia": "băng, nước đá",
+      "vd_cau": "服务员，请给我来一杯不加冰的柠檬水。",
+      "vd_pinyin": "Fúwùyuán, qǐng gěi wǒ lái yì bēi bù jiā bīng de níngméngshuǐ.",
+      "vd_nghia": "Phục vụ ơi, vui lòng cho tôi một cốc nước chanh không đá."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "结冰",
+      "pinyin": "jiébīng",
+      "nghia": "đóng băng",
+      "vd_cau": "北方一到十二月，公园湖面上的水就会结冰。",
+      "vd_pinyin": "Běifāng yí dào shí'èryuè, gōngyuán húmiàn shàng de shuǐ jiù huì jiébīng.",
+      "vd_nghia": "Ở miền Bắc cứ đến tháng Mười hai là nước trên mặt hồ công viên sẽ đóng băng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "天空",
+      "pinyin": "tiānkōng",
+      "nghia": "bầu trời",
+      "vd_cau": "晴朗的夜晚，我们可以在天空看到许多明亮的星星。",
+      "vd_pinyin": "Qínglǎng de yèwǎn, wǒmen kěyǐ zài tiānkōng kàndào xǔduō míngliàng de xīngxing.",
+      "vd_nghia": "Vào đêm quang đãng, chúng ta có thể nhìn thấy rất nhiều ngôi sao sáng trên bầu trời."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "星星",
+      "pinyin": "xīngxing",
+      "nghia": "ngôi sao",
+      "vd_cau": "夏天的晚上，爷爷喜欢坐在院子里教我数天上的星星。",
+      "vd_pinyin": "Xiàtiān de wǎnshang, yéye xǐhuan zuò zài yuànzi lǐ jiāo wǒ shǔ tiānshàng de xīngxing.",
+      "vd_nghia": "Buổi tối mùa hè, ông nội thích ngồi trong sân dạy tôi đếm sao trên trời."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "云",
+      "pinyin": "yún",
+      "nghia": "mây",
+      "vd_cau": "今天风很轻，天上飘着几朵白白的云。",
+      "vd_pinyin": "Jīntiān fēng hěn qīng, tiānshàng piāozhe jǐ duǒ báibái de yún.",
+      "vd_nghia": "Hôm nay gió rất nhẹ, trên trời có mấy đám mây trắng đang trôi."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "湖",
+      "pinyin": "hú",
+      "nghia": "hồ",
+      "vd_cau": "我们学校旁边有一个安静的湖，湖水非常干净。",
+      "vd_pinyin": "Wǒmen xuéxiào pángbiān yǒu yí gè ānjìng de hú, húshuǐ fēicháng gānjìng.",
+      "vd_nghia": "Bên cạnh trường chúng tôi có một cái hồ yên tĩnh, nước hồ vô cùng sạch sẽ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "石头",
+      "pinyin": "shítou",
+      "nghia": "hòn đá, đá",
+      "vd_cau": "山路上有不少小石头，走路的时候请当心脚下。",
+      "vd_pinyin": "Shānlù shàng yǒu bùshǎo xiǎo shítou, zǒulù de shíhou qǐng dāngxīn jiǎoxià.",
+      "vd_nghia": "Trên đường núi có khá nhiều hòn đá nhỏ, lúc đi bộ xin hãy cẩn thận dưới chân."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "海边",
+      "pinyin": "hǎibiān",
+      "nghia": "bờ biển, bãi biển",
+      "vd_cau": "今年暑假我们全家人打算去青岛的海边住一个星期。",
+      "vd_pinyin": "Jīnnián shǔjià wǒmen quánjiārén dǎsuàn qù Qīngdǎo de hǎibiān zhù yí gè xīngqī.",
+      "vd_nghia": "Kỳ nghỉ hè năm nay cả gia đình tôi dự định đi bờ biển Thanh Đảo ở một tuần."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "沙滩",
+      "pinyin": "shātān",
+      "nghia": "bãi cát",
+      "vd_cau": "孩子们光着脚在柔软的沙滩上高兴地跑来跑去。",
+      "vd_pinyin": "Háizimen guāngzhe jiǎo zài róuruǎn de shātān shàng gāoxìng de pǎolái pǎoqù.",
+      "vd_nghia": "Lũ trẻ đi chân trần vui vẻ chạy qua chạy lại trên bãi cát mềm mại."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "兔子",
+      "pinyin": "tùzi",
+      "nghia": "con thỏ",
+      "vd_cau": "妹妹养了一只全身雪白的小兔子，耳朵长长的。",
+      "vd_pinyin": "Mèimei yǎng le yì zhī quánshēn xuěbái de xiǎo tùzi, ěrduo chángcháng de.",
+      "vd_nghia": "Em gái nuôi một chú thỏ nhỏ toàn thân trắng muốt với đôi tai dài."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "鸭子",
+      "pinyin": "yāzi",
+      "nghia": "con vịt",
+      "vd_cau": "小河里有好几只鸭子正在快活地游来游去。",
+      "vd_pinyin": "Xiǎo hé lǐ yǒu hǎo jǐ zhī yāzi zhèngzài kuàihuó de yóulái yóuqù.",
+      "vd_nghia": "Dưới con sông nhỏ có mấy chú vịt đang vui vẻ bơi qua bơi lại."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "大象",
+      "pinyin": "dàxiàng",
+      "nghia": "con voi",
+      "vd_cau": "我们在动物园里看到了一头正在用长鼻子喝水的大象。",
+      "vd_pinyin": "Wǒmen zài dòngwùyuán lǐ kàndào le yì tóu zhèngzài yòng cháng bízi hēshuǐ de dàxiàng.",
+      "vd_nghia": "Chúng tôi đã nhìn thấy một chú voi đang dùng chiếc vòi dài uống nước trong sở thú."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "蝴蝶",
+      "pinyin": "húdié",
+      "nghia": "con bướm",
+      "vd_cau": "花园里飞着许多五颜六色的蝴蝶，真好看。",
+      "vd_pinyin": "Huāyuán lǐ fēizhe xǔduō wǔyán-liùsè de húdié, zhēn hǎokàn.",
+      "vd_nghia": "Trong vườn hoa có rất nhiều chú bướm đủ màu sắc đang bay lượn, thật đẹp."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "宠物",
+      "pinyin": "chǒngwù",
+      "nghia": "thú cưng",
+      "vd_cau": "现在越来越多年轻人喜欢在家里养小猫或者小狗当宠物。",
+      "vd_pinyin": "Xiànzài yuèláiyuè duō niánqīngrén xǐhuan zài jiālǐ yǎng xiǎo māo huòzhě xiǎo gǒu dāng chǒngwù.",
+      "vd_nghia": "Hiện nay ngày càng nhiều người trẻ thích nuôi mèo con hoặc chó con trong nhà làm thú cưng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "摩托车",
+      "pinyin": "mótuōchē",
+      "nghia": "xe máy, mô tô",
+      "vd_cau": "骑摩托车出门的时候一定要戴好安全帽。",
+      "vd_pinyin": "Qí mótuōchē chūmén de shíhou yídìng yào dàihǎo ānquánmào.",
+      "vd_nghia": "Khi đi xe máy ra ngoài nhất định phải đội mũ bảo hiểm cẩn thận."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "高铁",
+      "pinyin": "gāotiě",
+      "nghia": "tàu cao tốc",
+      "vd_cau": "从北京坐高铁去上海只需要四个多小时，非常快。",
+      "vd_pinyin": "Cóng Běijīng zuò gāotiě qù Shànghǎi zhǐ xūyào sì gè duō xiǎoshí, fēicháng kuài.",
+      "vd_nghia": "Từ Bắc Kinh đi tàu cao tốc tới Thượng Hải chỉ mất hơn bốn tiếng đồng hồ, rất nhanh."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "动车",
+      "pinyin": "dòngchē",
+      "nghia": "tàu điện cao tốc",
+      "vd_cau": "这趟动车干净又安静，座位也很舒服。",
+      "vd_pinyin": "Zhè tàng dòngchē gānjìng yòu ānjìng, zuòwèi yě hěn shūfu.",
+      "vd_nghia": "Chuyến tàu điện cao tốc này vừa sạch sẽ vừa yên tĩnh, chỗ ngồi cũng rất thoải mái."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "校车",
+      "pinyin": "xiàochē",
+      "nghia": "xe đưa đón của trường",
+      "vd_cau": "每天早上七点半，黄色的校车都会准时停在小区门口。",
+      "vd_pinyin": "Měitiān zǎoshang qī diǎn bàn, huángsè de xiàochē dōu huì zhǔnshí tíng zài xiǎoqū ménkǒu.",
+      "vd_nghia": "Bảy giờ rưỡi mỗi sáng, chiếc xe đưa đón màu vàng của trường đều đỗ đúng giờ ở cổng khu dân cư."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "轮船",
+      "pinyin": "lúnchuán",
+      "nghia": "tàu thủy",
+      "vd_cau": "站在轮船上吹着海风看日落，感觉特别浪漫。",
+      "vd_pinyin": "Zhàn zài lúnchuán shàng chuīzhe hǎifēng kàn rìluò, gǎnjué tèbié làngmàn.",
+      "vd_nghia": "Đứng trên tàu thủy đón gió biển ngắm hoàng hôn, cảm giác thật lãng mạn."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "船票",
+      "pinyin": "chuánpiào",
+      "nghia": "vé tàu thủy",
+      "vd_cau": "去那个小岛旅游的人很多，我们要提前订好船票。",
+      "vd_pinyin": "Qù nàge xiǎo dǎo lǚyóu de rén hěn duō, wǒmen yào tíqián dìnghǎo chuánpiào.",
+      "vd_nghia": "Người đi du lịch hòn đảo nhỏ đó rất đông, chúng ta phải đặt trước vé tàu thủy."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "门票",
+      "pinyin": "ménpiào",
+      "nghia": "vé vào cửa",
+      "vd_cau": "这个公园对六十岁以上的老人免收门票。",
+      "vd_pinyin": "Zhège gōngyuán duì liùshí suì yǐshàng de lǎorén miǎnshōu ménpiào.",
+      "vd_nghia": "Công viên này miễn vé vào cửa cho người cao tuổi từ sáu mươi tuổi trở lên."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "站台",
+      "pinyin": "zhàntái",
+      "nghia": "sân ga",
+      "vd_cau": "请各位旅客带好行李，去三号站台等候上车。",
+      "vd_pinyin": "Qǐng gèwèi lǚkè dàihǎo xíngli, qù sān hào zhàntái děnghòu shàngchē.",
+      "vd_nghia": "Xin mời quý hành khách mang theo hành lý, tới sân ga số ba đợi lên tàu."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "红绿灯",
+      "pinyin": "hónglǜdēng",
+      "nghia": "đèn giao thông (đèn xanh đèn đỏ)",
+      "vd_cau": "走到前面第二个红绿灯再往右拐就是市医院了。",
+      "vd_pinyin": "Zǒu dào qiánmian dì-èr gè hónglǜdēng zài wǎng yòu guǎi jiù shì shì yīyuàn le.",
+      "vd_nghia": "Đi tới cột đèn giao thông thứ hai ở phía trước rồi rẽ phải là đến bệnh viện thành phố."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "人行道",
+      "pinyin": "rénxíngdào",
+      "nghia": "vỉa hè, lối đi bộ",
+      "vd_cau": "过马路时请走人行道，并注意看两边的车辆。",
+      "vd_pinyin": "Guò mǎlù shí qǐng zǒu rénxíngdào, bìng zhùyì kàn liǎngbiān de chēliàng.",
+      "vd_nghia": "Khi qua đường vui lòng đi trên vỉa hè dành cho người đi bộ và chú ý nhìn xe cộ hai bên."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "停车场",
+      "pinyin": "tíngchēchǎng",
+      "nghia": "bãi đỗ xe",
+      "vd_cau": "这家大商场的地下停车场可以停五百多辆汽车。",
+      "vd_pinyin": "Zhè jiā dà shāngchǎng de dìxià tíngchēchǎng kěyǐ tíng wǔbǎi duō liàng qìchē.",
+      "vd_nghia": "Bãi đỗ xe ngầm của trung tâm thương mại lớn này có thể đỗ hơn năm trăm chiếc ô tô."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "出口",
+      "pinyin": "chūkǒu",
+      "nghia": "lối ra, cửa ra",
+      "vd_cau": "请问，去北京大学的地铁出口是B口还是C口？",
+      "vd_pinyin": "Qǐngwèn, qù Běijīng Dàxué de dìtiě chūkǒu shì B kǒu háishi C kǒu?",
+      "vd_nghia": "Xin hỏi, lối ra tàu điện ngầm để đi Đại học Bắc Kinh là cửa B hay cửa C?"
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "水果店",
+      "pinyin": "shuǐguǒdiàn",
+      "nghia": "tiệm trái cây",
+      "vd_cau": "下班回家路上，我在楼下的水果店买了一个大西瓜。",
+      "vd_pinyin": "Xiàbān huíjiā lùshang, wǒ zài lóuxià de shuǐguǒdiàn mǎi le yí gè dà xīguā.",
+      "vd_nghia": "Trên đường tan làm về nhà, tôi đã mua một quả dưa hấu to ở tiệm trái cây dưới lầu."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "面包店",
+      "pinyin": "miànbāodiàn",
+      "nghia": "tiệm bánh mì",
+      "vd_cau": "每次经过街角那家面包店，都能闻到一股香甜的味道。",
+      "vd_pinyin": "Měi cì jīngguò jiējiǎo nà jiā miànbāodiàn, dōu néng wéndào yì gǔ xiāngtián de wèidao.",
+      "vd_nghia": "Mỗi lần đi ngang qua tiệm bánh mì ở góc phố kia đều ngửi thấy một mùi thơm ngọt."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "理发店",
+      "pinyin": "lǐfàdiàn",
+      "nghia": "tiệm cắt tóc",
+      "vd_cau": "我的头发有点儿长了，下午想去附近的理发店剪一下。",
+      "vd_pinyin": "Wǒ de tóufa yǒudiǎnr cháng le, xiàwǔ xiǎng qù fùjìn de lǐfàdiàn jiǎn yíxià.",
+      "vd_nghia": "Tóc của tôi hơi dài rồi, buổi chiều muốn ra tiệm cắt tóc gần đây cắt một chút."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "咖啡馆",
+      "pinyin": "kāfēiguǎn",
+      "nghia": "quán cà phê",
+      "vd_cau": "周末下午我喜欢找一家安静的咖啡馆看书或者写作业。",
+      "vd_pinyin": "Zhōumò xiàwǔ wǒ xǐhuan zhǎo yì jiā ānjìng de kāfēiguǎn kànshū huòzhě xiě zuòyè.",
+      "vd_nghia": "Chiều cuối tuần tôi thích tìm một quán cà phê yên tĩnh để đọc sách hoặc làm bài tập."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "茶馆",
+      "pinyin": "cháguǎn",
+      "nghia": "quán trà",
+      "vd_cau": "在成都，很多老人喜欢坐在老茶馆里一边喝茶一边聊天。",
+      "vd_pinyin": "Zài Chéngdū, hěn duō lǎorén xǐhuan zuò zài lǎo cháguǎn lǐ yìbiān hēchá yìbiān liáotiān.",
+      "vd_nghia": "Ở Thành Đô, nhiều người lớn tuổi thích ngồi trong quán trà cổ vừa uống trà vừa trò chuyện."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "博物馆",
+      "pinyin": "bówùguǎn",
+      "nghia": "viện bảo tàng",
+      "vd_cau": "星期六老师带我们班去参观了历史博物馆。",
+      "vd_pinyin": "Xīngqīliù lǎoshī dài wǒmen bān qù cānguān le lìshǐ bówùguǎn.",
+      "vd_nghia": "Thứ Bảy thầy giáo đưa lớp chúng tôi đi tham quan viện bảo tàng lịch sử."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "植物园",
+      "pinyin": "zhíwùyuán",
+      "nghia": "vườn bách thảo",
+      "vd_cau": "春天的植物园里开了几百种漂亮的花，吸引了很多游客。",
+      "vd_pinyin": "Chūntiān de zhíwùyuán lǐ kāi le jǐbǎi zhǒng piàoliang de huā, xīyǐn le hěn duō yóukè.",
+      "vd_nghia": "Mùa xuân trong vườn bách thảo nở hàng trăm loài hoa đẹp, thu hút rất nhiều du khách."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "游乐园",
+      "pinyin": "yóulèyuán",
+      "nghia": "công viên giải trí",
+      "vd_cau": "儿童节那天，父母带弟弟去游乐园玩了一整天。",
+      "vd_pinyin": "Értóngjié nà tiān, fùmǔ dài dìdi qù yóulèyuán wán le yì zhěngtiān.",
+      "vd_nghia": "Vào ngày Quốc tế Thiếu nhi, bố mẹ đã đưa em trai đi công viên giải trí chơi suốt cả ngày."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "广场",
+      "pinyin": "guǎngchǎng",
+      "nghia": "quảng trường",
+      "vd_cau": "每天晚饭后，广场上都有很多阿姨跟着音乐跳舞。",
+      "vd_pinyin": "Měitiān wǎnfàn hòu, guǎngchǎng shàng dōu yǒu hěn duō āyí gēnzhe yīnyuè tiàowǔ.",
+      "vd_nghia": "Mỗi tối sau bữa cơm, trên quảng trường đều có rất nhiều các cô nhảy múa theo nhạc."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "商场",
+      "pinyin": "shāngchǎng",
+      "nghia": "trung tâm thương mại",
+      "vd_cau": "这家新开的商场很大，里面不仅能买衣服，还能看电影。",
+      "vd_pinyin": "Zhè jiā xīn kāi de shāngchǎng hěn dà, lǐmian bùjǐn néng mǎi yīfu, hái néng kàn diànyǐng.",
+      "vd_nghia": "Trung tâm thương mại mới mở này rất lớn, bên trong không chỉ mua được quần áo mà còn xem được phim."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "便利店",
+      "pinyin": "biànlìdiàn",
+      "nghia": "cửa hàng tiện lợi",
+      "vd_cau": "半夜肚子饿了，去楼下的便利店买杯热牛奶很方便。",
+      "vd_pinyin": "Bànyè dùzi è le, qù lóuxià de biànlìdiàn mǎi bēi rè niúnǎi hěn fāngbiàn.",
+      "vd_nghia": "Nửa đêm đói bụng, xuống cửa hàng tiện lợi dưới lầu mua cốc sữa nóng rất thuận tiện."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "小区",
+      "pinyin": "xiǎoqū",
+      "nghia": "khu dân cư, khu chung cư",
+      "vd_cau": "我们住的小区环境很干净，院子里种了不少绿树。",
+      "vd_pinyin": "Wǒmen zhù de xiǎoqū huánjìng hěn gānjìng, yuànzi lǐ zhòng le bùshǎo lǜshù.",
+      "vd_nghia": "Khu chung cư chúng tôi ở có môi trường rất sạch sẽ, trong khuôn viên trồng khá nhiều cây xanh."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "卧室",
+      "pinyin": "wòshì",
+      "nghia": "phòng ngủ",
+      "vd_cau": "我的卧室朝南，每天上午都有温暖的阳光照进来。",
+      "vd_pinyin": "Wǒ de wòshì cháonán, měitiān shàngwǔ dōu yǒu wēnnuǎn de yángguāng zhào jìnlái.",
+      "vd_nghia": "Phòng ngủ của tôi hướng Nam, mỗi buổi sáng đều có ánh nắng ấm áp chiếu vào."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "阳台",
+      "pinyin": "yángtái",
+      "nghia": "ban công",
+      "vd_cau": "妈妈在阳台上种了好几盆绿植，还晒着刚洗好的被子。",
+      "vd_pinyin": "Māma zài yángtái shàng zhòng le hǎo jǐ pén lǜzhí, hái shàizhe gāng xǐ hǎo de bèizi.",
+      "vd_nghia": "Mẹ trồng mấy chậu cây xanh ngoài ban công và đang phơi chiếc chăn vừa giặt sạch."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "院子",
+      "pinyin": "yuànzi",
+      "nghia": "cái sân, sân nhà",
+      "vd_cau": "奶奶家的院子里有一棵高大的苹果树。",
+      "vd_pinyin": "Nǎinai jiā de yuànzi lǐ yǒu yì kē gāodà de píngguǒshù.",
+      "vd_nghia": "Trong sân nhà bà nội có một cây táo cao lớn."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "楼梯",
+      "pinyin": "lóutī",
+      "nghia": "cầu thang bộ",
+      "vd_cau": "为了锻炼身体，我每天上班不坐电梯，而是走楼梯上三楼。",
+      "vd_pinyin": "Wèile duànliàn shēntǐ, wǒ měitiān shàngbān bú zuò diàntī, érshì zǒu lóutī shàng sān lóu.",
+      "vd_nghia": "Để rèn luyện sức khỏe, mỗi ngày đi làm tôi không đi thang máy mà đi cầu thang bộ lên tầng ba."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "走廊",
+      "pinyin": "zǒuláng",
+      "nghia": "hành lang",
+      "vd_cau": "上课时间到了，请同学们不要在教室外面的走廊里大声说话。",
+      "vd_pinyin": "Shàngkè shíjiān dào le, qǐng tóngxuémen búyào zài jiàoshì wàimian de zǒuláng lǐ dàshēng shuōhuà.",
+      "vd_nghia": "Đã đến giờ vào học, xin các bạn học sinh không nói to ngoài hành lang lớp học."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "老家",
+      "pinyin": "lǎojiā",
+      "nghia": "quê nhà",
+      "vd_cau": "每年春节，我们全家人都会坐高铁回北方老家过年。",
+      "vd_pinyin": "Měinián Chūnjié, wǒmen quánjiārén dōu huì zuò gāotiě huí běifāng lǎojiā guònián.",
+      "vd_nghia": "Dịp Tết Nguyên đán hằng năm, cả gia đình tôi đều đi tàu cao tốc về quê nhà ở miền Bắc ăn Tết."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "家乡",
+      "pinyin": "jiāxiāng",
+      "nghia": "quê hương",
+      "vd_cau": "离开家乡好几年了，我最想念的还是妈妈做的家常菜。",
+      "vd_pinyin": "Líkāi jiāxiāng hǎo jǐ nián le, wǒ zuì xiǎngniàn de háishi māma zuò de jiāchángcài.",
+      "vd_nghia": "Xa quê hương mấy năm rồi, điều tôi nhớ nhất vẫn là những món cơm nhà mẹ nấu."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "牙刷",
+      "pinyin": "yáshuā",
+      "nghia": "bàn chải đánh răng",
+      "vd_cau": "医生建议我们每三个月换一次新牙刷。",
+      "vd_pinyin": "Yīshēng jiànyì wǒmen měi sān gè yuè huàn yí cì xīn yáshuā.",
+      "vd_nghia": "Bác sĩ khuyên chúng ta cứ mỗi ba tháng nên thay bàn chải đánh răng mới một lần."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "香皂",
+      "pinyin": "xiāngzào",
+      "nghia": "xà phòng thơm",
+      "vd_cau": "洗手台旁边放着一块茉莉花味道的香皂。",
+      "vd_pinyin": "Xǐshǒutái pángbiān fàngzhe yí kuài mòlìhuā wèidao de xiāngzào.",
+      "vd_nghia": "Bên cạnh bồn rửa tay có đặt một bánh xà phòng thơm hương hoa nhài."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "洗发水",
+      "pinyin": "xǐfàshuǐ",
+      "nghia": "dầu gội đầu",
+      "vd_cau": "这瓶洗发水味道很清香，洗完以后头发也很柔顺。",
+      "vd_pinyin": "Zhè píng xǐfàshuǐ wèidao hěn qīngxiāng, xǐwán yǐhòu tóufa yě hěn róushùn.",
+      "vd_nghia": "Chai dầu gội đầu này có mùi thơm dịu nhẹ, sau khi gội xong tóc cũng rất mềm mượt."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "梳子",
+      "pinyin": "shūzi",
+      "nghia": "cái lược",
+      "vd_cau": "妹妹洗完脸以后，站在镜子前面用木头梳子梳头发。",
+      "vd_pinyin": "Mèimei xǐwán liǎn yǐhòu, zhàn zài jìngzi qiánmian yòng mùtou shūzi shū tóufa.",
+      "vd_nghia": "Sau khi rửa mặt xong, em gái đứng trước gương dùng chiếc lược gỗ chải tóc."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "吹风机",
+      "pinyin": "chuīfēngjī",
+      "nghia": "máy sấy tóc",
+      "vd_cau": "晚上洗完澡一定要用吹风机把头发吹干再睡觉。",
+      "vd_pinyin": "Wǎnshang xǐwán zǎo yídìng yào yòng chuīfēngjī bǎ tóufa chuīgān zài shuìjiào.",
+      "vd_nghia": "Buổi tối tắm gội xong nhất định phải dùng máy sấy tóc sấy khô tóc rồi mới đi ngủ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "纸巾",
+      "pinyin": "zhǐjīn",
+      "nghia": "khăn giấy",
+      "vd_cau": "吃完了烤鸡翅，他从包里拿出一张纸巾擦了擦手。",
+      "vd_pinyin": "Chīwán le kǎo jīchì, tā cóng bāo lǐ náchū yì zhāng zhǐjīn cā le cā shǒu.",
+      "vd_nghia": "Ăn xong cánh gà nướng, cậu ấy lấy một tờ khăn giấy từ trong túi ra lau tay."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "电风扇",
+      "pinyin": "diànfēngshàn",
+      "nghia": "quạt điện",
+      "vd_cau": "今天晚上不太热，不用开空调，开一会儿电风扇就行了。",
+      "vd_pinyin": "Jīntiān wǎnshang bú tài rè, búyòng kāi kōngtiáo, kāi yíhuìr diànfēngshàn jiù xíng le.",
+      "vd_nghia": "Tối nay không nóng lắm, không cần bật điều hòa, bật quạt điện một lát là được."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "微波炉",
+      "pinyin": "wēibōlú",
+      "nghia": "lò vi sóng",
+      "vd_cau": "我把冰箱里的牛奶倒进杯子，放进微波炉热了一分钟。",
+      "vd_pinyin": "Wǒ bǎ bīngxiāng lǐ de niúnǎi dàojìn bēizi, fàngjìn wēibōlú rè le yì fēnzhōng.",
+      "vd_nghia": "Tôi rót sữa trong tủ lạnh ra cốc rồi cho vào lò vi sóng hâm nóng một phút."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "电饭锅",
+      "pinyin": "diànfànguō",
+      "nghia": "nồi cơm điện",
+      "vd_cau": "出门买菜以前我已经用电饭锅煮上米饭了。",
+      "vd_pinyin": "Chūmén mǎi cài yǐqián wǒ yǐjīng yòng diànfànguō zhǔshàng mǐfàn le.",
+      "vd_nghia": "Trước khi ra ngoài mua thức ăn tôi đã cắm cơm bằng nồi cơm điện rồi."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "充电器",
+      "pinyin": "chōngdiànqì",
+      "nghia": "cục sạc, bộ sạc",
+      "vd_cau": "我的手机快没电了，请问可以借一下你的充电器吗？",
+      "vd_pinyin": "Wǒ de shǒujī kuài méidiàn le, qǐngwèn kěyǐ jiè yíxià nǐ de chōngdiànqì ma?",
+      "vd_nghia": "Điện thoại của tôi sắp hết pin rồi, xin hỏi có thể mượn cục sạc của bạn một lát được không?"
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "耳机",
+      "pinyin": "ěrjī",
+      "nghia": "tai nghe",
+      "vd_cau": "在地铁或者图书馆听音乐时，请戴上耳机，别打扰别人。",
+      "vd_pinyin": "Zài dìtiě huòzhě túshūguǎn tīng yīnyuè shí, qǐng dàishàng ěrjī, bié dǎrǎo biérén.",
+      "vd_nghia": "Khi nghe nhạc trên tàu điện ngầm hoặc trong thư viện, vui lòng đeo tai nghe để không làm phiền người khác."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "鼠标",
+      "pinyin": "shǔbiāo",
+      "nghia": "chuột máy tính",
+      "vd_cau": "这个无线鼠标用起来很灵敏，放在笔记本包里也很方便。",
+      "vd_pinyin": "Zhège wúxiàn shǔbiāo yòng qǐlái hěn língmǐn, fàng zài bǐjìběn bāo lǐ yě hěn fāngbiàn.",
+      "vd_nghia": "Con chuột máy tính không dây này dùng rất nhạy, bỏ vào túi đựng laptop cũng rất tiện."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "键盘",
+      "pinyin": "jiànpán",
+      "nghia": "bàn phím",
+      "vd_cau": "他打字的速度非常快，眼睛不用看键盘就能写完一篇文章。",
+      "vd_pinyin": "Tā dǎzì de sùdù fēicháng kuài, yǎnjing búyòng kàn jiànpán jiù néng xiěwán yì piān wénzhāng.",
+      "vd_nghia": "Tốc độ gõ chữ của anh ấy rất nhanh, mắt không cần nhìn bàn phím cũng gõ xong được một bài viết."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "闹钟",
+      "pinyin": "nàozhōng",
+      "nghia": "đồng hồ báo thức",
+      "vd_cau": "明天早上有八点的飞机，我特意定了两个六点的闹钟。",
+      "vd_pinyin": "Míngtiān zǎoshang yǒu bā diǎn de fēijī, wǒ tèyì dìng le liǎng gè liù diǎn de nàozhōng.",
+      "vd_nghia": "Sáng mai có chuyến bay lúc tám giờ nên tôi đặc biệt đặt hai cái báo thức lúc sáu giờ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "枕头",
+      "pinyin": "zhěntou",
+      "nghia": "cái gối",
+      "vd_cau": "这个新买的枕头高度正好，睡起来脖子一点儿也不累。",
+      "vd_pinyin": "Zhège xīn mǎi de zhěntou gāodù zhènghǎo, shuì qǐlái bózi yìdiǎnr yě bú lèi.",
+      "vd_nghia": "Chiếc gối mới mua này có độ cao vừa vặn, nằm ngủ không bị mỏi cổ chút nào."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "被子",
+      "pinyin": "bèizi",
+      "nghia": "cái chăn",
+      "vd_cau": "今天天气晴朗，把厚被子拿出去晒晒太阳会更舒服。",
+      "vd_pinyin": "Jīntiān tiānqì qínglǎng, bǎ hòu bèizi ná chūqù shàishai tàiyáng huì gèng shūfu.",
+      "vd_nghia": "Hôm nay trời nắng đẹp, mang chiếc chăn dày ra ngoài phơi nắng sẽ dễ chịu hơn."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "窗帘",
+      "pinyin": "chuānglián",
+      "nghia": "rèm cửa",
+      "vd_cau": "早上起床后，姐姐第一件事就是拉开窗帘让阳光照进来。",
+      "vd_pinyin": "Zǎoshang qǐchuáng hòu, jiějie dì-yī jiàn shì jiù shì lākāi chuānglián ràng yángguāng zhào jìnlái.",
+      "vd_nghia": "Sau khi thức dậy vào buổi sáng, việc đầu tiên chị gái làm là kéo rèm cửa ra để ánh nắng chiếu vào."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "衣柜",
+      "pinyin": "yīguì",
+      "nghia": "tủ quần áo",
+      "vd_cau": "换季了，妈妈花了一个下午把衣柜里的冬装整理得干干净净。",
+      "vd_pinyin": "Huànjì le, māma huā le yí gè xiàwǔ bǎ yīguì lǐ de dōngzhuāng zhěnglǐ de gāngānjìngjìng.",
+      "vd_nghia": "Chuyển mùa rồi, mẹ dành cả buổi chiều sắp xếp quần áo mùa đông trong tủ thật gọn gàng sạch sẽ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "拖鞋",
+      "pinyin": "tuōxié",
+      "nghia": "dép lê, dép đi trong nhà",
+      "vd_cau": "一进家门，他就脱下皮鞋，换上了舒服的棉拖鞋。",
+      "vd_pinyin": "Yí jìn jiāmén, tā jiù tuōxià píxié, huànshàng le shūfu de mián tuōxié.",
+      "vd_nghia": "Vừa bước vào cửa nhà, anh ấy liền cởi giày da ra và thay đôi dép bông êm ái."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "凉鞋",
+      "pinyin": "liángxié",
+      "nghia": "xăng đan, dép quai hậu",
+      "vd_cau": "夏天去海边散步时，穿一双轻便的凉鞋最合适。",
+      "vd_pinyin": "Xiàtiān qù hǎibiān sànbù shí, chuān yì shuāng qīngbiàn de liángxié zuì héshì.",
+      "vd_nghia": "Mùa hè khi ra bờ biển đi dạo, đi một đôi xăng đan nhẹ nhàng là phù hợp nhất."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "牛仔裤",
+      "pinyin": "niúzǎikù",
+      "nghia": "quần bò, quần jean",
+      "vd_cau": "白色T恤配蓝色牛仔裤，看起来既简单又有活力。",
+      "vd_pinyin": "Báisè T-xù pèi lánsè niúzǎikù, kàn qǐlái jì jiǎndān yòu yǒu huólì.",
+      "vd_nghia": "Áo phông trắng phối với quần bò xanh trông vừa đơn giản lại vừa năng động."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "短裤",
+      "pinyin": "duǎnkù",
+      "nghia": "quần đùi, quần soóc",
+      "vd_cau": "下午去操场跑步，弟弟穿了一件运动衫和一条短裤。",
+      "vd_pinyin": "Xiàwǔ qù cāochǎng pǎobù, dìdi chuān le yí jiàn yùndòngshān hé yì tiáo duǎnkù.",
+      "vd_nghia": "Buổi chiều ra sân trường chạy bộ, em trai mặc một chiếc áo thể thao và một chiếc quần đùi."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "连衣裙",
+      "pinyin": "liányīqún",
+      "nghia": "váy liền thân, đầm",
+      "vd_cau": "妈妈送给姐姐一条白色的连衣裙作为二十岁的生日礼物。",
+      "vd_pinyin": "Māma sòng gěi jiějie yì tiáo báisè de liányīqún zuòwéi èrshí suì de shēngrì lǐwù.",
+      "vd_nghia": "Mẹ tặng chị gái một chiếc váy liền thân màu trắng làm quà sinh nhật tuổi hai mươi."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "校服",
+      "pinyin": "xiàofú",
+      "nghia": "đồng phục học sinh",
+      "vd_cau": "星期一早上参加升旗仪式时，全校学生都必须穿校服。",
+      "vd_pinyin": "Xīngqīyī zǎoshang cānjiā shēngqí yíshì shí, quánxiào xuésheng dōu bìxū chuān xiàofú.",
+      "vd_nghia": "Sáng thứ Hai khi tham gia lễ chào cờ, học sinh toàn trường đều phải mặc đồng phục."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "睡衣",
+      "pinyin": "shuìyī",
+      "nghia": "đồ ngủ, quần áo ngủ",
+      "vd_cau": "洗完热水澡换上干净柔软的睡衣，他很快就睡着了。",
+      "vd_pinyin": "Xǐwán rèshuǐzǎo huànshàng gānjìng róuruǎn de shuìyī, tā hěn kuài jiù shuìzháo le.",
+      "vd_nghia": "Tắm nước ấm xong thay bộ đồ ngủ sạch sẽ mềm mại, cậu ấy rất nhanh đã chìm vào giấc ngủ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "领带",
+      "pinyin": "lǐngdài",
+      "nghia": "cà vạt",
+      "vd_cau": "哥哥明天要去新公司面试，正在镜子前练习系领带。",
+      "vd_pinyin": "Gēge míngtiān yào qù xīn gōngsī miànshì, zhèngzài jìngzi qián liànxí jì lǐngdài.",
+      "vd_nghia": "Ngày mai anh trai phải tới công ty mới phỏng vấn nên đang tập thắt cà vạt trước gương."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "口袋",
+      "pinyin": "kǒudài",
+      "nghia": "túi áo, túi quần",
+      "vd_cau": "我把家门钥匙放进了外套右边的口袋里。",
+      "vd_pinyin": "Wǒ bǎ jiāmén yàoshi fàngjìn le wàitào yòubian de kǒudài lǐ.",
+      "vd_nghia": "Tôi đã bỏ chìa khóa cửa nhà vào trong túi áo khoác bên phải."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "戒指",
+      "pinyin": "jièzhi",
+      "nghia": "nhẫn",
+      "vd_cau": "结婚那天，他们互相给对方戴上了漂亮的金戒指。",
+      "vd_pinyin": "Jiéhūn nà tiān, tāmen hùxiāng gěi duìfāng dàishàng le piàoliang de jīn jièzhi.",
+      "vd_nghia": "Vào ngày cưới, họ trao cho nhau chiếc nhẫn vàng thật đẹp."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "项链",
+      "pinyin": "xiàngliàn",
+      "nghia": "dây chuyền, vòng cổ",
+      "vd_cau": "母亲节那天，妈妈戴着女儿送的珍珠项链高兴地笑了。",
+      "vd_pinyin": "Mǔqīnjié nà tiān, māma dàizhe nǚ'ér sòng de zhēnzhū xiàngliàn gāoxìng de xiào le.",
+      "vd_nghia": "Vào Ngày của Mẹ, mẹ đeo sợi dây chuyền ngọc trai con gái tặng và mỉm cười vui vẻ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "背包",
+      "pinyin": "bēibāo",
+      "nghia": "ba lô",
+      "vd_cau": "周末短途旅游时，我习惯只背一个轻便的双肩背包。",
+      "vd_pinyin": "Zhōumò duǎntú lǚyóu shí, wǒ xíguàn zhǐ bēi yí gè qīngbiàn de shuāngjiān bēibāo.",
+      "vd_nghia": "Khi đi du lịch ngắn ngày dịp cuối tuần, tôi quen chỉ đeo một chiếc ba lô hai quai gọn nhẹ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "雨衣",
+      "pinyin": "yǔyī",
+      "nghia": "áo mưa",
+      "vd_cau": "刮大风的时候骑车打伞不安全，穿雨衣方便多了。",
+      "vd_pinyin": "Guā dàfēng de shíhou qíchē dǎsǎn bù ānquán, chuān yǔyī fāngbiàn duō le.",
+      "vd_nghia": "Lúc gió to đi xe mà che ô thì không an toàn, mặc áo mưa tiện hơn nhiều."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "太阳镜",
+      "pinyin": "tàiyángjìng",
+      "nghia": "kính râm, kính mát",
+      "vd_cau": "夏天在海边晒太阳或者开车时，最好戴上一副太阳镜。",
+      "vd_pinyin": "Xiàtiān zài hǎibiān shài tàiyáng huòzhě kāichē shí, zuìhǎo dàishàng yí fù tàiyángjìng.",
+      "vd_nghia": "Mùa hè khi tắm nắng ở bãi biển hoặc khi lái xe, tốt nhất nên đeo một cặp kính râm."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "快递",
+      "pinyin": "kuàidì",
+      "nghia": "chuyển phát nhanh; bưu kiện",
+      "vd_cau": "你好，门口有你的两个快递，请下楼拿一下吧。",
+      "vd_pinyin": "Nǐ hǎo, ménkǒu yǒu nǐ de liǎng gè kuàidì, qǐng xiàlóu ná yíxià ba.",
+      "vd_nghia": "Chào bạn, ở cổng có hai kiện hàng chuyển phát nhanh của bạn, vui lòng xuống lầu nhận nhé."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "外卖",
+      "pinyin": "wàimài",
+      "nghia": "đồ ăn giao tận nơi",
+      "vd_cau": "今天外面雨下得太大了，我们中午在手机上点外卖吃吧。",
+      "vd_pinyin": "Jīntiān wàimian yǔ xià de tài dà le, wǒmen zhōngwǔ zài shǒujī shàng diǎn wàimài chī ba.",
+      "vd_nghia": "Hôm nay bên ngoài mưa to quá, buổi trưa chúng mình đặt đồ ăn giao tận nơi trên điện thoại nhé."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "网购",
+      "pinyin": "wǎnggòu",
+      "nghia": "mua sắm trực tuyến",
+      "vd_cau": "现在很多日用品都可以通过网购买到，既省时又省力。",
+      "vd_pinyin": "Xiànzài hěn duō rìyòngpǐn dōu kěyǐ tōngguò wǎnggòu mǎidào, jì shěngshí yòu shěnglì.",
+      "vd_nghia": "Hiện nay nhiều đồ dùng hằng ngày đều có thể mua qua mạng, vừa tiết kiệm thời gian vừa đỡ tốn sức."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "扫码",
+      "pinyin": "sǎomǎ",
+      "nghia": "quét mã QR",
+      "vd_cau": "在中国的超市和菜市场买东西，用手机扫码付款非常普遍。",
+      "vd_pinyin": "Zài Zhōngguó de chāoshì hé càishìchǎng mǎi dōngxi, yòng shǒujī sǎomǎ fùkuǎn fēicháng pǔbiàn.",
+      "vd_nghia": "Khi mua đồ ở siêu thị và chợ tại Trung Quốc, việc dùng điện thoại quét mã thanh toán rất phổ biến."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "结账",
+      "pinyin": "jiézhàng",
+      "nghia": "thanh toán, tính tiền",
+      "vd_cau": "我们吃饱了，请叫服务员过来结账吧。",
+      "vd_pinyin": "Wǒmen chībǎo le, qǐng jiào fúwùyuán guòlái jiézhàng ba.",
+      "vd_nghia": "Chúng ta ăn no rồi, hãy gọi nhân viên phục vụ lại tính tiền nhé."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "退货",
+      "pinyin": "tuìhuò",
+      "nghia": "trả hàng",
+      "vd_cau": "网上买的这双运动鞋尺码太小了，我打算联系商店退货。",
+      "vd_pinyin": "Wǎngshàng mǎi de zhè shuāng yùndòngxié chǐmǎ tài xiǎo le, wǒ dǎsuàn liánxì shāngdiàn tuìhuò.",
+      "vd_nghia": "Đôi giày thể thao mua trên mạng này cỡ nhỏ quá, tôi định liên hệ cửa hàng để trả hàng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "毛笔",
+      "pinyin": "máobǐ",
+      "nghia": "bút lông",
+      "vd_cau": "爷爷每个周末都会在书房里教我怎么拿毛笔写春联。",
+      "vd_pinyin": "Yéye měi gè zhōumò dōu huì zài shūfáng lǐ jiāo wǒ zěnme ná máobǐ xiě chūnlián.",
+      "vd_nghia": "Mỗi cuối tuần ông nội đều dạy tôi cách cầm bút lông viết câu đối Tết trong phòng đọc sách."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "圆珠笔",
+      "pinyin": "yuánzhūbǐ",
+      "nghia": "bút bi",
+      "vd_cau": "填写这张报名表的时候请用黑色的钢笔或者圆珠笔。",
+      "vd_pinyin": "Tiánxiě zhè zhāng bàomíngbiǎo de shíhou qǐng yòng hēisè de gāngbǐ huòzhě yuánzhūbǐ.",
+      "vd_nghia": "Khi điền vào tờ đơn đăng ký này vui lòng dùng bút máy hoặc bút bi mực đen."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "粉笔",
+      "pinyin": "fěnbǐ",
+      "nghia": "phấn viết bảng",
+      "vd_cau": "李老师拿起一支白色的粉笔，在黑板上写下了今天的课题。",
+      "vd_pinyin": "Lǐ lǎoshī náqǐ yì zhī báisè de fěnbǐ, zài hēibǎn shàng xiěxià le jīntiān de kètí.",
+      "vd_nghia": "Cô Lý cầm một viên phấn trắng lên, viết tiêu đề bài học hôm nay lên bảng đen."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "文具",
+      "pinyin": "wénjù",
+      "nghia": "văn phòng phẩm, đồ dùng học tập",
+      "vd_cau": "开学以前，妈妈带妹妹去书店买齐了新学期要用的文具。",
+      "vd_pinyin": "Kāixué yǐqián, māma dài mèimei qù shūdiàn mǎiqí le xīn xuéqī yào yòng de wénjù.",
+      "vd_nghia": "Trước ngày khai giảng, mẹ đưa em gái tới hiệu sách mua sắm đầy đủ đồ dùng học tập cho học kỳ mới."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "书架",
+      "pinyin": "shūjià",
+      "nghia": "giá sách, kệ sách",
+      "vd_cau": "图书馆三楼的书架上整齐地摆着各种各样的中文杂志。",
+      "vd_pinyin": "Túshūguǎn sān lóu de shūjià shàng zhěngqí de bǎizhe gèzhǒng gèyàng de Zhōngwén zázhì.",
+      "vd_nghia": "Trên giá sách tầng ba của thư viện xếp ngay ngắn đủ loại tạp chí tiếng Trung."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "讲台",
+      "pinyin": "jiǎngtái",
+      "nghia": "bục giảng",
+      "vd_cau": "新来的班主任微笑着走上讲台，向全班同学做自我介绍。",
+      "vd_pinyin": "Xīn lái de bānzhǔrèn wēixiàozhe zǒushàng jiǎngtái, xiàng quánbān tóngxué zuò zìwǒ jièshào.",
+      "vd_nghia": "Giáo viên chủ nhiệm mới tới mỉm cười bước lên bục giảng, tự giới thiệu với cả lớp."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "体育馆",
+      "pinyin": "tǐyùguǎn",
+      "nghia": "nhà thi đấu thể thao",
+      "vd_cau": "因为外面下大雨，今天的羽毛球课改在室内体育馆进行。",
+      "vd_pinyin": "Yīnwèi wàimian xià dàyǔ, jīntiān de yǔmáoqiú kè gǎi zài shìnèi tǐyùguǎn jìnxíng.",
+      "vd_nghia": "Vì bên ngoài mưa to nên tiết cầu lông hôm nay chuyển sang học tại nhà thi đấu trong nhà."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "开学",
+      "pinyin": "kāixué",
+      "nghia": "khai giảng, tựu trường",
+      "vd_cau": "九月一号就要开学了，同学们都回到了热闹的校园。",
+      "vd_pinyin": "Jiǔyuè yī hào jiùyào kāixué le, tóngxuémen dōu huídào le rènao de xiàoyuán.",
+      "vd_nghia": "Mùng một tháng Chín là khai giảng rồi, các bạn học sinh đều đã trở lại sân trường nhộn nhịp."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "暑假",
+      "pinyin": "shǔjià",
+      "nghia": "kỳ nghỉ hè",
+      "vd_cau": "今年暑假长达两个月，我打算去云南旅行，顺便学游泳。",
+      "vd_pinyin": "Jīnnián shǔjià chángdá liǎng gè yuè, wǒ dǎsuàn qù Yúnnán lǚxíng, shùnbiàn xué yóuyǒng.",
+      "vd_nghia": "Kỳ nghỉ hè năm nay kéo dài hai tháng, tôi dự định đi du lịch Vân Nam, tiện thể học bơi."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "课文",
+      "pinyin": "kèwén",
+      "nghia": "bài khóa, bài đọc",
+      "vd_cau": "每天早上大声朗读两遍课文，对提高语感很有帮助。",
+      "vd_pinyin": "Měitiān zǎoshang dàshēng lǎngdú liǎng biàn kèwén, duì tígāo yǔgǎn hěn yǒu bāngzhù.",
+      "vd_nghia": "Mỗi sáng đọc to bài khóa hai lượt giúp ích rất nhiều cho việc nâng cao cảm thụ ngôn ngữ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "生词",
+      "pinyin": "shēngcí",
+      "nghia": "từ mới",
+      "vd_cau": "预习明天的新课时，我先把不认识的生词都查了一遍词典。",
+      "vd_pinyin": "Yùxí míngtiān de xīn kè shí, wǒ xiān bǎ bú rènshi de shēngcí dōu chá le yí biàn cídiǎn.",
+      "vd_nghia": "Khi chuẩn bị bài mới cho ngày mai, trước tiên tôi tra từ điển một lượt tất cả các từ mới chưa biết."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "发音",
+      "pinyin": "fāyīn",
+      "nghia": "phát âm",
+      "vd_cau": "你只要多听录音、多跟读，汉语发音一定会越来越标准。",
+      "vd_pinyin": "Nǐ zhǐyào duō tīng lùyīn, duō gēndú, Hànyǔ fāyīn yídìng huì yuèláiyuè biāozhǔn.",
+      "vd_nghia": "Chỉ cần bạn nghe băng ghi âm nhiều và đọc nhại theo nhiều, phát âm tiếng Hán nhất định sẽ ngày càng chuẩn."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "口语",
+      "pinyin": "kǒuyǔ",
+      "nghia": "khẩu ngữ, văn nói",
+      "vd_cau": "为了练习汉语口语，我每个星期都去参加中国朋友的聚会。",
+      "vd_pinyin": "Wèile liànxí Hànyǔ kǒuyǔ, wǒ měi gè xīngqī dōu qù cānjiā Zhōngguó péngyou de jùhuì.",
+      "vd_nghia": "Để luyện khẩu ngữ tiếng Hán, tuần nào tôi cũng đi tham gia buổi gặp mặt của những người bạn Trung Quốc."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "作文",
+      "pinyin": "zuòwén",
+      "nghia": "bài văn, tập làm văn",
+      "vd_cau": "老师今天布置的作业是用学过的词语写一篇三百字的中文作文。",
+      "vd_pinyin": "Lǎoshī jīntiān bùzhì de zuòyè shì yòng xuéguò de cíyǔ xiě yì piān sānbǎi zì de Zhōngwén zuòwén.",
+      "vd_nghia": "Bài tập về nhà thầy giáo giao hôm nay là dùng các từ ngữ đã học viết một bài văn tiếng Trung dài ba trăm chữ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "排球",
+      "pinyin": "páiqiú",
+      "nghia": "bóng chuyền",
+      "vd_cau": "星期五下午，我们学院的女队有一场精彩的排球比赛。",
+      "vd_pinyin": "Xīngqīwǔ xiàwǔ, wǒmen xuéyuàn de nǚduì yǒu yì chǎng jīngcǎi de páiqiú bǐsài.",
+      "vd_nghia": "Chiều thứ Sáu, đội nữ của khoa chúng tôi có một trận thi đấu bóng chuyền hấp dẫn."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "棒球",
+      "pinyin": "bàngqiú",
+      "nghia": "bóng chày",
+      "vd_cau": "表弟很喜欢打棒球，生日那天爸爸送给他一顶棒球帽。",
+      "vd_pinyin": "Biǎodì hěn xǐhuan dǎ bàngqiú, shēngrì nà tiān bàba sòng gěi tā yì dǐng bàngqiúmào.",
+      "vd_nghia": "Em trai họ rất thích chơi bóng chày, vào ngày sinh nhật bố đã tặng cậu ấy một chiếc mũ bóng chày."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "滑冰",
+      "pinyin": "huábīng",
+      "nghia": "trượt băng",
+      "vd_cau": "每到冬天，不少北京孩子都会去什刹海的冰场上学滑冰。",
+      "vd_pinyin": "Měi dào dōngtiān, bùshǎo Běijīng háizi dōu huì qù Shíchàhǎi de bīngchǎng shàng xué huábīng.",
+      "vd_nghia": "Mỗi độ đông về, khá nhiều trẻ em Bắc Kinh đều tới sân băng ở Thập Sát Hải để học trượt băng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "滑雪",
+      "pinyin": "huáxuě",
+      "nghia": "trượt tuyết",
+      "vd_cau": "寒假我和几个大学同学一起去哈尔滨体验了一次滑雪。",
+      "vd_pinyin": "Hánjià wǒ hé jǐ gè dàxué tóngxué yìqǐ qù Hā'ěrbīn tǐyàn le yí cì huáxuě.",
+      "vd_nghia": "Kỳ nghỉ đông tôi cùng mấy người bạn đại học đi Cáp Nhĩ Tân trải nghiệm trượt tuyết một lần."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "太极拳",
+      "pinyin": "tàijíquán",
+      "nghia": "thái cực quyền",
+      "vd_cau": "每天早上六点，公园里都有很多老人在慢悠悠地打太极拳。",
+      "vd_pinyin": "Měitiān zǎoshang liù diǎn, gōngyuán lǐ dōu yǒu hěn duō lǎorén zài mànyōuyōu de dǎ tàijíquán.",
+      "vd_nghia": "Sáu giờ sáng mỗi ngày, trong công viên đều có rất nhiều người cao tuổi thong thả tập thái cực quyền."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "瑜伽",
+      "pinyin": "yújiā",
+      "nghia": "yoga",
+      "vd_cau": "姐姐下班以后常常跟着网上的视频在卧室里练半个小时瑜伽。",
+      "vd_pinyin": "Jiějie xiàbān yǐhòu chángcháng gēnzhe wǎngshàng de shìpín zài wòshì lǐ liàn bàn gè xiǎoshí yújiā.",
+      "vd_nghia": "Sau khi tan làm chị gái thường tập yoga nửa tiếng trong phòng ngủ theo video trên mạng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "健身",
+      "pinyin": "jiànshēn",
+      "nghia": "tập thể hình, rèn luyện sức khỏe",
+      "vd_cau": "为了保持健康的身体，他每个星期坚持去三次健身房健身。",
+      "vd_pinyin": "Wèile bǎochí jiànkāng de shēntǐ, tā měi gè xīngqī jiānchí qù sān cì jiànshēnfáng jiànshēn.",
+      "vd_nghia": "Để giữ gìn cơ thể khỏe mạnh, tuần nào anh ấy cũng kiên trì tới phòng tập ba lần để rèn luyện."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "跳绳",
+      "pinyin": "tiàoshéng",
+      "nghia": "nhảy dây",
+      "vd_cau": "跳绳是一项既简单又方便的运动，在家门口就能锻炼。",
+      "vd_pinyin": "Tiàoshéng shì yí xiàng jì jiǎndān yòu fāngbiàn de yùndòng, zài jiāménkǒu jiù néng duànliàn.",
+      "vd_nghia": "Nhảy dây là một môn thể thao vừa đơn giản vừa tiện lợi, ngay trước cửa nhà cũng có thể tập được."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "下棋",
+      "pinyin": "xiàqí",
+      "nghia": "đánh cờ, chơi cờ",
+      "vd_cau": "星期天下午，爷爷最喜欢坐在大树下和邻居张大爷下棋。",
+      "vd_pinyin": "Xīngqītiān xiàwǔ, yéye zuì xǐhuan zuò zài dàshù xià hé línjū Zhāng dàyé xiàqí.",
+      "vd_nghia": "Chiều Chủ nhật, ông nội thích nhất là ngồi dưới gốc cây to đánh cờ với bác Trương hàng xóm."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "书法",
+      "pinyin": "shūfǎ",
+      "nghia": "thư pháp",
+      "vd_cau": "很多外国留学生来到中国以后，都对中国传统书法很感兴趣。",
+      "vd_pinyin": "Hěn duō wàiguó liúxuéshēng láidào Zhōngguó yǐhòu, dōu duì Zhōngguó chuántǒng shūfǎ hěn gǎn xìngqù.",
+      "vd_nghia": "Nhiều lưu học sinh nước ngoài sau khi đến Trung Quốc đều rất hứng thú với thư pháp truyền thống."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "吉他",
+      "pinyin": "jítā",
+      "nghia": "đàn ghi-ta",
+      "vd_cau": "晚会上，班长一边弹吉他一边唱了一首非常好听的校园歌曲。",
+      "vd_pinyin": "Wǎnhuì shàng, bānzhǎng yìbiān tán jítā yìbiān chàng le yì shǒu fēicháng hǎotīng de xiàoyuán gēqǔ.",
+      "vd_nghia": "Trong đêm liên hoan, lớp trưởng vừa đàn ghi-ta vừa hát một ca khúc học đường rất hay."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "小提琴",
+      "pinyin": "xiǎotíqín",
+      "nghia": "đàn vi-ô-lông",
+      "vd_cau": "表妹从七岁开始学习拉小提琴，现在已经能上台演出了。",
+      "vd_pinyin": "Biǎomèi cóng qī suì kāishǐ xuéxí lā xiǎotíqín, xiànzài yǐjīng néng shàngtái yǎnchū le.",
+      "vd_nghia": "Em gái họ bắt đầu học kéo đàn vi-ô-lông từ năm bảy tuổi, bây giờ đã có thể lên sân khấu biểu diễn."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "演唱会",
+      "pinyin": "yǎnchànghuì",
+      "nghia": "buổi hòa nhạc, đêm nhạc (concert)",
+      "vd_cau": "好不容易买到了两张门票，周末我准备和好朋友去看演唱会。",
+      "vd_pinyin": "Hǎobù róngyì mǎidào le liǎng zhāng ménpiào, zhōumò wǒ zhǔnbèi hé hǎo péngyou qù kàn yǎnchànghuì.",
+      "vd_nghia": "Khó khăn lắm mới mua được hai tấm vé, cuối tuần tôi chuẩn bị cùng bạn thân đi xem đêm nhạc."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "露营",
+      "pinyin": "lùyíng",
+      "nghia": "cắm trại",
+      "vd_cau": "秋高气爽的周末，不少家庭喜欢开车去郊外的草地上露营。",
+      "vd_pinyin": "Qiūgāo-qìshuǎng de zhōumò, bùshǎo jiātíng xǐhuan kāichē qù jiāowài de cǎodì shàng lùyíng.",
+      "vd_nghia": "Vào dịp cuối tuần trời thu mát mẻ, khá nhiều gia đình thích lái xe ra bãi cỏ ngoại ô cắm trại."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "野餐",
+      "pinyin": "yěcān",
+      "nghia": "dã ngoại, ăn ngoài trời",
+      "vd_cau": "星期六天气晴朗，我们带上面包、水果和果汁去公园野餐吧。",
+      "vd_pinyin": "Xīngqīliù tiānqì qínglǎng, wǒmen dàishàng miànbāo, shuǐguǒ hé guǒzhī qù gōngyuán yěcān ba.",
+      "vd_nghia": "Thứ Bảy thời tiết nắng đẹp, chúng mình mang theo bánh mì, trái cây và nước ép ra công viên dã ngoại nhé."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "放风筝",
+      "pinyin": "fàng fēngzheng",
+      "nghia": "thả diều",
+      "vd_cau": "四月春风暖和，广场上有很多父母带着孩子一起放风筝。",
+      "vd_pinyin": "Sìyuè chūnfēng nuǎnhuo, guǎngchǎng shàng yǒu hěn duō fùmǔ dàizhe háizi yìqǐ fàng fēngzheng.",
+      "vd_nghia": "Tháng Tư gió xuân ấm áp, trên quảng trường có rất nhiều bố mẹ đưa con đi thả diều."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "点菜",
+      "pinyin": "diǎncài",
+      "nghia": "gọi món",
+      "vd_cau": "大家都坐好以后，服务员微笑着把菜单递给我们点菜。",
+      "vd_pinyin": "Dàjiā dōu zuòhǎo yǐhòu, fúwùyuán wēixiàozhe bǎ càidān dì gěi wǒmen diǎncài.",
+      "vd_nghia": "Sau khi mọi người đã ngồi ổn định, nhân viên phục vụ mỉm cười đưa thực đơn cho chúng tôi gọi món."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "做家务",
+      "pinyin": "zuò jiāwù",
+      "nghia": "làm việc nhà",
+      "vd_cau": "星期天全家人一起动手做家务，不到一个小时就把房子打扫干净了。",
+      "vd_pinyin": "Xīngqītiān quánjiārén yìqǐ dòngshǒu zuò jiāwù, búdào yí gè xiǎoshí jiù bǎ fángzi dǎsǎo gānjìng le.",
+      "vd_nghia": "Chủ nhật cả nhà cùng bắt tay làm việc nhà, chưa đầy một tiếng đồng hồ đã dọn dẹp nhà cửa sạch bóng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "洗衣服",
+      "pinyin": "xǐ yīfu",
+      "nghia": "giặt quần áo",
+      "vd_cau": "星期六上午阳光很好，我在阳台上帮妈妈洗衣服。",
+      "vd_pinyin": "Xīngqīliù shàngwǔ yángguāng hěn hǎo, wǒ zài yángtái shàng bāng māma xǐ yīfu.",
+      "vd_nghia": "Sáng thứ Bảy nắng đẹp, tôi ở ngoài ban công giúp mẹ giặt quần áo."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "倒垃圾",
+      "pinyin": "dào lājī",
+      "nghia": "đổ rác",
+      "vd_cau": "每天早上出门去上学的时候，弟弟都会顺便帮妈妈下楼倒垃圾。",
+      "vd_pinyin": "Měitiān zǎoshang chūmén qù shàngxué de shíhou, dìdi dōu huì shùnbiàn bāng māma xiàlóu dào lājī.",
+      "vd_nghia": "Mỗi sáng khi ra khỏi nhà đi học, em trai đều tiện tay giúp mẹ mang rác xuống lầu đổ."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "晒太阳",
+      "pinyin": "shài tàiyáng",
+      "nghia": "tắm nắng, phơi nắng",
+      "vd_cau": "冬天的中午，小花猫最喜欢懒洋洋地躺在阳台上晒太阳。",
+      "vd_pinyin": "Dōngtiān de zhōngwǔ, xiǎo huāmāo zuì xǐhuan lǎnyāngyāng de tǎng zài yángtái shàng shài tàiyáng.",
+      "vd_nghia": "Buổi trưa mùa đông, chú mèo mướp nhỏ thích nhất là nằm dài ngoài ban công tắm nắng."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "聊天",
+      "pinyin": "liáotiān",
+      "nghia": "trò chuyện, tán gẫu",
+      "vd_cau": "吃过晚饭后，我们一家人常坐在客厅里一边吃水果一边聊天。",
+      "vd_pinyin": "Chīguò wǎnfàn hòu, wǒmen yìjiārén cháng zuò zài kètīng lǐ yìbiān chī shuǐguǒ yìbiān liáotiān.",
+      "vd_nghia": "Sau bữa cơm tối, cả nhà tôi thường ngồi ở phòng khách vừa ăn trái cây vừa trò chuyện."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "睡午觉",
+      "pinyin": "shuì wǔjiào",
+      "nghia": "ngủ trưa",
+      "vd_cau": "中午哪怕只睡午觉二十分钟，下午学习的时候也会觉得很有精神。",
+      "vd_pinyin": "Zhōngwǔ nǎpà zhǐ shuì wǔjiào èrshí fēnzhōng, xiàwǔ xuéxí de shíhou yě huì juéde hěn yǒu jīngshen.",
+      "vd_nghia": "Buổi trưa dù chỉ ngủ trưa hai mươi phút thôi thì buổi chiều lúc học bài cũng sẽ thấy rất tỉnh táo."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "熬夜",
+      "pinyin": "áoyè",
+      "nghia": "thức khuya",
+      "vd_cau": "经常熬夜对身体健康不好，年轻人也应该养成早睡早起的好习惯。",
+      "vd_pinyin": "Jīngcháng áoyè duì shēntǐ jiànkāng bù hǎo, niánqīngrén yě yīnggāi yǎngchéng zǎoshuì-zǎoqǐ de hǎo xíguàn.",
+      "vd_nghia": "Thường xuyên thức khuya không tốt cho sức khỏe, người trẻ cũng nên rèn luyện thói quen ngủ sớm dậy sớm."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "整洁",
+      "pinyin": "zhěngjié",
+      "nghia": "gọn gàng, ngăn nắp",
+      "vd_cau": "妹妹的书桌总是收拾得非常整洁，课本和笔记本放得清清楚楚。",
+      "vd_pinyin": "Mèimei de shūzhuō zǒngshì shōushi de fēicháng zhěngjié, kèběn hé bǐjìběn fàng de qīngqīngchǔchǔ.",
+      "vd_nghia": "Bàn học của em gái luôn được thu dọn rất ngăn nắp, sách giáo khoa và vở ghi để đâu ra đấy."
+    },
+    {
+      "cap": "HSK3",
+      "chu_han": "好喝",
+      "pinyin": "hǎohē",
+      "nghia": "ngon (đồ uống, canh)",
+      "vd_cau": "外婆慢火煮了两个小时的玉米排骨汤味道特别鲜美，真好喝。",
+      "vd_pinyin": "Wàipó mànhuǒ zhǔ le liǎng gè xiǎoshí de yùmǐ páigǔ tāng wèidao tèbié xiānměi, zhēn hǎohē.",
+      "vd_nghia": "Món canh sườn ngô bà ngoại ninh nhỏ lửa suốt hai tiếng có vị ngọt đậm đà, uống ngon thật sự."
+    }
+  ]
+}

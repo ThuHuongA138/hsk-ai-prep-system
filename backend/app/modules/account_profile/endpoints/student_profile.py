@@ -6,6 +6,7 @@ from app.database.session import get_db
 from app.modules.account_profile.services import profile_service as svc
 from app.modules.common.service_errors import run_service
 from app.security.require_student import require_student
+from app.security.token_issuer import issue_access_token
 
 router = APIRouter(prefix="/ca-nhan")
 
@@ -60,4 +61,5 @@ def change_password(body: PasswordIn, db: Session = Depends(get_db), student: di
     except svc.TooManyAttemptsError:
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                             detail="Nhập sai mật khẩu hiện tại quá nhiều lần, thử lại sau 15 phút")
-    return {"message": "Đã đổi mật khẩu"}
+    # Phiên cũ trên mọi thiết bị đã bị thu hồi (phien_ban_phien + 1); cấp token mới cho thiết bị hiện tại
+    return {"message": "Đã đổi mật khẩu", "access_token": issue_access_token(db, student["ma_nguoi_dung"])}

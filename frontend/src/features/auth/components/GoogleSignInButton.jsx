@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 const SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 let scriptPromise = null;
+let initializedClientId = null;
+let activeCredentialHandler = null;
 
 function loadGoogleScript() {
   if (window.google?.accounts?.id) return Promise.resolve();
@@ -37,17 +39,20 @@ export default function GoogleSignInButton({ onCredential, disabled = false }) {
     loadGoogleScript()
       .then(() => {
         if (cancelled || !containerRef.current) return;
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          ux_mode: "popup",
-          callback: (response) => callbackRef.current(response.credential),
-        });
-        // Nút theo chế độ sáng/tối, rộng bằng form (Google giới hạn 200–400px)
-        const dark = document.documentElement.dataset.theme === "dark";
+        activeCredentialHandler = (response) => callbackRef.current?.(response.credential);
+        if (initializedClientId !== clientId) {
+          window.google.accounts.id.initialize({
+            client_id: clientId,
+            ux_mode: "popup",
+            callback: (response) => activeCredentialHandler?.(response),
+          });
+          initializedClientId = clientId;
+        }
         const width = Math.max(200, Math.min(400, Math.round(containerRef.current.offsetWidth || 400)));
+        containerRef.current.innerHTML = "";
         window.google.accounts.id.renderButton(containerRef.current, {
           type: "standard",
-          theme: dark ? "filled_black" : "outline",
+          theme: "outline",
           size: "large",
           text: "continue_with",
           shape: "pill",

@@ -15,7 +15,7 @@ from app.modules.auth.services.login_with_google import (
     GoogleEmailNotVerifiedError,
     login_with_google,
 )
-from app.security.token_issuer import create_access_token
+from app.security.token_issuer import issue_access_token
 
 router = APIRouter()
 
@@ -62,4 +62,4 @@ def google_login(body: GoogleLoginRequest, db: Session = Depends(get_db)):
     except AccountLockedError:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Tài khoản đã bị khóa")
 
-    return LoginResponse(access_token=create_access_token(user["ma_nguoi_dung"]), user=user)
+    return LoginResponse(access_token=issue_access_token(db, user["ma_nguoi_dung"]), user=user)

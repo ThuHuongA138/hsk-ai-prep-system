@@ -173,9 +173,9 @@ Dự án tổ chức theo **Phân hệ theo miền nghiệp vụ (Feature / Doma
 ### Câu 3: *"Khi học viên bấm 'Bỏ qua' hoặc làm sai trong bài Ôn luyện / Sổ tay, hệ thống xử lý thế nào để không biến thành công cụ giải bài hộ?"*
 - **Cách trả lời**:
   Hệ thống kế thừa nguyên lý **Guided Discovery** của **Cambridge Write & Improve** tại [LessonPage.jsx](file:///d:/HSK_AI/frontend/src/features/practice/pages/LessonPage.jsx) và [lesson_service.py](file:///d:/HSK_AI/backend/app/modules/practice/services/lesson_service.py):
-  1. **Trước khi kiểm tra**: Cho mở tối đa **Gợi ý 2 mức** (`open_hint`) và **Hỏi Xiang** có khóa prompt chống giải hộ (`AT15`); mọi lượt dùng hỗ trợ đều được ghi vào `muc_goi_y` / bảng `hoi_thoai` để tách biệt *Làm đúng nhờ hỗ trợ* với *Tự làm đúng*.
+  1. **Trước khi bấm Kiểm tra**: Chỉ cho mở tối đa **Gợi ý 2 mức** (`open_hint`), khóa lật thẻ từ và chưa mở Hỏi Xiang để tránh lộ đáp án; mức dùng gợi ý được ghi vào `muc_goi_y` để tách biệt *Làm đúng nhờ hỗ trợ* với *Tự làm đúng*.
   2. **Khi bấm Bỏ qua**: Backend trả `dap_an_id = None`, chuyển thẳng sang câu tiếp theo, **tuyệt đối không lộ đáp án** và không cộng nhầm vào lỗi sai kiến thức trong Sổ tay.
-  3. **Khi trả lời sai**: Giao diện hiện **Điểm cần lưu ý / Gợi mở hướng sửa** trước; chỉ khi học viên chủ động bấm nút *"Xem đáp án & lời giải đối chiếu"* thì Frontend mới gọi `POST /api/on-luyen/luot/{id}/xem-loi-giai` ghi nhận `xem_loi_giai_luc = NOW()` mà không ghi đè `muc_goi_y` (`AT45`). Nhờ đó Sổ tay câu sai biết chính xác hôm nay học viên có vừa xem đáp án hay tự nhớ thật sự!
+  3. **Sau khi bấm Kiểm tra**: Mở khóa **Hỏi Xiang** theo ngữ cảnh câu vừa làm và mở hiệu ứng **lật thẻ từ 3D** xem từ vựng & ví dụ. Nếu trả lời sai, giao diện hiện **Nhận xét / Gợi mở** trước; chỉ khi học viên chủ động bấm *"Xem đáp án & lời giải"* (hoặc lật thẻ từ) thì Frontend mới gọi `POST /api/on-luyen/luot/{id}/xem-loi-giai` ghi nhận `xem_loi_giai_luc = NOW()` mà không ghi đè `muc_goi_y` (`AT45`). Khi bấm **Làm lại bài chưa đạt**, hệ thống tự ẩn Pinyin để chống học vẹt đáp án!
 
 ### Câu 4: *"Quy tắc AT39 nói 1 câu sai đơn lẻ không kết luận yếu nhóm kiến thức, vậy học viên vừa làm xong 8 câu đầu vào lấy đâu ra bài ôn ưu tiên trên Trang chủ?"*
 - **Cách trả lời**:

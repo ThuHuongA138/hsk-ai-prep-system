@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { http } from "../../../shared/api/httpClient.js";
+import { http, SESSION_EXPIRED_EVENT } from "../../../shared/api/httpClient.js";
 
 const AuthContext = createContext(null);
 // Giữ đăng nhập khi tải lại trang; đóng tab thì mất (sessionStorage). Chỉ lưu token, không lưu thông tin khác.
@@ -66,6 +66,12 @@ export function AuthProvider({ children }) {
     setToken(null);
     setUser(null);
   }, []);
+
+  // Máy chủ trả 401 cho token đang dùng (bị thu hồi hoặc hết hạn) -> đăng xuất để RequireRole đưa về trang Đăng nhập
+  useEffect(() => {
+    window.addEventListener(SESSION_EXPIRED_EVENT, logout);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, logout);
+  }, [logout]);
 
   const value = useMemo(
     () => ({ token, user, checking, isAuthenticated: Boolean(token && user), login, logout, markEmailVerified }),

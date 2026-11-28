@@ -30,7 +30,7 @@ export default function ExamShell({
   isFullscreen = false,
   onToggleFullscreen = null,
 }) {
-  const [theme, toggle] = useTheme();
+  const [theme] = useTheme();
 
   if (workstation) {
     return (
@@ -89,15 +89,6 @@ export default function ExamShell({
                 <span style={{ fontSize: "15px", fontWeight: 800, lineHeight: 1 }}>{isFullscreen ? "❐" : "⛶"}</span>
               </button>
             )}
-            <button
-              type="button"
-              className="ibt-ws-iconbtn"
-              onClick={toggle}
-              aria-label={theme === "dark" ? "Giao diện sáng" : "Giao diện tối"}
-              title={theme === "dark" ? "Chuyển nền sáng" : "Chuyển nền tối"}
-            >
-              <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
-            </button>
           </div>
         </header>
         <div className="ibt-ws-body">{children}</div>
@@ -133,14 +124,6 @@ export default function ExamShell({
         <span className="xt-top__title">{title}</span>
         <span className="xt-top__right">
           {right}
-          <button
-            type="button"
-            className="xg-icon-btn"
-            onClick={toggle}
-            aria-label={theme === "dark" ? "Giao diện sáng" : "Giao diện tối"}
-          >
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-          </button>
         </span>
       </header>
       <div className="xt-body">{children}</div>

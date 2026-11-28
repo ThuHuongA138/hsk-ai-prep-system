@@ -31,7 +31,7 @@ export default function Footer() {
             </ul>
           </div>
         </div>
-        <div className="foot-note"><span>Cấu trúc đề theo chuẩn HSK 2.0.</span></div>
+        <div className="foot-note"><span>Cấu trúc đề &amp; từ vựng theo chuẩn HSK 3.0 mới nhất.</span></div>
       </div>
     </footer>
   );

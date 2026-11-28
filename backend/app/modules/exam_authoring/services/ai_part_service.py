@@ -1,4 +1,4 @@
-"""Giảng viên soạn đề thi thử MỚI với AI theo từng phần, đúng cấu trúc HSK 2.0.
+"""Giảng viên soạn đề thi thử MỚI với AI theo từng phần, đúng cấu trúc chuẩn HSK 3.0.
 
 Luồng: chọn cấp -> chọn phần -> AI soạn nội dung (đúng dạng, đúng số câu, trong phạm vi từ vựng của cấp)
 -> AI tự soát lỗi + hệ thống dò trùng ngân hàng -> tạo hình / giọng đọc (ai_media_service, gọi từng tệp)
@@ -37,7 +37,7 @@ from app.modules.questions.services.question_status import publish_question
 from app.modules.questions.services.save_question import create_question
 
 SYSTEM_PROMPT = (
-    "Bạn là chuyên gia ra đề thi HSK 2.0 (汉语水平考试). Bạn soạn câu MỚI hoàn toàn, đúng hình thức đề chính thức "
+    "Bạn là chuyên gia ra đề thi chuẩn HSK 3.0 (中文水平考试). Bạn soạn câu MỚI hoàn toàn, đúng hình thức đề chính thức "
     "nhưng KHÔNG chép câu của đề thật hay sách đã xuất bản. Chữ Hán giản thể, tự nhiên, đúng ngữ pháp, chỉ dùng từ "
     "trong phạm vi cấp được yêu cầu. Giải thích viết bằng tiếng Việt. Đây là bản nháp để giảng viên duyệt. "
     "Chỉ trả JSON hợp lệ."
@@ -471,7 +471,7 @@ def resolve_level(db: Session, cap_do_id: int) -> tuple[str, int]:
         raise AiDraftError("Cấp độ không tồn tại", 422)
     number = level_number(row["ma"], row["ten"])
     if number is None:
-        raise AiDraftError("Cấp này chưa có cấu trúc đề HSK 2.0 (hệ thống hỗ trợ HSK 1–4)", 422)
+        raise AiDraftError("Cấp này chưa có cấu trúc đề HSK 3.0 (hệ thống hỗ trợ HSK 1–4)", 422)
     return str(row["ten"]), number
 
 
@@ -480,7 +480,7 @@ def _vocabulary(db: Session, cap_do_id: int) -> str:
     rows = db.execute(text("""
         SELECT t.chu_han FROM tu_vung t JOIN cap_do c ON c.id = t.cap_do_id
         WHERE t.trang_thai = 'xuat_ban' AND c.thu_tu <= (SELECT thu_tu FROM cap_do WHERE id = :id)
-        ORDER BY c.thu_tu, t.id LIMIT 1500"""), {"id": cap_do_id}).scalars().all()
+        ORDER BY c.thu_tu, t.id LIMIT 2500"""), {"id": cap_do_id}).scalars().all()
     return "、".join(dict.fromkeys(str(r) for r in rows))
 
 

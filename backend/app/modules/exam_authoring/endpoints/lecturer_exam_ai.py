@@ -1,4 +1,4 @@
-"""Giảng viên soạn đề thi thử mới với AI theo từng phần (cấu trúc HSK 2.0), kèm tạo hình và giọng đọc."""
+"""Giảng viên soạn đề thi thử mới với AI theo từng phần (cấu trúc chuẩn HSK 3.0), kèm tạo hình và giọng đọc."""
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -29,7 +29,7 @@ def _run(action):
 @router.get("/ai-cau-truc")
 def get_blueprint(cap_do_id: int = Query(..., ge=1), db: Session = Depends(get_db),
                   _lecturer: dict = Depends(require_lecturer)):
-    """Cấu trúc đề HSK 2.0 của cấp: các phần, số câu, thời lượng; kèm tình trạng cấu hình AI."""
+    """Cấu trúc đề chuẩn HSK 3.0 của cấp: các phần, số câu, thời lượng; kèm tình trạng cấu hình AI."""
     return _run(lambda: svc.blueprint_for(db, cap_do_id))
 
 

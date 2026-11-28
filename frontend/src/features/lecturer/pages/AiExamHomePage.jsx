@@ -9,7 +9,7 @@ import "../styles/lecturer.css";
 import "../styles/aiExam.css";
 
 /**
- * Tạo đề hoàn chỉnh với AI theo khung cấu trúc chuẩn HSK 2.0 cố định:
+ * Tạo đề hoàn chỉnh với AI theo khung cấu trúc chuẩn HSK 3.0 cố định:
  * Giảng viên chọn cấp -> xem ngay Khung cấu trúc chuẩn HSK (Nghe liên tiếp 1 băng + Đọc + Viết) -> bấm Tạo 1 chạm
  * -> AI soạn nội dung mới, tạo đủ hình ảnh, tạo giọng đọc đa vai và ghép 1 băng Nghe liên tiếp -> Giảng viên duyệt & đăng.
  */

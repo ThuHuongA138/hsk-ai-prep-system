@@ -3,7 +3,8 @@
 USER_COLUMNS = """
     id AS ma_nguoi_dung, ho_ten, email, vai_tro_id AS vai_tro,
     CASE trang_thai WHEN 'hoat_dong' THEN 1 ELSE 0 END AS trang_thai,
-    (email_xac_minh_luc IS NOT NULL) AS email_da_xac_minh
+    (email_xac_minh_luc IS NOT NULL) AS email_da_xac_minh,
+    phien_ban_phien
 """
 
 # Cột token theo mục đích (token nằm ngay trong nguoi_dung)

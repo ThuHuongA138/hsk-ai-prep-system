@@ -15,12 +15,12 @@ import "../styles/lecturer.css";
  * -> "Tạo đề nháp" -> mở trang soạn đề kiểm tra rồi bấm Đăng (= duyệt).
  */
 const PARTS = ["nghe", "doc", "viet"];
-// Gợi ý mặc định theo cấu trúc đề HSK 1–4 (Nghe, Đọc, Viết; thời lượng phút) — Giảng viên sửa được
+// Gợi ý mặc định theo cấu trúc đề chuẩn HSK 3.0 cấp 1–4 (Nghe, Đọc, Viết; thời lượng phút) — Giảng viên sửa được
 const DEFAULTS = {
   "HSK 1": { nghe: 20, doc: 20, viet: 0, phut: 40 },
-  "HSK 2": { nghe: 35, doc: 25, viet: 0, phut: 55 },
-  "HSK 3": { nghe: 40, doc: 30, viet: 10, phut: 90 },
-  "HSK 4": { nghe: 45, doc: 40, viet: 15, phut: 105 },
+  "HSK 2": { nghe: 25, doc: 25, viet: 10, phut: 60 },
+  "HSK 3": { nghe: 30, doc: 30, viet: 10, phut: 85 },
+  "HSK 4": { nghe: 32, doc: 32, viet: 6, phut: 85 },
 };
 
 function defaultsFor(levelName) {

@@ -1,4 +1,4 @@
-"""Tìm kiếm gần đúng theo chuỗi con (mục 3.2): từ vựng đã xuất bản và đề thi thử đã đăng.
+"""Tìm kiếm gần đúng theo chuỗi con (mục 3.2): chỉ tra từ vựng đã xuất bản (danh sách đề thi luôn rỗng để bảo mật đề).
 
 - Một ô tìm nhận chữ Hán, pinyin (có/không thanh điệu, có/không dấu cách, ü gõ u hoặc v) hoặc nghĩa tiếng Việt
   (có/không dấu, đ = d). So khớp chuỗi con; nếu không có kết quả khớp thì thử "gần đúng" (sai 1–2 ký tự).

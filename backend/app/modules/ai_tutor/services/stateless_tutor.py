@@ -1,4 +1,4 @@
-"""Hỏi Xiang không lưu CSDL (dùng cho Khách học thử theo IP, kết quả Kiểm tra vượt và lượt ôn Sổ tay).
+"""Gọi Xiang có hạn mức ngày (dùng cho kết quả Kiểm tra vượt và lượt ôn Sổ tay; endpoint tự lưu lịch sử qua conversation_store).
 
 - Bộ đếm hạn mức ngày và chống gửi dồn (cooldown 2 giây) giữ trong bộ nhớ.
 - Gọi AI thông qua cổng tập trung `app.integrations.ai`.

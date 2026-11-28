@@ -12,7 +12,7 @@ from app.modules.auth.services.register_user import (
     register_user,
 )
 from app.security.client_ip import get_client_ip
-from app.security.token_issuer import create_access_token
+from app.security.token_issuer import issue_access_token
 
 router = APIRouter()
 
@@ -44,4 +44,4 @@ def register(
     # Đăng ký xong đăng nhập luôn; thư xác minh gửi nền, xác minh sau
     background_tasks.add_task(deliver_verification_email, **result["gui_email"])
     user = result["user"]
-    return LoginResponse(access_token=create_access_token(user["ma_nguoi_dung"]), user=user)
+    return LoginResponse(access_token=issue_access_token(db, user["ma_nguoi_dung"]), user=user)

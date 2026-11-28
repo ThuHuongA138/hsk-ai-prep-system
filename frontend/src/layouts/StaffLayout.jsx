@@ -15,7 +15,7 @@ export default function StaffLayout({ roleLabel, menu, badges = {}, tabs = false
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [theme, toggleTheme] = useTheme();
+  const [theme] = useTheme();
   const [navOpen, setNavOpen] = useState(false);
 
   useEffect(() => setNavOpen(false), [location.pathname]);
@@ -67,10 +67,6 @@ export default function StaffLayout({ roleLabel, menu, badges = {}, tabs = false
           <span className="xg-top__title">{current?.label ?? roleLabel}</span>
           <span className="xg-top__spacer" />
           {topExtra}
-          <button type="button" className="xg-icon-btn" onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}>
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-          </button>
           <span className="xg-user-chip" title={user?.ho_ten || ""}>
             <span className="xg-top__user">{user?.ho_ten}</span>
             <span className="xg-avatar" aria-hidden="true">{initial}</span>

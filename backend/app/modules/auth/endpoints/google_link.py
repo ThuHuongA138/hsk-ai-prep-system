@@ -19,7 +19,7 @@ from app.modules.auth.services.link_google_account import (
 )
 from app.modules.auth.services.login_with_google import GoogleEmailNotVerifiedError
 from app.security.client_ip import get_client_ip
-from app.security.token_issuer import create_access_token
+from app.security.token_issuer import issue_access_token
 
 router = APIRouter()
 
@@ -66,4 +66,4 @@ def google_link(body: GoogleLinkRequest, request: Request, db: Session = Depends
         raise _error(409, "TAI_KHOAN_DA_CO_GOOGLE",
                      "Tài khoản HSK AI này đã liên kết với một tài khoản Google khác.")
 
-    return LoginResponse(access_token=create_access_token(user["ma_nguoi_dung"]), user=user)
+    return LoginResponse(access_token=issue_access_token(db, user["ma_nguoi_dung"]), user=user)

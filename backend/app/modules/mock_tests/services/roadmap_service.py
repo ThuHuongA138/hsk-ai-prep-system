@@ -37,14 +37,21 @@ DANG_VI = {
     "chon_mot": "chọn một đáp án", "dung_sai": "đúng/sai", "chon_bo_chung": "chọn từ bộ phương án chung",
     "sap_xep": "sắp xếp câu", "dien_chu": "điền chữ", "viet_mo": "viết đoạn/câu", "dich_cau": "dịch câu",
 }
-# Tên phần thi theo cấu trúc đề HSK 2.0 (khớp số phần trong bo_de_cau_hoi.phan và mục lục cẩm nang)
+# Tên phần thi theo cấu trúc đề chuẩn HSK 3.0 (khớp số phần trong bo_de_cau_hoi.phan và mục lục cẩm nang)
 PARTS = {
     "HSK1": {1: "Phần 1 – nghe, xem tranh Đúng/Sai", 2: "Phần 2 – nghe, chọn tranh A/B/C", 3: "Phần 3 – nghe hội thoại, nối tranh",
              4: "Phần 4 – nghe, chọn đáp án chữ", 5: "Phần 1 – tranh và từ Đúng/Sai", 6: "Phần 2 – đọc câu, chọn tranh",
              7: "Phần 3 – ghép câu hỏi – trả lời", 8: "Phần 4 – điền từ"},
     "HSK2": {1: "Phần 1 – nghe, xem tranh Đúng/Sai", 2: "Phần 2 – nghe hội thoại, nối tranh", 3: "Phần 3 – hội thoại ngắn, chọn A/B/C",
              4: "Phần 4 – hội thoại dài, chọn A/B/C", 5: "Phần 1 – đọc câu, chọn tranh", 6: "Phần 2 – điền từ",
-             7: "Phần 3 – phán đoán câu ★ Đúng/Sai", 8: "Phần 4 – ghép câu"},
+             7: "Phần 3 – phán đoán câu ★ Đúng/Sai", 8: "Phần 4 – ghép câu",
+             9: "Phần 1 – sắp xếp từ thành câu", 10: "Phần 2 – viết chữ Hán theo Pinyin"},
+    "HSK3": {1: "Phần 1 – nghe hội thoại, nối tranh", 2: "Phần 2 – nghe phán đoán ★ Đúng/Sai", 3: "Phần 3 – nghe hội thoại, chọn A/B/C",
+             4: "Phần 1 – ghép câu tương ứng", 5: "Phần 2 – điền từ vào chỗ trống", 6: "Phần 3 – đọc đoạn ngắn, chọn A/B/C",
+             7: "Phần 1 – sắp xếp từ thành câu", 8: "Phần 2 – viết chữ Hán theo Pinyin"},
+    "HSK4": {1: "Phần 1 – nghe phán đoán & hội thoại ngắn", 2: "Phần 2 – nghe hội thoại dài & đoạn văn",
+             3: "Phần 1 – chọn từ điền vào chỗ trống", 4: "Phần 2 – sắp xếp câu & đọc hiểu ngắn", 5: "Phần 3 – đọc hiểu đoạn văn",
+             6: "Phần 1 – hoàn thành câu", 7: "Phần 2 – xem tranh viết câu/đoạn"},
 }
 
 _CODE = re.compile(r"\b(?:N|B|T|D|b|t)\d+\b")

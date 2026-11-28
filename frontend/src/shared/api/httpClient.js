@@ -2,6 +2,8 @@
 //  đều có thể dùng nó để gửi dữ liệu và nhận kết quả từ backend.
 
 
+export const SESSION_EXPIRED_EVENT = "xianglingo-session-expired";
+
 // lưu thông tin khi API báo lỗi
 export class HttpError extends Error {
   constructor(status, message, data = null, retryAfterSeconds = null) {
@@ -83,6 +85,10 @@ export async function request(path, { method = "GET", body, token, signal } = {}
 
   const data = await parseBody(response);
   if (!response.ok) {
+    // Token bị thu hồi (khóa tài khoản, đổi vai trò, đổi mật khẩu) hoặc hết hạn: báo cho AuthContext đăng xuất
+    if (response.status === 401 && token) {
+      window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
+    }
     throw new HttpError(
       response.status,
       getErrorMessage(response.status, data),

@@ -32,7 +32,7 @@ import "../styles/lecturer.css";
 import "../styles/aiExam.css";
 
 /**
- * Soạn đề thi thử MỚI với AI theo từng phần, đúng cấu trúc HSK 2.0:
+ * Soạn đề thi thử MỚI với AI theo từng phần, đúng cấu trúc chuẩn HSK 3.0:
  * AI soạn nội dung + tạo hình + giọng đọc -> Giảng viên xem, nghe, trao đổi với AI, sửa
  * -> Giảng viên duyệt từng phần (câu được lưu vào ngân hàng, ghi người duyệt) -> tạo đề nháp -> Đăng.
  */
@@ -306,7 +306,7 @@ export default function AiExamBuilderPage() {
       const data = await aiCreateExam(token, {
         thong_tin: {
           cap_do_id: Number(levelId), ten: info.ten.trim(), ma_de: info.ma_de.trim(),
-          nguon: "Soạn với AI theo cấu trúc HSK 2.0, giảng viên duyệt từng phần",
+          nguon: "Soạn với AI theo cấu trúc chuẩn HSK 3.0, giảng viên duyệt từng phần",
           thoi_luong_phut: Number(info.thoi_luong_phut) || null, tep_audio_chung: null,
         },
         cau_hoi: items,
@@ -337,7 +337,7 @@ export default function AiExamBuilderPage() {
         <div className="lv-page__intro">
           <h1>Soạn đề với AI theo từng phần</h1>
           <p>
-            AI soạn câu mới theo đúng cấu trúc đề HSK 2.0, tự tạo hình và giọng đọc. Bạn soạn và duyệt <b>từng phần</b>:
+            AI soạn câu mới theo đúng cấu trúc đề chuẩn HSK 3.0, tự tạo hình và giọng đọc. Bạn soạn và duyệt <b>từng phần</b>:
             xem hình, nghe âm thanh, trao đổi với AI để sửa, rồi bấm Duyệt. Đủ các phần thì tạo đề nháp.
           </p>
         </div>

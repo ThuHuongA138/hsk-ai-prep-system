@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { useRequest } from "../../../shared/api/useRequest.js";
@@ -15,6 +15,11 @@ export default function AccountsPage() {
   const { token, user } = useAuth();
   const [params] = useSearchParams();
   const [filters, setFilters] = useState({ q: "", vai_tro: params.get("vai_tro") || "", trang_thai: params.get("trang_thai") || "", trang: 1 });
+  useEffect(() => {
+    const vt = params.get("vai_tro") || "";
+    const tt = params.get("trang_thai") || "";
+    setFilters((f) => (f.vai_tro === vt && f.trang_thai === tt ? f : { ...f, vai_tro: vt, trang_thai: tt, trang: 1 }));
+  }, [params]);
   const [search, setSearch] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [dialog, setDialog] = useState(null); // { row, kind: "khoa" | "mo_khoa" | "vai_tro" }

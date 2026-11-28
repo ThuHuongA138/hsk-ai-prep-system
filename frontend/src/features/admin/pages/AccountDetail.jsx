@@ -6,7 +6,7 @@ import { useAuth } from "../../auth/context/AuthContext.jsx";
 import { getAccount, resendInvite } from "../api/adminApi.js";
 import { ACTION_NAME, ROLE_NAME, fmtTime, logText } from "../utils/labels.js";
 
-const SURVEY = { chua_lam: "Chưa làm", bo_qua: "Đã bỏ qua", da_tra_loi: "Đã trả lời" };
+const SURVEY = { chua_lam: "Chưa làm", bo_qua: "Đã bỏ qua", da_tra_loi: "Đã hoàn thành", da_hoan_thanh: "Đã hoàn thành" };
 
 // Hồ sơ tài khoản: thông tin quản lý + nhật ký; không mở dữ liệu học tập cá nhân
 export default function AccountDetail({ id, editable, reloadKey, onClose, onAction }) {
@@ -51,7 +51,7 @@ export default function AccountDetail({ id, editable, reloadKey, onClose, onActi
               <dt>Đăng nhập bằng</dt><dd>{[data.co_mat_khau && "Mật khẩu", data.co_google && "Google"].filter(Boolean).join(", ") || "—"}</dd>
               <dt>Xác minh email</dt><dd>{data.email_xac_minh_luc ? fmtTime(data.email_xac_minh_luc) : "Chưa xác minh"}</dd>
               <dt>Ngày tạo</dt><dd>{fmtTime(data.tao_luc)}</dd>
-              {data.vai_tro_id === 1 && <><dt>Khảo sát đầu vào</dt><dd>{SURVEY[data.ks_trang_thai]}</dd></>}
+              {data.vai_tro_id === 1 && <><dt>Đánh giá đầu vào</dt><dd>{SURVEY[data.ks_trang_thai] || "Chưa làm"}</dd></>}
             </dl>
             {editable && (
               <div className="ad-drawer__acts">

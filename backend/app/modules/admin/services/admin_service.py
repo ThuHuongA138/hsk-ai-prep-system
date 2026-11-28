@@ -21,7 +21,10 @@ def overview(db: Session) -> dict:
     row = db.execute(text("""
         SELECT SUM(trang_thai = 'hoat_dong') AS hoat_dong, SUM(trang_thai = 'khoa') AS khoa,
                SUM(tao_luc >= CURDATE() - INTERVAL 6 DAY) AS moi_7_ngay, SUM(tao_luc >= CURDATE() - INTERVAL 29 DAY) AS moi_30_ngay,
-               SUM(vai_tro_id = :hv AND ks_trang_thai = 'da_tra_loi') AS da_khao_sat
+               SUM(vai_tro_id = :hv AND (
+                   ks_trang_thai = 'da_tra_loi'
+                   OR EXISTS(SELECT 1 FROM ket_qua_dau_vao k JOIN luot_lam l ON l.id = k.luot_lam_id WHERE l.nguoi_dung_id = nguoi_dung.id)
+               )) AS da_khao_sat
         FROM nguoi_dung"""), {"hv": int(Role.HOC_VIEN)}).mappings().one()
     recent = recent_logs(db, limit=5)
     return {
@@ -97,7 +100,9 @@ def set_role(db: Session, admin_id: int, user_id: int, role_id: int, reason: str
         target = _target(db, admin_id, user_id)
         if target["vai_tro_id"] == role_id:
             raise ConflictError("Tài khoản đã có vai trò này")
-        db.execute(text("UPDATE nguoi_dung SET vai_tro_id = :v WHERE id = :id"), {"v": role_id, "id": user_id})
+        # Tăng phien_ban_phien để buộc đăng nhập lại với vai trò mới (token cũ mất hiệu lực)
+        db.execute(text("UPDATE nguoi_dung SET vai_tro_id = :v, phien_ban_phien = phien_ban_phien + 1 WHERE id = :id"),
+                   {"v": role_id, "id": user_id})
         _log(db, admin_id, user_id, "doi_vai_tro", target["vai_tro_id"], role_id, reason)
         db.commit()
         return "Đã đổi vai trò"
@@ -138,7 +143,7 @@ ROLE_INFO = {
 def list_roles(db: Session) -> list[dict]:
     rows = db.execute(text("""SELECT v.id, v.ma, v.ten, COUNT(n.id) AS so_tai_khoan
                               FROM vai_tro v LEFT JOIN nguoi_dung n ON n.vai_tro_id = v.id
-                              GROUP BY v.id, v.ma, v.ten ORDER BY v.id""")).mappings().all()
+                              GROUP BY v.id, v.ma, v.ten ORDER BY FIELD(v.id, 1, 3, 2), v.id""")).mappings().all()
     return [{**dict(r), "so_tai_khoan": int(r["so_tai_khoan"]), "mo_ta": ROLE_INFO.get(r["id"], "Chưa định nghĩa quyền")} for r in rows]
 
 
@@ -160,7 +165,8 @@ def account_detail(db: Session, user_id: int) -> dict:
     row = db.execute(text("""
         SELECT n.id, n.email, n.ho_ten, n.vai_tro_id, v.ten AS ten_vai_tro, n.trang_thai, n.tao_luc,
                n.email_xac_minh_luc, n.mat_khau_bam IS NOT NULL AS co_mat_khau, n.google_sub IS NOT NULL AS co_google,
-               n.ks_trang_thai
+               n.ks_trang_thai,
+               EXISTS(SELECT 1 FROM ket_qua_dau_vao k JOIN luot_lam l ON l.id = k.luot_lam_id WHERE l.nguoi_dung_id = n.id) AS da_danh_gia
         FROM nguoi_dung n JOIN vai_tro v ON v.id = n.vai_tro_id WHERE n.id = :id"""), {"id": user_id}).mappings().first()
     if row is None:
         raise NotFoundError()
@@ -170,8 +176,10 @@ def account_detail(db: Session, user_id: int) -> dict:
         LEFT JOIN vai_tro vc ON vc.id = k.vai_tro_cu_id LEFT JOIN vai_tro vm ON vm.id = k.vai_tro_moi_id
         WHERE k.nguoi_bi_tac_dong_id = :id ORDER BY k.id DESC LIMIT 20"""), {"id": user_id}).mappings().all()
     iso = lambda d: d.isoformat() if d else None
+    ks_state = "da_hoan_thanh" if (row["da_danh_gia"] or row["ks_trang_thai"] == "da_tra_loi") else row["ks_trang_thai"]
     return {
-        **{k: row[k] for k in ("id", "email", "ho_ten", "vai_tro_id", "ten_vai_tro", "trang_thai", "ks_trang_thai")},
+        **{k: row[k] for k in ("id", "email", "ho_ten", "vai_tro_id", "ten_vai_tro", "trang_thai")},
+        "ks_trang_thai": ks_state,
         "tao_luc": iso(row["tao_luc"]), "email_xac_minh_luc": iso(row["email_xac_minh_luc"]),
         "co_mat_khau": bool(row["co_mat_khau"]), "co_google": bool(row["co_google"]),
         "nhat_ky": [{**dict(l), "tao_luc": iso(l["tao_luc"])} for l in logs],

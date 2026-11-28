@@ -16,6 +16,7 @@ from app.integrations.ai import (
     ai_ready,
     chat_completion,
 )
+from app.modules.ai_tutor.services.conversation_store import last_student_message, save_exchange
 from app.modules.ai_tutor.services.question_context import build_context
 
 MAX_TURNS = 10            # Chỉ gửi 10 tin gần nhất
@@ -72,7 +73,8 @@ def _clean_history(history: list[dict]) -> list[dict]:
         raise AiBusy("Hãy nhập câu hỏi cho Xiang")
     return messages
 
-
+# Chỉ mở Hỏi Xiang khi câu Ôn luyện đã bấm Kiểm tra hoặc bài Thi thử đã nộp (build_context kiểm tra);
+# trả lời xong thì lưu cặp tin nhắn vào hội thoại của câu trả lời (hoi_thoai + tin_nhan).
 def ask_xiang(db: Session, uid: int, luot_id: int, cau_hoi_id: int, history: list[dict]) -> str:
     if not ai_ready():
         raise AiNotConfigured()
@@ -82,6 +84,8 @@ def ask_xiang(db: Session, uid: int, luot_id: int, cau_hoi_id: int, history: lis
     key = (uid, luot_id, cau_hoi_id)
     _acquire(uid, key)
     try:
-        return chat_completion(f"{SYSTEM_PROMPT}\n\nNGỮ CẢNH CÂU HỎI:\n{context}", messages)
+        reply = chat_completion(f"{SYSTEM_PROMPT}\n\nNGỮ CẢNH CÂU HỎI:\n{context}", messages)
     finally:
         _release(key)
+    save_exchange(db, luot_id, cau_hoi_id, last_student_message(history), reply)
+    return reply

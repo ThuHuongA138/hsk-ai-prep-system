@@ -26,12 +26,16 @@ def get_current_user(
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise _unauthorized()
 
-    ma_nguoi_dung = verify_access_token(credentials.credentials)
-    if ma_nguoi_dung is None:
+    claims = verify_access_token(credentials.credentials)
+    if claims is None:
         raise _unauthorized()
+    ma_nguoi_dung, phien_ban = claims
 
     user = find_user_by_id(db, ma_nguoi_dung)
     if user is None:
+        raise _unauthorized()
+    # Token cấp trước lần khóa / đổi vai trò / đổi mật khẩu gần nhất thì mất hiệu lực
+    if int(user["phien_ban_phien"]) != phien_ban:
         raise _unauthorized()
     if user["trang_thai"] != ACTIVE:
         raise HTTPException(

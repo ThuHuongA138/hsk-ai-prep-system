@@ -1,0 +1,3604 @@
+{
+  "tu": [
+    {
+      "cap": "HSK4",
+      "chu_han": "效率",
+      "pinyin": "xiàolǜ",
+      "nghia": "hiệu suất, năng suất",
+      "vd_cau": "使用新方法以后，大家的工作效率提高了很多。",
+      "vd_pinyin": "Shǐyòng xīn fāngfǎ yǐhòu, dàjiā de gōngzuò xiàolǜ tígāo le hěn duō.",
+      "vd_nghia": "Sau khi áp dụng phương pháp mới, hiệu suất làm việc của mọi người đã tăng lên rất nhiều."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "部门",
+      "pinyin": "bùmén",
+      "nghia": "bộ phận, phòng ban",
+      "vd_cau": "不同部门之间需要加强沟通，才能把事情做好。",
+      "vd_pinyin": "Bùtóng bùmén zhījiān xūyào jiāqiáng gōutōng, cáinéng bǎ shìqing zuò hǎo.",
+      "vd_nghia": "Giữa các phòng ban khác nhau cần tăng cường giao tiếp thì mới có thể làm tốt công việc."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "职位",
+      "pinyin": "zhíwèi",
+      "nghia": "chức vị, vị trí công việc",
+      "vd_cau": "这个职位要求应聘者具备三年以上的管理经验。",
+      "vd_pinyin": "Zhège zhíwèi yāoqiú yìngpìnzhě jùbèi sān nián yǐshàng de guǎnlǐ jīngyàn.",
+      "vd_nghia": "Vị trí công việc này yêu cầu người ứng tuyển có trên ba năm kinh nghiệm quản lý."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "员工",
+      "pinyin": "yuángōng",
+      "nghia": "nhân viên",
+      "vd_cau": "公司每年都会组织全体员工参加健康检查。",
+      "vd_pinyin": "Gōngsī měi nián dōu huì zǔzhī quántǐ yuángōng cānjiā jiànkāng jiǎnchá.",
+      "vd_nghia": "Hằng năm công ty đều tổ chức cho toàn thể nhân viên tham gia kiểm tra sức khỏe."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "领导",
+      "pinyin": "lǐngdǎo",
+      "nghia": "lãnh đạo; dẫn dắt",
+      "vd_cau": "领导在会议上充分肯定了我们小组的努力。",
+      "vd_pinyin": "Lǐngdǎo zài huìyì shàng chōngfēn kěndìng le wǒmen xiǎozǔ de nǔlì.",
+      "vd_nghia": "Lãnh đạo đã khẳng định đầy đủ nỗ lực của nhóm chúng tôi tại cuộc họp."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "秘书",
+      "pinyin": "mìshū",
+      "nghia": "thư ký",
+      "vd_cau": "秘书已经把下周的会议日程发到了大家的邮箱。",
+      "vd_pinyin": "Mìshū yǐjīng bǎ xià zhōu de huìyì rìchéng fā dào le dàjiā de yóuxiāng.",
+      "vd_nghia": "Thư ký đã gửi lịch họp tuần sau vào hộp thư của mọi người rồi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "主任",
+      "pinyin": "zhǔrèn",
+      "nghia": "chủ nhiệm, trưởng phòng",
+      "vd_cau": "王主任做事非常严谨，深受同事们的尊敬。",
+      "vd_pinyin": "Wáng zhǔrèn zuòshì fēicháng yánjǐn, shēn shòu tóngshìmen de zūnjìng.",
+      "vd_nghia": "Trưởng phòng Vương làm việc vô cùng chặt chẽ, rất được các đồng nghiệp kính trọng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "助理",
+      "pinyin": "zhùlǐ",
+      "nghia": "trợ lý",
+      "vd_cau": "她刚大学毕业，目前在一家外企担任总经理助理。",
+      "vd_pinyin": "Tā gāng dàxué bìyè, mùqián zài yì jiā wàiqǐ dānrèn zǒngjīnglǐ zhùlǐ.",
+      "vd_nghia": "Cô ấy vừa tốt nghiệp đại học, hiện đang đảm nhiệm vị trí trợ lý tổng giám đốc tại một doanh nghiệp nước ngoài."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "总裁",
+      "pinyin": "zǒngcái",
+      "nghia": "tổng tài, chủ tịch điều hành",
+      "vd_cau": "集团总裁宣布明年将继续扩大海外业务。",
+      "vd_pinyin": "Jítuán zǒngcái xuānbù míngnián jiāng jìxù kuòdà hǎiwài yèwù.",
+      "vd_nghia": "Chủ tịch điều hành tập đoàn tuyên bố năm sau sẽ tiếp tục mở rộng nghiệp vụ ở nước ngoài."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "顾问",
+      "pinyin": "gùwèn",
+      "nghia": "cố vấn",
+      "vd_cau": "为了解决法律问题，公司特意聘请了一位专业顾问。",
+      "vd_pinyin": "Wèile jiějué fǎlǜ wèntí, gōngsī tèyì pìnqǐng le yí wèi zhuānyè gùwèn.",
+      "vd_nghia": "Để giải quyết vấn đề pháp lý, công ty đã đặc biệt mời một cố vấn chuyên nghiệp."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "人事",
+      "pinyin": "rénshì",
+      "nghia": "nhân sự",
+      "vd_cau": "入职手续需要去三楼的人事部门办理。",
+      "vd_pinyin": "Rùzhí shǒuxù xūyào qù sān lóu de rénshì bùmén bànlǐ.",
+      "vd_nghia": "Thủ tục nhận việc cần lên phòng nhân sự ở tầng ba để giải quyết."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "考核",
+      "pinyin": "kǎohé",
+      "nghia": "khảo hạch, đánh giá năng lực",
+      "vd_cau": "年底的绩效考核结果直接关系到每个人的奖金。",
+      "vd_pinyin": "Niándǐ de jìxiào kǎohé jiéguǒ zhíjiē guānxì dào měi gè rén de jiǎngjīn.",
+      "vd_nghia": "Kết quả đánh giá hiệu suất cuối năm liên quan trực tiếp đến tiền thưởng của mỗi người."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "晋升",
+      "pinyin": "jìnshēng",
+      "nghia": "thăng chức, thăng tiến",
+      "vd_cau": "凭借出色的工作表现，他今年顺利获得了晋升。",
+      "vd_pinyin": "Píngjiè chūsè de gōngzuò biǎoxiàn, tā jīnnián shùnlì huòdé le jìnshēng.",
+      "vd_nghia": "Nhờ biểu hiện công việc xuất sắc, năm nay anh ấy đã thuận lợi được thăng chức."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "辞职",
+      "pinyin": "cízhí",
+      "nghia": "từ chức, xin nghỉ việc",
+      "vd_cau": "他决定辞职去读研究生，进一步提升自己的专业水平。",
+      "vd_pinyin": "Tā juédìng cízhí qù dú yánjiūshēng, jìnyíbù tíshēng zìjǐ de zhuānyè shuǐpíng.",
+      "vd_nghia": "Anh ấy quyết định xin nghỉ việc để đi học cao học, nâng cao hơn nữa trình độ chuyên môn của mình."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "退休",
+      "pinyin": "tuìxiū",
+      "nghia": "nghỉ hưu",
+      "vd_cau": "张教授退休以后，依然经常回学校给学生做报告。",
+      "vd_pinyin": "Zhāng jiàoshòu tuìxiū yǐhòu, yīrán jīngcháng huí xuéxiào gěi xuésheng zuò bàogào.",
+      "vd_nghia": "Sau khi nghỉ hưu, giáo sư Trương vẫn thường xuyên về trường báo cáo chuyên đề cho sinh viên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "培训",
+      "pinyin": "péixùn",
+      "nghia": "đào tạo, bồi dưỡng, tập huấn",
+      "vd_cau": "所有新入职的员工都必须参加为期两周的岗位培训。",
+      "vd_pinyin": "Suǒyǒu xīn rùzhí de yuángōng dōu bìxū cānjiā wéiqī liǎng zhōu de gǎngwèi péixùn.",
+      "vd_nghia": "Tất cả nhân viên mới nhận việc đều phải tham gia khóa đào tạo nghiệp vụ kéo dài hai tuần."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "出勤",
+      "pinyin": "chūqín",
+      "nghia": "chuyên cần, đi làm đúng lịch",
+      "vd_cau": "这个月全组同事的出勤情况非常好，没有人迟到。",
+      "vd_pinyin": "Zhège yuè quán zǔ tóngshì de chūqín qíngkuàng fēicháng hǎo, méiyǒu rén chídào.",
+      "vd_nghia": "Tình hình chuyên cần của các đồng nghiệp toàn tổ trong tháng này rất tốt, không có ai đi muộn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "调动",
+      "pinyin": "diàodòng",
+      "nghia": "điều động, thuyên chuyển; khơi dậy",
+      "vd_cau": "由于工作需要，下个月他将被调动到上海分公司。",
+      "vd_pinyin": "Yóuyú gōngzuò xūyào, xià gè yuè tā jiāng bèi diàodòng dào Shànghǎi fēngōngsī.",
+      "vd_nghia": "Do nhu cầu công việc, tháng sau anh ấy sẽ được điều động đến chi nhánh Thượng Hải."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "岗位",
+      "pinyin": "gǎngwèi",
+      "nghia": "cương vị, vị trí làm việc",
+      "vd_cau": "无论在什么岗位上，我们都应该尽职尽责地完成任务。",
+      "vd_pinyin": "Wúlùn zài shénme gǎngwèi shàng, wǒmen dōu yīnggāi jìnzhí jìnzé de wánchéng rènwu.",
+      "vd_nghia": "Dù ở cương vị nào, chúng ta đều nên tận tâm tận lực hoàn thành nhiệm vụ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "团队",
+      "pinyin": "tuánduì",
+      "nghia": "đội ngũ, tập thể, nhóm",
+      "vd_cau": "一个优秀的团队离不开成员之间的相互信任与配合。",
+      "vd_pinyin": "Yí gè yōuxiù de tuánduì líbukāi chéngyuán zhījiān de xiānghù xìnrèn yǔ pèihé.",
+      "vd_nghia": "Một đội ngũ xuất sắc không thể tách rời sự tin tưởng và phối hợp lẫn nhau giữa các thành viên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "协作",
+      "pinyin": "xiézuò",
+      "nghia": "hiệp tác, phối hợp làm việc",
+      "vd_cau": "跨部门协作大大缩短了新产品的开发周期。",
+      "vd_pinyin": "Kuà bùmén xiézuò dàdà suōduǎn le xīn chǎnpǐn de kāifā zhōuqī.",
+      "vd_nghia": "Sự phối hợp liên phòng ban đã rút ngắn đáng kể chu kỳ phát triển sản phẩm mới."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "汇报",
+      "pinyin": "huìbào",
+      "nghia": "báo cáo (với cấp trên)",
+      "vd_cau": "每周五下午，各项目负责人都会向经理汇报工作进展。",
+      "vd_pinyin": "Měi zhōuwǔ xiàwǔ, gè xiàngmù fùzérén dōu huì xiàng jīnglǐ huìbào gōngzuò jìnzhǎn.",
+      "vd_nghia": "Chiều thứ Sáu hằng tuần, người phụ trách các dự án đều báo cáo tiến triển công việc với giám đốc."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "方案",
+      "pinyin": "fāng'àn",
+      "nghia": "phương án, đề án",
+      "vd_cau": "经过反复讨论，大家终于选出了最合理的实施方案。",
+      "vd_pinyin": "Jīngguò fǎnfù tǎolùn, dàjiā zhōngyú xuǎnchū le zuì hélǐ de shíshī fāng'àn.",
+      "vd_nghia": "Trải qua nhiều lần thảo luận, mọi người cuối cùng đã chọn ra được phương án thực thi hợp lý nhất."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "项目",
+      "pinyin": "xiàngmù",
+      "nghia": "dự án, hạng mục",
+      "vd_cau": "这个重点工程项目预计将在明年年底正式完工。",
+      "vd_pinyin": "Zhège zhòngdiǎn gōngchéng xiàngmù yùjì jiāng zài míngnián niándǐ zhèngshì wángōng.",
+      "vd_nghia": "Dự án công trình trọng điểm này dự kiến sẽ chính thức hoàn thành vào cuối năm sau."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "执行",
+      "pinyin": "zhíxíng",
+      "nghia": "chấp hành, thực thi, thi hành",
+      "vd_cau": "计划制定得再好，如果不能严格执行也没有意义。",
+      "vd_pinyin": "Jìhuà zhìdìng de zài hǎo, rúguǒ bùnéng yángé zhíxíng yě méiyǒu yìyì.",
+      "vd_nghia": "Kế hoạch có xây dựng tốt đến mấy mà không thể thực thi nghiêm ngặt thì cũng chẳng có ý nghĩa."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "进度",
+      "pinyin": "jìndù",
+      "nghia": "tiến độ",
+      "vd_cau": "受连续降雨影响，施工进度比原计划慢了三天。",
+      "vd_pinyin": "Shòu liánxù jiàngyǔ yǐngxiǎng, shīgōng jìndù bǐ yuán jìhuà màn le sān tiān.",
+      "vd_nghia": "Do ảnh hưởng của mưa lớn kéo dài, tiến độ thi công bị chậm mất ba ngày so với kế hoạch ban đầu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "目标",
+      "pinyin": "mùbiāo",
+      "nghia": "mục tiêu",
+      "vd_cau": "明确了奋斗目标之后，他每天学习都充满了动力。",
+      "vd_pinyin": "Míngquè le fèndòu mùbiāo zhīhòu, tā měi tiān xuéxí dōu chōngmǎn le dònglì.",
+      "vd_nghia": "Sau khi xác định rõ mục tiêu phấn đấu, mỗi ngày học tập anh ấy đều tràn đầy động lực."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "总部",
+      "pinyin": "zǒngbù",
+      "nghia": "trụ sở chính, tổng bộ",
+      "vd_cau": "这家跨国公司的总部设在北京，在各地都有分支机构。",
+      "vd_pinyin": "Zhè jiā kuàguó gōngsī de zǒngbù shè zài Běijīng, zài gèdì dōu yǒu fēnzhī jīgòu.",
+      "vd_nghia": "Trụ sở chính của công ty đa quốc gia này đặt tại Bắc Kinh, ở khắp nơi đều có chi nhánh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "业务",
+      "pinyin": "yèwù",
+      "nghia": "nghiệp vụ, mảng kinh doanh",
+      "vd_cau": "为了拓展新业务，他这个月已经出差三次了。",
+      "vd_pinyin": "Wèile tuòzhǎn xīn yèwù, tā zhège yuè yǐjīng chūchāi sān cì le.",
+      "vd_nghia": "Để mở rộng mảng kinh doanh mới, tháng này anh ấy đã đi công tác ba lần rồi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "职责",
+      "pinyin": "zhízé",
+      "nghia": "chức trách, bổn phận công việc",
+      "vd_cau": "保护乘客的生命安全是每一位驾驶员的首要职责。",
+      "vd_pinyin": "Bǎohù chéngkè de shēngmìng ānquán shì měi yí wèi jiàshǐyuán de shǒuyào zhízé.",
+      "vd_nghia": "Bảo vệ an toàn tính mạng cho hành khách là chức trách hàng đầu của mỗi người lái xe."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "分配",
+      "pinyin": "fēnpèi",
+      "nghia": "phân phối, phân công",
+      "vd_cau": "组长根据每个人的特长，合理分配了这次调研任务。",
+      "vd_pinyin": "Zǔzhǎng gēnjù měi gè rén de tècháng, hélǐ fēnpèi le zhè cì diàoyán rènwu.",
+      "vd_nghia": "Tổ trưởng dựa theo sở trường của từng người để phân công hợp lý nhiệm vụ khảo sát lần này."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "承担",
+      "pinyin": "chéngdān",
+      "nghia": "đảm đương, gánh vác, chịu (trách nhiệm)",
+      "vd_cau": "遇到问题时，我们要敢于主动承担责任。",
+      "vd_pinyin": "Yùdào wèntí shí, wǒmen yào gǎnyú zhǔdòng chéngdān zérèn.",
+      "vd_nghia": "Khi gặp phải vấn đề, chúng ta phải dám chủ động gánh vác trách nhiệm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "胜任",
+      "pinyin": "shèngrèn",
+      "nghia": "đảm đương nổi, đủ năng lực đảm nhiệm",
+      "vd_cau": "她的外语水平很高，完全能够胜任国际会议的翻译工作。",
+      "vd_pinyin": "Tā de wàiyǔ shuǐpíng hěn gāo, wánquán nénggòu shèngrèn guójì huìyì de fānyì gōngzuò.",
+      "vd_nghia": "Trình độ ngoại ngữ của cô ấy rất cao, hoàn toàn có thể đảm nhiệm tốt công việc phiên dịch hội nghị quốc tế."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "称职",
+      "pinyin": "chènzhí",
+      "nghia": "xứng chức, làm tròn chức trách",
+      "vd_cau": "他对待工作认真负责，是一位非常称职的部门主管。",
+      "vd_pinyin": "Tā duìdài gōngzuò rènzhēn fùzé, shì yí wèi fēicháng chènzhí de bùmén zhǔguǎn.",
+      "vd_nghia": "Anh ấy đối với công việc nghiêm túc có trách nhiệm, là một quản lý bộ phận vô cùng xứng chức."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "职场",
+      "pinyin": "zhíchǎng",
+      "nghia": "chốn công sở, môi trường làm việc",
+      "vd_cau": "刚进入职场的新人需要学会如何与同事有效沟通。",
+      "vd_pinyin": "Gāng jìnrù zhíchǎng de xīnrén xūyào xuéhuì rúhé yǔ tóngshì yǒuxiào gōutōng.",
+      "vd_nghia": "Người mới bước chân vào chốn công sở cần học cách giao tiếp hiệu quả với đồng nghiệp."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "津贴",
+      "pinyin": "jīntiē",
+      "nghia": "phụ cấp, trợ cấp",
+      "vd_cau": "夏天在户外高温环境下工作的工人可以领取高温津贴。",
+      "vd_pinyin": "Xiàtiān zài hùwài gāowēn huánjìng xià gōngzuò de gōngrén kěyǐ lǐngqǔ gāowēn jīntiē.",
+      "vd_nghia": "Công nhân làm việc ngoài trời dưới môi trường nhiệt độ cao vào mùa hè được nhận phụ cấp nắng nóng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "福利",
+      "pinyin": "fúlì",
+      "nghia": "phúc lợi",
+      "vd_cau": "这家企业的员工福利很好，不仅提供免费午餐还有带薪年假。",
+      "vd_pinyin": "Zhè jiā qǐyè de yuángōng fúlì hěn hǎo, bùjǐn tígōng miǎnfèi wǔcān háiyǒu dàixīn niánjià.",
+      "vd_nghia": "Phúc lợi nhân viên của doanh nghiệp này rất tốt, không những cung cấp bữa trưa miễn phí mà còn có phép năm hưởng lương."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "待遇",
+      "pinyin": "dàiyù",
+      "nghia": "đãi ngộ, chế độ lương thưởng",
+      "vd_cau": "为了吸引优秀人才，公司大幅提高了研发人员的薪资待遇。",
+      "vd_pinyin": "Wèile xīyǐn yōuxiù réncái, gōngsī dàfú tígāo le yánfā rényuán de xīnzī dàiyù.",
+      "vd_nghia": "Để thu hút nhân tài xuất sắc, công ty đã nâng cao đáng kể chế độ lương thưởng cho nhân viên nghiên cứu phát triển."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "简历",
+      "pinyin": "jiǎnlì",
+      "nghia": "sơ yếu lý lịch, hồ sơ xin việc (CV)",
+      "vd_cau": "投递简历之前，请仔细检查上面的联系方式是否准确。",
+      "vd_pinyin": "Tóudì jiǎnlì zhīqián, qǐng zǐxì jiǎnchá shàngmiàn de liánxì fāngshì shìfǒu zhǔnquè.",
+      "vd_nghia": "Trước khi nộp hồ sơ xin việc, vui lòng kiểm tra kỹ thông tin liên hệ trên đó xem đã chính xác chưa."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "录用",
+      "pinyin": "lùyòng",
+      "nghia": "tuyển dụng, nhận vào làm",
+      "vd_cau": "经过三轮严格的面试，她最终被那家知名企业正式录用了。",
+      "vd_pinyin": "Jīngguò sān lún yángé de miànshì, tā zuìzhōng bèi nà jiā zhīmíng qǐyè zhèngshì lùyòng le.",
+      "vd_nghia": "Trải qua ba vòng phỏng vấn gắt gao, cô ấy cuối cùng đã được doanh nghiệp nổi tiếng đó chính thức nhận vào làm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "金融",
+      "pinyin": "jīnróng",
+      "nghia": "tài chính, ngân hàng",
+      "vd_cau": "上海是国际著名的金融中心，聚集了许多大型银行。",
+      "vd_pinyin": "Shànghǎi shì guójì zhùmíng de jīnróng zhōngxīn, jùjí le xǔduō dàxíng yínháng.",
+      "vd_nghia": "Thượng Hải là trung tâm tài chính nổi tiếng quốc tế, nơi tập trung rất nhiều ngân hàng lớn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "投资",
+      "pinyin": "tóuzī",
+      "nghia": "đầu tư",
+      "vd_cau": "在进行任何投资之前，都应该充分评估潜在的风险。",
+      "vd_pinyin": "Zài jìnxíng rènhé tóuzī zhīqián, dōu yīnggāi chōngfēn pínggū qiánzài de fēngxiǎn.",
+      "vd_nghia": "Trước khi tiến hành bất kỳ khoản đầu tư nào, đều nên đánh giá đầy đủ những rủi ro tiềm ẩn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "消费",
+      "pinyin": "xiāofèi",
+      "nghia": "tiêu dùng, chi tiêu",
+      "vd_cau": "现代年轻人越来越注重理性消费，不再盲目购买奢侈品。",
+      "vd_pinyin": "Xiàndài niánqīngrén yuèláiyuè zhùzhòng lǐxìng xiāofèi, búzài mángmù gòumǎi shēchǐpǐn.",
+      "vd_nghia": "Giới trẻ hiện đại ngày càng chú trọng tiêu dùng hợp lý, không còn mua sắm hàng xa xỉ một cách mù quáng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "融资",
+      "pinyin": "róngzī",
+      "nghia": "huy động vốn",
+      "vd_cau": "这家初创科技公司刚刚完成了第一轮融资。",
+      "vd_pinyin": "Zhè jiā chūchuàng kējì gōngsī gānggāng wánchéng le dì yī lún róngzī.",
+      "vd_nghia": "Công ty công nghệ khởi nghiệp này vừa mới hoàn thành vòng huy động vốn đầu tiên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "贸易",
+      "pinyin": "màoyì",
+      "nghia": "thương mại, mậu dịch",
+      "vd_cau": "近年来，两国之间的双边贸易规模不断扩大。",
+      "vd_pinyin": "Jìnniánlái, liǎng guó zhījiān de shuāngbiān màoyì guīmó búduàn kuòdà.",
+      "vd_nghia": "Những năm gần đây, quy mô thương mại song phương giữa hai nước không ngừng mở rộng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "成本",
+      "pinyin": "chéngběn",
+      "nghia": "chi phí sản xuất, giá thành",
+      "vd_cau": "采用自动化设备以后，工厂的生产成本降低了不少。",
+      "vd_pinyin": "Cǎiyòng zìdònghuà shèbèi yǐhòu, gōngchǎng de shēngchǎn chéngběn jiàngdī le bùshǎo.",
+      "vd_nghia": "Sau khi áp dụng thiết bị tự động hóa, chi phí sản xuất của nhà máy đã giảm đi không ít."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "利润",
+      "pinyin": "lìrùn",
+      "nghia": "lợi nhuận",
+      "vd_cau": "今年公司的净利润比去年同期增长了百分之十五。",
+      "vd_pinyin": "Jīnnián gōngsī de jìng lìrùn bǐ qùnián tóngqī zēngzhǎng le bǎifēnzhī shíwǔ.",
+      "vd_nghia": "Lợi nhuận ròng năm nay của công ty tăng mười lăm phần trăm so với cùng kỳ năm ngoái."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "预算",
+      "pinyin": "yùsuàn",
+      "nghia": "ngân sách, dự toán",
+      "vd_cau": "举办这次活动的费用必须严格控制在预算范围之内。",
+      "vd_pinyin": "Jǔbàn zhè cì huódòng de fèiyòng bìxū yángé kòngzhì zài yùsuàn fànwéi zhīnèi.",
+      "vd_nghia": "Chi phí tổ chức hoạt động lần này phải được kiểm soát chặt chẽ trong phạm vi ngân sách."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "资金",
+      "pinyin": "zījīn",
+      "nghia": "nguồn vốn, kinh phí",
+      "vd_cau": "由于缺乏足够的资金支持，这项研究不得不暂时推迟。",
+      "vd_pinyin": "Yóuyú quēfá zúgòu de zījīn zhīchí, zhè xiàng yánjiū bùdébù zànshí tuīchí.",
+      "vd_nghia": "Do thiếu sự hỗ trợ nguồn vốn đầy đủ, nghiên cứu này đành phải tạm thời hoãn lại."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "贷款",
+      "pinyin": "dàikuǎn",
+      "nghia": "khoản vay; vay vốn",
+      "vd_cau": "他向银行申请了一笔长期贷款，用来购买新房子。",
+      "vd_pinyin": "Tā xiàng yínháng shēnqǐng le yì bǐ chángqī dàikuǎn, yònglái gòumǎi xīn fángzi.",
+      "vd_nghia": "Anh ấy đã nộp đơn xin ngân hàng một khoản vay dài hạn để mua nhà mới."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "利息",
+      "pinyin": "lìxī",
+      "nghia": "tiền lãi, lãi suất",
+      "vd_cau": "把钱存进定期账户，可以拿到比活期更高的利息。",
+      "vd_pinyin": "Bǎ qián cúnjìn dìngqī zhànghù, kěyǐ nádào bǐ huóqī gèng gāo de lìxī.",
+      "vd_nghia": "Gửi tiền vào tài khoản có kỳ hạn thì có thể nhận được tiền lãi cao hơn không kỳ hạn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "汇率",
+      "pinyin": "huìlǜ",
+      "nghia": "tỷ giá hối đoái",
+      "vd_cau": "出国留学或旅游之前，大家通常会关注外币汇率的变化。",
+      "vd_pinyin": "Chūguó liúxué huò lǚyóu zhīqián, dàjiā tōngcháng huì guānzhù wàibì huìlǜ de biànhuà.",
+      "vd_nghia": "Trước khi ra nước ngoài du học hoặc du lịch, mọi người thường quan tâm đến biến động tỷ giá ngoại tệ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "股票",
+      "pinyin": "gǔpiào",
+      "nghia": "cổ phiếu",
+      "vd_cau": "股票价格每天都在波动，普通投资者一定要保持理性。",
+      "vd_pinyin": "Gǔpiào jiàgé měi tiān dōu zài bōdòng, pǔtōng tóuzīzhě yídìng yào bǎochí lǐxìng.",
+      "vd_nghia": "Giá cổ phiếu biến động hằng ngày, nhà đầu tư phổ thông nhất định phải giữ sự tỉnh táo."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "债券",
+      "pinyin": "zhàiquàn",
+      "nghia": "trái phiếu",
+      "vd_cau": "与高风险的投资相比，购买政府债券通常更加稳妥。",
+      "vd_pinyin": "Yǔ gāo fēngxiǎn de tóuzī xiāngbǐ, gòumǎi zhèngfǔ zhàiquàn tōngcháng gèngjiā wěntuǒ.",
+      "vd_nghia": "So với đầu tư rủi ro cao, việc mua trái phiếu chính phủ thường an toàn và ổn định hơn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "余额",
+      "pinyin": "yú'é",
+      "nghia": "số dư (tài khoản)",
+      "vd_cau": "付款失败是因为银行卡里的账户余额不足。",
+      "vd_pinyin": "Fùkuǎn shībài shì yīnwèi yínhángkǎ lǐ de zhànghù yú'é bùzú.",
+      "vd_nghia": "Thanh toán thất bại là do số dư tài khoản trong thẻ ngân hàng không đủ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "转账",
+      "pinyin": "zhuǎnzhàng",
+      "nghia": "chuyển khoản",
+      "vd_cau": "现在通过手机银行转账非常便捷，几秒钟就能到账。",
+      "vd_pinyin": "Xiànzài tōngguò shǒujī yínháng zhuǎnzhàng fēicháng biànjié, jǐ miǎozhōng jiù néng dàozhàng.",
+      "vd_nghia": "Hiện nay chuyển khoản qua ngân hàng điện tử trên điện thoại rất tiện lợi, chỉ vài giây là tiền tới nơi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "结算",
+      "pinyin": "jiésuàn",
+      "nghia": "quyết toán, thanh toán sổ sách",
+      "vd_cau": "这批货物的款项我们双方约定在每月底统一结算。",
+      "vd_pinyin": "Zhè pī huòwù de kuǎnxiàng wǒmen shuāngfāng yuēdìng zài měi yuèdǐ tǒngyī jiésuàn.",
+      "vd_nghia": "Tiền hàng của lô hàng này hai bên chúng tôi thỏa thuận thanh toán tập trung vào cuối mỗi tháng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "收据",
+      "pinyin": "shōujù",
+      "nghia": "biên lai, giấy biên nhận",
+      "vd_cau": "交完房租以后，请记得让房东给你开一张正式收据。",
+      "vd_pinyin": "Jiāowán fángzū yǐhòu, qǐng jìde ràng fángdōng gěi nǐ kāi yì zhāng zhèngshì shōujù.",
+      "vd_nghia": "Sau khi nộp xong tiền thuê nhà, hãy nhớ bảo chủ nhà viết cho bạn một tờ biên lai chính thức."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "发票",
+      "pinyin": "fāpiào",
+      "nghia": "hóa đơn (đỏ, tài chính)",
+      "vd_cau": "出差回公司报销差旅费时，必须提供正规的电子发票。",
+      "vd_pinyin": "Chūchāi huí gōngsī bàoxiāo chāilǚfèi shí, bìxū tígōng zhèngguī de diànzǐ fāpiào.",
+      "vd_nghia": "Khi đi công tác về công ty thanh toán công tác phí, bắt buộc phải cung cấp hóa đơn điện tử hợp lệ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "纳税",
+      "pinyin": "nàshuì",
+      "nghia": "nộp thuế, đóng thuế",
+      "vd_cau": "依法纳税是每一个公民和企业应尽的基本义务。",
+      "vd_pinyin": "Yīfǎ nàshuì shì měi yí gè gōngmín hé qǐyè yīng jìn de jīběn yìwù.",
+      "vd_nghia": "Nộp thuế theo pháp luật là nghĩa vụ cơ bản mà mỗi công dân và doanh nghiệp phải thực hiện."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "财政",
+      "pinyin": "cáizhèng",
+      "nghia": "tài chính công, ngân khố",
+      "vd_cau": "地方政府今年加大了对公共交通建设的财政投入。",
+      "vd_pinyin": "Dìfāng zhèngfǔ jīnnián jiādà le duì gōnggòng jiāotōng jiànshè de cáizhèng tóurù.",
+      "vd_nghia": "Chính quyền địa phương năm nay đã tăng cường đầu tư ngân sách cho xây dựng giao thông công cộng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "货币",
+      "pinyin": "huòbì",
+      "nghia": "tiền tệ",
+      "vd_cau": "人民币是中国的法定货币，在国际上的使用越来越广泛。",
+      "vd_pinyin": "Rénmínbì shì Zhōngguó de fǎdìng huòbì, zài guójì shàng de shǐyòng yuèláiyuè guǎngfàn.",
+      "vd_nghia": "Nhân dân tệ là đồng tiền pháp định của Trung Quốc, việc sử dụng trên trường quốc tế ngày càng rộng rãi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "通货",
+      "pinyin": "tōnghuò",
+      "nghia": "lưu thông tiền tệ, thông hóa",
+      "vd_cau": "经济学家正在密切观察全球通货形势的最新变化。",
+      "vd_pinyin": "Jīngjìxuéjiā zhèngzài mìqiè guānchá quánqiú tōnghuò xíngshì de zuìxīn biànhuà.",
+      "vd_nghia": "Các nhà kinh tế học đang theo dõi sát sao những biến động mới nhất của tình hình tiền tệ toàn cầu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "膨胀",
+      "pinyin": "péngzhàng",
+      "nghia": "phình ra, giãn nở; lạm phát",
+      "vd_cau": "物价持续上涨往往与通货膨胀有着密切的关系。",
+      "vd_pinyin": "Wùjià chíxù shàngzhǎng wǎngwǎng yǔ tōnghuò péngzhàng yǒuzhe mìqiè de guānxi.",
+      "vd_nghia": "Giá cả hàng hóa tăng liên tục thường có mối quan hệ mật thiết với lạm phát."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "亏损",
+      "pinyin": "kuīsǔn",
+      "nghia": "thua lỗ",
+      "vd_cau": "由于经营管理不善，那家老工厂连续两年出现了严重亏损。",
+      "vd_pinyin": "Yóuyú jīngyíng guǎnlǐ búshàn, nà jiā lǎo gōngchǎng liánxù liǎng nián chūxiàn le yánzhòng kuīsǔn.",
+      "vd_nghia": "Do quản lý kinh doanh yếu kém, nhà máy cũ đó đã thua lỗ nghiêm trọng suốt hai năm liền."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "盈利",
+      "pinyin": "yínglì",
+      "nghia": "có lãi, sinh lời",
+      "vd_cau": "新门店开业仅仅半年，就已经实现了稳定盈利。",
+      "vd_pinyin": "Xīn méndiàn kāiyè jǐnjǐn bàn nián, jiù yǐjīng shíxiàn le wěndìng yínglì.",
+      "vd_nghia": "Cửa hàng mới khai trương chỉ mới nửa năm mà đã đạt được mức sinh lời ổn định."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "创业",
+      "pinyin": "chuàngyè",
+      "nghia": "khởi nghiệp",
+      "vd_cau": "政府出台了多项优惠政策，鼓励大学毕业生自主创业。",
+      "vd_pinyin": "Zhèngfǔ chūtái le duō xiàng yōuhuì zhèngcè, gǔlì dàxué bìyèshēng zìzhǔ chuàngyè.",
+      "vd_nghia": "Chính phủ đã ban hành nhiều chính sách ưu đãi nhằm khuyến khích sinh viên tốt nghiệp đại học tự khởi nghiệp."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "企业",
+      "pinyin": "qǐyè",
+      "nghia": "doanh nghiệp, xí nghiệp",
+      "vd_cau": "在激烈的竞争中，只有不断创新的企业才能长久生存。",
+      "vd_pinyin": "Zài jīliè de jìngzhēng zhōng, zhǐyǒu búduàn chuàngxīn de qǐyè cáinéng chángjiǔ shēngcún.",
+      "vd_nghia": "Trong cuộc cạnh tranh khốc liệt, chỉ những doanh nghiệp không ngừng đổi mới sáng tạo mới có thể tồn tại lâu dài."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "集团",
+      "pinyin": "jítuán",
+      "nghia": "tập đoàn",
+      "vd_cau": "这家大型企业集团业务涵盖制造、物流和电子商务。",
+      "vd_pinyin": "Zhè jiā dàxíng qǐyè jítuán yèwù hángài zhìzào, wùliú hé diànzǐ shāngwù.",
+      "vd_nghia": "Tập đoàn doanh nghiệp lớn này có nghiệp vụ bao gồm sản xuất, logistics và thương mại điện tử."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "产业",
+      "pinyin": "chǎnyè",
+      "nghia": "ngành công nghiệp, ngành kinh tế",
+      "vd_cau": "近年来，当地大力发展绿色旅游产业，带动了农民增收。",
+      "vd_pinyin": "Jìnniánlái, dāngdì dàlì fāzhǎn lǜsè lǚyóu chǎnyè, dàidòng le nóngmín zēngshōu.",
+      "vd_nghia": "Những năm gần đây, địa phương phát triển mạnh ngành du lịch xanh, kéo theo thu nhập của nông dân tăng lên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "商业",
+      "pinyin": "shāngyè",
+      "nghia": "thương mại, kinh doanh",
+      "vd_cau": "地铁开通以后，这一带很快就形成了繁华的商业中心。",
+      "vd_pinyin": "Dìtiě kāitōng yǐhòu, zhè yídài hěn kuài jiù xíngchéng le fánhuá de shāngyè zhōngxīn.",
+      "vd_nghia": "Sau khi tàu điện ngầm thông tuyến, khu vực này đã nhanh chóng hình thành trung tâm thương mại sầm uất."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "零售",
+      "pinyin": "língshòu",
+      "nghia": "bán lẻ",
+      "vd_cau": "这家商店既做商品批发，也向普通消费者提供零售服务。",
+      "vd_pinyin": "Zhè jiā shāngdiàn jì zuò shāngpǐn pīfā, yě xiàng pǔtōng xiāofèizhě tígōng língshòu fúwù.",
+      "vd_nghia": "Cửa hàng này vừa bán buôn hàng hóa, vừa cung cấp dịch vụ bán lẻ cho người tiêu dùng phổ thông."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "批发",
+      "pinyin": "pīfā",
+      "nghia": "bán buôn, bán sỉ",
+      "vd_cau": "如果你一次性购买五十件以上，我们可以按批发价格给你。",
+      "vd_pinyin": "Rúguǒ nǐ yícìxìng gòumǎi wǔshí jiàn yǐshàng, wǒmen kěyǐ àn pīfā jiàgé gěi nǐ.",
+      "vd_nghia": "Nếu bạn mua một lần từ năm mươi chiếc trở lên, chúng tôi có thể tính giá bán sỉ cho bạn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "关税",
+      "pinyin": "guānshuì",
+      "nghia": "thuế quan, thuế hải quan",
+      "vd_cau": "自贸协定生效以后，两国之间许多农产品的进口关税大幅降低。",
+      "vd_pinyin": "Zìmào xiédìng shēngxiào yǐhòu, liǎng guó zhījiān xǔduō nóngchǎnpǐn de jìnkǒu guānshuì dàfú jiàngdī.",
+      "vd_nghia": "Sau khi hiệp định thương mại tự do có hiệu lực, thuế quan nhập khẩu đối với nhiều mặt hàng nông sản giữa hai nước đã giảm mạnh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "进口",
+      "pinyin": "jìnkǒu",
+      "nghia": "nhập khẩu; lối vào",
+      "vd_cau": "这批精密医疗设备是从国外直接进口的。",
+      "vd_pinyin": "Zhè pī jīngmì yīliáo shèbèi shì cóng guówài zhíjiē jìnkǒu de.",
+      "vd_nghia": "Lô thiết bị y tế chính xác này được nhập khẩu trực tiếp từ nước ngoài."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "销售",
+      "pinyin": "xiāoshòu",
+      "nghia": "tiêu thụ, bán hàng, kinh doanh",
+      "vd_cau": "这款智能手机一上市就创下了惊人的销售纪录。",
+      "vd_pinyin": "Zhè kuǎn zhìnéng shǒujī yí shàngshì jiù chuàngxià le jīngrén de xiāoshòu jìlù.",
+      "vd_nghia": "Mẫu điện thoại thông minh này vừa ra mắt đã lập kỷ lục bán hàng đáng kinh ngạc."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "业绩",
+      "pinyin": "yèjì",
+      "nghia": "thành tích kinh doanh, doanh số",
+      "vd_cau": "今年第三季度，我们部门的销售业绩排在全公司第一名。",
+      "vd_pinyin": "Jīnnián dì sān jìdù, wǒmen bùmén de xiāoshòu yèjì pái zài quán gōngsī dì yī míng.",
+      "vd_nghia": "Quý ba năm nay, thành tích kinh doanh của phòng chúng tôi xếp thứ nhất toàn công ty."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "份额",
+      "pinyin": "fèn'é",
+      "nghia": "thị phần, phần ngạch",
+      "vd_cau": "依靠过硬的产品质量，该品牌在国内外占据了很大的份额。",
+      "vd_pinyin": "Yīkào guòyìng de chǎnpǐn zhìliàng, gāi pǐnpái zài guónèiwài zhànjù le hěn dà de fèn'é.",
+      "vd_nghia": "Nhờ chất lượng sản phẩm vượt trội, thương hiệu này đã chiếm lĩnh thị phần rất lớn ở trong và ngoài nước."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "资产",
+      "pinyin": "zīchǎn",
+      "nghia": "tài sản",
+      "vd_cau": "会计事务所正在对这家公司的固定资产进行全面清查。",
+      "vd_pinyin": "Kuàijì shìwùsuǒ zhèngzài duì zhè jiā gōngsī de gùdìng zīchǎn jìnxíng quánmiàn qīngchá.",
+      "vd_nghia": "Văn phòng kế toán đang tiến hành kiểm kê toàn diện tài sản cố định của công ty này."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "债务",
+      "pinyin": "zhàiwù",
+      "nghia": "khoản nợ, nghĩa vụ nợ",
+      "vd_cau": "经过几年的努力经营，他终于还清了所有的债务。",
+      "vd_pinyin": "Jīngguò jǐ nián de nǔlì jīngyíng, tā zhōngyú huánqīng le suǒyǒu de zhàiwù.",
+      "vd_nghia": "Sau vài năm nỗ lực kinh doanh, anh ấy cuối cùng đã trả sạch toàn bộ các khoản nợ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "合同",
+      "pinyin": "hétong",
+      "nghia": "hợp đồng",
+      "vd_cau": "在正式签字以前，请务必把合同里的每一页都看清楚。",
+      "vd_pinyin": "Zài zhèngshì qiānzì yǐqián, qǐng wùbì bǎ hétong lǐ de měi yí yè dōu kàn qīngchu.",
+      "vd_nghia": "Trước khi chính thức ký tên, xin nhất định phải xem kỹ từng trang trong hợp đồng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "协议",
+      "pinyin": "xiéyì",
+      "nghia": "thỏa thuận, hiệp nghị",
+      "vd_cau": "经过长达五小时的会谈，双方最终达成了保密协议。",
+      "vd_pinyin": "Jīngguò cháng dá wǔ xiǎoshí de huìtán, shuāngfāng zuìzhōng dáchéng le bǎomì xiéyì.",
+      "vd_nghia": "Sau cuộc hội đàm kéo dài năm tiếng đồng hồ, hai bên cuối cùng đã đạt được thỏa thuận bảo mật."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "条款",
+      "pinyin": "tiáokuǎn",
+      "nghia": "điều khoản",
+      "vd_cau": "律师建议我们对合同中的附加条款再做一次修改。",
+      "vd_pinyin": "Lǜshī jiànyì wǒmen duì hétong zhōng de fùjiā tiáokuǎn zài zuò yí cì xiūgǎi.",
+      "vd_nghia": "Luật sư đề nghị chúng tôi sửa đổi thêm một lần nữa đối với các điều khoản bổ sung trong hợp đồng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "签署",
+      "pinyin": "qiānshǔ",
+      "nghia": "ký kết (văn kiện trang trọng)",
+      "vd_cau": "两国代表在首都共同签署了经济技术合作备忘录。",
+      "vd_pinyin": "Liǎng guó dàibiǎo zài shǒudū gòngtóng qiānshǔ le jīngjì jìshù hézuò bèiwànglù.",
+      "vd_nghia": "Đại diện hai nước đã cùng ký kết biên bản ghi nhớ hợp tác kinh tế kỹ thuật tại thủ đô."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "签订",
+      "pinyin": "qiāndìng",
+      "nghia": "ký kết, giao kết (hợp đồng)",
+      "vd_cau": "入职第一个月内，用人单位应当与劳动者签订书面劳动合同。",
+      "vd_pinyin": "Rùzhí dì yī gè yuè nèi, yòngrén dānwèi yīngdāng yǔ láodòngzhě qiāndìng shūmiàn láodòng hétong.",
+      "vd_nghia": "Trong vòng tháng đầu tiên nhận việc, đơn vị sử dụng lao động phải ký hợp đồng lao động bằng văn bản với người lao động."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "甲方",
+      "pinyin": "jiǎfāng",
+      "nghia": "bên A (trong hợp đồng)",
+      "vd_cau": "按照规定，甲方应在工程验收合格后十日内支付尾款。",
+      "vd_pinyin": "Ànzhào guīdìng, jiǎfāng yīng zài gōngchéng yànshōu hégé hòu shí rì nèi zhīfù wěikuǎn.",
+      "vd_nghia": "Theo quy định, bên A phải thanh toán khoản tiền còn lại trong vòng mười ngày sau khi nghiệm thu công trình đạt yêu cầu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "乙方",
+      "pinyin": "yǐfāng",
+      "nghia": "bên B (trong hợp đồng)",
+      "vd_cau": "乙方承诺按照约定的时间节点按质按量交付软件产品。",
+      "vd_pinyin": "Yǐfāng chéngnuò ànzhào yuēdìng de shíjiān jiédiǎn ànzhì ànliàng jiāofù ruǎnjiàn chǎnpǐn.",
+      "vd_nghia": "Bên B cam kết bàn giao sản phẩm phần mềm đúng chất lượng và số lượng theo mốc thời gian đã thỏa thuận."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "违约",
+      "pinyin": "wéiyuē",
+      "nghia": "vi phạm hợp đồng, bội ước",
+      "vd_cau": "任何一方无故违约，都必须承担相应的经济损失。",
+      "vd_pinyin": "Rènhé yìfāng wúgù wéiyuē, dōu bìxū chéngdān xiāngyìng de jīngjì sǔnshī.",
+      "vd_nghia": "Bất kỳ bên nào vô cớ vi phạm hợp đồng đều phải gánh chịu tổn thất kinh tế tương ứng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "赔偿",
+      "pinyin": "péicháng",
+      "nghia": "bồi thường, đền bù",
+      "vd_cau": "由于运输途中操作不当导致货物受损，物流公司同意全额赔偿。",
+      "vd_pinyin": "Yóuyú yùnshū túzhōng cāozuò búdàng dǎozhì huòwù shòusǔn, wùliú gōngsī tóngyì quán'é péicháng.",
+      "vd_nghia": "Do thao tác không đúng trong quá trình vận chuyển làm hỏng hàng hóa, công ty logistics đồng ý bồi thường toàn bộ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "担保",
+      "pinyin": "dānbǎo",
+      "nghia": "bảo lãnh, đảm bảo",
+      "vd_cau": "办理这笔大额商业贷款需要提供有实力的第三方担保。",
+      "vd_pinyin": "Bànlǐ zhè bǐ dà'é shāngyè dàikuǎn xūyào tígōng yǒu shílì de dì sānfāng dānbǎo.",
+      "vd_nghia": "Làm thủ tục khoản vay thương mại lớn này cần cung cấp bên thứ ba có thực lực đứng ra bảo lãnh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "押金",
+      "pinyin": "yājīn",
+      "nghia": "tiền đặt cọc, tiền thế chân",
+      "vd_cau": "退房的时候，只要房间设施完好无损，押金就会全部退还。",
+      "vd_pinyin": "Tuìfáng de shíhou, zhǐyào fángjiān shèshī wánhǎo wúsǔn, yājīn jiù huì quánbù tuìhuán.",
+      "vd_nghia": "Khi trả phòng, chỉ cần trang thiết bị trong phòng nguyên vẹn không hư hại thì tiền đặt cọc sẽ được hoàn trả toàn bộ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "定金",
+      "pinyin": "dìngjīn",
+      "nghia": "tiền cọc (cam kết giao dịch)",
+      "vd_cau": "预订这批定制家具需要先支付总价百分之二十的定金。",
+      "vd_pinyin": "Yùdìng zhè pī dìngzhì jiājù xūyào xiān zhīfù zǒngjià bǎifēnzhī èrshí de dìngjīn.",
+      "vd_nghia": "Đặt trước lô nội thất đóng riêng này cần thanh toán trước tiền cọc bằng hai mươi phần trăm tổng giá trị."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "期限",
+      "pinyin": "qīxiàn",
+      "nghia": "kỳ hạn, thời hạn",
+      "vd_cau": "这张优惠券的使用期限到本月底为止，过期就作废了。",
+      "vd_pinyin": "Zhè zhāng yōuhuìquàn de shǐyòng qīxiàn dào běn yuèdǐ wéizhǐ, guòqī jiù zuòfèi le.",
+      "vd_nghia": "Thời hạn sử dụng của phiếu ưu đãi này là đến hết cuối tháng này, quá hạn sẽ không còn hiệu lực."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "履行",
+      "pinyin": "lǚxíng",
+      "nghia": "thực hiện, thi hành (nghĩa vụ, hợp đồng)",
+      "vd_cau": "合作双方都应当严格履行合同中规定的各项义务。",
+      "vd_pinyin": "Hézuò shuāngfāng dōu yīngdāng yángé lǚxíng hétong zhōng guīdìng de gè xiàng yìwù.",
+      "vd_nghia": "Hai bên hợp tác đều phải thực hiện nghiêm chỉnh các nghĩa vụ được quy định trong hợp đồng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "生效",
+      "pinyin": "shēngxiào",
+      "nghia": "có hiệu lực",
+      "vd_cau": "这份协议自双方代表签字并盖章之日起正式生效。",
+      "vd_pinyin": "Zhè fèn xiéyì zì shuāngfāng dàibiǎo qiānzì bìng gàizhāng zhī rì qǐ zhèngshì shēngxiào.",
+      "vd_nghia": "Bản thỏa thuận này chính thức có hiệu lực kể từ ngày đại diện hai bên ký tên và đóng dấu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "终止",
+      "pinyin": "zhōngzhǐ",
+      "nghia": "chấm dứt, đình chỉ",
+      "vd_cau": "由于对方多次违反约定，我方决定提前终止合作关系。",
+      "vd_pinyin": "Yóuyú duìfāng duō cì wéifǎn yuēdìng, wǒfāng juédìng tíqián zhōngzhǐ hézuò guānxi.",
+      "vd_nghia": "Do đối phương nhiều lần vi phạm cam kết, phía chúng tôi quyết định chấm dứt quan hệ hợp tác trước thời hạn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "解除",
+      "pinyin": "jiěchú",
+      "nghia": "hủy bỏ, gỡ bỏ, giải trừ",
+      "vd_cau": "气象台今天早上解除了台风黄色预警信号。",
+      "vd_pinyin": "Qìxiàngtái jīntiān zǎoshang jiěchú le táifēng huángsè yùjǐng xìnhào.",
+      "vd_nghia": "Đài khí tượng sáng nay đã gỡ bỏ tín hiệu cảnh báo màu vàng về bão."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "谈判",
+      "pinyin": "tánpàn",
+      "nghia": "đàm phán, thương lượng",
+      "vd_cau": "在商业谈判中，学会倾听对方的需求往往能取得更好的结果。",
+      "vd_pinyin": "Zài shāngyè tánpàn zhōng, xuéhuì qīngtīng duìfāng de xūqiú wǎngwǎng néng qǔdé gèng hǎo de jiéguǒ.",
+      "vd_nghia": "Trong đàm phán thương mại, biết lắng nghe nhu cầu của đối phương thường sẽ đạt được kết quả tốt hơn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "协商",
+      "pinyin": "xiéshāng",
+      "nghia": "hiệp thương, bàn bạc thống nhất",
+      "vd_cau": "遇到分歧时，大家应该坐下来友好协商，而不是互相指责。",
+      "vd_pinyin": "Yùdào fēnqí shí, dàjiā yīnggāi zuò xiàlái yǒuhǎo xiéshāng, ér bú shì hùxiāng zhǐzé.",
+      "vd_nghia": "Khi gặp bất đồng, mọi người nên ngồi xuống bàn bạc hữu nghị chứ không phải đổ lỗi cho nhau."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "达成",
+      "pinyin": "dáchéng",
+      "nghia": "đạt được, đi đến (thỏa thuận, đồng thuận)",
+      "vd_cau": "经过几轮沟通，双方终于在价格问题上达成了共识。",
+      "vd_pinyin": "Jīngguò jǐ lún gōutōng, shuāngfāng zhōngyú zài jiàgé wèntí shàng dáchéng le gòngshí.",
+      "vd_nghia": "Sau vài vòng trao đổi, hai bên cuối cùng đã đạt được sự đồng thuận về vấn đề giá cả."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "签约",
+      "pinyin": "qiānyuē",
+      "nghia": "ký hợp đồng, ký ước",
+      "vd_cau": "那位青年歌手昨天正式与一家知名音乐公司签约了。",
+      "vd_pinyin": "Nà wèi qīngnián gēshǒu zuótiān zhèngshì yǔ yì jiā zhīmíng yīnyuè gōngsī qiānyuē le.",
+      "vd_nghia": "Ca sĩ trẻ đó hôm qua đã chính thức ký hợp đồng với một công ty âm nhạc nổi tiếng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "伙伴",
+      "pinyin": "huǒbàn",
+      "nghia": "đối tác, bạn đồng hành",
+      "vd_cau": "在长期的业务往来中，两家企业成为了值得信赖的合作伙伴。",
+      "vd_pinyin": "Zài chángqī de yèwù wǎnglái zhōng, liǎng jiā qǐyè chéngwéi le zhídé xìnlài de hézuò huǒbàn.",
+      "vd_nghia": "Trong quá trình giao dịch kinh doanh lâu dài, hai doanh nghiệp đã trở thành đối tác hợp tác đáng tin cậy."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "代理",
+      "pinyin": "dàilǐ",
+      "nghia": "đại lý; đại diện ủy quyền",
+      "vd_cau": "我们公司获得了该国际品牌在华南地区的独家代理权。",
+      "vd_pinyin": "Wǒmen gōngsī huòdé le gāi guójì pǐnpái zài Huánán dìqū de dújiā dàilǐ quán.",
+      "vd_nghia": "Công ty chúng tôi đã giành được quyền đại lý độc quyền của thương hiệu quốc tế đó tại khu vực Hoa Nam."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "授权",
+      "pinyin": "shòuquán",
+      "nghia": "ủy quyền, cấp phép",
+      "vd_cau": "未经原作者书面授权，任何网站不得转载这篇文章。",
+      "vd_pinyin": "Wèi jīng yuán zuòzhě shūmiàn shòuquán, rènhé wǎngzhàn bùdé zhuǎnzǎi zhè piān wénzhāng.",
+      "vd_nghia": "Khi chưa được tác giả gốc ủy quyền bằng văn bản, bất kỳ trang web nào cũng không được đăng lại bài viết này."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "委托",
+      "pinyin": "wěituō",
+      "nghia": "ủy thác, nhờ cậy",
+      "vd_cau": "因为工作太忙，他委托一家专业中介机构帮忙出租房屋。",
+      "vd_pinyin": "Yīnwèi gōngzuò tài máng, tā wěituō yì jiā zhuānyè zhōngjiè jīgòu bāngmáng chūzū fángwū.",
+      "vd_nghia": "Vì công việc quá bận, anh ấy đã ủy thác cho một tổ chức môi giới chuyên nghiệp giúp cho thuê nhà."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "招标",
+      "pinyin": "zhāobiāo",
+      "nghia": "mời thầu, gọi thầu",
+      "vd_cau": "这项市政桥梁工程面向全国公开招标，欢迎有资质的企业参加。",
+      "vd_pinyin": "Zhè xiàng shìzhèng qiáoliáng gōngchéng miànxiàng quánguó gōngkāi zhāobiāo, huānyíng yǒu zīzhì de qǐyè cānjiā.",
+      "vd_nghia": "Công trình cầu đô thị này gọi thầu công khai trên toàn quốc, hoan nghênh các doanh nghiệp đủ năng lực tham gia."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "投标",
+      "pinyin": "tóubiāo",
+      "nghia": "đấu thầu, dự thầu",
+      "vd_cau": "为了顺利拿下这个项目，团队熬夜准备了一整套投标材料。",
+      "vd_pinyin": "Wèile shùnlì náxià zhège xiàngmù, tuánduì áoyè zhǔnbèi le yì zhěng tào tóubiāo cáiliào.",
+      "vd_nghia": "Để giành được dự án này một cách thuận lợi, cả nhóm đã thức đêm chuẩn bị trọn bộ hồ sơ dự thầu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "采购",
+      "pinyin": "cǎigòu",
+      "nghia": "thu mua, mua sắm vật tư",
+      "vd_cau": "新办公楼装修好了，行政部正在抓紧采购办公设备。",
+      "vd_pinyin": "Xīn bàngōnglóu zhuāngxiū hǎo le, xíngzhèngbù zhèngzài zhuājǐn cǎigòu bàngōng shèbèi.",
+      "vd_nghia": "Tòa nhà văn phòng mới đã sửa sang xong, phòng hành chính đang khẩn trương mua sắm thiết bị văn phòng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "供应",
+      "pinyin": "gōngyìng",
+      "nghia": "cung ứng, cung cấp",
+      "vd_cau": "节假日期间，各大超市都提前备货，以保证蔬菜正常供应。",
+      "vd_pinyin": "Jiéjiàrì qījiān, gè dà chāoshì dōu tíqián bèihuò, yǐ bǎozhèng shūcài zhèngcháng gōngyìng.",
+      "vd_nghia": "Trong dịp lễ tết, các siêu thị lớn đều chuẩn bị hàng trước để đảm bảo cung ứng rau xanh bình thường."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "续约",
+      "pinyin": "xùyuē",
+      "nghia": "gia hạn hợp đồng",
+      "vd_cau": "由于过去三年合作非常愉快，双方一致同意继续续约。",
+      "vd_pinyin": "Yóuyú guòqù sān nián hézuò fēicháng yúkuài, shuāngfāng yízhì tóngyì jìxù xùyuē.",
+      "vd_nghia": "Do ba năm qua hợp tác vô cùng vui vẻ, hai bên nhất trí đồng ý tiếp tục gia hạn hợp đồng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "科技",
+      "pinyin": "kējì",
+      "nghia": "khoa học công nghệ",
+      "vd_cau": "现代科技的飞速进步深刻改变了人们的日常生活方式。",
+      "vd_pinyin": "Xiàndài kējì de fēisù jìnbù shēnkè gǎibiàn le rénmen de rìcháng shēnghuó fāngshì.",
+      "vd_nghia": "Sự tiến bộ vượt bậc của khoa học công nghệ hiện đại đã làm thay đổi sâu sắc lối sống hằng ngày của con người."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "软件",
+      "pinyin": "ruǎnjiàn",
+      "nghia": "phần mềm",
+      "vd_cau": "这款办公软件界面简洁，非常适合初学者快速上手。",
+      "vd_pinyin": "Zhè kuǎn bàngōng ruǎnjiàn jièmiàn jiǎnjié, fēicháng shìhé chūxuézhě kuàisù shàngshǒu.",
+      "vd_nghia": "Phần mềm văn phòng này có giao diện tinh gọn, rất phù hợp cho người mới bắt đầu làm quen nhanh chóng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "硬件",
+      "pinyin": "yìngjiàn",
+      "nghia": "phần cứng",
+      "vd_cau": "学校去年投入大量经费，全面改善了实验室的硬件条件。",
+      "vd_pinyin": "Xuéxiào qùnián tóurù dàliàng jīngfèi, quánmiàn gǎishàn le shíyànshì de yìngjiàn tiáojiàn.",
+      "vd_nghia": "Năm ngoái nhà trường đã đầu tư kinh phí lớn để cải thiện toàn diện điều kiện phần cứng của phòng thí nghiệm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "数据",
+      "pinyin": "shùjù",
+      "nghia": "dữ liệu, số liệu",
+      "vd_cau": "研究人员花了整整三个月时间来收集和整理实验数据。",
+      "vd_pinyin": "Yánjiū rényuán huā le zhěngzhěng sān gè yuè shíjiān lái shōují hé zhěnglǐ shíyàn shùjù.",
+      "vd_nghia": "Các nhà nghiên cứu đã dành trọn ba tháng để thu thập và chỉnh lý dữ liệu thí nghiệm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "系统",
+      "pinyin": "xìtǒng",
+      "nghia": "hệ thống; có hệ thống",
+      "vd_cau": "为了防止信息泄露，技术人员定期对电脑系统进行安全检查。",
+      "vd_pinyin": "Wèile fángzhǐ xìnxī xièlòu, jìshù rényuán dìngqī duì diànnǎo xìtǒng jìnxíng ānquán jiǎnchá.",
+      "vd_nghia": "Để ngăn ngừa rò rỉ thông tin, nhân viên kỹ thuật định kỳ kiểm tra an toàn đối với hệ thống máy tính."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "终端",
+      "pinyin": "zhōngduān",
+      "nghia": "thiết bị đầu cuối",
+      "vd_cau": "乘客可以在车站的自助服务终端上直接打印报销凭证。",
+      "vd_pinyin": "Chéngkè kěyǐ zài chēzhàn de zìzhù fúwù zhōngduān shàng zhíjiē dǎyìn bàoxiāo píngzhèng.",
+      "vd_nghia": "Hành khách có thể in trực tiếp chứng từ thanh toán trên thiết bị đầu cuối tự phục vụ tại nhà ga."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "程序",
+      "pinyin": "chéngxù",
+      "nghia": "chương trình (máy tính); trình tự, thủ tục",
+      "vd_cau": "工程师连夜修改了控制程序，彻底排除了机器运行中的隐患。",
+      "vd_pinyin": "Gōngchéngshī liányè xiūgǎi le kòngzhì chéngxù, chèdǐ páichú le jīqì yùnxíng zhōng de yǐnhuàn.",
+      "vd_nghia": "Kỹ sư đã thức xuyên đêm sửa lại chương trình điều khiển, loại bỏ triệt để mối nguy tiềm ẩn khi máy vận hành."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "智能",
+      "pinyin": "zhìnéng",
+      "nghia": "thông minh, trí tuệ",
+      "vd_cau": "如今智能家居产品越来越普及，给老年人的生活带来了便利。",
+      "vd_pinyin": "Rújīn zhìnéng jiājū chǎnpǐn yuèláiyuè pǔjí, gěi lǎoniánrén de shēnghuó dàilái le biànlì.",
+      "vd_nghia": "Ngày nay các sản phẩm nhà thông minh ngày càng phổ biến, mang lại sự tiện lợi cho cuộc sống của người cao tuổi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "芯片",
+      "pinyin": "xīnpiàn",
+      "nghia": "con chip, vi mạch",
+      "vd_cau": "小小的一块芯片里集成了数以亿计的精密电子元件。",
+      "vd_pinyin": "Xiǎoxiǎo de yí kuài xīnpiàn lǐ jíchéng le shùyǐyìjì de jīngmì diànzǐ yuánjiàn.",
+      "vd_nghia": "Bên trong một con chip nhỏ bé tích hợp hàng trăm triệu linh kiện điện tử tinh vi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "算法",
+      "pinyin": "suànfǎ",
+      "nghia": "thuật toán",
+      "vd_cau": "优化搜索算法以后，网站查找资料的速度快了好几倍。",
+      "vd_pinyin": "Yōuhuà sōusuǒ suànfǎ yǐhòu, wǎngzhàn cházhǎo zīliào de sùdù kuài le hǎo jǐ bèi.",
+      "vd_nghia": "Sau khi tối ưu hóa thuật toán tìm kiếm, tốc độ tra cứu tài liệu của trang web đã nhanh hơn gấp mấy lần."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "设备",
+      "pinyin": "shèbèi",
+      "nghia": "thiết bị",
+      "vd_cau": "操作车间里的大型设备之前，工人必须佩戴好防护用品。",
+      "vd_pinyin": "Cāozuò chējiān lǐ de dàxíng shèbèi zhīqián, gōngrén bìxū pèidài hǎo fánghù yòngpǐn.",
+      "vd_nghia": "Trước khi vận hành thiết bị cỡ lớn trong phân xưởng, công nhân bắt buộc phải đeo đầy đủ đồ bảo hộ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "仪器",
+      "pinyin": "yíqì",
+      "nghia": "dụng cụ đo đạc, máy móc thí nghiệm",
+      "vd_cau": "这台检测仪器非常灵敏，使用时要避免剧烈震动。",
+      "vd_pinyin": "Zhè tái jiǎncè yíqì fēicháng língmǐn, shǐyòng shí yào bìmiǎn jùliè zhèndòng.",
+      "vd_nghia": "Máy kiểm nghiệm này cực kỳ nhạy, khi sử dụng cần tránh rung lắc mạnh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "实验",
+      "pinyin": "shíyàn",
+      "nghia": "thí nghiệm",
+      "vd_cau": "任何科学结论都需要通过反复的实验来加以验证。",
+      "vd_pinyin": "Rènhé kēxué jiélùn dōu xūyào tōngguò fǎnfù de shíyàn lái jiāyǐ yànzhèng.",
+      "vd_nghia": "Bất kỳ kết luận khoa học nào cũng cần được kiểm chứng thông qua các thí nghiệm lặp đi lặp lại."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "发明",
+      "pinyin": "fāmíng",
+      "nghia": "phát minh",
+      "vd_cau": "造纸术和印刷术的发明对人类文明的传播作出了巨大贡献。",
+      "vd_pinyin": "Zàozhǐshù hé yìnshuāshù de fāmíng duì rénlèi wénmíng de chuánbō zuòchū le jùdà gòngxiàn.",
+      "vd_nghia": "Sự phát minh ra nghề làm giấy và nghề in đã đóng góp to lớn cho việc truyền bá văn minh nhân loại."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "创新",
+      "pinyin": "chuàngxīn",
+      "nghia": "đổi mới sáng tạo",
+      "vd_cau": "高校应当注重培养大学生的独立思考精神与创新能力。",
+      "vd_pinyin": "Gāoxiào yīngdāng zhùzhòng péiyǎng dàxuéshēng de dúlì sīkǎo jīngshén yǔ chuàngxīn nénglì.",
+      "vd_nghia": "Các trường đại học cần chú trọng bồi dưỡng tinh thần tư duy độc lập và năng lực sáng tạo của sinh viên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "研发",
+      "pinyin": "yánfā",
+      "nghia": "nghiên cứu và phát triển (R&D)",
+      "vd_cau": "该公司每年将营业收入的百分之十投入到新产品研发中。",
+      "vd_pinyin": "Gāi gōngsī měi nián jiāng yíngyè shōurù de bǎifēnzhī shí tóurù dào xīn chǎnpǐn yánfā zhōng.",
+      "vd_nghia": "Hằng năm công ty đó dành mười phần trăm doanh thu đầu tư vào việc nghiên cứu và phát triển sản phẩm mới."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "数码",
+      "pinyin": "shùmǎ",
+      "nghia": "kỹ thuật số",
+      "vd_cau": "每逢年底促销季，商场里的数码产品总是格外畅销。",
+      "vd_pinyin": "Měiféng niándǐ cùxiāojì, shāngchǎng lǐ de shùmǎ chǎnpǐn zǒngshì géwài chàngxiāo.",
+      "vd_nghia": "Mỗi dịp mùa khuyến mãi cuối năm, các sản phẩm kỹ thuật số trong trung tâm thương mại luôn bán đặc biệt chạy."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "信号",
+      "pinyin": "xìnhào",
+      "nghia": "tín hiệu, sóng (điện thoại, mạng)",
+      "vd_cau": "火车穿过长长的山洞时，手机信号暂时中断了一会儿。",
+      "vd_pinyin": "Huǒchē chuānguò chángcháng de shāndòng shí, shǒujī xìnhào zànshí zhōngduàn le yíhuìr.",
+      "vd_nghia": "Khi tàu hỏa đi xuyên qua đường hầm dài trong núi, sóng điện thoại tạm thời bị ngắt một lúc."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "平台",
+      "pinyin": "píngtái",
+      "nghia": "nền tảng (trực tuyến, giao dịch); sân thượng",
+      "vd_cau": "在线学习平台打破了地域限制，让更多人享受到优质课程。",
+      "vd_pinyin": "Zàixiàn xuéxí píngtái dǎpò le dìyù xiànzhì, ràng gèng duō rén xiǎngshòu dào yōuzhì kèchéng.",
+      "vd_nghia": "Nền tảng học tập trực tuyến đã xóa bỏ giới hạn địa lý, giúp nhiều người hơn được tiếp cận các khóa học chất lượng cao."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "更新",
+      "pinyin": "gēngxīn",
+      "nghia": "cập nhật, đổi mới",
+      "vd_cau": "知识更新的速度越来越快，每个人都有必要坚持终身学习。",
+      "vd_pinyin": "Zhīshi gēngxīn de sùdù yuèláiyuè kuài, měi gè rén dōu yǒu bìyào jiānchí zhōngshēn xuéxí.",
+      "vd_nghia": "Tốc độ cập nhật tri thức ngày càng nhanh, mỗi người đều cần kiên trì học tập suốt đời."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "升级",
+      "pinyin": "shēngjí",
+      "nghia": "nâng cấp",
+      "vd_cau": "今晚零点服务器将进行系统升级，届时网站暂停访问两小时。",
+      "vd_pinyin": "Jīnwǎn língdiǎn fúwùqì jiāng jìnxíng xìtǒng shēngjí, jièshí wǎngzhàn zàntíng fǎngwèn liǎng xiǎoshí.",
+      "vd_nghia": "Không giờ đêm nay máy chủ sẽ tiến hành nâng cấp hệ thống, khi đó trang web tạm ngừng truy cập trong hai tiếng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "编程",
+      "pinyin": "biānchéng",
+      "nghia": "lập trình",
+      "vd_cau": "学习计算机编程不仅能掌握一门技能，还能锻炼严密的思维。",
+      "vd_pinyin": "Xuéxí jìsuànjī biānchéng bùjǐn néng zhǎngwò yì mén jìnéng, hái néng duànliàn yánmì de sīwéi.",
+      "vd_nghia": "Học lập trình máy tính không chỉ nắm vững một kỹ năng mà còn rèn luyện tư duy chặt chẽ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "存储",
+      "pinyin": "cúnchǔ",
+      "nghia": "lưu trữ (dữ liệu, vật tư)",
+      "vd_cau": "这块移动硬盘的存储容量很大，可以装下几千部高清电影。",
+      "vd_pinyin": "Zhè kuài yídòng yìngpán de cúnchǔ róngliàng hěn dà, kěyǐ zhuāngxià jǐ qiān bù gāoqīng diànyǐng.",
+      "vd_nghia": "Dung lượng lưu trữ của chiếc ổ cứng di động này rất lớn, có thể chứa được mấy nghìn bộ phim độ nét cao."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "备份",
+      "pinyin": "bèifèn",
+      "nghia": "sao lưu; bản sao lưu",
+      "vd_cau": "重要的工作文件最好养成定期备份的习惯，以免意外丢失。",
+      "vd_pinyin": "Zhòngyào de gōngzuò wénjiàn zuìhǎo yǎngchéng dìngqī bèifèn de xíguàn, yǐmiǎn yìwài diūshī.",
+      "vd_nghia": "Tài liệu công việc quan trọng tốt nhất nên rèn thói quen sao lưu định kỳ để tránh mất mát ngoài ý muốn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "故障",
+      "pinyin": "gùzhàng",
+      "nghia": "sự cố, trục trặc kỹ thuật",
+      "vd_cau": "受线路故障影响，三号地铁线部分列车今天早高峰有所延误。",
+      "vd_pinyin": "Shòu xiànlù gùzhàng yǐngxiǎng, sānhào dìtiěxiàn bùfen lièchē jīntiān zǎogāofēng yǒusuǒ yánwù.",
+      "vd_nghia": "Do ảnh hưởng của sự cố đường dây, một số đoàn tàu tuyến tàu điện ngầm số ba bị trễ giờ trong cao điểm sáng nay."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "维修",
+      "pinyin": "wéixiū",
+      "nghia": "bảo trì, sửa chữa",
+      "vd_cau": "这栋大楼的电梯正在进行例行维修，请大家暂时走楼梯。",
+      "vd_pinyin": "Zhè dòng dàlóu de diàntī zhèngzài jìnxíng lìxíng wéixiū, qǐng dàjiā zànshí zǒu lóutī.",
+      "vd_nghia": "Thang máy của tòa nhà này đang tiến hành bảo trì định kỳ, xin mọi người tạm thời đi cầu thang bộ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "功能",
+      "pinyin": "gōngnéng",
+      "nghia": "chức năng, tính năng",
+      "vd_cau": "新版本的翻译词典增加了语音识别和拍照查词功能。",
+      "vd_pinyin": "Xīn bǎnběn de fānyì cídiǎn zēngjiā le yǔyīn shíbié hé pāizhào chácí gōngnéng.",
+      "vd_nghia": "Phiên bản mới của từ điển dịch thuật đã bổ sung tính năng nhận diện giọng nói và chụp ảnh tra từ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "操作",
+      "pinyin": "cāozuò",
+      "nghia": "thao tác, vận hành",
+      "vd_cau": "使用新机器之前，请先认真阅读说明书上的操作步骤。",
+      "vd_pinyin": "Shǐyòng xīn jīqì zhīqián, qǐng xiān rènzhēn yuèdú shuōmíngshū shàng de cāozuò bùzhòu.",
+      "vd_nghia": "Trước khi sử dụng máy mới, vui lòng đọc kỹ các bước thao tác trên sách hướng dẫn sử dụng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "自动",
+      "pinyin": "zìdòng",
+      "nghia": "tự động",
+      "vd_cau": "当室内光线变暗时，走廊里的感应灯就会自动亮起来。",
+      "vd_pinyin": "Dāng shìnèi guāngxiàn biàn àn shí, zǒuláng lǐ de gǎnyìngdēng jiù huì zìdòng liàng qǐlái.",
+      "vd_nghia": "Khi ánh sáng trong nhà tối đi, đèn cảm ứng ngoài hành lang sẽ tự động bật sáng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "虚拟",
+      "pinyin": "xūnǐ",
+      "nghia": "ảo, mô phỏng",
+      "vd_cau": "借助虚拟现实技术，游客足不出户就能欣赏敦煌壁画。",
+      "vd_pinyin": "Jièzhù xūnǐ xiànshí jìshù, yóukè zúbùchūhù jiù néng xīnshǎng Dūnhuáng bìhuà.",
+      "vd_nghia": "Nhờ công nghệ thực tế ảo, du khách chẳng cần bước chân ra khỏi nhà vẫn có thể thưởng thức bích họa Đôn Hoàng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "卫星",
+      "pinyin": "wèixīng",
+      "nghia": "vệ tinh",
+      "vd_cau": "气象卫星发回的云图帮助专家准确预测了台风的移动路径。",
+      "vd_pinyin": "Qìxiàng wèixīng fāhuí de yúntú bāngzhù zhuānjiā zhǔnquè yùcè le táifēng de yídòng lùjìng.",
+      "vd_nghia": "Ảnh mây do vệ tinh khí tượng gửi về đã giúp các chuyên gia dự báo chính xác đường đi của cơn bão."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "加密",
+      "pinyin": "jiāmì",
+      "nghia": "mã hóa (bảo mật)",
+      "vd_cau": "为了保护客户的信息安全，所有通信数据都经过了加密处理。",
+      "vd_pinyin": "Wèile bǎohù kèhù de xìnxī ānquán, suǒyǒu tōngxìn shùjù dōu jīngguò le jiāmì chǔlǐ.",
+      "vd_nghia": "Để bảo vệ an toàn thông tin cho khách hàng, toàn bộ dữ liệu liên lạc đều đã được xử lý mã hóa."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "兼容",
+      "pinyin": "jiānróng",
+      "nghia": "tương thích",
+      "vd_cau": "这款新开发的打印驱动程序能够兼容多种不同的操作系统。",
+      "vd_pinyin": "Zhè kuǎn xīn kāifā de dǎyìn qūdòng chéngxù nénggòu jiānróng duō zhǒng bùtóng de cāozuò xìtǒng.",
+      "vd_nghia": "Trình điều khiển máy in mới phát triển này có thể tương thích với nhiều hệ điều hành khác nhau."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "光纤",
+      "pinyin": "guāngxiān",
+      "nghia": "cáp quang, sợi quang",
+      "vd_cau": "铺设高速光纤以后，偏远山村的学校也能流畅地开展远程教学。",
+      "vd_pinyin": "Pūshè gāosù guāngxiān yǐhòu, piānyuǎn shāncūn de xuéxiào yě néng liúchàng de kāizhǎn yuǎnchéng jiàoxué.",
+      "vd_nghia": "Sau khi lắp đặt cáp quang tốc độ cao, trường học ở thôn miền núi xa xôi cũng có thể triển khai dạy học từ xa mượt mà."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "人工智能",
+      "pinyin": "réngōng zhìnéng",
+      "nghia": "trí tuệ nhân tạo (AI)",
+      "vd_cau": "人工智能技术已经在医疗辅助、自动驾驶等领域得到了广泛应用。",
+      "vd_pinyin": "Réngōng zhìnéng jìshù yǐjīng zài yīliáo fǔzhù, zìdòng jiàshǐ děng lǐngyù dédào le guǎngfàn yìngyòng.",
+      "vd_nghia": "Công nghệ trí tuệ nhân tạo đã được ứng dụng rộng rãi trong các lĩnh vực như hỗ trợ y tế và lái xe tự động."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "媒体",
+      "pinyin": "méitǐ",
+      "nghia": "truyền thông, phương tiện truyền thông",
+      "vd_cau": "这次国际文化艺术节吸引了国内外数十家新闻媒体的关注。",
+      "vd_pinyin": "Zhè cì guójì wénhuà yìshùjié xīyǐn le guónèiwài shùshí jiā xīnwén méitǐ de guānzhù.",
+      "vd_nghia": "Liên hoan văn hóa nghệ thuật quốc tế lần này đã thu hút sự quan tâm của hàng chục cơ quan truyền thông trong và ngoài nước."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "传播",
+      "pinyin": "chuánbō",
+      "nghia": "truyền bá, lan truyền",
+      "vd_cau": "短视频形式生动直观，在对外传播传统文化方面发挥了重要作用。",
+      "vd_pinyin": "Duǎnshìpín xíngshì shēngdòng zhíguān, zài duìwài chuánbō chuántǒng wénhuà fāngmiàn fāhuī le zhòngyào zuòyòng.",
+      "vd_nghia": "Hình thức video ngắn sinh động trực quan đã phát huy vai trò quan trọng trong việc quảng bá văn hóa truyền thống ra nước ngoài."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "采访",
+      "pinyin": "cǎifǎng",
+      "nghia": "phỏng vấn (báo chí), lấy tin",
+      "vd_cau": "比赛刚一结束，好几位体育记者就围上去采访获得冠军的选手。",
+      "vd_pinyin": "Bǐsài gāng yì jiéshù, hǎo jǐ wèi tǐyù jìzhě jiù wéi shàngqù cǎifǎng huòdé guànjūn de xuǎnshǒu.",
+      "vd_nghia": "Trận đấu vừa mới kết thúc, mấy phóng viên thể thao đã vây quanh phỏng vấn tuyển thủ giành chức vô địch."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "编辑",
+      "pinyin": "biānjí",
+      "nghia": "biên tập; biên tập viên",
+      "vd_cau": "杂志社的编辑对这篇稿件进行了仔细校对，改正了几处标点错误。",
+      "vd_pinyin": "Zázhìshè de biānjí duì zhè piān gǎojiàn jìnxíng le zǐxì jiàoduì, gǎizhèng le jǐ chù biāodiǎn cuòwù.",
+      "vd_nghia": "Biên tập viên tòa soạn tạp chí đã hiệu đính kỹ lưỡng bản thảo này và sửa lại vài lỗi dấu câu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "出版",
+      "pinyin": "chūbǎn",
+      "nghia": "xuất bản",
+      "vd_cau": "那位老作家历时五年创作的长篇小说终于在今年春天正式出版了。",
+      "vd_pinyin": "Nà wèi lǎo zuòjiā lìshí wǔ nián chuàngzuò de chángpiān xiǎoshuō zhōngyú zài jīnnián chūntiān zhèngshì chūbǎn le.",
+      "vd_nghia": "Cuốn tiểu thuyết dài kỳ do nhà văn lão thành đó sáng tác suốt năm năm cuối cùng đã chính thức xuất bản vào mùa xuân năm nay."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "频道",
+      "pinyin": "píndào",
+      "nghia": "kênh (truyền hình, phát thanh)",
+      "vd_cau": "我爷爷每天晚上七点都会准时打开电视看新闻频道。",
+      "vd_pinyin": "Wǒ yéye měi tiān wǎnshang qī diǎn dōu huì zhǔnshí dǎkāi diànshì kàn xīnwén píndào.",
+      "vd_nghia": "Ông nội tôi bảy giờ tối hằng ngày đều bật tivi đúng giờ để xem kênh thời sự."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "播报",
+      "pinyin": "bōbào",
+      "nghia": "phát thanh, đọc bản tin",
+      "vd_cau": "机场大厅里每隔十五分钟就会用中英双语播报一次航班动态。",
+      "vd_pinyin": "Jīchǎng dàtīng lǐ měi gé shíwǔ fēnzhōng jiù huì yòng Zhōng Yīng shuāngyǔ bōbào yí cì hángbān dòngtài.",
+      "vd_nghia": "Trong sảnh sân bay cứ cách mười lăm phút lại phát thông báo tình trạng chuyến bay một lần bằng song ngữ Trung - Anh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "舆情",
+      "pinyin": "yúqíng",
+      "nghia": "tình hình dư luận",
+      "vd_cau": "大型企业通常设有专门的公关小组，及时回应社会舆情。",
+      "vd_pinyin": "Dàxíng qǐyè tōngcháng shè yǒu zhuānmén de gōngguān xiǎozǔ, jíshí huíyìng shèhuì yúqíng.",
+      "vd_nghia": "Các doanh nghiệp lớn thường có tổ quan hệ công chúng chuyên trách để kịp thời phản hồi dư luận xã hội."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "评论",
+      "pinyin": "pínglùn",
+      "nghia": "bình luận; bài bình luận",
+      "vd_cau": "对于还没有核实清楚的事情，我们不应当轻易发表评论。",
+      "vd_pinyin": "Duìyú hái méiyǒu héshí qīngchu de shìqing, wǒmen bù yīngdāng qīngyì fābiǎo pínglùn.",
+      "vd_nghia": "Đối với những sự việc chưa được xác minh rõ ràng, chúng ta không nên dễ dàng đưa ra bình luận."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "舆论",
+      "pinyin": "yúlùn",
+      "nghia": "dư luận",
+      "vd_cau": "健康的公众舆论能够对不文明行为起到有力的约束作用。",
+      "vd_pinyin": "Jiànkāng de gōngzhòng yúlùn nénggòu duì bù wénmíng xíngwéi qǐdào yǒulì de yuēshù zuòyòng.",
+      "vd_nghia": "Dư luận công chúng lành mạnh có thể phát huy tác dụng ràng buộc mạnh mẽ đối với các hành vi thiếu văn minh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "热点",
+      "pinyin": "rèdiǎn",
+      "nghia": "điểm nóng, vấn đề nóng",
+      "vd_cau": "青年就业与住房保障一直是近年来社会各界关注的热点。",
+      "vd_pinyin": "Qīngnián jiùyè yǔ zhùfáng bǎozhàng yìzhí shì jìnniánlái shèhuì gèjiè guānzhù de rèdiǎn.",
+      "vd_nghia": "Việc làm cho thanh niên và đảm bảo nhà ở luôn là vấn đề nóng được các tầng lớp xã hội quan tâm những năm gần đây."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "话题",
+      "pinyin": "huàtí",
+      "nghia": "chủ đề câu chuyện, đề tài bàn luận",
+      "vd_cau": "为了缓解刚见面时的紧张气氛，他主动找了一个轻松的话题。",
+      "vd_pinyin": "Wèile huǎnjiě gāng jiànmiàn shí de jǐnzhāng qìfēn, tā zhǔdòng zhǎo le yí gè qīngsōng de huàtí.",
+      "vd_nghia": "Để xoa dịu bầu không khí căng thẳng lúc mới gặp mặt, anh ấy chủ động tìm một chủ đề trò chuyện nhẹ nhàng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "宣传",
+      "pinyin": "xuānchuán",
+      "nghia": "tuyên truyền, quảng bá",
+      "vd_cau": "社区志愿者向居民们发放手册，积极宣传防火安全知识。",
+      "vd_pinyin": "Shèqū zhìyuànzhě xiàng jūmínmen fāfàng shǒucè, jījí xuānchuán fánghuǒ ānquán zhīshi.",
+      "vd_nghia": "Các tình nguyện viên khu dân cư phát sổ tay cho người dân, tích cực tuyên truyền kiến thức an toàn phòng cháy."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "推广",
+      "pinyin": "tuīguǎng",
+      "nghia": "phổ biến, nhân rộng, quảng bá",
+      "vd_cau": "这种节水灌溉技术在全国农村推广以后，取得了显著成效。",
+      "vd_pinyin": "Zhè zhǒng jiéshuǐ guàngài jìshù zài quánguó nóngcūn tuīguǎng yǐhòu, qǔdé le xiǎnzhù chéngxiào.",
+      "vd_nghia": "Sau khi kỹ thuật tưới tiêu tiết kiệm nước này được nhân rộng ở nông thôn cả nước, đã đạt được hiệu quả rõ rệt."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "品牌",
+      "pinyin": "pǐnpái",
+      "nghia": "thương hiệu, nhãn hiệu",
+      "vd_cau": "要想树立良好的品牌口碑，就必须把产品质量放在第一位。",
+      "vd_pinyin": "Yàoxiǎng shùlì liánghǎo de pǐnpái kǒubēi, jiù bìxū bǎ chǎnpǐn zhìliàng fàng zài dì yī wèi.",
+      "vd_nghia": "Muốn xây dựng uy tín thương hiệu tốt đẹp thì bắt buộc phải đặt chất lượng sản phẩm lên hàng đầu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "形象",
+      "pinyin": "xíngxiàng",
+      "nghia": "hình tượng, hình ảnh; sinh động",
+      "vd_cau": "窗口服务人员的礼貌态度直接代表着整座城市的文明形象。",
+      "vd_pinyin": "Chuāngkǒu fúwù rényuán de lǐmào tàidù zhíjiē dàibiǎozhe zhěng zuò chéngshì de wénmíng xíngxiàng.",
+      "vd_nghia": "Thái độ lịch sự của nhân viên phục vụ tại quầy giao dịch đại diện trực tiếp cho hình ảnh văn minh của cả thành phố."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "公众",
+      "pinyin": "gōngzhòng",
+      "nghia": "công chúng",
+      "vd_cau": "这座新建的历史纪念馆从下周二起向社会公众免费开放。",
+      "vd_pinyin": "Zhè zuò xīnjiàn de lìshǐ jìniànguǎn cóng xià zhōu'èr qǐ xiàng shèhuì gōngzhòng miǎnfèi kāifàng.",
+      "vd_nghia": "Nhà tưởng niệm lịch sử mới xây dựng này sẽ mở cửa miễn phí cho công chúng từ thứ Ba tuần sau."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "受众",
+      "pinyin": "shòuzhòng",
+      "nghia": "đối tượng tiếp nhận, khán thính giả mục tiêu",
+      "vd_cau": "制作科普节目时，应当充分考虑不同年龄段受众的理解习惯。",
+      "vd_pinyin": "Zhìzuò kēpǔ jiémù shí, yīngdāng chōngfēn kǎolǜ bùtóng niánlíngduàn shòuzhòng de lǐjiě xíguàn.",
+      "vd_nghia": "Khi sản xuất chương trình phổ biến khoa học, cần cân nhắc đầy đủ thói quen tiếp nhận của khán giả ở các độ tuổi khác nhau."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "浏览",
+      "pinyin": "liúlǎn",
+      "nghia": "đọc lướt, duyệt xem (trang web)",
+      "vd_cau": "每天早晨吃早饭的时候，他习惯用手机快速浏览一下国际要闻。",
+      "vd_pinyin": "Měi tiān zǎochén chī zǎofàn de shíhou, tā xíguàn yòng shǒujī kuàisù liúlǎn yíxià guójì yàowén.",
+      "vd_nghia": "Mỗi buổi sáng lúc ăn điểm tâm, anh ấy có thói quen dùng điện thoại đọc lướt nhanh tin tức quốc tế quan trọng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "订阅",
+      "pinyin": "dìngyuè",
+      "nghia": "đặt mua dài hạn (báo chí), đăng ký theo dõi",
+      "vd_cau": "图书馆每年都会为师生订阅上百种国内外核心学术期刊。",
+      "vd_pinyin": "Túshūguǎn měi nián dōu huì wèi shīshēng dìngyuè shàng bǎi zhǒng guónèiwài héxīn xuéshù qīkān.",
+      "vd_nghia": "Hằng năm thư viện đều đặt mua cho giảng viên và sinh viên hàng trăm loại tạp chí học thuật trọng tâm trong và ngoài nước."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "转发",
+      "pinyin": "zhuǎnfā",
+      "nghia": "chuyển tiếp, chia sẻ lại (bài đăng, tin nhắn)",
+      "vd_cau": "看到未经证实的网络传言时，我们要保持清醒，不要随意转发。",
+      "vd_pinyin": "Kàndào wèi jīng zhèngshí de wǎngluò chuányán shí, wǒmen yào bǎochí qīngxǐng, búyào suíyì zhuǎnfā.",
+      "vd_nghia": "Khi nhìn thấy tin đồn trên mạng chưa được kiểm chứng, chúng ta cần giữ tỉnh táo, không tùy tiện chia sẻ lại."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "发表",
+      "pinyin": "fābiǎo",
+      "nghia": "đăng tải, công bố, phát biểu (quan điểm, bài viết)",
+      "vd_cau": "他在国际权威医学杂志上发表了一篇很有价值的研究报告。",
+      "vd_pinyin": "Tā zài guójì quánwēi yīxué zázhì shàng fābiǎo le yì piān hěn yǒu jiàzhí de yánjiū bàogào.",
+      "vd_nghia": "Anh ấy đã công bố một báo cáo nghiên cứu rất có giá trị trên tạp chí y học uy tín quốc tế."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "刊登",
+      "pinyin": "kāndēng",
+      "nghia": "đăng tải (trên báo, tạp chí)",
+      "vd_cau": "今天的晚报在头版显著位置刊登了关于城市绿化工程的报道。",
+      "vd_pinyin": "Jīntiān de wǎnbào zài tóubǎn xiǎnzhù wèizhi kāndēng le guānyú chéngshì lǜhuà gōngchéng de bàodào.",
+      "vd_nghia": "Tờ báo chiều hôm nay đã đăng bài phóng sự về công trình phủ xanh đô thị ở vị trí nổi bật trên trang nhất."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "听众",
+      "pinyin": "tīngzhòng",
+      "nghia": "thính giả, người nghe",
+      "vd_cau": "主持人温暖亲切的声音陪伴了无数夜间驾车的广播听众。",
+      "vd_pinyin": "Zhǔchírén wēnnuǎn qīnqiè de shēngyīn péibàn le wúshù yèjiān jiàchē de guǎngbō tīngzhòng.",
+      "vd_nghia": "Giọng nói ấm áp thân mật của người dẫn chương trình đã bầu bạn cùng vô số thính giả nghe đài lái xe ban đêm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "专栏",
+      "pinyin": "zhuānlán",
+      "nghia": "chuyên mục",
+      "vd_cau": "这位心理学家在周末报纸上开设了一个解答家庭教育问题的专栏。",
+      "vd_pinyin": "Zhè wèi xīnlǐxuéjiā zài zhōumò bàozhǐ shàng kāishè le yí gè jiědá jiātíng jiàoyù wèntí de zhuānlán.",
+      "vd_nghia": "Nhà tâm lý học này đã mở một chuyên mục giải đáp các vấn đề giáo dục gia đình trên tờ báo cuối tuần."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "标题",
+      "pinyin": "biāotí",
+      "nghia": "tiêu đề, nhan đề",
+      "vd_cau": "好的新闻标题应当简明扼要，准确概括文章的核心意思。",
+      "vd_pinyin": "Hǎo de xīnwén biāotí yīngdāng jiǎnmíng èyào, zhǔnquè gàikuò wénzhāng de héxīn yìsi.",
+      "vd_nghia": "Tiêu đề bản tin hay cần ngắn gọn súc tích và khái quát chính xác ý cốt lõi của bài viết."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "资讯",
+      "pinyin": "zīxùn",
+      "nghia": "thông tin, tin tức thời sự",
+      "vd_cau": "这个行业门户网站每天都会及时汇总最新的国际航运资讯。",
+      "vd_pinyin": "Zhège hángyè ménhù wǎngzhàn měi tiān dōu huì jíshí huìzǒng zuìxīn de guójì hángyùn zīxùn.",
+      "vd_nghia": "Cổng thông tin chuyên ngành này hằng ngày đều tổng hợp kịp thời những tin tức vận tải biển quốc tế mới nhất."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "发布",
+      "pinyin": "fābù",
+      "nghia": "công bố, phát hành, ban bố",
+      "vd_cau": "国家统计局今天上午正式发布了上半年的国民经济运行数据。",
+      "vd_pinyin": "Guójiā Tǒngjìjú jīntiān shàngwǔ zhèngshì fābù le shàngbànnián de guómín jīngjì yùnxíng shùjù.",
+      "vd_nghia": "Cục Thống kê Quốc gia sáng nay đã chính thức công bố số liệu vận hành kinh tế quốc dân nửa đầu năm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "声明",
+      "pinyin": "shēngmíng",
+      "nghia": "tuyên bố, thông cáo",
+      "vd_cau": "针对网上的不实传闻，该公司第一时间在官网发表了严正声明。",
+      "vd_pinyin": "Zhēnduì wǎngshàng de bùshí chuánwén, gāi gōngsī dì yī shíjiān zài guānwǎng fābiǎo le yánzhèng shēngmíng.",
+      "vd_nghia": "Trước những tin đồn sai sự thật trên mạng, công ty đó đã lập tức đăng thông cáo nghiêm túc trên trang chủ chính thức."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "生态",
+      "pinyin": "shēngtài",
+      "nghia": "sinh thái",
+      "vd_cau": "经过十多年的封山育林，这片山区的自然生态得到了明显改善。",
+      "vd_pinyin": "Jīngguò shí duō nián de fēngshān yùlín, zhè piàn shānqū de zìrán shēngtài dédào le míngxiǎn gǎishàn.",
+      "vd_nghia": "Sau hơn mười năm khoanh nuôi bảo vệ rừng, sinh thái tự nhiên của vùng núi này đã được cải thiện rõ rệt."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "资源",
+      "pinyin": "zīyuán",
+      "nghia": "tài nguyên, nguồn lực",
+      "vd_cau": "地球上的淡水资源十分有限，每个人都应当养成节约用水的好习惯。",
+      "vd_pinyin": "Dìqiú shàng de dànshuǐ zīyuán shífēn yǒuxiàn, měi gè rén dōu yīngdāng yǎngchéng jiéyuē yòngshuǐ de hǎo xíguàn.",
+      "vd_nghia": "Tài nguyên nước ngọt trên Trái Đất vô cùng hữu hạn, mỗi người đều nên rèn thói quen tốt tiết kiệm nước."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "能源",
+      "pinyin": "néngyuán",
+      "nghia": "năng lượng",
+      "vd_cau": "大力开发风能和光能等清洁能源，有助于减少对煤炭的依赖。",
+      "vd_pinyin": "Dàlì kāifā fēngnéng hé guāngnéng děng qīngjié néngyuán, yǒuzhùyú jiǎnshǎo duì méitàn de yīlài.",
+      "vd_nghia": "Phát triển mạnh các nguồn năng lượng sạch như điện gió và quang năng giúp giảm bớt sự phụ thuộc vào than đá."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "再生",
+      "pinyin": "zàishēng",
+      "nghia": "tái sinh, tái tạo",
+      "vd_cau": "使用再生纸印制笔记本，既能降低成本又能保护森林。",
+      "vd_pinyin": "Shǐyòng zàishēngzhǐ yìnzhì bǐjìběn, jì néng jiàngdī chéngběn yòu néng bǎohù sēnlín.",
+      "vd_nghia": "Sử dụng giấy tái chế để in sổ tay vừa giảm được chi phí lại vừa bảo vệ được rừng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "排放",
+      "pinyin": "páifàng",
+      "nghia": "thải ra, phát thải",
+      "vd_cau": "环保法规严禁化工厂将未经处理的工业废水直接排放到河流中。",
+      "vd_pinyin": "Huánbǎo fǎguī yánjìn huàgōngchǎng jiāng wèi jīng chǔlǐ de gōngyè fèishuǐ zhíjiē páifàng dào héliú zhōng.",
+      "vd_nghia": "Quy định bảo vệ môi trường nghiêm cấm các nhà máy hóa chất xả trực tiếp nước thải công nghiệp chưa qua xử lý ra sông ngòi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "温室",
+      "pinyin": "wēnshì",
+      "nghia": "nhà kính (hiệu ứng nhà kính / trồng cây)",
+      "vd_cau": "控制温室气体的增长已经成为世界各国共同面对的重要课题。",
+      "vd_pinyin": "Kòngzhì wēnshì qìtǐ de zēngzhǎng yǐjīng chéngwéi shìjiè gèguó gòngtóng miànduì de zhòngyào kètí.",
+      "vd_nghia": "Kiểm soát sự gia tăng khí nhà kính đã trở thành bài toán quan trọng mà các quốc gia trên thế giới cùng đối mặt."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "低碳",
+      "pinyin": "dītàn",
+      "nghia": "ít phát thải carbon, sống xanh",
+      "vd_cau": "越来越多上班族选择骑自行车或坐地铁出行，践行低碳生活。",
+      "vd_pinyin": "Yuèláiyuè duō shàngbānzú xuǎnzé qí zìxíngchē huò zuò dìtiě chūxíng, jiànxíng dītàn shēnghuó.",
+      "vd_nghia": "Ngày càng nhiều người đi làm chọn đạp xe hoặc đi tàu điện ngầm để thực hành lối sống giảm phát thải carbon."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "循环",
+      "pinyin": "xúnhuán",
+      "nghia": "tuần hoàn, tái tuần hoàn",
+      "vd_cau": "园区建立了一套雨水收集系统，实现了水资源的循环利用。",
+      "vd_pinyin": "Yuánqū jiànlì le yí tào yǔshuǐ shōují xìtǒng, shíxiàn le shuǐ zīyuán de xúnhuán lìyòng.",
+      "vd_nghia": "Khu công nghiệp đã xây dựng hệ thống thu gom nước mưa, thực hiện việc tái sử dụng tuần hoàn nguồn nước."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "降解",
+      "pinyin": "jiàngjiě",
+      "nghia": "phân hủy sinh học",
+      "vd_cau": "多家连锁超市已经把普通塑料吸管换成了可降解的环保纸吸管。",
+      "vd_pinyin": "Duō jiā liánsuǒ chāoshì yǐjīng bǎ pǔtōng sùliào xīguǎn huànchéng le kě jiàngjiě de huánbǎo zhǐ xīguǎn.",
+      "vd_nghia": "Nhiều chuỗi siêu thị đã thay ống hút nhựa thông thường bằng ống hút giấy thân thiện môi trường có thể phân hủy."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "物种",
+      "pinyin": "wùzhǒng",
+      "nghia": "loài sinh vật",
+      "vd_cau": "热带雨林气候温暖湿润，孕育了地球上极其丰富的动植物物种。",
+      "vd_pinyin": "Rèdài yǔlín qìhòu wēnnuǎn shīrùn, yùnyù le dìqiú shàng jíqí fēngfù de dòngzhíwù wùzhǒng.",
+      "vd_nghia": "Rừng mưa nhiệt đới có khí hậu ấm áp ẩm ướt, nuôi dưỡng các loài động thực vật vô cùng phong phú trên Trái Đất."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "栖息",
+      "pinyin": "qīxī",
+      "nghia": "cư trú, sinh sống (chim muông, động vật hoang dã)",
+      "vd_cau": "每年冬天都有成千上万只候鸟飞到这片湿地公园栖息过冬。",
+      "vd_pinyin": "Měi nián dōngtiān dōu yǒu chéngqiān shàngwàn zhī hòuniǎo fēi dào zhè piàn shīdì gōngyuán qīxī guòdōng.",
+      "vd_nghia": "Mùa đông hằng năm đều có hàng vạn con chim di cư bay đến công viên đầm lầy này trú ngụ qua mùa đông."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "干旱",
+      "pinyin": "gānhàn",
+      "nghia": "hạn hán, khô hạn",
+      "vd_cau": "持续两个月的干旱天气给当地的小麦生长带来了严峻考验。",
+      "vd_pinyin": "Chíxù liǎng gè yuè de gānhàn tiānqì gěi dāngdì de xiǎomài shēngzhǎng dàilái le yánjùn kǎoyàn.",
+      "vd_nghia": "Thời tiết hạn hán kéo dài hai tháng đã mang đến thử thách khắc nghiệt cho sự sinh trưởng của lúa mì địa phương."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "洪水",
+      "pinyin": "hóngshuǐ",
+      "nghia": "lũ lụt, nước lũ",
+      "vd_cau": "水库的建成有效拦截了上游洪水，保障了沿岸居民的安全。",
+      "vd_pinyin": "Shuǐkù de jiànchéng yǒuxiào lánjié le shàngyóu hóngshuǐ, bǎozhàng le yán'àn jūmín de ānquán.",
+      "vd_nghia": "Việc xây dựng xong hồ chứa nước đã chặn hiệu quả lũ từ thượng nguồn, đảm bảo an toàn cho cư dân ven bờ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "灾害",
+      "pinyin": "zāihài",
+      "nghia": "thiên tai, thảm họa",
+      "vd_cau": "加强气象监测能够提前发出预警，最大限度减少自然灾害造成的损失。",
+      "vd_pinyin": "Jiāqiáng qìxiàng jiāncè nénggòu tíqián fāchū yùjǐng, zuìdà xiàndù jiǎnshǎo zìrán zāihài zàochéng de sǔnshī.",
+      "vd_nghia": "Tăng cường quan trắc khí tượng có thể phát cảnh báo sớm, giảm thiểu tối đa thiệt hại do thiên tai gây ra."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "气象",
+      "pinyin": "qìxiàng",
+      "nghia": "khí tượng",
+      "vd_cau": "出海捕鱼之前，渔民们一定会先收听气象部门发布的风力预报。",
+      "vd_pinyin": "Chūhǎi bǔyú zhīqián, yúmínmen yídìng huì xiān shōutīng qìxiàng bùmén fābù de fēnglì yùbào.",
+      "vd_nghia": "Trước khi ra khơi đánh cá, ngư dân nhất định sẽ nghe dự báo sức gió do cơ quan khí tượng công bố."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "大气",
+      "pinyin": "dàqì",
+      "nghia": "khí quyển; phóng khoáng, trang nhã",
+      "vd_cau": "推广清洁供暖以后，北方城市冬季的大气质量有了显著提升。",
+      "vd_pinyin": "Tuīguǎng qīngjié gōngnuǎn yǐhòu, běifāng chéngshì dōngjì de dàqì zhìliàng yǒu le xiǎnzhù tíshēng.",
+      "vd_nghia": "Sau khi phổ biến hệ thống sưởi sạch, chất lượng không khí mùa đông ở các thành phố phía Bắc đã nâng cao rõ rệt."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "水源",
+      "pinyin": "shuǐyuán",
+      "nghia": "nguồn nước",
+      "vd_cau": "为了保护城市饮用水源，政府在湖泊周边划定了生态隔离带。",
+      "vd_pinyin": "Wèile bǎohù chéngshì yǐnyòng shuǐyuán, zhèngfǔ zài húpō zhōubiān huàdìng le shēngtài gélídài.",
+      "vd_nghia": "Để bảo vệ nguồn nước sinh hoạt của thành phố, chính quyền đã khoanh định vành đai cách ly sinh thái quanh hồ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "土壤",
+      "pinyin": "tǔrǎng",
+      "nghia": "đất đai, thổ nhưỡng",
+      "vd_cau": "农业专家采集了田间的土壤样本，带回实验室化验其中的养分。",
+      "vd_pinyin": "Nóngyè zhuānjiā cǎijí le tiánjiān de tǔrǎng yàngběn, dàihuí shíyànshì huàyàn qízhōng de yǎngfèn.",
+      "vd_nghia": "Chuyên gia nông nghiệp đã thu thập mẫu đất ngoài đồng ruộng mang về phòng thí nghiệm phân tích dưỡng chất bên trong."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "绿化",
+      "pinyin": "lǜhuà",
+      "nghia": "phủ xanh, trồng cây xanh",
+      "vd_cau": "这个新建小区的绿化面积超过了百分之四十，居住环境十分宜人。",
+      "vd_pinyin": "Zhège xīnjiàn xiǎoqū de lǜhuà miànjī chāoguò le bǎifēnzhī sìshí, jūzhù huánjìng shífēn yírén.",
+      "vd_nghia": "Diện tích phủ xanh của khu dân cư mới xây này vượt quá bốn mươi phần trăm, môi trường sống vô cùng dễ chịu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "植被",
+      "pinyin": "zhíbèi",
+      "nghia": "thảm thực vật",
+      "vd_cau": "茂密的山林植被能够涵养水分，有效防止水土流失。",
+      "vd_pinyin": "Màomì de shānlín zhíbèi nénggòu hányǎng shuǐfèn, yǒuxiào fángzhǐ shuǐtǔ liúshī.",
+      "vd_nghia": "Thảm thực vật rừng núi rậm rạp có thể giữ ẩm và ngăn chặn xói mòn đất một cách hiệu quả."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "砍伐",
+      "pinyin": "kǎnfá",
+      "nghia": "chặt phá, đốn hạ (cây rừng)",
+      "vd_cau": "国家法律明确规定，严禁任何人非法砍伐自然保护区内的树木。",
+      "vd_pinyin": "Guójiā fǎlǜ míngquè guīdìng, yánjìn rènhérén fēifǎ kǎnfá zìrán bǎohùqū nèi de shùmù.",
+      "vd_nghia": "Pháp luật nhà nước quy định rõ ràng, nghiêm cấm bất kỳ ai chặt phá trái phép cây cối trong khu bảo tồn thiên nhiên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "荒漠",
+      "pinyin": "huāngmò",
+      "nghia": "hoang mạc",
+      "vd_cau": "几代治沙工人坚持植树造林，硬是把一片荒漠变成了绿洲。",
+      "vd_pinyin": "Jǐ dài zhìshā gōngrén jiānchí zhíshù zàolín, yìngshì bǎ yí piàn huāngmò biànchéng le lǜzhōu.",
+      "vd_nghia": "Nhiều thế hệ công nhân chống cát kiên trì trồng cây gây rừng, quyết biến cả vùng hoang mạc thành ốc đảo xanh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "治理",
+      "pinyin": "zhìlǐ",
+      "nghia": "xử lý, cải tạo (môi trường); quản trị",
+      "vd_cau": "经过五年的综合治理，昔日浑浊的小河重新变得清澈见底。",
+      "vd_pinyin": "Jīngguò wǔ nián de zōnghé zhìlǐ, xīrì húnzhuó de xiǎohé chóngxīn biàndé qīngchè jiàndǐ.",
+      "vd_nghia": "Sau năm năm cải tạo tổng hợp, dòng sông nhỏ đục ngầu ngày trước đã trở lại trong vắt nhìn thấy đáy."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "净化",
+      "pinyin": "jìnghuà",
+      "nghia": "làm sạch, thanh lọc (không khí, nước)",
+      "vd_cau": "绿色植物在光合作用过程中可以吸收二氧化碳并净化室内空气。",
+      "vd_pinyin": "Lǜsè zhíwù zài guānghé zuòyòng guòchéng zhōng kěyǐ xīshōu èryǎnghuàtàn bìng jìnghuà shìnèi kōngqì.",
+      "vd_nghia": "Thực vật xanh trong quá trình quang hợp có thể hấp thụ khí cacbonic và thanh lọc không khí trong nhà."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "废气",
+      "pinyin": "fèiqì",
+      "nghia": "khí thải",
+      "vd_cau": "工厂安装了新型过滤装置，确保排出的工业废气达到国家环保标准。",
+      "vd_pinyin": "Gōngchǎng ānzhuāng le xīnxíng guòlǜ zhuāngzhì, quèbǎo páichū de gōngyè fèiqì dádào guójiā huánbǎo biāozhǔn.",
+      "vd_nghia": "Nhà máy đã lắp đặt thiết bị lọc kiểu mới, đảm bảo khí thải công nghiệp thải ra đạt tiêu chuẩn môi trường quốc gia."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "污水",
+      "pinyin": "wūshuǐ",
+      "nghia": "nước thải, nước bẩn",
+      "vd_cau": "生活污水经过处理厂多道工序净化后，可以用来浇灌城市花草。",
+      "vd_pinyin": "Shēnghuó wūshuǐ jīngguò chǔlǐchǎng duō dào gōngxù jìnghuà hòu, kěyǐ yònglái jiāoguàn chéngshì huācǎo.",
+      "vd_nghia": "Nước thải sinh hoạt sau khi được làm sạch qua nhiều công đoạn tại nhà máy xử lý có thể dùng để tưới hoa cỏ đô thị."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "减排",
+      "pinyin": "jiǎnpái",
+      "nghia": "giảm phát thải",
+      "vd_cau": "各大汽车制造企业纷纷加大研发力度，积极响应国家节能减排的号召。",
+      "vd_pinyin": "Gè dà qìchē zhìzào qǐyè fēnfēn jiādà yánfā lìdù, jījí xiǎngyìng guójiā jiénéng jiǎnpái de hàozhào.",
+      "vd_nghia": "Các doanh nghiệp sản xuất ô tô lớn đều đẩy mạnh nghiên cứu phát triển, tích cực hưởng ứng lời kêu gọi tiết kiệm năng lượng và giảm phát thải của nhà nước."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "耗能",
+      "pinyin": "hàonéng",
+      "nghia": "tiêu hao năng lượng, tốn điện năng",
+      "vd_cau": "淘汰高耗能的旧机器以后，车间每个月的电费节省了近三分之一。",
+      "vd_pinyin": "Táotài gāo hàonéng de jiù jīqì yǐhòu, chējiān měi gè yuè de diànfèi jiéshěng le jìn sānfēnzhīyī.",
+      "vd_nghia": "Sau khi loại bỏ máy móc cũ tiêu hao nhiều năng lượng, tiền điện hằng tháng của phân xưởng đã tiết kiệm được gần một phần ba."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "保育",
+      "pinyin": "bǎoyù",
+      "nghia": "bảo tồn và nuôi dưỡng (sinh vật, trẻ nhỏ)",
+      "vd_cau": "自然保护区的工作人员长年坚守在深山里，专门从事珍稀野生动物保育工作。",
+      "vd_pinyin": "Zìrán bǎohùqū de gōngzuò rényuán chángnián jiānshǒu zài shēnshān lǐ, zhuānmén cóngshì zhēnxī yěshēng dòngwù bǎoyù gōngzuò.",
+      "vd_nghia": "Nhân viên khu bảo tồn thiên nhiên quanh năm bám trụ nơi rừng sâu, chuyên làm công tác bảo tồn động vật hoang dã quý hiếm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "习俗",
+      "pinyin": "xísú",
+      "nghia": "phong tục, tập tục",
+      "vd_cau": "中国南北方在春节期间有许多各具特色的民间传统习俗。",
+      "vd_pinyin": "Zhōngguó nánběifāng zài Chūnjié qījiān yǒu xǔduō gè jù tèsè de mínjiān chuántǒng xísú.",
+      "vd_nghia": "Hai miền Nam Bắc Trung Quốc có rất nhiều tập tục truyền thống dân gian mang nét đặc sắc riêng vào dịp Tết Nguyên đán."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "遗产",
+      "pinyin": "yíchǎn",
+      "nghia": "di sản",
+      "vd_cau": "故宫和长城都是举世闻名的世界文化遗产，每年吸引大量游客。",
+      "vd_pinyin": "Gùgōng hé Chángchéng dōu shì jǔshì wénmíng de shìjiè wénhuà yíchǎn, měi nián xīyǐn dàliàng yóukè.",
+      "vd_nghia": "Cố Cung và Vạn Lý Trường Thành đều là di sản văn hóa thế giới lừng danh, thu hút lượng lớn du khách mỗi năm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "非遗",
+      "pinyin": "fēiyí",
+      "nghia": "di sản văn hóa phi vật thể",
+      "vd_cau": "学校邀请了当地的非遗传承人走进课堂，教学生制作传统手工艺品。",
+      "vd_pinyin": "Xuéxiào yāoqǐng le dāngdì de fēiyí chuánchéngrén zǒujìn kètáng, jiāo xuésheng zhìzuò chuántǒng shǒugōngyìpǐn.",
+      "vd_nghia": "Nhà trường đã mời nghệ nhân di sản văn hóa phi vật thể địa phương đến lớp dạy học sinh làm đồ thủ công truyền thống."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "国画",
+      "pinyin": "guóhuà",
+      "nghia": "tranh thủy mặc Trung Hoa (quốc họa)",
+      "vd_cau": "这幅山水国画笔墨淡雅，充分展现了江南水乡宁静优美的意境。",
+      "vd_pinyin": "Zhè fú shānshuǐ guóhuà bǐmò dànyǎ, chōngfēn zhǎnxiàn le Jiāngnán shuǐxiāng níngjìng yōuměi de yìjìng.",
+      "vd_nghia": "Bức quốc họa sơn thủy này nét mực thanh nhã, thể hiện trọn vẹn ý cảnh yên bình tươi đẹp của miền sông nước Giang Nam."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "陶瓷",
+      "pinyin": "táocí",
+      "nghia": "gốm sứ",
+      "vd_cau": "江西景德镇自古以来就以生产精美绝伦的陶瓷器皿而闻名天下。",
+      "vd_pinyin": "Jiāngxī Jǐngdézhèn zìgǔ yǐlái jiù yǐ shēngchǎn jīngměi juélún de táocí qìmǐn ér wénmíng tiānxià.",
+      "vd_nghia": "Cảnh Đức Trấn ở Giang Tây từ xưa đến nay vốn nổi tiếng khắp thiên hạ nhờ sản xuất đồ gốm sứ tinh xảo tuyệt vời."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "丝绸",
+      "pinyin": "sīchóu",
+      "nghia": "tơ lụa",
+      "vd_cau": "杭州生产的丝绸质地柔软光滑，深受海内外消费者的喜爱。",
+      "vd_pinyin": "Hángzhōu shēngchǎn de sīchóu zhìdì róuruǎn guānghuá, shēn shòu hǎinèiwài xiāofèizhě de xǐ'ài.",
+      "vd_nghia": "Tơ lụa sản xuất tại Hàng Châu có chất liệu mềm mại óng ả, rất được người tiêu dùng trong và ngoài nước yêu thích."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "刺绣",
+      "pinyin": "cìxiù",
+      "nghia": "thêu thùa, nghệ thuật thêu",
+      "vd_cau": "苏绣是中国著名的传统刺绣工艺，绣出来的花鸟栩栩如生。",
+      "vd_pinyin": "Sūxiù shì Zhōngguó zhùmíng de chuántǒng cìxiù gōngyì, xiù chūlái de huāniǎo xǔxǔrúshēng.",
+      "vd_nghia": "Tô thêu là nghệ thuật thêu truyền thống nổi tiếng của Trung Quốc, hoa lá chim muông thêu ra sống động như thật."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "戏曲",
+      "pinyin": "xìqǔ",
+      "nghia": "hí khúc, nghệ thuật tuồng chèo cổ truyền",
+      "vd_cau": "除夕夜的春节联欢晚会上，精彩的传统戏曲联唱赢得了阵阵掌声。",
+      "vd_pinyin": "Chúxīyè de Chūnjié liánhuān wǎnhuì shàng, jīngcǎi de chuántǒng xìqǔ liánchàng yíngdé le zhènzhèn zhǎngshēng.",
+      "vd_nghia": "Trong đêm Gala Tết Nguyên đán đêm Giao thừa, tiết mục hát liên khúc hí kịch truyền thống đặc sắc đã nhận được từng tràng pháo tay."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "民俗",
+      "pinyin": "mínsú",
+      "nghia": "phong tục dân gian",
+      "vd_cau": "元宵节赏花灯、猜灯谜是流传了上千年的传统民俗活动。",
+      "vd_pinyin": "Yuánxiāojié shǎng huādēng, cāi dēngmí shì liúchuán le shàng qiān nián de chuántǒng mínsú huódòng.",
+      "vd_nghia": "Ngắm đèn lồng và đoán câu đố đèn vào Tết Nguyên tiêu là hoạt động dân gian truyền thống lưu truyền hàng nghìn năm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "祭祀",
+      "pinyin": "jìsì",
+      "nghia": "tế tự, cúng tế tổ tiên",
+      "vd_cau": "清明节既是扫墓祭祀祖先的日子，也是人们踏青出游的时节。",
+      "vd_pinyin": "Qīngmíngjié jì shì sǎomù jìsì zǔxiān de rìzi, yě shì rénmen tàqīng chūyóu de shíjié.",
+      "vd_nghia": "Tết Thanh minh vừa là ngày tảo mộ cúng tế tổ tiên, vừa là dịp mọi người du xuân dạo cỏ xanh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "吉祥",
+      "pinyin": "jíxiáng",
+      "nghia": "cát tường, may mắn tốt lành",
+      "vd_cau": "在中国传统文化里，红色通常代表着喜庆、团圆和吉祥。",
+      "vd_pinyin": "Zài Zhōngguó chuántǒng wénhuà lǐ, hóngsè tōngcháng dàibiǎozhe xǐqìng, tuányuán hé jíxiáng.",
+      "vd_nghia": "Trong văn hóa truyền thống Trung Quốc, màu đỏ thường tượng trưng cho niềm vui, đoàn viên và sự cát tường."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "象征",
+      "pinyin": "xiàngzhēng",
+      "nghia": "tượng trưng; biểu tượng",
+      "vd_cau": "鸽子和橄榄枝在世界许多国家都被看作和平与友谊的象征。",
+      "vd_pinyin": "Gēzi hé gǎnlǎnzhī zài shìjiè xǔduō guójiā dōu bèi kànzuò hépíng yǔ yǒuyì de xiàngzhēng.",
+      "vd_nghia": "Chim bồ câu và cành ô liu ở nhiều quốc gia trên thế giới đều được xem là biểu tượng của hòa bình và hữu nghị."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "古典",
+      "pinyin": "gǔdiǎn",
+      "nghia": "cổ điển",
+      "vd_cau": "苏州园林完美融合了建筑、山水与花木之美，是中国古典园林的代表。",
+      "vd_pinyin": "Sūzhōu yuánlín wánměi rónghé le jiànzhù, shānshuǐ yǔ huāmù zhī měi, shì Zhōngguó gǔdiǎn yuánlín de dàibiǎo.",
+      "vd_nghia": "Lâm viên Tô Châu dung hợp hoàn mỹ vẻ đẹp của kiến trúc, non nước và hoa cỏ, là tiêu biểu cho vườn cổ điển Trung Quốc."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "诗词",
+      "pinyin": "shīcí",
+      "nghia": "thơ từ, thi từ cổ điển",
+      "vd_cau": "从小背诵优秀的古典诗词，能够提升一个人的文学修养。",
+      "vd_pinyin": "Cóngxiǎo bèisòng yōuxiù de gǔdiǎn shīcí, nénggòu tíshēng yí gè rén de wénxué xiūyǎng.",
+      "vd_nghia": "Học thuộc những bài thơ từ cổ điển xuất sắc từ nhỏ có thể nâng cao tu dưỡng văn học của một người."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "典故",
+      "pinyin": "diǎngù",
+      "nghia": "điển cố, điển tích",
+      "vd_cau": "许多汉语成语背后都隐藏着一段生动有趣的历史典故。",
+      "vd_pinyin": "Xǔduō Hànyǔ chéngyǔ bèihòu dōu yǐncángzhe yí duàn shēngdòng yǒuqù de lìshǐ diǎngù.",
+      "vd_nghia": "Đằng sau nhiều thành ngữ tiếng Hán đều ẩn chứa một điển tích lịch sử sinh động và thú vị."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "文物",
+      "pinyin": "wénwù",
+      "nghia": "văn vật, cổ vật lịch sử",
+      "vd_cau": "考古学家使用先进技术修复了那批刚出土的青铜器文物。",
+      "vd_pinyin": "Kǎogǔxuéjiā shǐyòng xiānjìn jìshù xiūfù le nà pī gāng chūtǔ de qīngtóngqì wénwù.",
+      "vd_nghia": "Các nhà khảo cổ học đã sử dụng kỹ thuật tiên tiến để phục chế lô cổ vật đồ đồng xanh vừa mới khai quật."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "古迹",
+      "pinyin": "gǔjì",
+      "nghia": "di tích cổ, danh lam cổ tích",
+      "vd_cau": "游览名胜古迹的时候，每位游客都应该自觉爱护一砖一瓦。",
+      "vd_pinyin": "Yóulǎn míngshèng gǔjì de shíhou, měi wèi yóukè dōu yīnggāi zìjué àihù yìzhuān yìwǎ.",
+      "vd_nghia": "Khi tham quan danh lam cổ tích, mỗi du khách đều nên tự giác giữ gìn từng viên gạch mái ngói."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "礼仪",
+      "pinyin": "lǐyí",
+      "nghia": "lễ nghi, phép lịch sự",
+      "vd_cau": "参加正式的商务宴请时，提前了解基本的餐桌礼仪很有必要。",
+      "vd_pinyin": "Cānjiā zhèngshì de shāngwù yànqǐng shí, tíqián liǎojiě jīběn de cānzhuō lǐyí hěn yǒu bìyào.",
+      "vd_nghia": "Khi tham dự tiệc chiêu đãi thương mại chính thức, việc tìm hiểu trước các phép lịch sự cơ bản trên bàn ăn là rất cần thiết."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "谦虚",
+      "pinyin": "qiānxū",
+      "nghia": "khiêm tốn",
+      "vd_cau": "尽管他在学术上取得了很高的成就，对待学生依然十分谦虚温和。",
+      "vd_pinyin": "Jǐnguǎn tā zài xuéshù shàng qǔdé le hěn gāo de chéngjiù, duìdài xuésheng yīrán shífēn qiānxū wēnhé.",
+      "vd_nghia": "Mặc dù đã đạt được thành tựu rất cao trong học thuật, ông vẫn vô cùng khiêm tốn và ôn hòa với sinh viên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "审美",
+      "pinyin": "shěnměi",
+      "nghia": "thẩm mỹ, gu thẩm mỹ",
+      "vd_cau": "经常去美术馆看展览，有助于提高我们对色彩和构图的审美水平。",
+      "vd_pinyin": "Jīngcháng qù měishùguǎn kàn zhǎnlǎn, yǒuzhùyú tígāo wǒmen duì sècǎi hé gòutú de shěnměi shuǐpíng.",
+      "vd_nghia": "Thường xuyên đến bảo tàng mỹ thuật xem triển lãm giúp nâng cao trình độ thẩm mỹ của chúng ta về màu sắc và bố cục."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "工艺",
+      "pinyin": "gōngyì",
+      "nghia": "kỹ nghệ, quy trình chế tác thủ công/công nghiệp",
+      "vd_cau": "这把紫砂壶造型古朴，制作工艺极其考究，具有很高的收藏价值。",
+      "vd_pinyin": "Zhè bǎ zǐshāhú zàoxíng gǔpǔ, zhìzuò gōngyì jíqí kǎojiu, jùyǒu hěn gāo de shōucáng jiàzhí.",
+      "vd_nghia": "Ấm trà tử sa này có kiểu dáng cổ kính mộc mạc, kỹ nghệ chế tác vô cùng tinh tế, mang giá trị sưu tầm rất cao."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "传承",
+      "pinyin": "chuánchéng",
+      "nghia": "kế thừa và truyền nối",
+      "vd_cau": "越来越多的青年手艺人利用互联网让古老技艺得到了新的传承。",
+      "vd_pinyin": "Yuèláiyuè duō de qīngnián shǒuyìrén lìyòng hùliánwǎng ràng gǔlǎo jìyì dédào le xīn de chuánchéng.",
+      "vd_nghia": "Ngày càng nhiều nghệ nhân trẻ tận dụng Internet để giúp các nghề thủ công lâu đời có được sự kế thừa mới."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "底蕴",
+      "pinyin": "dǐyùn",
+      "nghia": "bề dày nội hàm, chiều sâu văn hóa",
+      "vd_cau": "西安作为十三朝古都，拥有极其深厚的历史文化底蕴。",
+      "vd_pinyin": "Xī'ān zuòwéi shísān cháo gǔdū, yōngyǒu jíqí shēnhòu de lìshǐ wénhuà dǐyùn.",
+      "vd_nghia": "Tây An với tư cách là cố đô của mười ba triều đại sở hữu bề dày lịch sử văn hóa vô cùng sâu sắc."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "瑰宝",
+      "pinyin": "guībǎo",
+      "nghia": "báu vật, tinh hoa quý giá",
+      "vd_cau": "中医中药凝聚了古人的智慧，是中华民族传统文化中的瑰宝。",
+      "vd_pinyin": "Zhōngyī Zhōngyào níngjù le gǔrén de zhìhuì, shì Zhōnghuá mínzú chuántǒng wénhuà zhōng de guībǎo.",
+      "vd_nghia": "Đông y và thuốc Bắc kết tinh trí tuệ của người xưa, là báu vật trong văn hóa truyền thống của dân tộc Trung Hoa."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "篆刻",
+      "pinyin": "zhuànkè",
+      "nghia": "nghệ thuật khắc ấn chương (triện khắc)",
+      "vd_cau": "中国印章篆刻将书法美与雕刻美巧妙地结合在方寸之间。",
+      "vd_pinyin": "Zhōngguó yìnzhāng zhuànkè jiāng shūfǎ měi yǔ diāokè měi qiǎomiào de jiéhé zài fāngcùn zhījiān.",
+      "vd_nghia": "Nghệ thuật khắc ấn chương Trung Hoa kết hợp khéo léo vẻ đẹp thư pháp và vẻ đẹp điêu khắc trên diện tích vuông vức nhỏ bé."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "儒家",
+      "pinyin": "Rújiā",
+      "nghia": "Nho gia, trường phái Nho học",
+      "vd_cau": "孔子创立的儒家学说对东亚各国的社会伦理产生了深远影响。",
+      "vd_pinyin": "Kǒngzǐ chuànglì de Rújiā xuéshuō duì Dōngyà gèguó de shèhuì lúnlǐ chǎnshēng le shēnyuǎn yǐngxiǎng.",
+      "vd_nghia": "Học thuyết Nho gia do Khổng Tử sáng lập đã tạo ra ảnh hưởng sâu rộng đối với đạo đức xã hội của các nước Đông Á."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "心态",
+      "pinyin": "xīntài",
+      "nghia": "tâm thái, tâm thế",
+      "vd_cau": "面对考试成败，保持平和稳定的心态比什么都重要。",
+      "vd_pinyin": "Miànduì kǎoshì chéngbài, bǎochí pínghé wěndìng de xīntài bǐ shénme dōu zhòngyào.",
+      "vd_nghia": "Khi đối mặt với thành bại trong thi cử, giữ được tâm thế bình hòa ổn định quan trọng hơn bất cứ điều gì."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "情绪",
+      "pinyin": "qíngxù",
+      "nghia": "cảm xúc, tâm trạng",
+      "vd_cau": "成熟的人懂得如何调节自己的负面情绪，不轻易对家人发火。",
+      "vd_pinyin": "Chéngshú de rén dǒngde rúhé tiáojié zìjǐ de fùmiàn qíngxù, bù qīngyì duì jiārén fāhuǒ.",
+      "vd_nghia": "Người trưởng thành biết cách điều tiết cảm xúc tiêu cực của bản thân, không dễ dàng nổi nóng với người thân."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "焦虑",
+      "pinyin": "jiāolǜ",
+      "nghia": "lo âu, bồn chồn sốt ruột",
+      "vd_cau": "临近毕业答辩，不少同学因为担心准备不充分而感到焦虑。",
+      "vd_pinyin": "Línjìn bìyè dábiàn, bùshǎo tóngxué yīnwèi dānxīn zhǔnbèi bù chōngfēn ér gǎndào jiāolǜ.",
+      "vd_nghia": "Sắp đến kỳ bảo vệ khóa luận tốt nghiệp, không ít sinh viên cảm thấy lo âu vì sợ chuẩn bị chưa đầy đủ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "乐观",
+      "pinyin": "lèguān",
+      "nghia": "lạc quan",
+      "vd_cau": "即使在创业最艰难的阶段，他也始终保持着积极乐观的精神。",
+      "vd_pinyin": "Jíshǐ zài chuàngyè zuì jiānnán de jiēduàn, tā yě shǐzhōng bǎochízhe jījí lèguān de jīngshén.",
+      "vd_nghia": "Ngay cả trong giai đoạn khởi nghiệp gian nan nhất, anh ấy vẫn luôn giữ vững tinh thần tích cực lạc quan."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "悲观",
+      "pinyin": "bēiguān",
+      "nghia": "bi quan",
+      "vd_cau": "一次暂时的失利算不了什么，没有必要对未来感到悲观。",
+      "vd_pinyin": "Yí cì zànshí de shīlì suànbuliǎo shénme, méiyǒu bìyào duì wèilái gǎndào bēiguān.",
+      "vd_nghia": "Một lần thất bại tạm thời chẳng đáng là gì, không cần phải cảm thấy bi quan về tương lai."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "消极",
+      "pinyin": "xiāojí",
+      "nghia": "tiêu cực, thụ động",
+      "vd_cau": "遇到挫折如果总是采取逃避和消极的态度，问题永远无法解决。",
+      "vd_pinyin": "Yùdào cuòzhé rúguǒ zǒngshì cǎiqǔ táobì hé xiāojí de tàidù, wèntí yǒngyuǎn wúfǎ jiějué.",
+      "vd_nghia": "Khi gặp vấp ngã nếu cứ giữ thái độ trốn tránh và tiêu cực thì vấn đề sẽ chẳng bao giờ giải quyết được."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "谨慎",
+      "pinyin": "jǐnshèn",
+      "nghia": "thận trọng, cẩn trọng",
+      "vd_cau": "涉及大笔资金往来的时候，财务人员每一步核对都极其谨慎。",
+      "vd_pinyin": "Shèjí dà bǐ zījīn wǎnglái de shíhou, cáiwù rényuán měi yí bù héduì dōu jíqí jǐnshèn.",
+      "vd_nghia": "Khi liên quan đến giao dịch nguồn vốn lớn, nhân viên tài vụ đối chiếu từng bước đều vô cùng thận trọng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "坦率",
+      "pinyin": "tǎnshuài",
+      "nghia": "thẳng thắn, bộc trực",
+      "vd_cau": "他在讨论会上坦率地指出了原计划中存在的几个漏洞。",
+      "vd_pinyin": "Tā zài tǎolùnhuì shàng tǎnshuài de zhǐchū le yuán jìhuà zhōng cúnzài de jǐ gè lòudòng.",
+      "vd_nghia": "Tại buổi thảo luận, anh ấy đã thẳng thắn chỉ ra mấy lỗ hổng tồn tại trong kế hoạch ban đầu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "真诚",
+      "pinyin": "zhēnchéng",
+      "nghia": "chân thành",
+      "vd_cau": "人与人之间的深厚友谊，必须建立在相互真诚对待的基础之上。",
+      "vd_pinyin": "Rén yǔ rén zhījiān de shēnhòu yǒuyì, bìxū jiànlì zài xiānghù zhēnchéng duìdài de jīchǔ zhīshàng.",
+      "vd_nghia": "Tình bạn sâu sắc giữa người với người phải được xây dựng trên nền tảng đối xử chân thành với nhau."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "虚伪",
+      "pinyin": "xūwěi",
+      "nghia": "giả tạo, đạo đức giả",
+      "vd_cau": "大家都喜欢和实在人打交道，讨厌那种当面一套背后一套的虚伪作风。",
+      "vd_pinyin": "Dàjiā dōu xǐhuan hé shízàirén dǎjiāodào, tǎoyàn nà zhǒng dāngmiàn yí tào bèihòu yí tào de xūwěi zuòfēng.",
+      "vd_nghia": "Mọi người đều thích giao thiệp với người thật thà và ghét kiểu tác phong giả tạo trước mặt một đằng sau lưng một nẻo."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "自私",
+      "pinyin": "zìsī",
+      "nghia": "ích kỷ",
+      "vd_cau": "在集体生活中，如果每个人都只顾自己，过于自私，团队就会失去凝聚力。",
+      "vd_pinyin": "Zài jítǐ shēnghuó zhōng, rúguǒ měi gè rén dōu zhǐ gù zìjǐ, guòyú zìsī, tuánduì jiù huì shīqù níngjùlì.",
+      "vd_nghia": "Trong đời sống tập thể, nếu ai cũng chỉ biết đến bản thân và quá ích kỷ thì tập thể sẽ đánh mất sức gắn kết."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "宽容",
+      "pinyin": "kuānróng",
+      "nghia": "khoan dung, độ lượng",
+      "vd_cau": "学会用宽容的心去理解别人的无心之失，自己的生活也会更加轻松。",
+      "vd_pinyin": "Xuéhuì yòng kuānróng de xīn qù lǐjiě biérén de wúxīn zhī shī, zìjǐ de shēnghuó yě huì gèngjiā qīngsōng.",
+      "vd_nghia": "Học cách dùng tấm lòng khoan dung để thông cảm cho lỗi vô tình của người khác thì cuộc sống của chính mình cũng nhẹ nhàng hơn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "体贴",
+      "pinyin": "tǐtiē",
+      "nghia": "chu đáo, biết quan tâm săn sóc",
+      "vd_cau": "她平时对长辈非常细心体贴，每逢换季都会记得给父母添置新衣。",
+      "vd_pinyin": "Tā píngshí duì zhǎngbèi fēicháng xìxīn tǐtiē, měiféng huànjì dōu huì jìde gěi fùmǔ tiānzhì xīn yī.",
+      "vd_nghia": "Ngày thường cô ấy rất tinh tế chu đáo với người lớn tuổi, mỗi dịp giao mùa đều nhớ sắm quần áo mới cho bố mẹ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "敏感",
+      "pinyin": "mǐngǎn",
+      "nghia": "nhạy cảm",
+      "vd_cau": "青春期的孩子内心往往比较敏感，家长沟通时要注意说话的方式。",
+      "vd_pinyin": "Qīngchūnqī de háizi nèixīn wǎngwǎng bǐjiào mǐngǎn, jiāzhǎng gōutōng shí yào zhùyì shuōhuà de fāngshì.",
+      "vd_nghia": "Trẻ ở tuổi dậy thì nội tâm thường khá nhạy cảm, phụ huynh khi trò chuyện cần chú ý cách ăn nói."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "脆弱",
+      "pinyin": "cuìruò",
+      "nghia": "mong manh, yếu đuối",
+      "vd_cau": "高海拔地区的自然生态系统十分脆弱，一旦遭到破坏就很难恢复。",
+      "vd_pinyin": "Gāo hǎibá dìqū de zìrán shēngtài xìtǒng shífēn cuìruò, yídàn zāodào pòhuài jiù hěn nán huīfù.",
+      "vd_nghia": "Hệ sinh thái tự nhiên ở vùng núi cao vô cùng mong manh, một khi bị phá hoại thì rất khó phục hồi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "坚强",
+      "pinyin": "jiānqiáng",
+      "nghia": "kiên cường, mạnh mẽ",
+      "vd_cau": "面对突如其来的病痛，这位年轻运动员表现出了令人敬佩的坚强意志。",
+      "vd_pinyin": "Miànduì tūrúqílái de bìngtòng, zhè wèi niánqīng yùndòngyuán biǎoxiàn chū le lìngrén jìngpèi de jiānqiáng yìzhì.",
+      "vd_nghia": "Đối mặt với cơn đau bệnh ập đến bất ngờ, vận động viên trẻ này đã thể hiện ý chí kiên cường đáng khâm phục."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "独立",
+      "pinyin": "dúlì",
+      "nghia": "độc lập, tự lập",
+      "vd_cau": "出国留学那四年锻炼了他独立生活和自己处理难题的能力。",
+      "vd_pinyin": "Chūguó liúxué nà sì nián duànliàn le tā dúlì shēnghuó hé zìjǐ chǔlǐ nántí de nénglì.",
+      "vd_nghia": "Bốn năm đi du học nước ngoài đã rèn luyện cho anh ấy khả năng sống tự lập và tự giải quyết các vấn đề khó khăn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "依赖",
+      "pinyin": "yīlài",
+      "nghia": "ỷ lại, phụ thuộc, dựa dẫm",
+      "vd_cau": "成年以后应当努力实现经济自立，不能凡事都依赖父母。",
+      "vd_pinyin": "Chéngnián yǐhòu yīngdāng nǔlì shíxiàn jīngjì zìlì, bùnéng fánshì dōu yīlài fùmǔ.",
+      "vd_nghia": "Sau khi trưởng thành cần nỗ lực tự chủ về kinh tế, không thể việc gì cũng dựa dẫm vào cha mẹ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "犹豫",
+      "pinyin": "yóuyù",
+      "nghia": "do dự, chần chừ",
+      "vd_cau": "看到有人不小心落水，路过的消防员没有丝毫犹豫就跳下去救人。",
+      "vd_pinyin": "Kàndào yǒu rén bù xiǎoxīn luòshuǐ, lùguò de xiāofángyuán méiyǒu sīháo yóuyù jiù tiào xiàqù jiùrén.",
+      "vd_nghia": "Nhìn thấy có người chẳng may rơi xuống nước, người lính cứu hỏa đi ngang qua không chút do dự đã nhảy xuống cứu người."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "果断",
+      "pinyin": "guǒduàn",
+      "nghia": "quả đoán, quyết đoán",
+      "vd_cau": "危急关头，机长沉着果断地采取了备降措施，确保了全机乘客平安。",
+      "vd_pinyin": "Wēijí guāntóu, jīzhǎng chénzhuó guǒduàn de cǎiqǔ le bèijiàng cuòshī, quèbǎo le quán jī chéngkè píng'ān.",
+      "vd_nghia": "Vào giây phút nguy cấp, cơ trưởng đã bình tĩnh quyết đoán thực hiện biện pháp hạ cánh dự phòng, đảm bảo an toàn cho toàn bộ hành khách."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "执着",
+      "pinyin": "zhízhuó",
+      "nghia": "kiên trì theo đuổi, bền bỉ không buông",
+      "vd_cau": "正是源于对科学真理的执着追求，她才能在冷门领域取得重大突破。",
+      "vd_pinyin": "Zhèngshì yuányú duì kēxué zhēnlǐ de zhízhuó zhuīqiú, tā cáinéng zài lěngmén lǐngyù qǔdé zhòngdà tūpò.",
+      "vd_nghia": "Chính nhờ sự theo đuổi bền bỉ đối với chân lý khoa học mà bà mới đạt được đột phá lớn trong lĩnh vực ít người nghiên cứu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "满足",
+      "pinyin": "mǎnzú",
+      "nghia": "thỏa mãn, đáp ứng; hài lòng",
+      "vd_cau": "公共交通系统不断完善，更好地满足了市民日常出行的需要。",
+      "vd_pinyin": "Gōnggòng jiāotōng xìtǒng búduàn wánshàn, gèng hǎo de mǎnzú le shìmín rìcháng chūxíng de xūyào.",
+      "vd_nghia": "Hệ thống giao thông công cộng không ngừng hoàn thiện, đáp ứng tốt hơn nhu cầu đi lại hằng ngày của người dân."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "渴望",
+      "pinyin": "kěwàng",
+      "nghia": "khát vọng, khao khát",
+      "vd_cau": "大山里的孩子们有一双双明亮的眼睛，充满了对知识的渴望。",
+      "vd_pinyin": "Dàshān lǐ de háizimen yǒu yì shuāngshuāng míngliàng de yǎnjing, chōngmǎn le duì zhīshi de kěwàng.",
+      "vd_nghia": "Những đứa trẻ vùng núi cao có đôi mắt sáng ngời, tràn đầy niềm khao khát tri thức."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "委屈",
+      "pinyin": "wěiqu",
+      "nghia": "tủi thân, ấm ức, oan ức",
+      "vd_cau": "明明做好事却被人误解，她心里觉得十分委屈，眼圈都红了。",
+      "vd_pinyin": "Míngmíng zuò hǎoshì què bèi rén wùjiě, tā xīnlǐ juéde shífēn wěiqu, yǎnquān dōu hóng le.",
+      "vd_nghia": "Rõ ràng làm việc tốt mà lại bị người ta hiểu lầm, trong lòng cô ấy thấy vô cùng tủi thân đến mức đỏ hoe cả mắt."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "抱怨",
+      "pinyin": "bàoyuàn",
+      "nghia": "phàn nàn, than vãn, oán trách",
+      "vd_cau": "与其整天抱怨工作环境不如意，不如踏踏实实提升自己的业务水平。",
+      "vd_pinyin": "Yǔqí zhěngtiān bàoyuàn gōngzuò huánjìng bù rúyì, bùrú tātāshíshí tíshēng zìjǐ de yèwù shuǐpíng.",
+      "vd_nghia": "Thay vì suốt ngày than vãn môi trường làm việc không như ý, chi bằng vững vàng nâng cao trình độ nghiệp vụ của bản thân."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "嫉妒",
+      "pinyin": "jídù",
+      "nghia": "đố kỵ, ghen tị",
+      "vd_cau": "看到同伴取得好成绩时，我们应该真心祝贺并向他学习，而不是心生嫉妒。",
+      "vd_pinyin": "Kàndào tóngbàn qǔdé hǎo chéngjì shí, wǒmen yīnggāi zhēnxīn zhùhè bìng xiàng tā xuéxí, ér bú shì xīnshēng jídù.",
+      "vd_nghia": "Khi thấy bạn đồng hành đạt thành tích tốt, chúng ta nên thật lòng chúc mừng và học tập họ chứ không phải nảy sinh lòng đố kỵ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "钦佩",
+      "pinyin": "qīnpèi",
+      "nghia": "khâm phục, kính phục",
+      "vd_cau": "他数十年如一日扎根边疆支教的事迹，令在场的每一个人深感钦佩。",
+      "vd_pinyin": "Tā shùshí nián rú yī rì zhāgēn biānjiāng zhījiào de shìjì, lìng zàichǎng de měi yí gè rén shēngǎn qīnpèi.",
+      "vd_nghia": "Câu chuyện mấy chục năm như một cắm bản dạy học nơi biên cương của ông khiến mỗi người có mặt đều vô cùng khâm phục."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "感激",
+      "pinyin": "gǎnjī",
+      "nghia": "cảm kích, biết ơn sâu sắc",
+      "vd_cau": "对于当年资助自己完成大学学业的恩人，他心里一直充满感激。",
+      "vd_pinyin": "Duìyú dāngnián zīzhù zìjǐ wánchéng dàxué xuéyè de ēnrén, tā xīnlǐ yìzhí chōngmǎn gǎnjī.",
+      "vd_nghia": "Đối với ân nhân từng tài trợ cho mình hoàn thành việc học đại học năm xưa, trong lòng anh ấy luôn tràn đầy sự cảm kích."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "愧疚",
+      "pinyin": "kuìjiù",
+      "nghia": "áy náy, hổ thẹn có lỗi",
+      "vd_cau": "因为常年在外奔波不能陪伴年迈的双亲，他一提起来就感到万分愧疚。",
+      "vd_pinyin": "Yīnwèi chángnián zàiwài bēnbō bùnéng péibàn niánmài de shuāngqīn, tā yì tí qǐlái jiù gǎndào wànfēn kuìjiù.",
+      "vd_nghia": "Vì quanh năm bôn ba bên ngoài không thể ở bên cha mẹ già yếu, hễ nhắc đến là anh ấy lại cảm thấy vô cùng áy náy."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "自卑",
+      "pinyin": "zìbēi",
+      "nghia": "tự ti, mặc cảm",
+      "vd_cau": "每个人都有自己的闪光点，千万不要因为暂时的不足而感到自卑。",
+      "vd_pinyin": "Měi gè rén dōu yǒu zìjǐ de shǎnguāngdiǎn, qiānwàn búyào yīnwèi zànshí de bùzú ér gǎndào zìbēi.",
+      "vd_nghia": "Mỗi người đều có điểm sáng của riêng mình, tuyệt đối đừng vì thiếu sót tạm thời mà cảm thấy tự ti."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "自豪",
+      "pinyin": "zìháo",
+      "nghia": "tự hào",
+      "vd_cau": "看到国产大飞机顺利飞上蓝天，全国人民都为此感到无比自豪。",
+      "vd_pinyin": "Kàndào guóchǎn dà fēijī shùnlì fēishàng lántiān, quánguó rénmín dōu wèicǐ gǎndào wúbǐ zìháo.",
+      "vd_nghia": "Nhìn thấy máy bay cỡ lớn sản xuất trong nước thuận lợi bay lên bầu trời xanh, nhân dân cả nước đều vô cùng tự hào."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "理智",
+      "pinyin": "lǐzhì",
+      "nghia": "lý trí, tỉnh táo",
+      "vd_cau": "面对商家五花八门的促销宣传，消费者一定要保持理智，按需购买。",
+      "vd_pinyin": "Miànduì shāngjiā wǔhuābāmén de cùxiāo xuānchuán, xiāofèizhě yídìng yào bǎochí lǐzhì, ànxū gòumǎi.",
+      "vd_nghia": "Trước đủ kiểu quảng cáo khuyến mãi của người bán, người tiêu dùng nhất định phải giữ sự tỉnh táo và mua theo nhu cầu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "冲动",
+      "pinyin": "chōngdòng",
+      "nghia": "bốc đồng, xốc nổi; sự thôi thúc",
+      "vd_cau": "生气的时候千万不要做重大决定，以免因为一时冲动而留下遗憾。",
+      "vd_pinyin": "Shēngqì de shíhou qiānwàn búyào zuò zhòngdà juédìng, yǐmiǎn yīnwèi yìshí chōngdòng ér liúxià yíhàn.",
+      "vd_nghia": "Lúc đang tức giận tuyệt đối đừng đưa ra quyết định trọng đại, kẻo vì một phút bốc đồng mà để lại tiếc nuối."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "压抑",
+      "pinyin": "yāyì",
+      "nghia": "kìm nén, ức chế; ngột ngạt",
+      "vd_cau": "长期压抑内心的烦恼不利于身心健康，不妨找信任的朋友倾诉一下。",
+      "vd_pinyin": "Chángqī yāyì nèixīn de fánnǎo búlìyú shēnxīn jiànkāng, bùfáng zhǎo xìnrèn de péngyou qīngsù yíxià.",
+      "vd_nghia": "Kìm nén nỗi phiền muộn trong lòng suốt thời gian dài không có lợi cho sức khỏe thể chất tinh thần, chi bằng tìm người bạn tin cậy để tâm sự."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "释放",
+      "pinyin": "shìfàng",
+      "nghia": "giải phóng, giải tỏa (áp lực, năng lượng); phóng thích",
+      "vd_cau": "周末去郊外跑步或者爬山，是释放平时工作压力的好方法。",
+      "vd_pinyin": "Zhōumò qù jiāowài pǎobù huòzhě páshān, shì shìfàng píngshí gōngzuò yālì de hǎo fāngfǎ.",
+      "vd_nghia": "Cuối tuần ra ngoại ô chạy bộ hoặc leo núi là cách hay để giải tỏa áp lực công việc thường ngày."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "学术",
+      "pinyin": "xuéshù",
+      "nghia": "học thuật",
+      "vd_cau": "下个月我们学院将承办一场关于东亚语言比较的国际学术会议。",
+      "vd_pinyin": "Xià gè yuè wǒmen xuéyuàn jiāng chéngbàn yì chǎng guānyú Dōngyà yǔyán bǐjiào de guójì xuéshù huìyì.",
+      "vd_nghia": "Tháng sau học viện chúng tôi sẽ đăng cai tổ chức hội nghị học thuật quốc tế về so sánh ngôn ngữ Đông Á."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "论文",
+      "pinyin": "lùnwén",
+      "nghia": "luận văn, bài báo khoa học",
+      "vd_cau": "为了写好这篇毕业论文，他在图书馆查阅了上百本历史文献。",
+      "vd_pinyin": "Wèile xiěhǎo zhè piān bìyè lùnwén, tā zài túshūguǎn cháyuè le shàng bǎi běn lìshǐ wénxiàn.",
+      "vd_nghia": "Để viết tốt bài luận văn tốt nghiệp này, cậu ấy đã tra cứu hàng trăm cuốn tư liệu lịch sử tại thư viện."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "导师",
+      "pinyin": "dǎoshī",
+      "nghia": "giảng viên hướng dẫn",
+      "vd_cau": "我的研究生导师治学十分严谨，对实验中的每一个细节都要求极高。",
+      "vd_pinyin": "Wǒ de yánjiūshēng dǎoshī zhìxué shífēn yánjǐn, duì shíyàn zhōng de měi yí gè xìjié dōu yāoqiú jígāo.",
+      "vd_nghia": "Giảng viên hướng dẫn cao học của tôi nghiên cứu rất nghiêm túc, yêu cầu cực cao đối với từng chi tiết trong thí nghiệm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "学位",
+      "pinyin": "xuéwèi",
+      "nghia": "học vị, bằng cấp đại học/sau đại học",
+      "vd_cau": "修满规定的课程并且顺利通过论文审查后，学生才能获得硕士学位。",
+      "vd_pinyin": "Xiūmǎn guīdìng de kèchéng bìngqiě shùnlì tōngguò lùnwén shěnchá hòu, xuésheng cáinéng huòdé shuòshì xuéwèi.",
+      "vd_nghia": "Sau khi học đủ các môn quy định và vượt qua vòng thẩm định luận văn, sinh viên mới được cấp bằng thạc sĩ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "本科",
+      "pinyin": "běnkē",
+      "nghia": "hệ đại học chính quy (cử nhân)",
+      "vd_cau": "她本科阶段学的是汉语言文学，后来跨专业考取了新闻传播研究生。",
+      "vd_pinyin": "Tā běnkē jiēduàn xué de shì Hànyǔyán wénxué, hòulái kuà zhuānyè kǎoqǔ le xīnwén chuánbō yánjiūshēng.",
+      "vd_nghia": "Giai đoạn đại học cô ấy học ngành Ngôn ngữ và Văn học Hán, sau đó thi đỗ cao học trái ngành Báo chí truyền thông."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "学分",
+      "pinyin": "xuéfēn",
+      "nghia": "tín chỉ",
+      "vd_cau": "按照学校规定，本科生四年内至少要修满一百四十个学分方可毕业。",
+      "vd_pinyin": "Ànzhào xuéxiào guīdìng, běnkēshēng sì nián nèi zhìshǎo yào xiūmǎn yìbǎi sìshí gè xuéfēn fāngkě bìyè.",
+      "vd_nghia": "Theo quy định của nhà trường, sinh viên đại học trong bốn năm ít nhất phải tích lũy đủ một trăm bốn mươi tín chỉ mới được tốt nghiệp."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "选修",
+      "pinyin": "xuǎnxiū",
+      "nghia": "tự chọn (môn học); học tự chọn",
+      "vd_cau": "除了本专业的核心课程之外，这学期我还选修了一门西方艺术史。",
+      "vd_pinyin": "Chúle běn zhuānyè de héxīn kèchéng zhīwài, zhè xuéqī wǒ hái xuǎnxiū le yì mén Xīfāng yìshùshǐ.",
+      "vd_nghia": "Ngoài các môn cốt lõi của chuyên ngành, học kỳ này tôi còn đăng ký học tự chọn môn Lịch sử nghệ thuật phương Tây."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "必修",
+      "pinyin": "bìxiū",
+      "nghia": "bắt buộc (môn học)",
+      "vd_cau": "高等数学是理工科一年级学生的必修课，每周要上六学时。",
+      "vd_pinyin": "Gāoděng shùxué shì lǐgōngkē yī niánjí xuésheng de bìxiūkè, měi zhōu yào shàng liù xuéshí.",
+      "vd_nghia": "Toán cao cấp là môn học bắt buộc của sinh viên năm nhất khối khoa học kỹ thuật, mỗi tuần phải học sáu tiết."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "研讨",
+      "pinyin": "yántǎo",
+      "nghia": "nghiên cứu thảo luận, hội thảo chuyên đề",
+      "vd_cau": "来自十几个国家的青年学者围绕气候变化问题展开了深入研讨。",
+      "vd_pinyin": "Láizì shí jǐ gè guójiā de qīngnián xuézhě wéirào qìhòu biànhuà wèntí zhǎnkāi le shēnrù yántǎo.",
+      "vd_nghia": "Các học giả trẻ đến từ hơn mười quốc gia đã triển khai thảo luận chuyên sâu xoay quanh vấn đề biến đổi khí hậu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "课题",
+      "pinyin": "kètí",
+      "nghia": "đề tài nghiên cứu; vấn đề đặt ra",
+      "vd_cau": "李教授带领团队历时三年，圆满完成了那项国家级重点科研课题。",
+      "vd_pinyin": "Lǐ jiàoshòu dàilǐng tuánduì lìshí sān nián, yuánmǎn wánchéng le nà xiàng guójiājí zhòngdiǎn kēyán kètí.",
+      "vd_nghia": "Giáo sư Lý dẫn dắt đội ngũ suốt ba năm, hoàn thành xuất sắc đề tài nghiên cứu khoa học trọng điểm cấp quốc gia đó."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "辩论",
+      "pinyin": "biànlùn",
+      "nghia": "tranh biện, hùng biện",
+      "vd_cau": "大学生辩论赛不仅考验选手的口才，更考验快速反应能力。",
+      "vd_pinyin": "Dàxuéshēng biànlùnsài bùjǐn kǎoyàn xuǎnshǒu de kǒucái, gèng kǎoyàn kuàisù fǎnyìng nénglì.",
+      "vd_nghia": "Cuộc thi tranh biện sinh viên không chỉ thử thách tài ăn nói của thí sinh mà còn thử thách khả năng phản xạ nhanh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "思维",
+      "pinyin": "sīwéi",
+      "nghia": "tư duy",
+      "vd_cau": "面对复杂难题时，换一种思维角度往往能找到意想不到的突破口。",
+      "vd_pinyin": "Miànduì fùzá nántí shí, huàn yì zhǒng sīwéi jiǎodù wǎngwǎng néng zhǎodào yìxiǎngbúdào de tūpòkǒu.",
+      "vd_nghia": "Khi đối mặt với bài toán phức tạp, đổi một góc độ tư duy thường có thể tìm ra hướng đột phá bất ngờ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "逻辑",
+      "pinyin": "luóji",
+      "nghia": "logic, tính chặt chẽ",
+      "vd_cau": "写议论文的时候，前后段落之间必须保持清晰的逻辑关系。",
+      "vd_pinyin": "Xiě yìlùnwén de shíhou, qiánhòu duànluò zhījiān bìxū bǎochí qīngxī de luóji guānxi.",
+      "vd_nghia": "Khi viết văn nghị luận, giữa các đoạn văn trước sau bắt buộc phải giữ mối quan hệ logic rõ ràng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "概念",
+      "pinyin": "gàiniàn",
+      "nghia": "khái niệm",
+      "vd_cau": "老师用生活中的常见例子，把抽象的物理学概念讲得通俗易懂。",
+      "vd_pinyin": "Lǎoshī yòng shēnghuó zhōng de chángjiàn lìzi, bǎ chōuxiàng de wùlǐxué gàiniàn jiǎng de tōngsú yìdǒng.",
+      "vd_nghia": "Thầy giáo dùng những ví dụ quen thuộc trong đời sống để giảng giải các khái niệm vật lý trừu tượng một cách dễ hiểu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "理论",
+      "pinyin": "lǐlùn",
+      "nghia": "lý luận, lý thuyết",
+      "vd_cau": "书本上的专业理论只有与实际操作结合起来，才能真正发挥作用。",
+      "vd_pinyin": "Shūběn shàng de zhuānyè lǐlùn zhǐyǒu yǔ shíjì cāozuò jiéhé qǐlái, cáinéng zhēnzhèng fāhuī zuòyòng.",
+      "vd_nghia": "Lý thuyết chuyên môn trên sách vở chỉ khi kết hợp với thao tác thực tế thì mới thực sự phát huy tác dụng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "实践",
+      "pinyin": "shíjiàn",
+      "nghia": "thực tiễn; thực hành",
+      "vd_cau": "暑假期间，许多大学生深入乡村开展社会实践，增长了见识。",
+      "vd_pinyin": "Shǔjià qījiān, xǔduō dàxuéshēng shēnrù xiāngcūn kāizhǎn shèhuì shíjiàn, zēngzhǎng le jiànshi.",
+      "vd_nghia": "Trong kỳ nghỉ hè, nhiều sinh viên đại học đã đi sâu về vùng nông thôn triển khai thực tiễn xã hội và mở mang hiểu biết."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "分析",
+      "pinyin": "fēnxī",
+      "nghia": "phân tích",
+      "vd_cau": "面对销售额下降的情况，经理召集大家客观分析了背后的几项原因。",
+      "vd_pinyin": "Miànduì xiāoshòu'é xiàjiàng de qíngkuàng, jīnglǐ zhàojí dàjiā kèguān fēnxī le bèihòu de jǐ xiàng yuányīn.",
+      "vd_nghia": "Trước tình hình doanh số sụt giảm, giám đốc đã triệu tập mọi người phân tích khách quan mấy nguyên nhân đằng sau."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "论证",
+      "pinyin": "lùnzhèng",
+      "nghia": "luận chứng, chứng minh bằng lập luận",
+      "vd_cau": "在正式动工修建水电站之前，专家组对生态影响进行了严密论证。",
+      "vd_pinyin": "Zài zhèngshì dònggōng xiūjiàn shuǐdiànzhàn zhīqián, zhuānjiāzǔ duì shēngtài yǐngxiǎng jìnxíng le yánmì lùnzhèng.",
+      "vd_nghia": "Trước khi chính thức khởi công xây dựng trạm thủy điện, tổ chuyên gia đã tiến hành luận chứng chặt chẽ về tác động sinh thái."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "归纳",
+      "pinyin": "guīnà",
+      "nghia": "quy nạp, đúc kết, tổng hợp lại",
+      "vd_cau": "复习语法时，把相似的句型归纳在一起对比记忆效果会更好。",
+      "vd_pinyin": "Fùxí yǔfǎ shí, bǎ xiāngsì de jùxíng guīnà zài yìqǐ duìbǐ jìyì xiàoguǒ huì gèng hǎo.",
+      "vd_nghia": "Khi ôn tập ngữ pháp, tổng hợp các mẫu câu tương tự lại với nhau để so sánh ghi nhớ thì hiệu quả sẽ tốt hơn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "文献",
+      "pinyin": "wénxiàn",
+      "nghia": "tài liệu tham khảo, văn hiến",
+      "vd_cau": "撰写学术文章时，凡是参考过的历史文献都应当在末尾详细注明。",
+      "vd_pinyin": "Zhuànxiě xuéshù wénzhāng shí, fánshì cānkǎo guò de lìshǐ wénxiàn dōu yīngdāng zài mòwěi xiángxì zhùmíng.",
+      "vd_nghia": "Khi viết bài báo học thuật, phàm những tài liệu lịch sử đã tham khảo đều phải chú thích chi tiết ở phần cuối."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "引用",
+      "pinyin": "yǐnyòng",
+      "nghia": "trích dẫn",
+      "vd_cau": "他在演讲开头巧妙地引用了一句古诗，一下子吸引了全场的注意力。",
+      "vd_pinyin": "Tā zài yǎnjiǎng kāitóu qiǎomiào de yǐnyòng le yí jù gǔshī, yíxiàzi xīyǐn le quánchǎng de zhùyìlì.",
+      "vd_nghia": "Ở phần mở đầu bài diễn thuyết, anh ấy khéo léo trích dẫn một câu thơ cổ, lập tức thu hút sự chú ý của cả hội trường."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "答辩",
+      "pinyin": "dábiàn",
+      "nghia": "bảo vệ (luận văn, đồ án); biện hộ giải trình",
+      "vd_cau": "全体毕业生将于五月下旬分组参加毕业设计现场答辩。",
+      "vd_pinyin": "Quántǐ bìyèshēng jiāng yú wǔyuè xiàxún fēnzǔ cānjiā bìyè shèjì xiànchǎng dábiàn.",
+      "vd_nghia": "Toàn thể sinh viên tốt nghiệp sẽ chia nhóm tham gia bảo vệ trực tiếp đồ án tốt nghiệp vào cuối tháng Năm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "录取",
+      "pinyin": "lùqǔ",
+      "nghia": "trúng tuyển, tuyển nhận (vào trường)",
+      "vd_cau": "经过一年的刻苦备考，弟弟终于收到了理想大学的录取通知书。",
+      "vd_pinyin": "Jīngguò yì nián de kèkǔ bèikǎo, dìdi zhōngyú shōudào le lǐxiǎng dàxué de lùqǔ tōngzhīshū.",
+      "vd_nghia": "Sau một năm miệt mài ôn thi, em trai tôi cuối cùng đã nhận được giấy báo trúng tuyển của trường đại học mơ ước."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "院校",
+      "pinyin": "yuànxiào",
+      "nghia": "các trường đại học và học viện",
+      "vd_cau": "今年春季招聘会有三十多家高等院校的应届毕业生前来投递材料。",
+      "vd_pinyin": "Jīnnián chūnjì zhāopìnhuì yǒu sānshí duō jiā gāoděng yuànxiào de yīngjiè bìyèshēng qiánlái tóudì cáiliào.",
+      "vd_nghia": "Ngày hội tuyển dụng mùa xuân năm nay có sinh viên mới tốt nghiệp từ hơn ba mươi trường đại học và học viện đến nộp hồ sơ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "科研",
+      "pinyin": "kēyán",
+      "nghia": "nghiên cứu khoa học",
+      "vd_cau": "这所重点大学拥有一流的实验大楼和雄厚的科研师资力量。",
+      "vd_pinyin": "Zhè suǒ zhòngdiǎn dàxué yōngyǒu yīliú de shíyàn dàlóu hé xiónghòu de kēyán shīzī lìliàng.",
+      "vd_nghia": "Trường đại học trọng điểm này sở hữu tòa nhà thí nghiệm hàng đầu cùng đội ngũ giảng viên nghiên cứu khoa học hùng hậu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "专科",
+      "pinyin": "zhuānkē",
+      "nghia": "cao đẳng; chuyên khoa (y tế)",
+      "vd_cau": "职业专科教育非常注重培养学生的动手操作技能。",
+      "vd_pinyin": "Zhíyè zhuānkē jiàoyù fēicháng zhùzhòng péiyǎng xuésheng de dòngshǒu cāozuò jìnéng.",
+      "vd_nghia": "Giáo dục cao đẳng nghề đặc biệt chú trọng bồi dưỡng kỹ năng thực hành thao tác cho sinh viên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "学制",
+      "pinyin": "xuézhì",
+      "nghia": "chế độ đào tạo, thời gian đào tạo (niên chế)",
+      "vd_cau": "临床医学专业的本科教育学制通常是五年，比普通文科多一年。",
+      "vd_pinyin": "Línchuáng yīxué zhuānyè de běnkē jiàoyù xuézhì tōngcháng shì wǔ nián, bǐ pǔtōng wénkē duō yì nián.",
+      "vd_nghia": "Thời gian đào tạo đại học của chuyên ngành y học lâm sàng thường là năm năm, nhiều hơn các ngành xã hội thông thường một năm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "法规",
+      "pinyin": "fǎguī",
+      "nghia": "pháp quy, văn bản quy phạm pháp luật",
+      "vd_cau": "从事进出口贸易的企业必须熟悉海关相关的各项政策与法规。",
+      "vd_pinyin": "Cóngshì jìnchūkǒu màoyì de qǐyè bìxū shúxī hǎiguān xiāngguān de gè xiàng zhèngcè yǔ fǎguī.",
+      "vd_nghia": "Các doanh nghiệp hoạt động thương mại xuất nhập khẩu bắt buộc phải nắm vững các chính sách và pháp quy liên quan đến hải quan."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "制度",
+      "pinyin": "zhìdù",
+      "nghia": "chế độ, quy chế",
+      "vd_cau": "科学合理的规章制度是保障整个机构高效运转的重要前提。",
+      "vd_pinyin": "Kēxué hélǐ de guīzhāng zhìdù shì bǎozhàng zhěnggè jīgòu gāoxiào yùnzhuǎn de zhòngyào qiántí.",
+      "vd_nghia": "Nội quy quy chế khoa học hợp lý là tiền đề quan trọng bảo đảm toàn bộ tổ chức vận hành hiệu quả."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "权利",
+      "pinyin": "quánlì",
+      "nghia": "quyền lợi",
+      "vd_cau": "当合法权利受到侵害时，消费者可以拨打投诉热线寻求保护。",
+      "vd_pinyin": "Dāng héfǎ quánlì shòudào qīnhài shí, xiāofèizhě kěyǐ bōdǎ tóusù rèxiàn xúnqiú bǎohù.",
+      "vd_nghia": "Khi quyền lợi hợp pháp bị xâm hại, người tiêu dùng có thể gọi đường dây nóng khiếu nại để tìm kiếm sự bảo vệ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "义务",
+      "pinyin": "yìwù",
+      "nghia": "nghĩa vụ; tự nguyện không thù lao",
+      "vd_cau": "赡养年迈的父母既是中华民族的传统美德，也是法律规定的义务。",
+      "vd_pinyin": "Shànyǎng niánmài de fùmǔ jì shì Zhōnghuá mínzú de chuántǒng měidé, yě shì fǎlǜ guīdìng de yìwù.",
+      "vd_nghia": "Phụng dưỡng cha mẹ già yếu vừa là mỹ đức truyền thống của dân tộc Trung Hoa, vừa là nghĩa vụ do pháp luật quy định."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "合法",
+      "pinyin": "héfǎ",
+      "nghia": "hợp pháp",
+      "vd_cau": "开办餐饮店之前，经营者必须先取得卫生许可证等合法证件。",
+      "vd_pinyin": "Kāibàn cānyǐndiàn zhīqián, jīngyíngzhě bìxū xiān qǔdé wèishēng xǔkězhèng děng héfǎ zhèngjiàn.",
+      "vd_nghia": "Trước khi mở quán ăn uống, người kinh doanh bắt buộc phải xin cấp các giấy tờ hợp pháp như giấy phép vệ sinh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "违法",
+      "pinyin": "wéifǎ",
+      "nghia": "vi phạm pháp luật, phạm pháp",
+      "vd_cau": "酒后驾驶机动车属于严重的违法行为，会对公共安全造成极大威胁。",
+      "vd_pinyin": "Jiǔhòu jiàshǐ jīdòngchē shǔyú yánzhòng de wéifǎ xíngwéi, huì duì gōnggòng ānquán zàochéng jídà wēixié.",
+      "vd_nghia": "Lái xe cơ giới sau khi uống rượu bia là hành vi vi phạm pháp luật nghiêm trọng, gây mối đe dọa rất lớn cho an toàn công cộng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "犯罪",
+      "pinyin": "fànzuì",
+      "nghia": "phạm tội; tội phạm",
+      "vd_cau": "警方近日开展专项行动，严厉打击利用电信网络实施诈骗的犯罪活动。",
+      "vd_pinyin": "Jǐngfāng jìnrì kāizhǎn zhuānxiàng xíngdòng, yánlì dǎjī lìyòng diànxìn wǎngluò shíshī zhàpiàn de fànzuì huódòng.",
+      "vd_nghia": "Cảnh sát gần đây đã mở đợt chuyên án trấn áp mạnh mẽ các hoạt động tội phạm lợi dụng mạng viễn thông để lừa đảo."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "证据",
+      "pinyin": "zhèngjù",
+      "nghia": "chứng cứ, bằng chứng",
+      "vd_cau": "在网上购物遇到质量纠纷时，聊天记录和付款截图都可以作为证据。",
+      "vd_pinyin": "Zài wǎngshàng gòuwù yùdào zhìliàng jiūfēn shí, liáotiān jìlù hé fùkuǎn jiétú dōu kěyǐ zuòwéi zhèngjù.",
+      "vd_nghia": "Khi mua sắm trực tuyến gặp tranh chấp về chất lượng, lịch sử trò chuyện và ảnh chụp màn hình thanh toán đều có thể dùng làm bằng chứng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "法院",
+      "pinyin": "fǎyuàn",
+      "nghia": "tòa án",
+      "vd_cau": "如果双方多次协商仍然无法解决合同争议，可以依法向法院提起诉讼。",
+      "vd_pinyin": "Rúguǒ shuāngfāng duō cì xiéshāng réngrán wúfǎ jiějué hétong zhēngyì, kěyǐ yīfǎ xiàng fǎyuàn tíqǐ sùsòng.",
+      "vd_nghia": "Nếu hai bên nhiều lần thương lượng vẫn không giải quyết được tranh chấp hợp đồng thì có thể khởi kiện ra tòa án theo quy định pháp luật."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "法官",
+      "pinyin": "fǎguān",
+      "nghia": "thẩm phán, quan tòa",
+      "vd_cau": "法官在庭审过程中认真听取了原告和被告双方的陈述。",
+      "vd_pinyin": "Fǎguān zài tíngshěn guòchéng zhōng rènzhēn tīngqǔ le yuángào hé bèigào shuāngfāng de chénshù.",
+      "vd_nghia": "Thẩm phán trong quá trình xét xử tại tòa đã lắng nghe nghiêm túc phần trình bày của cả nguyên đơn và bị đơn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "审判",
+      "pinyin": "shěnpàn",
+      "nghia": "xét xử, phán xử",
+      "vd_cau": "这起备受关注的知识产权案件将于下周三公开开庭审判。",
+      "vd_pinyin": "Zhè qǐ bèishòu guānzhù de zhīshi chǎnquán ànjiàn jiāng yú xià zhōusān gōngkāi kāitíng shěnpàn.",
+      "vd_nghia": "Vụ án sở hữu trí tuệ nhận được nhiều sự quan tâm này sẽ được mở phiên tòa xét xử công khai vào thứ Tư tuần sau."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "诉讼",
+      "pinyin": "sùsòng",
+      "nghia": "tố tụng, kiện tụng",
+      "vd_cau": "为了帮助经济困难的群众打官司，司法部门设立了免费法律诉讼援助中心。",
+      "vd_pinyin": "Wèile bāngzhù jīngjì kùnnan de qúnzhòng dǎ guānsi, sīfǎ bùmén shèlì le miǎnfèi fǎlǜ sùsòng yuánzhù zhōngxīn.",
+      "vd_nghia": "Để giúp đỡ người dân có hoàn cảnh kinh tế khó khăn theo đuổi vụ kiện, ngành tư pháp đã thành lập trung tâm trợ giúp tố tụng pháp lý miễn phí."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "纠纷",
+      "pinyin": "jiūfēn",
+      "nghia": "tranh chấp, xích mích",
+      "vd_cau": "居委会工作人员耐心地劝导两家人，成功化解了一场邻里纠纷。",
+      "vd_pinyin": "Jūwěihuì gōngzuò rényuán nàixīn de quàndǎo liǎng jiā rén, chénggōng huàjiě le yì chǎng línlǐ jiūfēn.",
+      "vd_nghia": "Nhân viên ban quản trị khu phố kiên nhẫn khuyên giải hai gia đình, hóa giải thành công một vụ tranh chấp hàng xóm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "调解",
+      "pinyin": "tiáojiě",
+      "nghia": "hòa giải, dàn xếp",
+      "vd_cau": "在劳动仲裁部门的主持调解下，公司很快补发了拖欠员工的薪水。",
+      "vd_pinyin": "Zài láodòng zhòngcái bùmén de zhǔchí tiáojiě xià, gōngsī hěn kuài bǔfā le tuōqiàn yuángōng de xīnshuǐ.",
+      "vd_nghia": "Dưới sự chủ trì hòa giải của cơ quan trọng tài lao động, công ty đã nhanh chóng trả bù tiền lương còn nợ nhân viên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "维护",
+      "pinyin": "wéihù",
+      "nghia": "bảo vệ, giữ gìn; bảo trì",
+      "vd_cau": "自觉维护公共场所的安静与整洁，体现了一个人的文明素养。",
+      "vd_pinyin": "Zìjué wéihù gōnggòng chǎngsuǒ de ānjìng yǔ zhěngjié, tǐxiàn le yí gè rén de wénmíng sùyǎng.",
+      "vd_nghia": "Tự giác giữ gìn sự yên tĩnh và sạch đẹp nơi công cộng thể hiện phẩm chất văn minh của một con người."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "侵犯",
+      "pinyin": "qīnfàn",
+      "nghia": "xâm phạm",
+      "vd_cau": "未经本人同意擅自使用他人的照片做商业宣传，属于侵犯肖像权的行为。",
+      "vd_pinyin": "Wèi jīng běnrén tóngyì shànzì shǐyòng tārén de zhàopiàn zuò shāngyè xuānchuán, shǔyú qīnfàn xiàoxiàngquán de xíngwéi.",
+      "vd_nghia": "Tự ý sử dụng ảnh của người khác để quảng cáo thương mại khi chưa được chính chủ đồng ý là hành vi xâm phạm quyền hình ảnh."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "隐私",
+      "pinyin": "yǐnsī",
+      "nghia": "quyền riêng tư, đời tư",
+      "vd_cau": "使用手机软件注册账号时，要注意保护个人隐私，不要随意填写敏感资料。",
+      "vd_pinyin": "Shǐyòng shǒujī ruǎnjiàn zhùcè zhànghào shí, yào zhùyì bǎohù gèrén yǐnsī, búyào suíyì tiánxiě mǐngǎn zīliào.",
+      "vd_nghia": "Khi dùng ứng dụng điện thoại đăng ký tài khoản, cần chú ý bảo vệ quyền riêng tư cá nhân, không tùy tiện điền thông tin nhạy cảm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "版权",
+      "pinyin": "bǎnquán",
+      "nghia": "bản quyền",
+      "vd_cau": "支持正版图书和正版音乐，就是对创作者版权最实际的尊重。",
+      "vd_pinyin": "Zhīchí zhèngbǎn túshū hé zhèngbǎn yīnyuè, jiù shì duì chuàngzuòzhě bǎnquán zuì shíjì de zūnzhòng.",
+      "vd_nghia": "Ủng hộ sách bản quyền và âm nhạc bản quyền chính là sự tôn trọng thiết thực nhất đối với bản quyền của người sáng tác."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "专利",
+      "pinyin": "zhuānlì",
+      "nghia": "bằng sáng chế, độc quyền sáng chế",
+      "vd_cau": "这项新型节水阀门技术已经正式获得了国家发明专利。",
+      "vd_pinyin": "Zhè xiàng xīnxíng jiéshuǐ fámén jìshù yǐjīng zhèngshì huòdé le guójiā fāmíng zhuānlì.",
+      "vd_nghia": "Công nghệ van tiết kiệm nước kiểu mới này đã chính thức được cấp bằng sáng chế quốc gia."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "监督",
+      "pinyin": "jiāndū",
+      "nghia": "giám sát",
+      "vd_cau": "政务服务大厅设立了意见箱，随时接受广大市民的评议和监督。",
+      "vd_pinyin": "Zhèngwù fúwù dàtīng shèlì le yìjiànxiāng, suíshí jiēshòu guǎngdà shìmín de píngyì hé jiāndū.",
+      "vd_nghia": "Sảnh dịch vụ hành chính công đã đặt hòm thư góp ý để luôn tiếp nhận sự đánh giá và giám sát của đông đảo người dân."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "举报",
+      "pinyin": "jǔbào",
+      "nghia": "tố giác, báo cáo sai phạm",
+      "vd_cau": "市民一旦发现生产或销售假冒伪劣食品的窝点，可以立即打电话举报。",
+      "vd_pinyin": "Shìmín yídàn fāxiàn shēngchǎn huò xiāoshòu jiǎmào wěiliè shípǐn de wōdiǎn, kěyǐ lìjí dǎ diànhuà jǔbào.",
+      "vd_nghia": "Người dân một khi phát hiện cơ sở sản xuất hoặc tiêu thụ thực phẩm giả kém chất lượng có thể gọi điện tố giác ngay."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "惩罚",
+      "pinyin": "chéngfá",
+      "nghia": "trừng phạt, xử phạt",
+      "vd_cau": "任何蓄意破坏公共设施的人，最终都会受到法律应有的惩罚。",
+      "vd_pinyin": "Rènhé xùyì pòhuài gōnggòng shèshī de rén, zuìzhōng dōu huì shòudào fǎlǜ yīngyǒu de chéngfá.",
+      "vd_nghia": "Bất kỳ ai cố ý phá hoại công trình công cộng cuối cùng đều sẽ phải chịu sự trừng phạt thích đáng của pháp luật."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "罚款",
+      "pinyin": "fákuǎn",
+      "nghia": "phạt tiền; tiền phạt",
+      "vd_cau": "在消防通道上违规停放车辆，将会面临交警部门的罚款处理。",
+      "vd_pinyin": "Zài xiāofáng tōngdào shàng wéiguī tíngfàng chēliàng, jiāng huì miànlín jiāojǐng bùmén de fákuǎn chǔlǐ.",
+      "vd_nghia": "Đỗ xe sai quy định trên lối thoát hiểm phòng cháy chữa cháy sẽ phải đối mặt với mức xử phạt tiền của cảnh sát giao thông."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "秩序",
+      "pinyin": "zhìxù",
+      "nghia": "trật tự",
+      "vd_cau": "在工作人员的引导下，上千名观众井然有序地进场，现场秩序良好。",
+      "vd_pinyin": "Zài gōngzuò rényuán de yǐndǎo xià, shàng qiān míng guānzhòng jǐngrányǒuxù de jìnchǎng, xiànchǎng zhìxù liánghǎo.",
+      "vd_nghia": "Dưới sự hướng dẫn của nhân viên, hàng nghìn khán giả vào sân hết sức ngăn nắp, trật tự tại hiện trường rất tốt."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "遵守",
+      "pinyin": "zūnshǒu",
+      "nghia": "tuân thủ, chấp hành",
+      "vd_cau": "无论是行人还是机动车驾驶员，过马路时都必须严格遵守交通信号灯。",
+      "vd_pinyin": "Wúlùn shì xíngrén háishi jīdòngchē jiàshǐyuán, guò mǎlù shí dōu bìxū yángé zūnshǒu jiāotōng xìnhàodēng.",
+      "vd_nghia": "Cho dù là người đi bộ hay người lái xe cơ giới, khi qua đường đều bắt buộc phải tuân thủ nghiêm ngặt đèn tín hiệu giao thông."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "公正",
+      "pinyin": "gōngzhèng",
+      "nghia": "công chính, công tâm khách quan",
+      "vd_cau": "全体裁判员在比赛过程中严格按照评分细则打分，做到了客观公正。",
+      "vd_pinyin": "Quántǐ cáipànyuán zài bǐsài guòchéng zhōng yángé ànzhào píngfēn xìzé dǎfēn, zuòdào le kèguān gōngzhèng.",
+      "vd_nghia": "Toàn thể trọng tài trong suốt trận đấu đã chấm điểm nghiêm ngặt theo quy tắc chi tiết, đảm bảo tính khách quan công tâm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "公平",
+      "pinyin": "gōngpíng",
+      "nghia": "công bằng",
+      "vd_cau": "公开透明的选拔机制为每一位有才华的年轻人提供了公平竞争的舞台。",
+      "vd_pinyin": "Gōngkāi tòumíng de xuǎnbá jīzhì wèi měi yí wèi yǒu cáihuá de niánqīngrén tígōng le gōngpíng jìngzhēng de wǔtái.",
+      "vd_nghia": "Cơ chế tuyển chọn công khai minh bạch đã mang đến sân chơi cạnh tranh công bằng cho mỗi người trẻ có tài năng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "道德",
+      "pinyin": "dàodé",
+      "nghia": "đạo đức",
+      "vd_cau": "诚实守信不仅是做人的基本道德准则，也是商业合作的基石。",
+      "vd_pinyin": "Chéngshí shǒuxìn bùjǐn shì zuòrén de jīběn dàodé zhǔnzé, yě shì shāngyè hézuò de jīshí.",
+      "vd_nghia": "Trung thực giữ chữ tín không chỉ là chuẩn mực đạo đức cơ bản khi làm người mà còn là nền tảng của hợp tác thương mại."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "原则",
+      "pinyin": "yuánzé",
+      "nghia": "nguyên tắc",
+      "vd_cau": "他在日常小事上非常随和，但在大是大非的问题上始终坚持原则。",
+      "vd_pinyin": "Tā zài rìcháng xiǎoshì shàng fēicháng suíhé, dàn zài dàshìdàfēi de wèntí shàng shǐzhōng jiānchí yuánzé.",
+      "vd_nghia": "Trong những việc nhỏ thường ngày anh ấy rất dễ tính, nhưng trước những vấn đề đúng sai lớn lao thì luôn giữ vững nguyên tắc."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "规则",
+      "pinyin": "guīzé",
+      "nghia": "quy tắc, luật lệ",
+      "vd_cau": "参加任何体育竞赛之前，选手们都必须先弄清楚比赛规则。",
+      "vd_pinyin": "Cānjiā rènhé tǐyù jìngsài zhīqián, xuǎnshǒumen dōu bìxū xiān nòng qīngchu bǐsài guīzé.",
+      "vd_nghia": "Trước khi tham gia bất kỳ cuộc thi đấu thể thao nào, các tuyển thủ đều phải nắm rõ luật thi đấu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "医疗",
+      "pinyin": "yīliáo",
+      "nghia": "y tế, khám chữa bệnh",
+      "vd_cau": "近年来农村基层医疗条件大幅改善，村民看病比过去方便多了。",
+      "vd_pinyin": "Jìnniánlái nóngcūn jīcéng yīliáo tiáojiàn dàfú gǎishàn, cūnmín kànbìng bǐ guòqù fāngbiàn duō le.",
+      "vd_nghia": "Những năm gần đây điều kiện y tế cơ sở ở nông thôn được cải thiện mạnh mẽ, người dân đi khám bệnh thuận tiện hơn trước rất nhiều."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "预防",
+      "pinyin": "yùfáng",
+      "nghia": "phòng ngừa, dự phòng",
+      "vd_cau": "秋季昼夜温差较大，医生提醒老人和儿童注意添衣，预防呼吸道疾病。",
+      "vd_pinyin": "Qiūjì zhòuyè wēnchā jiào dà, yīshēng tíxǐng lǎorén hé értóng zhùyì tiānyī, yùfáng hūxīdào jíbìng.",
+      "vd_nghia": "Mùa thu chênh lệch nhiệt độ ngày đêm khá lớn, bác sĩ nhắc nhở người già và trẻ em chú ý mặc thêm áo để phòng ngừa bệnh đường hô hấp."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "疫苗",
+      "pinyin": "yìmiáo",
+      "nghia": "vắc-xin",
+      "vd_cau": "按时为适龄儿童接种疫苗，是抵御多种流行性疾病最有效的手段。",
+      "vd_pinyin": "Ànshí wèi shìlíng értóng jiēzhòng yìmiáo, shì dǐyù duō zhǒng liúxíngxìng jíbìng zuì yǒuxiào de shǒuduàn.",
+      "vd_nghia": "Tiêm chủng vắc-xin đúng lịch cho trẻ em trong độ tuổi là biện pháp hữu hiệu nhất để chống lại nhiều bệnh dịch lưu hành."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "免疫",
+      "pinyin": "miǎnyì",
+      "nghia": "miễn dịch",
+      "vd_cau": "坚持适度的户外运动和充足的休息，能够显著增强人体的免疫机能。",
+      "vd_pinyin": "Jiānchí shìdù de hùwài yùndòng hé chōngzú de xiūxi, nénggòu xiǎnzhù zēngqiáng réntǐ de miǎnyì jīnéng.",
+      "vd_nghia": "Kiên trì vận động ngoài trời vừa sức và nghỉ ngơi đầy đủ có thể tăng cường rõ rệt chức năng miễn dịch của cơ thể."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "传染",
+      "pinyin": "chuánrǎn",
+      "nghia": "lây nhiễm, truyền nhiễm",
+      "vd_cau": "春季流感容易在人群密集的地方相互传染，建议大家勤洗手多通风。",
+      "vd_pinyin": "Chūnjì liúgǎn róngyì zài rénqún mìjí de dìfang xiānghù chuánrǎn, jiànyì dàjiā qín xǐshǒu duō tōngfēng.",
+      "vd_nghia": "Cúm mùa xuân dễ lây nhiễm chéo ở những nơi đông người, khuyến nghị mọi người rửa tay thường xuyên và mở cửa thông gió."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "病毒",
+      "pinyin": "bìngdú",
+      "nghia": "vi-rút (y học / máy tính)",
+      "vd_cau": "医学研究人员正在实验室里夜以继日地分析这种新型病毒的特征。",
+      "vd_pinyin": "Yīxué yánjiū rényuán zhèngzài shíyànshì lǐ yèyǐjìrì de fēnxī zhè zhǒng xīnxíng bìngdú de tèzhēng.",
+      "vd_nghia": "Các nhà nghiên cứu y học đang ngày đêm phân tích đặc điểm của chủng vi-rút mới này trong phòng thí nghiệm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "细菌",
+      "pinyin": "xìjūn",
+      "nghia": "vi khuẩn",
+      "vd_cau": "夏季气温高湿度大，食物如果保存不当很容易滋生大量有害细菌。",
+      "vd_pinyin": "Xiàjì qìwēn gāo shīdù dà, shíwù rúguǒ bǎocún búdàng hěn róngyì zīshēng dàliàng yǒuhài xìjūn.",
+      "vd_nghia": "Mùa hè nhiệt độ cao độ ẩm lớn, thức ăn nếu bảo quản không đúng cách rất dễ sinh sôi lượng lớn vi khuẩn có hại."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "症状",
+      "pinyin": "zhèngzhuàng",
+      "nghia": "triệu chứng",
+      "vd_cau": "一旦出现持续高烧和剧烈咳嗽等症状，应当尽快去正规医院就诊。",
+      "vd_pinyin": "Yídàn chūxiàn chíxù gāoshāo hé jùliè késou děng zhèngzhuàng, yīngdāng jǐnkuài qù zhèngguī yīyuàn jiùzhěn.",
+      "vd_nghia": "Một khi xuất hiện các triệu chứng như sốt cao liên tục và ho dữ dội, cần nhanh chóng đến bệnh viện chính quy khám chữa."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "诊断",
+      "pinyin": "zhěnduàn",
+      "nghia": "chẩn đoán",
+      "vd_cau": "大夫结合化验单和影像检查结果，对病人的病情作出了准确诊断。",
+      "vd_pinyin": "Dàifu jiéhé huàyàndān hé yǐngxiàng jiǎnchá jiéguǒ, duì bìngrén de bìngqíng zuòchū le zhǔnquè zhěnduàn.",
+      "vd_nghia": "Bác sĩ kết hợp phiếu xét nghiệm và kết quả chẩn đoán hình ảnh, đưa ra chẩn đoán chính xác về tình trạng của bệnh nhân."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "治疗",
+      "pinyin": "zhìliáo",
+      "nghia": "điều trị, chữa trị",
+      "vd_cau": "许多疾病只要做到早发现、早治疗，完全可以取得理想的恢复效果。",
+      "vd_pinyin": "Xǔduō jíbìng zhǐyào zuòdào zǎo fāxiàn, zǎo zhìliáo, wánquán kěyǐ qǔdé lǐxiǎng de huīfù xiàoguǒ.",
+      "vd_nghia": "Nhiều căn bệnh chỉ cần phát hiện sớm và điều trị sớm thì hoàn toàn có thể đạt được hiệu quả hồi phục lý tưởng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "康复",
+      "pinyin": "kāngfù",
+      "nghia": "hồi phục sức khỏe, phục hồi chức năng",
+      "vd_cau": "手术成功只是第一步，后续坚持科学的康复训练同样至关重要。",
+      "vd_pinyin": "Shǒushù chénggōng zhǐshì dì yī bù, hòuxù jiānchí kēxué de kāngfù xùnliàn tóngyàng zhìguān zhòngyào.",
+      "vd_nghia": "Phẫu thuật thành công mới chỉ là bước đầu, việc kiên trì tập phục hồi chức năng khoa học sau đó cũng quan trọng không kém."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "慢性",
+      "pinyin": "mànxìng",
+      "nghia": "mãn tính",
+      "vd_cau": "高血压和糖尿病都属于常见的慢性疾病，需要长期控制饮食并定期复查。",
+      "vd_pinyin": "Gāoxuèyā hé tángniàobìng dōu shǔyú chángjiàn de mànxìng jíbìng, xūyào chángqī kòngzhì yǐnshí bìng dìngqī fùchá.",
+      "vd_nghia": "Cao huyết áp và tiểu đường đều thuộc nhóm bệnh mãn tính thường gặp, cần kiểm soát ăn uống lâu dài và tái khám định kỳ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "急救",
+      "pinyin": "jíjiù",
+      "nghia": "cấp cứu, sơ cứu khẩn cấp",
+      "vd_cau": "学校邀请红十字会的医护人员来给全校师生普及心肺复苏急救知识。",
+      "vd_pinyin": "Xuéxiào yāoqǐng Hóngshízìhuì de yīhù rényuán lái gěi quánxiào shīshēng pǔjí xīnfèi fùsū jíjiù zhīshi.",
+      "vd_nghia": "Nhà trường đã mời nhân viên y tế Hội Chữ thập đỏ đến phổ biến kiến thức sơ cứu hồi sức tim phổi cho thầy trò toàn trường."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "门诊",
+      "pinyin": "ménzhěn",
+      "nghia": "phòng khám ngoại trú",
+      "vd_cau": "为了方便上班族就医，这家市中心医院今年新开设了夜间专家门诊。",
+      "vd_pinyin": "Wèile fāngbiàn shàngbānzú jiùyī, zhè jiā shìzhōngxīn yīyuàn jīnnián xīn kāishè le yèjiān zhuānjiā ménzhěn.",
+      "vd_nghia": "Để tạo thuận lợi cho người đi làm đi khám bệnh, bệnh viện trung tâm thành phố này năm nay đã mở thêm phòng khám chuyên gia buổi tối."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "处方",
+      "pinyin": "chǔfāng",
+      "nghia": "đơn thuốc, toa thuốc",
+      "vd_cau": "抗生素类药物必须凭执业医师开具的处方才能在药店购买。",
+      "vd_pinyin": "Kàngshēngsù lèi yàowù bìxū píng zhíyè yīshī kāijù de chǔfāng cáinéng zài yàodiàn gòumǎi.",
+      "vd_nghia": "Các loại thuốc kháng sinh bắt buộc phải có đơn thuốc do bác sĩ hành nghề kê mới được mua tại hiệu thuốc."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "剂量",
+      "pinyin": "jìliàng",
+      "nghia": "liều lượng (thuốc)",
+      "vd_cau": "给儿童服用退烧药时，家长务必严格按照体重计算准确的剂量。",
+      "vd_pinyin": "Gěi értóng fúyòng tuìshāoyào shí, jiāzhǎng wùbì yángé ànzhào tǐzhòng jìsuàn zhǔnquè de jìliàng.",
+      "vd_nghia": "Khi cho trẻ em uống thuốc hạ sốt, phụ huynh nhất định phải tính liều lượng chính xác nghiêm ngặt theo cân nặng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "保健",
+      "pinyin": "bǎojiàn",
+      "nghia": "chăm sóc và bảo vệ sức khỏe",
+      "vd_cau": "社区卫生服务中心每个月都会为辖区内的老年人举办健康保健讲座。",
+      "vd_pinyin": "Shèqū wèishēng fúwù zhōngxīn měi gè yuè dōu huì wèi xiáqū nèi de lǎoniánrén jǔbàn jiànkāng bǎojiàn jiǎngzuò.",
+      "vd_nghia": "Trung tâm dịch vụ y tế cộng đồng hằng tháng đều tổ chức buổi nói chuyện chăm sóc sức khỏe cho người cao tuổi trên địa bàn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "消毒",
+      "pinyin": "xiāodú",
+      "nghia": "khử trùng, sát khuẩn",
+      "vd_cau": "餐厅工作人员每天打烊以后都会对所有餐具进行高温蒸汽消毒。",
+      "vd_pinyin": "Cāntīng gōngzuò rényuán měi tiān dǎyàng yǐhòu dōu huì duì suǒyǒu cānjù jìnxíng gāowēn zhēngqì xiāodú.",
+      "vd_nghia": "Nhân viên nhà hàng sau khi đóng cửa mỗi ngày đều tiến hành khử trùng bằng hơi nước nhiệt độ cao đối với toàn bộ bát đĩa."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "感染",
+      "pinyin": "gǎnrǎn",
+      "nghia": "nhiễm trùng, lây nhiễm; truyền cảm hứng",
+      "vd_cau": "皮肤不小心划破以后要及时清理伤口，防止细菌侵入引起感染。",
+      "vd_pinyin": "Pífū bù xiǎoxīn huápò yǐhòu yào jíshí qīnglǐ shāngkǒu, fángzhǐ xìjūn qīnrù yǐnqǐ gǎnrǎn.",
+      "vd_nghia": "Sau khi da chẳng may bị trầy xước cần làm sạch vết thương kịp thời để ngăn vi khuẩn xâm nhập gây nhiễm trùng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "体质",
+      "pinyin": "tǐzhì",
+      "nghia": "thể chất, cơ địa",
+      "vd_cau": "每个人的身体体质不同，选择体育锻炼项目时应当量力而行。",
+      "vd_pinyin": "Měi gè rén de shēntǐ tǐzhì bùtóng, xuǎnzé tǐyù duànliàn xiàngmù shí yīngdāng liànglì'érxíng.",
+      "vd_nghia": "Thể chất cơ thể mỗi người khác nhau, khi chọn môn rèn luyện thể thao cần liệu sức mà làm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "缓解",
+      "pinyin": "huǎnjiě",
+      "nghia": "làm dịu bớt, xoa dịu, giảm nhẹ",
+      "vd_cau": "长时间对着电脑工作后，闭上眼睛做一会儿眼保健操能有效缓解视觉疲劳。",
+      "vd_pinyin": "Cháng shíjiān duìzhe diànnǎo gōngzuò hòu, bìshàng yǎnjing zuò yíhuìr yǎnbǎojiàncāo néng yǒuxiào huǎnjiě shìjué píláo.",
+      "vd_nghia": "Sau thời gian dài làm việc trước máy tính, nhắm mắt tập vài động tác thể dục cho mắt có thể làm dịu hiệu quả chứng mỏi mắt."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "恢复",
+      "pinyin": "huīfù",
+      "nghia": "khôi phục, hồi phục",
+      "vd_cau": "经过抢修人员一夜的奋战，受暴雪影响停电的街区今晨全部恢复了供电。",
+      "vd_pinyin": "Jīngguò qiǎngxiū rényuán yí yè de fènzhàn, shòu bàoxuě yǐngxiǎng tíngdiàn de jiēqū jīnchén quánbù huīfù le gōngdiàn.",
+      "vd_nghia": "Sau một đêm nỗ lực của đội sửa chữa khẩn cấp, các khu phố bị mất điện do bão tuyết sáng nay đã khôi phục cấp điện toàn bộ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "临床",
+      "pinyin": "línchuáng",
+      "nghia": "lâm sàng (y học)",
+      "vd_cau": "任何一种新药在正式上市以前，都必须经过严格的多期临床试验。",
+      "vd_pinyin": "Rènhé yì zhǒng xīn yào zài zhèngshì shàngshì yǐqián, dōu bìxū jīngguò yángé de duō qī línchuáng shìyàn.",
+      "vd_nghia": "Bất kỳ loại thuốc mới nào trước khi chính thức lưu hành trên thị trường đều bắt buộc phải trải qua nhiều giai đoạn thử nghiệm lâm sàng nghiêm ngặt."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "护理",
+      "pinyin": "hùlǐ",
+      "nghia": "điều dưỡng, chăm sóc bệnh nhân",
+      "vd_cau": "在医护人员悉心周到的护理下，老人的术后身体状况一天比一天好。",
+      "vd_pinyin": "Zài yīhù rényuán xīxīn zhōudào de hùlǐ xià, lǎorén de shùhòu shēntǐ zhuàngkuàng yì tiān bǐ yì tiān hǎo.",
+      "vd_nghia": "Dưới sự chăm sóc tận tình chu đáo của đội ngũ y bác sĩ, tình trạng sức khỏe sau phẫu thuật của cụ già ngày một tốt hơn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "痊愈",
+      "pinyin": "quányù",
+      "nghia": "bình phục hoàn toàn, khỏi hẳn bệnh",
+      "vd_cau": "住院调养了两周以后，他的肺炎已经彻底痊愈，明天就可以出院了。",
+      "vd_pinyin": "Zhùyuàn tiáoyǎng le liǎng zhōu yǐhòu, tā de fèiyán yǐjīng chèdǐ quányù, míngtiān jiù kěyǐ chūyuàn le.",
+      "vd_nghia": "Sau hai tuần nằm viện tĩnh dưỡng, bệnh viêm phổi của anh ấy đã khỏi hẳn, ngày mai là có thể xuất viện rồi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "抗体",
+      "pinyin": "kàngtǐ",
+      "nghia": "kháng thể",
+      "vd_cau": "接种完第三针疫苗一个月后，抽血检查显示他体内已经产生了足够的抗体。",
+      "vd_pinyin": "Jiēzhòng wán dì sān zhēn yìmiáo yí gè yuè hòu, chōuxuè jiǎnchá xiǎnshì tā tǐnèi yǐjīng chǎnshēng le zúgòu de kàngtǐ.",
+      "vd_nghia": "Một tháng sau khi tiêm xong mũi vắc-xin thứ ba, xét nghiệm máu cho thấy cơ thể anh ấy đã sản sinh đủ kháng thể."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "此外",
+      "pinyin": "cǐwài",
+      "nghia": "ngoài ra, bên cạnh đó",
+      "vd_cau": "这座图书馆藏书丰富，此外还为读者配备了安静舒适的自习室。",
+      "vd_pinyin": "Zhè zuò túshūguǎn cángshū fēngfù, cǐwài hái wèi dúzhě pèibèi le ānjìng shūshì de zìxíshì.",
+      "vd_nghia": "Thư viện này có kho sách phong phú, ngoài ra còn trang bị phòng tự học yên tĩnh thoải mái cho độc giả."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "总之",
+      "pinyin": "zǒngzhī",
+      "nghia": "tóm lại, nói chung",
+      "vd_cau": "无论是改良设备还是加强培训，总之我们一定要把产品质量提上去。",
+      "vd_pinyin": "Wúlùn shì gǎiliáng shèbèi háishi jiāqiáng péixùn, zǒngzhī wǒmen yídìng yào bǎ chǎnpǐn zhìliàng tí shàngqù.",
+      "vd_nghia": "Dù là cải tiến thiết bị hay tăng cường đào tạo, tóm lại chúng ta nhất định phải nâng chất lượng sản phẩm lên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "可见",
+      "pinyin": "kějiàn",
+      "nghia": "có thể thấy rằng, đủ thấy",
+      "vd_cau": "这篇散文发表不到一天阅读量就突破了十万，可见引起了广泛共鸣。",
+      "vd_pinyin": "Zhè piān sǎnwén fābiǎo búdào yì tiān yuèdúliàng jiù tūpò le shíwàn, kějiàn yǐnqǐ le guǎngfàn gòngmíng.",
+      "vd_nghia": "Bài tản văn này đăng chưa đầy một ngày đã vượt mốc một trăm nghìn lượt đọc, có thể thấy đã tạo được sự đồng cảm rộng rãi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "显然",
+      "pinyin": "xiǎnrán",
+      "nghia": "hiển nhiên, rõ ràng là",
+      "vd_cau": "他回答提问时对答如流，显然在会前做了极其充分的调研准备。",
+      "vd_pinyin": "Tā huídá tíwèn shí duìdárúliú, xiǎnrán zài huìqián zuò le jíqí chōngfēn de diàoyán zhǔnbèi.",
+      "vd_nghia": "Khi trả lời câu hỏi anh ấy ứng đáp trôi chảy, rõ ràng trước cuộc họp đã chuẩn bị khảo sát vô cùng kỹ lưỡng."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "毕竟",
+      "pinyin": "bìjìng",
+      "nghia": "suy cho cùng, dẫu sao thì",
+      "vd_cau": "你别对他要求太苛刻了，他毕竟刚刚毕业，还需要时间积累工作经验。",
+      "vd_pinyin": "Nǐ bié duì tā yāoqiú tài kēkè le, tā bìjìng gānggāng bìyè, hái xūyào shíjiān jīlěi gōngzuò jīngyàn.",
+      "vd_nghia": "Bạn đừng yêu cầu quá khắt khe với cậu ấy, dẫu sao cậu ấy cũng vừa mới tốt nghiệp, còn cần thời gian tích lũy kinh nghiệm làm việc."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "何况",
+      "pinyin": "hékuàng",
+      "nghia": "huống hồ, huống chi",
+      "vd_cau": "连本地人都容易在这片胡同里迷路，更何况是第一次来旅游的外地游客呢？",
+      "vd_pinyin": "Lián běndìrén dōu róngyì zài zhè piàn hútòng lǐ mílù, gèng hékuàng shì dì yī cì lái lǚyóu de wàidì yóukè ne?",
+      "vd_nghia": "Ngay cả người bản địa còn dễ bị lạc trong khu ngõ nhỏ này, huống hồ là du khách phương xa lần đầu tới du lịch?"
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "反而",
+      "pinyin": "fǎn'ér",
+      "nghia": "trái lại, ngược lại (khác dự đoán)",
+      "vd_cau": "风不仅没有停下来，到了傍晚反而刮得越来越猛烈了。",
+      "vd_pinyin": "Fēng bùjǐn méiyǒu tíng xiàlái, dào le bàngwǎn fǎn'ér guā de yuèláiyuè měngliè le.",
+      "vd_nghia": "Gió không những chẳng ngừng lại mà đến chiều muộn trái lại còn thổi ngày càng dữ dội hơn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "不妨",
+      "pinyin": "bùfáng",
+      "nghia": "chi bằng, cũng có thể thử (không hại gì)",
+      "vd_cau": "既然原来的思路走不通，我们不妨换一个角度重新思考这道难题。",
+      "vd_pinyin": "Jìrán yuánlái de sīlù zǒubutōng, wǒmen bùfáng huàn yí gè jiǎodù chóngxīn sīkǎo zhè dào nántí.",
+      "vd_nghia": "Đã là hướng suy nghĩ ban đầu không đi thông, chúng ta chi bằng đổi một góc độ khác để suy ngẫm lại bài toán khó này."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "未必",
+      "pinyin": "wèibì",
+      "nghia": "chưa chắc, vị tất",
+      "vd_cau": "价格昂贵的商品未必最适合自己，买东西还是要看实用性。",
+      "vd_pinyin": "Jiàgé ángguì de shāngpǐn wèibì zuì shìhé zìjǐ, mǎi dōngxi háishi yào kàn shíyòngxìng.",
+      "vd_nghia": "Hàng hóa đắt tiền chưa chắc đã phù hợp nhất với mình, mua đồ vẫn nên xét đến tính thiết thực."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "难免",
+      "pinyin": "nánmiǎn",
+      "nghia": "khó tránh khỏi",
+      "vd_cau": "初次上台做英文报告，心里难免会有一点紧张，深呼吸几次就好了。",
+      "vd_pinyin": "Chūcì shàngtái zuò Yīngwén bàogào, xīnlǐ nánmiǎn huì yǒu yìdiǎn jǐnzhāng, shēnhūxī jǐ cì jiù hǎo le.",
+      "vd_nghia": "Lần đầu lên bục thuyết trình bằng tiếng Anh, trong lòng khó tránh khỏi hơi hồi hộp, hít thở sâu vài lần là ổn thôi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "恰恰",
+      "pinyin": "qiàqià",
+      "nghia": "vừa khéo, lại đúng là",
+      "vd_cau": "大家最容易忽视的基础细节，恰恰是决定整个实验成败的关键。",
+      "vd_pinyin": "Dàjiā zuì róngyì hūshì de jīchǔ xìjié, qiàqià shì juédìng zhěnggè shíyàn chéngbài de guānjiàn.",
+      "vd_nghia": "Những chi tiết cơ bản mà mọi người dễ bỏ qua nhất lại đúng là mấu chốt quyết định thành bại của cả thí nghiệm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "一旦",
+      "pinyin": "yídàn",
+      "nghia": "một khi",
+      "vd_cau": "珍稀野生动物一旦灭绝就无法再生，因此保护工作刻不容缓。",
+      "vd_pinyin": "Zhēnxī yěshēng dòngwù yídàn mièjué jiù wúfǎ zàishēng, yīncǐ bǎohù gōngzuò kèbùrónghuǎn.",
+      "vd_nghia": "Động vật hoang dã quý hiếm một khi tuyệt chủng thì không thể tái sinh, do đó công tác bảo tồn không thể chậm trễ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "以便",
+      "pinyin": "yǐbiàn",
+      "nghia": "để tiện cho, nhằm giúp cho",
+      "vd_cau": "请各位参会代表提前十分钟签到入座，以便会议能够准时开始。",
+      "vd_pinyin": "Qǐng gèwèi cānhuì dàibiǎo tíqián shí fēnzhōng qiāndào rùzuò, yǐbiàn huìyì nénggòu zhǔnshí kāishǐ.",
+      "vd_nghia": "Xin quý đại biểu dự họp điểm danh và ổn định chỗ ngồi trước mười phút để cuộc họp có thể bắt đầu đúng giờ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "以免",
+      "pinyin": "yǐmiǎn",
+      "nghia": "để tránh, kẻo mà",
+      "vd_cau": "雨天路面湿滑，开车转弯时请务必减速慢行，以免发生追尾事故。",
+      "vd_pinyin": "Yǔtiān lùmiàn shīhuá, kāichē zhuǎnwān shí qǐng wùbì jiǎnsù mànxíng, yǐmiǎn fāshēng zhuīwěi shìgù.",
+      "vd_nghia": "Trời mưa mặt đường trơn trượt, khi lái xe vào khúc cua xin nhất định giảm tốc đi chậm để tránh xảy ra tai nạn đâm đuôi xe."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "从而",
+      "pinyin": "cóng'ér",
+      "nghia": "từ đó, nhờ vậy mà",
+      "vd_cau": "新工艺大幅简化了包装流程，从而为工厂节省了大量人力与时间。",
+      "vd_pinyin": "Xīn gōngyì dàfú jiǎnhuà le bāozhuāng liúchéng, cóng'ér wèi gōngchǎng jiéshěng le dàliàng rénlì yǔ shíjiān.",
+      "vd_nghia": "Quy trình kỹ nghệ mới đã đơn giản hóa mạnh khâu đóng gói, từ đó tiết kiệm rất nhiều nhân lực và thời gian cho nhà máy."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "进而",
+      "pinyin": "jìn'ér",
+      "nghia": "tiến thêm bước nữa mà, rồi từ đó",
+      "vd_cau": "阅读优秀的文学作品能够开阔眼界，进而加深我们对人生与社会的理解。",
+      "vd_pinyin": "Yuèdú yōuxiù de wénxué zuòpǐn nénggòu kāikuò yǎnjiè, jìn'ér jiāshēn wǒmen duì rénshēng yǔ shèhuì de lǐjiě.",
+      "vd_nghia": "Đọc các tác phẩm văn học xuất sắc có thể mở rộng tầm mắt, rồi từ đó làm sâu sắc thêm sự thấu hiểu của chúng ta về cuộc đời và xã hội."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "至于",
+      "pinyin": "zhìyú",
+      "nghia": "còn về phần, xét đến việc",
+      "vd_cau": "秋游的大致方向已经定下来了，至于具体哪一天出发还需要再商量。",
+      "vd_pinyin": "Qiūyóu de dàzhì fāngxiàng yǐjīng dìng xiàlái le, zhìyú jùtǐ nǎ yì tiān chūfā hái xūyào zài shāngliang.",
+      "vd_nghia": "Phương hướng đại khái của chuyến dã ngoại mùa thu đã chốt rồi, còn về việc cụ thể ngày nào xuất phát thì vẫn cần bàn thêm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "鉴于",
+      "pinyin": "jiànyú",
+      "nghia": "xét thấy, căn cứ vào tình hình",
+      "vd_cau": "鉴于近期山区连续出现强降雨天气，组委会决定将登山比赛延期举行。",
+      "vd_pinyin": "Jiànyú jìnqī shānqū liánxù chūxiàn qiáng jiàngyǔ tiānqì, zǔwěihuì juédìng jiāng dēngshān bǐsài yánqī jǔxíng.",
+      "vd_nghia": "Xét thấy thời gian gần đây vùng núi liên tục xuất hiện mưa lớn, ban tổ chức quyết định hoãn tổ chức giải leo núi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "倘若",
+      "pinyin": "tǎngruò",
+      "nghia": "giả sử, nếu như",
+      "vd_cau": "倘若在安装软件的过程中遇到任何疑问，您可以随时拨打客服电话咨询。",
+      "vd_pinyin": "Tǎngruò zài ānzhuāng ruǎnjiàn de guòchéng zhōng yùdào rènhé yíwèn, nín kěyǐ suíshí bōdǎ kèfú diànhuà zīxún.",
+      "vd_nghia": "Nếu như trong quá trình cài đặt phần mềm gặp bất kỳ thắc mắc nào, quý khách có thể gọi điện cho bộ phận chăm sóc khách hàng bất cứ lúc nào."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "哪怕",
+      "pinyin": "nǎpà",
+      "nghia": "dẫu cho, cho dù",
+      "vd_cau": "哪怕前方的道路充满艰难险阻，科研团队也决不放弃攻克难关的决心。",
+      "vd_pinyin": "Nǎpà qiánfāng de dàolù chōngmǎn jiānnán xiǎnzǔ, kēyán tuánduì yě juébú fàngqì gōngkè nánguān de juéxīn.",
+      "vd_nghia": "Dẫu cho con đường phía trước đầy rẫy gian nan trắc trở, đội ngũ nghiên cứu khoa học cũng quyết không từ bỏ quyết tâm chinh phục thử thách."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "固然",
+      "pinyin": "gùrán",
+      "nghia": "cố nhiên, đành rằng... (nhưng)",
+      "vd_cau": "天赋固然对艺术学习有帮助，但后天日复一日的刻苦练习才更为重要。",
+      "vd_pinyin": "Tiānfù gùrán duì yìshù xuéxí yǒu bāngzhù, dàn hòutiān rìfùyírì de kèkǔ liànxí cái gèngwéi zhòngyào.",
+      "vd_nghia": "Năng khiếu đành rằng có ích cho việc học nghệ thuật, nhưng sự khổ luyện ngày này qua ngày khác về sau mới càng quan trọng hơn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "诚然",
+      "pinyin": "chéngrán",
+      "nghia": "quả thực là, đúng là... (nhưng)",
+      "vd_cau": "诚然这项新技术目前成本较高，但从长远来看具有广阔的应用前景。",
+      "vd_pinyin": "Chéngrán zhè xiàng xīn jìshù mùqián chéngběn jiào gāo, dàn cóng chángyuǎn láikàn jùyǒu guǎngkuò de yìngyòng qiánjǐng.",
+      "vd_nghia": "Đúng là công nghệ mới này hiện tại chi phí khá cao, nhưng xét về lâu dài lại có triển vọng ứng dụng rộng mở."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "归根结底",
+      "pinyin": "guīgēn jiédǐ",
+      "nghia": "suy cho cùng, xét đến tận gốc",
+      "vd_cau": "企业的竞争归根结底是高素质创新型人才的竞争。",
+      "vd_pinyin": "Qǐyè de jìngzhēng guīgēn jiédǐ shì gāo sùzhì chuàngxīnxíng réncái de jìngzhēng.",
+      "vd_nghia": "Sự cạnh tranh giữa các doanh nghiệp suy cho cùng là sự cạnh tranh về nhân tài sáng tạo chất lượng cao."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "由此可见",
+      "pinyin": "yóucǐ kějiàn",
+      "nghia": "từ đó có thể thấy",
+      "vd_cau": "充足的睡眠能显著提升记忆力，由此可见熬夜复习并不是明智的做法。",
+      "vd_pinyin": "Chōngzú de shuìmián néng xiǎnzhù tíshēng jìyìlì, yóucǐ kějiàn áoyè fùxí bìng bú shì míngzhì de zuòfǎ.",
+      "vd_nghia": "Ngủ đủ giấc có thể nâng cao trí nhớ rõ rệt, từ đó có thể thấy thức khuya ôn bài không phải là cách làm sáng suốt."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "换句话说",
+      "pinyin": "huàn jù huà shuō",
+      "nghia": "nói cách khác",
+      "vd_cau": "这份方案全票通过，换句话说，委员会里的每一位专家都赞成你的设想。",
+      "vd_pinyin": "Zhè fèn fāng'àn quánpiào tōngguò, huàn jù huà shuō, wěiyuánhuì lǐ de měi yí wèi zhuānjiā dōu zànchéng nǐ de shèxiǎng.",
+      "vd_nghia": "Phương án này được thông qua với số phiếu tuyệt đối, nói cách khác, mọi chuyên gia trong ủy ban đều tán thành ý tưởng của bạn."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "总而言之",
+      "pinyin": "zǒng'éryánzhī",
+      "nghia": "tóm lại mà nói, nói tóm lại",
+      "vd_cau": "总而言之，保护好绿水青山就是为我们子孙后代留下宝贵的财富。",
+      "vd_pinyin": "Zǒng'éryánzhī, bǎohù hǎo lǜshuǐ qīngshān jiù shì wèi wǒmen zǐsūn hòudài liúxià bǎoguì de cáifù.",
+      "vd_nghia": "Nói tóm lại, bảo vệ tốt non xanh nước biếc chính là để lại tài sản quý báu cho con cháu mai sau của chúng ta."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "综上所述",
+      "pinyin": "zōngshàng suǒshù",
+      "nghia": "tổng hợp những điều đã nêu trên",
+      "vd_cau": "综上所述，推进传统制造业数字化转型势在必行。",
+      "vd_pinyin": "Zōngshàng suǒshù, tuījìn chuántǒng zhìzàoyè shùzìhuà zhuǎnxíng shìzàibìxíng.",
+      "vd_nghia": "Tổng hợp những điều đã nêu trên, việc thúc đẩy chuyển đổi số cho ngành sản xuất truyền thống là xu thế tất yếu phải làm."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "与此同时",
+      "pinyin": "yǔcǐ tóngshí",
+      "nghia": "đồng thời với đó, cùng lúc đó",
+      "vd_cau": "城市高楼大厦越建越多，与此同时，政府也规划建设了大量社区口袋公园。",
+      "vd_pinyin": "Chéngshì gāolóu dàshà yuè jiàn yuè duō, yǔcǐ tóngshí, zhèngfǔ yě guīhuà jiànshè le dàliàng shèqū kǒudài gōngyuán.",
+      "vd_nghia": "Nhà cao tầng trong thành phố mọc lên ngày càng nhiều, đồng thời với đó, chính quyền cũng quy hoạch xây dựng rất nhiều công viên nhỏ trong khu dân cư."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "实事求是",
+      "pinyin": "shíshì qiúshì",
+      "nghia": "thực sự cầu thị, tôn trọng sự thật khách quan",
+      "vd_cau": "撰写调查报告必须坚持实事求是的原则，绝不能夸大或者隐瞒事实。",
+      "vd_pinyin": "Zhuànxiě diàochá bàogào bìxū jiānchí shíshì qiúshì de yuánzé, jué bùnéng kuādà huòzhě yǐnmán shìshí.",
+      "vd_nghia": "Viết báo cáo khảo sát bắt buộc phải giữ vững nguyên tắc tôn trọng sự thật khách quan, tuyệt đối không được phóng đại hay che giấu sự thật."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "全力以赴",
+      "pinyin": "quánlì yǐfù",
+      "nghia": "dốc toàn lực, đem hết sức mình",
+      "vd_cau": "距离全国总决赛只剩最后十天了，全队队员都在全力以赴地做冲刺训练。",
+      "vd_pinyin": "Jùlí quánguó zǒngjuésài zhǐ shèng zuìhòu shí tiān le, quánduì duìyuán dōu zài quánlì yǐfù de zuò chōngcì xùnliàn.",
+      "vd_nghia": "Chỉ còn mười ngày cuối cùng trước vòng chung kết toàn quốc, toàn bộ thành viên trong đội đều đang dốc toàn lực tập luyện nước rút."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "半途而废",
+      "pinyin": "bàntú érfèi",
+      "nghia": "bỏ cuộc giữa chừng",
+      "vd_cau": "学习一门外语贵在长期坚持，如果遇到一点困难就半途而废，很难学好。",
+      "vd_pinyin": "Xuéxí yì mén wàiyǔ guì zài chángqī jiānchí, rúguǒ yùdào yìdiǎn kùnnan jiù bàntú érfèi, hěn nán xuéhǎo.",
+      "vd_nghia": "Học một ngoại ngữ quý ở chỗ kiên trì lâu dài, nếu mới gặp chút khó khăn đã bỏ cuộc giữa chừng thì rất khó học giỏi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "循序渐进",
+      "pinyin": "xúnxù jiànjìn",
+      "nghia": "tiến hành tuần tự từng bước",
+      "vd_cau": "恢复体能训练应当遵循循序渐进的规律，切忌一开始就运动过量。",
+      "vd_pinyin": "Huīfù tǐnéng xùnliàn yīngdāng zūnxún xúnxù jiànjìn de guīlǜ, qièjì yì kāishǐ jiù yùndòng guòliàng.",
+      "vd_nghia": "Tập luyện phục hồi thể lực cần tuân theo quy luật tuần tự từng bước, tuyệt đối tránh vận động quá sức ngay từ đầu."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "举一反三",
+      "pinyin": "jǔyī fǎnsān",
+      "nghia": "biết một suy ba, suy luận linh hoạt",
+      "vd_cau": "做数学题不能靠死记硬背，关键是要掌握解题思路并学会举一反三。",
+      "vd_pinyin": "Zuò shùxuétí bùnéng kào sǐjì yìngbèi, guānjiàn shì yào zhǎngwò jiětí sīlù bìng xuéhuì jǔyī fǎnsān.",
+      "vd_nghia": "Giải toán không thể dựa vào học vẹt máy móc, mấu chốt là phải nắm vững hướng giải và học cách biết một suy ba."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "学以致用",
+      "pinyin": "xuéyǐ zhìyòng",
+      "nghia": "học đi đôi với hành, vận dụng điều đã học",
+      "vd_cau": "参加专业实习能够让大学生把课堂知识运用到实际工作中，真正做到学以致用。",
+      "vd_pinyin": "Cānjiā zhuānyè shíxí nénggòu ràng dàxuéshēng bǎ kètáng zhīshi yùnyòng dào shíjì gōngzuò zhōng, zhēnzhèng zuòdào xuéyǐ zhìyòng.",
+      "vd_nghia": "Tham gia thực tập chuyên ngành giúp sinh viên vận dụng kiến thức trên lớp vào công việc thực tế, thực sự làm được việc học đi đôi với hành."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "精益求精",
+      "pinyin": "jīngyì qiújīng",
+      "nghia": "tốt rồi còn muốn tốt hơn, trau chuốt hoàn thiện",
+      "vd_cau": "老工匠对待每一件木雕作品都精益求精，哪怕一丝细微的瑕疵也绝不放过。",
+      "vd_pinyin": "Lǎo gōngjiàng duìdài měi yí jiàn mùdiāo zuòpǐn dōu jīngyì qiújīng, nǎpà yì sī xìwēi de xiácī yě jué bú fàngguò.",
+      "vd_nghia": "Người nghệ nhân già đối với từng tác phẩm điêu khắc gỗ đều trau chuốt hoàn thiện, dù chỉ một vết tì nhỏ xíu cũng quyết không bỏ qua."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "一目了然",
+      "pinyin": "yímù liǎorán",
+      "nghia": "nhìn qua là hiểu rõ ngay",
+      "vd_cau": "他把复杂的年度财务数据做成了清晰的彩色图表，让人看了一眼就一目了然。",
+      "vd_pinyin": "Tā bǎ fùzá de niándù cáiwù shùjù zuòchéng le qīngxī de cǎisè túbiǎo, ràng rén kàn le yì yǎn jiù yímù liǎorán.",
+      "vd_nghia": "Anh ấy biến những số liệu tài chính hằng năm phức tạp thành biểu đồ màu sắc rõ ràng, giúp người xem vừa nhìn qua đã hiểu rõ ngay."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "理所当然",
+      "pinyin": "lǐsuǒ dāngrán",
+      "nghia": "lẽ đương nhiên, hiển nhiên hợp lẽ",
+      "vd_cau": "父母为我们付出了无数心血，我们切不可把这一切看作理所当然的事情。",
+      "vd_pinyin": "Fùmǔ wèi wǒmen fùchū le wúshù xīnxuè, wǒmen qiè bùkě bǎ zhè yíqiè kànzuò lǐsuǒ dāngrán de shìqing.",
+      "vd_nghia": "Cha mẹ đã dành cho chúng ta biết bao tâm huyết, chúng ta tuyệt đối không được xem tất cả điều đó là chuyện đương nhiên."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "不可思议",
+      "pinyin": "bùkě sīyì",
+      "nghia": "không thể tưởng tượng nổi, kỳ diệu khó tin",
+      "vd_cau": "在没有任何大型机械的古代，工匠们能建起如此雄伟的宫殿真是不可思议。",
+      "vd_pinyin": "Zài méiyǒu rènhé dàxíng jīxiè de gǔdài, gōngjiàngmen néng jiànqǐ rúcǐ xióngwěi de gōngdiàn zhēn shì bùkě sīyì.",
+      "vd_nghia": "Ở thời cổ đại khi chưa có bất kỳ máy móc cỡ lớn nào, việc các thợ thủ công xây dựng được cung điện hùng vĩ nhường này thật khó tin."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "不知不觉",
+      "pinyin": "bùzhī bùjué",
+      "nghia": "bất giác, lúc nào chẳng hay",
+      "vd_cau": "老同学多年未见，坐在一起聊起大学时代的趣事，不知不觉就到了深夜。",
+      "vd_pinyin": "Lǎo tóngxué duō nián wèi jiàn, zuò zài yìqǐ liáoqǐ dàxué shídài de qùshì, bùzhī bùjué jiù dào le shēnyè.",
+      "vd_nghia": "Bạn học cũ nhiều năm chưa gặp, ngồi bên nhau ôn lại chuyện vui thời đại học, bất giác đã tới đêm khuya lúc nào chẳng hay."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "成千上万",
+      "pinyin": "chéngqiān shàngwàn",
+      "nghia": "hàng ngàn hàng vạn",
+      "vd_cau": "每逢国庆节清晨，都有成千上万的各地群众聚集在广场观看升旗仪式。",
+      "vd_pinyin": "Měiféng Guóqìngjié qīngchén, dōu yǒu chéngqiān shàngwàn de gèdì qúnzhòng jùjí zài guǎngchǎng guānkàn shēngqí yíshì.",
+      "vd_nghia": "Mỗi sáng sớm ngày Quốc khánh đều có hàng ngàn hàng vạn người dân khắp nơi tập trung tại quảng trường xem lễ thượng cờ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "各式各样",
+      "pinyin": "gèshì gèyàng",
+      "nghia": "đủ mọi kiểu dáng, muôn hình vạn trạng",
+      "vd_cau": "国际博览会的展厅里陈列着来自世界各国各式各样的手工艺精品。",
+      "vd_pinyin": "Guójì bólǎnhuì de zhǎntīng lǐ chénlièzhe láizì shìjiè gèguó gèshì gèyàng de shǒugōngyì jīngpǐn.",
+      "vd_nghia": "Trong phòng trưng bày của hội chợ triển lãm quốc tế bày biện đủ mọi kiểu dáng đồ thủ công mỹ nghệ tinh xảo đến từ khắp các nước trên thế giới."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "自言自语",
+      "pinyin": "zìyán zìyǔ",
+      "nghia": "tự nói một mình, lẩm bẩm một mình",
+      "vd_cau": "为了记住拗口的专业术语，他一边在走廊里来回踱步一边小声自言自语。",
+      "vd_pinyin": "Wèile jìzhù àokǒu de zhuānyè shùyǔ, tā yìbiān zài zǒuláng lǐ láihuí duóbù yìbiān xiǎoshēng zìyán zìyǔ.",
+      "vd_nghia": "Để nhớ được các thuật ngữ chuyên ngành khó đọc, anh ấy vừa đi đi lại lại ngoài hành lang vừa khẽ lẩm bẩm một mình."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "千方百计",
+      "pinyin": "qiānfāng bǎijì",
+      "nghia": "trăm phương ngàn kế, tìm đủ mọi cách",
+      "vd_cau": "救援队伍克服了道路塌方等重重困难，千方百计把急需的药品送进了受灾村镇。",
+      "vd_pinyin": "Jiùyuán duìwu kèfú le dàolù tāfāng děng chóngchóng kùnnan, qiānfāng bǎijì bǎ jíxū de yàopǐn sòngjìn le shòuzāi cūnzhèn.",
+      "vd_nghia": "Đội cứu hộ đã khắc phục muôn vàn khó khăn như sạt lở đường sá, tìm đủ mọi cách đưa số thuốc men cấp thiết vào thôn trấn vùng thiên tai."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "得不偿失",
+      "pinyin": "débù chángshī",
+      "nghia": "lợi bất cập hại, cái được không bù nổi cái mất",
+      "vd_cau": "如果为了省一点眼前的小钱而牺牲了身体健康，那实在是得不偿失。",
+      "vd_pinyin": "Rúguǒ wèile shěng yìdiǎn yǎnqián de xiǎoqián ér xīshēng le shēntǐ jiànkāng, nà shízài shì débù chángshī.",
+      "vd_nghia": "Nếu vì tiết kiệm chút tiền lẻ trước mắt mà đánh đổi cả sức khỏe cơ thể thì quả thực là lợi bất cập hại."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "事半功倍",
+      "pinyin": "shìbàn gōngbèi",
+      "nghia": "làm một nửa mà công gấp đôi, tốn ít sức nhưng hiệu quả cao",
+      "vd_cau": "做任何工作如果能事先制定周密的计划并找对方法，往往能收到事半功倍的效果。",
+      "vd_pinyin": "Zuò rènhé gōngzuò rúguǒ néng shìxiān zhìdìng zhōumì de jìhuà bìng zhǎoduì fāngfǎ, wǎngwǎng néng shōudào shìbàn gōngbèi de xiàoguǒ.",
+      "vd_nghia": "Làm bất cứ công việc gì nếu biết lập kế hoạch chu đáo từ trước và tìm đúng phương pháp thì thường đạt được hiệu quả tốn ít sức mà thành quả gấp đôi."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "两全其美",
+      "pinyin": "liǎngquán qíměi",
+      "nghia": "vẹn cả đôi đường",
+      "vd_cau": "这个折中方案既照顾了老住户的习惯，又改善了小区停车难题，真是两全其美。",
+      "vd_pinyin": "Zhège zhézhōng fāng'àn jì zhàogù le lǎo zhùhù de xíguàn, yòu gǎishàn le xiǎoqū tíngchē nántí, zhēn shì liǎngquán qíměi.",
+      "vd_nghia": "Phương án dung hòa này vừa chiếu cố thói quen của các hộ dân lâu năm, vừa cải thiện bài toán đỗ xe trong khu dân cư, thật vẹn cả đôi đường."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "迫不及待",
+      "pinyin": "pòbù jídài",
+      "nghia": "nóng lòng không chờ thêm được nữa",
+      "vd_cau": "刚一拿到新买的科普绘本，小家伙就迫不及待地坐在沙发上翻看了起来。",
+      "vd_pinyin": "Gāng yì nádào xīn mǎi de kēpǔ huìběn, xiǎo jiāhuo jiù pòbù jídài de zuò zài shāfā shàng fānkàn le qǐlái.",
+      "vd_nghia": "Vừa mới cầm được cuốn sách tranh khoa học mới mua, cậu nhóc đã nóng lòng ngồi ngay lên ghế sô pha lật xem."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "出乎意料",
+      "pinyin": "chūhū yìliào",
+      "nghia": "ngoài sức tưởng tượng, nằm ngoài dự đoán",
+      "vd_cau": "这支首次参赛的年轻队伍竟然一路闯进了决赛，结果真是出乎意料。",
+      "vd_pinyin": "Zhè zhī shǒucì cānsài de niánqīng duìwu jìngrán yílù chuǎngjìn le juésài, jiéguǒ zhēn shì chūhū yìliào.",
+      "vd_nghia": "Đội tuyển trẻ lần đầu dự giải này vậy mà một mạch tiến thẳng vào trận chung kết, kết quả thật nằm ngoài dự đoán."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "与众不同",
+      "pinyin": "yǔzhòng bùtóng",
+      "nghia": "khác biệt với số đông, độc đáo riêng biệt",
+      "vd_cau": "这座文化艺术中心的屋顶采用了波浪形玻璃设计，外观显得格外与众不同。",
+      "vd_pinyin": "Zhè zuò wénhuà yìshù zhōngxīn de wūdǐng cǎiyòng le bōlàngxíng bōli shèjì, wàiguān xiǎnde géwài yǔzhòng bùtóng.",
+      "vd_nghia": "Mái của trung tâm văn hóa nghệ thuật này áp dụng thiết kế kính hình lượn sóng, vẻ ngoài trông đặc biệt độc đáo khác lạ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "脚踏实地",
+      "pinyin": "jiǎotà shídì",
+      "nghia": "vững vàng thực tế, làm việc chắc chắn từng bước",
+      "vd_cau": "实现远大理想没有任何捷径可走，唯有脚踏实地做好眼前的每一件事。",
+      "vd_pinyin": "Shíxiàn yuǎndà lǐxiǎng méiyǒu rènhé jiéjìng kě zǒu, wéiyǒu jiǎotà shídì zuòhǎo yǎnqián de měi yí jiàn shì.",
+      "vd_nghia": "Để thực hiện lý tưởng cao xa không có bất kỳ đường tắt nào để đi, chỉ có thể vững vàng làm tốt từng việc trước mắt."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "持之以恒",
+      "pinyin": "chízhī yǐhéng",
+      "nghia": "kiên trì bền bỉ đến cùng",
+      "vd_cau": "无论是练习书法还是锻炼身体，只有持之以恒才能看到真正的进步。",
+      "vd_pinyin": "Wúlùn shì liànxí shūfǎ háishi duànliàn shēntǐ, zhǐyǒu chízhī yǐhéng cáinéng kàndào zhēnzhèng de jìnbù.",
+      "vd_nghia": "Cho dù là luyện viết thư pháp hay rèn luyện thân thể, chỉ có kiên trì bền bỉ mới thấy được sự tiến bộ thực sự."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "取长补短",
+      "pinyin": "qǔcháng bǔduǎn",
+      "nghia": "lấy điểm mạnh bù điểm yếu, học hỏi lẫn nhau",
+      "vd_cau": "在小组合作学习中，同学们可以互相交流经验，取长补短，共同提高。",
+      "vd_pinyin": "Zài xiǎozǔ hézuò xuéxí zhōng, tóngxuémen kěyǐ hùxiāng jiāoliú jīngyàn, qǔcháng bǔduǎn, gòngtóng tígāo.",
+      "vd_nghia": "Trong quá trình học nhóm hợp tác, các bạn học sinh có thể trao đổi kinh nghiệm cho nhau, lấy điểm mạnh bù điểm yếu để cùng tiến bộ."
+    },
+    {
+      "cap": "HSK4",
+      "chu_han": "相辅相成",
+      "pinyin": "xiāngfǔ xiāngchéng",
+      "nghia": "bổ trợ lẫn nhau, gắn bó hỗ trợ nhau",
+      "vd_cau": "经济发展与生态环境保护并不是对立的，而是相辅相成、缺一不可的关系。",
+      "vd_pinyin": "Jīngjì fāzhǎn yǔ shēngtài huánjìng bǎohù bìng bú shì duìlì de, ér shì xiāngfǔ xiāngchéng, quēyībùkě de guānxi.",
+      "vd_nghia": "Phát triển kinh tế và bảo vệ môi trường sinh thái không hề đối lập nhau, mà là mối quan hệ bổ trợ lẫn nhau không thể thiếu một."
+    }
+  ]
+}

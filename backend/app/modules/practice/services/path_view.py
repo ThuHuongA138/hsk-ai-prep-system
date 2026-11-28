@@ -4,7 +4,7 @@
 - Mở khóa: thửa đầu mở; thửa sau mở khi kiểm tra cuối thửa trước đạt. Trong thửa, ô sau mở khi ô trước đạt.
 - Đạt = lượt đã nộp có mọi câu đúng (5/5, 10/10). Tiến độ tính theo bài gốc (mọi phiên bản).
 - Vượt đến thửa: đạt kiểm tra vượt tới thửa T → các thửa trước T hiện "Đã vượt" (quyền bỏ qua, không phải đã học), T mở.
-- Cấp mở sẵn: Nghe, Đọc, Từ vựng mở cấp đầu; Viết mở cấp thứ 3 (HSK 3). Cấp khác mở khi đạt
+- Cấp mở sẵn: cả 4 kỹ năng (kể cả Viết) mở từ cấp đầu HSK 1 cùng các cấp ≤ cấp Đánh giá đầu vào. Cấp khác mở khi đạt
   "Bắt đầu cấp L" (mở L) hoặc "Vượt chặng L" (mở L+1), riêng từng kỹ năng (mục 4.2).
 """
 from datetime import timedelta

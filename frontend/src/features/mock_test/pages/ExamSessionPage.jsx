@@ -86,6 +86,7 @@ export default function ExamSessionPage() {
   const [listeningTapeEnded, setListeningTapeEnded] = useState(false);
   const [fontScale, setFontScale] = useState(readFontScale);
   const [focusStrikes, setFocusStrikes] = useState(() => readStrikes(luotId));
+  const strikesRef = useRef(focusStrikes);
   const [proctorModalOpen, setProctorModalOpen] = useState(false);
   const [backBlockedOpen, setBackBlockedOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement));
@@ -276,20 +277,21 @@ export default function ExamSessionPage() {
     const onVisibility = () => {
       if (!armed || submittedRef.current) return;
       if (document.visibilityState === "hidden") {
-        setFocusStrikes((prev) => {
-          const next = prev + 1;
-          try {
-            localStorage.setItem(strikeKey(luotId), String(next));
-          } catch {
-            /* bỏ qua */
-          }
-          if (next >= MAX_FOCUS_STRIKES) {
-            submit(false, true);
-          } else {
-            setProctorModalOpen(true);
-          }
-          return next;
-        });
+        // Đếm bằng ref rồi mới gọi nộp bài: không đặt tác dụng phụ trong hàm cập nhật state
+        // (StrictMode chạy hàm cập nhật 2 lần, có thể gửi lệnh nộp 2 lần).
+        const next = strikesRef.current + 1;
+        strikesRef.current = next;
+        setFocusStrikes(next);
+        try {
+          localStorage.setItem(strikeKey(luotId), String(next));
+        } catch {
+          /* bỏ qua */
+        }
+        if (next >= MAX_FOCUS_STRIKES) {
+          submit(false, true);
+        } else {
+          setProctorModalOpen(true);
+        }
       }
     };
 

@@ -1,6 +1,6 @@
 """Nhật ký yêu cầu xác thực để chặn gửi lặp / thử nhiều lần.
 
-CSDL Xianglingo (19 bảng) không có bảng nhật ký này, nên dữ liệu được giữ trong bộ nhớ
+CSDL Xianglingo (24 bảng) không có bảng nhật ký này, nên dữ liệu được giữ trong bộ nhớ
 của tiến trình backend. Giới hạn: mất khi khởi động lại server và chỉ đúng khi chạy
 một tiến trình (uvicorn mặc định). Chữ ký hàm giữ nguyên để service không phải sửa;
 tham số db không còn được dùng.

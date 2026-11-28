@@ -48,7 +48,7 @@ function NameRow({ token, user, login, value, onSaved }) {
   );
 }
 
-function PasswordForm({ token }) {
+function PasswordForm({ token, onToken }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ cu: "", moi: "", lai: "" });
   const [busy, setBusy] = useState(false);
@@ -58,7 +58,9 @@ function PasswordForm({ token }) {
     if (f.moi !== f.lai) { setMsg({ ok: false, text: "Nhập lại mật khẩu mới chưa khớp" }); return; }
     setBusy(true); setMsg(null);
     try {
-      await changePassword(token, f.cu, f.moi);
+      const res = await changePassword(token, f.cu, f.moi);
+      // Đổi mật khẩu thu hồi mọi phiên cũ; máy chủ cấp token mới cho thiết bị đang dùng
+      if (res?.access_token) onToken?.(res.access_token);
       setF({ cu: "", moi: "", lai: "" });
       setOpen(false);
       setMsg({ ok: true, text: "Đã đổi mật khẩu" });
@@ -275,7 +277,7 @@ export default function ProfilePage() {
             <span className="pf-value">{data.lien_ket_google ? "Đã liên kết" : "Chưa liên kết"}</span>
           </div>
           {data.co_mat_khau
-            ? <PasswordForm token={token} />
+            ? <PasswordForm token={token} onToken={(t) => login({ access_token: t, user })} />
             : <div className="pf-field"><span className="pf-label">Mật khẩu</span><span className="pf-value pf-muted">Tài khoản đăng nhập bằng Google, không dùng mật khẩu</span></div>}
         </div>
         <div style={{ display: "grid", gap: 18, alignContent: "start" }}>

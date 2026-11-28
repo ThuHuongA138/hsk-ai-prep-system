@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
+from app.modules.ai_tutor.services.conversation_store import last_student_message, save_exchange
 from app.modules.ai_tutor.services import stateless_tutor
 from app.modules.common.schemas import ChatTurnIn as XiangMessage, CheckAnswerIn as CheckIn
 from app.modules.common.service_errors import run_service
@@ -143,4 +144,5 @@ def ask_skip(body: SkipAskIn, luot_id: int = Path(..., ge=1), db: Session = Depe
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Xiang chưa được cấu hình")
     except stateless_tutor.GuestAiError:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Xiang đang bận, thử lại sau nhé")
+    save_exchange(db, luot_id, body.cau_hoi_id, last_student_message([m.model_dump() for m in body.tin_nhan]), reply)
     return {"tra_loi": reply}
