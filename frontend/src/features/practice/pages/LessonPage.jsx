@@ -680,7 +680,7 @@ export default function LessonPage() {
         </div>
       ) : q.dang === "sap_xep" && current.phuong_an?.length ? (
         <SentenceBuilder
-          key={q.id}
+          key={`ghep-${q.id}`}
           pieces={current.phuong_an}
           extra={pickDistractors(items, current)}
           prompt={q.nghia_cau}
@@ -725,7 +725,7 @@ export default function LessonPage() {
 
       {canAskXiang && chatOpen && (
         <XiangChat
-          key={q.id}
+          key={`xiang-${q.id}`}
           luotId={Number(luotId)}
           cauHoiId={q.id}
           isCorrect={fb.dung}

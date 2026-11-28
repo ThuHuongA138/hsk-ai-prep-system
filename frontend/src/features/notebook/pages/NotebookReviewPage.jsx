@@ -376,7 +376,7 @@ export default function NotebookReviewPage() {
         </div>
       ) : q.dang === "sap_xep" && current.phuong_an?.length ? (
         <SentenceBuilder
-          key={q.id}
+          key={`ghep-${q.id}`}
           pieces={current.phuong_an}
           extra={pickDistractors(items, current)}
           prompt={q.nghia_cau}
@@ -399,7 +399,7 @@ export default function NotebookReviewPage() {
       {q.goi_y && !fb && q.dang !== "sap_xep" && <p className="sl-hint">Gợi ý: {q.goi_y}</p>}
       {fb && !fb.bo_qua && chatOpen && (
         <XiangChat
-          key={q.id}
+          key={`xiang-${q.id}`}
           luotId={Number(luotId)}
           cauHoiId={q.id}
           isCorrect={fb.dung}

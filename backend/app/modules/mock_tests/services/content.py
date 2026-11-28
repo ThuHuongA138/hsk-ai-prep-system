@@ -2,7 +2,13 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.modules.grading import CHOICE_TYPES, correct_option_id, load_set_items as load_items
+from app.modules.grading import (
+    CHOICE_TYPES,
+    correct_option_id,
+    load_set_items as load_items,
+    shuffle_choice_options,
+    student_stem,
+)
 
 
 def published_version(db: Session, ma_goc_id: int) -> dict | None:
@@ -39,11 +45,13 @@ def _public_option(o: dict) -> dict:
 def shape_question(q: dict, options: dict, reveal: bool, hide_pinyin: bool = False) -> dict:
     """Câu để hiển thị; reveal=False thì bỏ mọi thông tin đáp án/giải thích/lời nghe; HSK 3–4 ẩn pinyin khi đang thi."""
     data = {
-        "id": q["id"], "dang": q["dang"], "noi_dung": q["noi_dung"],
+        "id": q["id"], "dang": q["dang"], "noi_dung": student_stem(q),
         "pinyin": None if (hide_pinyin and not reveal) else q["pinyin"],
         "tep_hinh": q["tep_hinh"], "tep_audio": q["tep_audio"], "mo_ta_hinh": q["mo_ta_hinh"],
         "tu_bat_buoc": q["tu_bat_buoc"],
-        "phuong_an": [_public_option(o) for o in options[q["id"]]["lua_chon"]],
+        # Câu Sắp xếp: mảnh luôn được xáo (ổn định theo mã câu, khác thứ tự đáp án) và không kèm thu_tu gốc
+        "phuong_an": (shuffle_choice_options(q, options, None) if q["dang"] == "sap_xep"
+                      else [_public_option(o) for o in options[q["id"]]["lua_chon"]]),
     }
     if q["dang"] in ("viet_mo", "dich_cau"):
         data["diem_toi_da"] = float(q["diem_toi_da"] or 10.0)

@@ -18,6 +18,7 @@ from app.modules.grading import (
     load_set_items as load_items,
     normalize_answer_text,
     shuffle_choice_options as _shuffled,
+    student_stem,
 )
 from app.modules.practice.services import path_view
 
@@ -360,7 +361,7 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
             "cau_hoi": {
                 "id": q["id"],
                 "dang": q["dang"],
-                "noi_dung": q["noi_dung"],
+                "noi_dung": student_stem(q),
                 "pinyin": stem_pinyin,
                 "thu_thach_lam_lai": is_retry_challenge,
                 "ngu_canh_lam_lai": retry_context,

@@ -13,6 +13,7 @@ from app.modules.grading.question_loader import (
     load_questions_by_ids,
     load_set_items,
     shuffle_choice_options,
+    student_stem,
 )
 
 __all__ = [
@@ -27,4 +28,5 @@ __all__ = [
     "load_set_items",
     "normalize_answer_text",
     "shuffle_choice_options",
+    "student_stem",
 ]

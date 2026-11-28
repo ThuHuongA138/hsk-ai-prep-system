@@ -1,5 +1,6 @@
 """Nạp câu hỏi, ngữ liệu cha và phương án dùng chung cho mọi luồng làm bài của Học viên và Khách."""
 import random
+import re
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -10,6 +11,8 @@ QUESTION_FIELDS = (
     "id, ma_goc_id, cau_cha_id, dang, cap_do_id, ky_nang, noi_dung, tep_audio, tep_hinh, mo_ta_hinh, "
     "loi_nghe, pinyin, dich_nghia, goi_y, giai_thich, dap_an_thu_tu, tu_bat_buoc, diem_toi_da, nguong_dat, tu_vung_id"
 )
+_PIECE_SEP = re.compile(r"[／/]")
+_PIECE_PUNCT = re.compile(r"[\s。？！，、；：.?!,;:　／/]")
 
 
 def load_questions_by_ids(db: Session, ids: list[int]) -> tuple[dict[int, dict], dict[int, dict]]:
@@ -70,6 +73,30 @@ def load_set_items(db: Session, bo_de_id: int) -> tuple[list[dict], dict[int, di
     return items, questions, options
 
 
+def _compact(text: str | None) -> str:
+    return _PIECE_PUNCT.sub("", text or "")
+
+
+def student_stem(q: dict) -> str | None:
+    """Đề bài gửi cho Học viên. Câu Sắp xếp có đề dạng "A / B / C" (liệt kê mảnh, nhiều câu ghi đúng thứ tự đáp án)
+    thì không gửi đề, vì các mảnh đã có trong phương án đã xáo — tránh lộ đáp án trên giao diện và F12."""
+    text = q.get("noi_dung")
+    if q.get("dang") == "sap_xep" and text and _PIECE_SEP.search(text):
+        return None
+    return text
+
+
+def _scramble_pieces(q: dict, options: dict, opts: list[dict], seed: int | None) -> list[dict]:
+    """Xáo mảnh câu Sắp xếp ổn định theo seed (mặc định theo mã câu); không bao giờ trả đúng thứ tự đáp án."""
+    random.Random(seed or q["id"]).shuffle(opts)
+    accepted = {_compact(o["noi_dung"]) for o in options[q["id"]].get("chap_nhan", [])}
+    for _ in range(len(opts)):
+        if len(opts) < 2 or _compact("".join(o["noi_dung"] or "" for o in opts)) not in accepted:
+            break
+        opts = opts[1:] + opts[:1]
+    return opts
+
+
 def shuffle_choice_options(q: dict, options: dict, seed: int | None) -> list[dict]:
     """Lấy danh sách phương án hiển thị công khai (ẩn cờ đáp án đúng) và xáo trộn ổn định theo seed."""
     owner_id = q["cau_cha_id"] if q["dang"] == "chon_bo_chung" else q["id"]
@@ -77,6 +104,8 @@ def shuffle_choice_options(q: dict, options: dict, seed: int | None) -> list[dic
         {"id": o["id"], "noi_dung": o["noi_dung"], "tep_hinh": o["tep_hinh"]}
         for o in options[owner_id]["lua_chon"]
     ]
+    if q["dang"] == "sap_xep":
+        return _scramble_pieces(q, options, opts, seed)
     if q["dang"] != "dung_sai" and seed:
         random.Random(seed).shuffle(opts)
     return opts

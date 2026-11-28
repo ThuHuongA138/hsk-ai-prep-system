@@ -21,6 +21,7 @@ from app.modules.grading import (
     is_correct,
     load_questions_by_ids,
     shuffle_choice_options,
+    student_stem,
 )
 from app.modules.placement.services.adaptive_rules import (
     SLOT_SPEC,
@@ -313,8 +314,9 @@ def _shape_current_step(db: Session, row: dict) -> dict:
         "cau_hoi": {
             "id": q["id"],
             "dang": q["dang"],
-            "noi_dung": q["noi_dung"],
-            "pinyin": q["pinyin"],
+            "noi_dung": student_stem(q),
+            # Câu 7 (Dịch câu) ở nhánh HSK 3–4 không hiện Pinyin, giống quy tắc đề thi thử HSK 3–4
+            "pinyin": None if (q["dang"] == "dich_cau" and actual_lv and int(actual_lv["thu_tu"]) >= 3) else q["pinyin"],
             "tep_hinh": q["tep_hinh"],
             "tep_audio": q["tep_audio"],
             "mo_ta_hinh": q["mo_ta_hinh"],

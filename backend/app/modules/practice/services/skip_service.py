@@ -22,6 +22,7 @@ from app.modules.grading import (
     is_correct as _is_correct,
     load_questions_by_ids as _load_questions,
     shuffle_choice_options as _options_of,
+    student_stem,
 )
 from app.modules.practice.services import path_view
 
@@ -153,7 +154,7 @@ def get_skip(db: Session, luot_id: int, uid: int) -> dict:
         parent = questions[q["cau_cha_id"]] if q["cau_cha_id"] else None
         item = {
             "thu_tu": a["thu_tu"],
-            "cau_hoi": {"id": q["id"], "dang": q["dang"], "noi_dung": q["noi_dung"], "pinyin": q["pinyin"], "tep_hinh": q["tep_hinh"],
+            "cau_hoi": {"id": q["id"], "dang": q["dang"], "noi_dung": student_stem(q), "pinyin": q["pinyin"], "tep_hinh": q["tep_hinh"],
                         "tep_audio": q["tep_audio"], "mo_ta_hinh": q["mo_ta_hinh"], "nghia_cau": q["dich_nghia"] if q["dang"] == "sap_xep" else None},
             "ngu_lieu": parent and {"noi_dung": parent["noi_dung"], "pinyin": parent["pinyin"], "tep_hinh": parent["tep_hinh"],
                                     "tep_audio": parent["tep_audio"]},

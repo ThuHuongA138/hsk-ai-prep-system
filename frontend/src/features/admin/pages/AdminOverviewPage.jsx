@@ -8,10 +8,12 @@ import { getAdminOverview } from "../api/adminApi.js";
 import "../styles/admin.css";
 import { ACTION_NAME, fmtTime, logText } from "../utils/labels.js";
 
-// Gọn: 4 số chính + 5 thao tác gần nhất
+// Gọn: số tài khoản theo vai trò, theo trạng thái, tài khoản mới + 5 thao tác gần nhất
 const STATS = [
   { key: "hoc_vien", label: "Học viên", icon: "user", to: "/quan-tri/tai-khoan?vai_tro=1" },
   { key: "giang_vien", label: "Giảng viên", icon: "book", to: "/quan-tri/tai-khoan?vai_tro=3" },
+  { key: "quan_tri_vien", label: "Quản trị viên", icon: "layers", to: "/quan-tri/tai-khoan?vai_tro=2" },
+  { key: "hoat_dong", label: "Đang hoạt động", icon: "check", to: "/quan-tri/tai-khoan?trang_thai=hoat_dong" },
   { key: "khoa", label: "Bị khóa", icon: "lock", to: "/quan-tri/tai-khoan?trang_thai=khoa" },
   { key: "moi_7_ngay", label: "Mới trong 7 ngày", icon: "plus", to: "/quan-tri/tai-khoan" },
 ];

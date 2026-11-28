@@ -20,6 +20,7 @@ from app.modules.grading import (
     is_correct as _is_correct,
     load_questions_by_ids as _load_questions,
     shuffle_choice_options as _options_of,
+    student_stem,
 )
 from app.modules.mistake_notebook.services import missions
 from app.modules.practice.services import path_view
@@ -194,7 +195,7 @@ def get_review(db: Session, luot_id: int, uid: int) -> dict:
         confirmed = a["xac_nhan_luc"] is not None
         items.append({
             "thu_tu": a["thu_tu"],
-            "cau_hoi": {"id": q["id"], "dang": q["dang"], "noi_dung": q["noi_dung"], "pinyin": q["pinyin"], "tep_hinh": q["tep_hinh"],
+            "cau_hoi": {"id": q["id"], "dang": q["dang"], "noi_dung": student_stem(q), "pinyin": q["pinyin"], "tep_hinh": q["tep_hinh"],
                         "tep_audio": q["tep_audio"], "mo_ta_hinh": q["mo_ta_hinh"], "goi_y": q["goi_y"], "ky_nang": q["ky_nang"], "nghia_cau": q["dich_nghia"] if q["dang"] == "sap_xep" else None},
             "ngu_lieu": parent and {"noi_dung": parent["noi_dung"], "pinyin": parent["pinyin"], "tep_hinh": parent["tep_hinh"],
                                     "tep_audio": parent["tep_audio"]},
