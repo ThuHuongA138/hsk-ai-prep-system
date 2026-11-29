@@ -275,6 +275,14 @@ export default function PlacementTestPage() {
                 >
                   Thử phân tích lại
                 </button>
+                <button
+                  type="button"
+                  className="xc-btn xc-btn--plain"
+                  style={{ marginTop: "10px", marginLeft: "8px" }}
+                  onClick={() => navigate("/hoc-vien", { replace: true })}
+                >
+                  Vào học trước, phân tích sau
+                </button>
               </div>
             )}
           </section>

@@ -105,15 +105,19 @@ def entry_gate(db: Session, uid: int) -> dict:
     ).mappings().first()
     cap_muc_tieu_id = target_row["ks_cap_muc_tieu_id"] if target_row else None
 
+    # Đã học/ôn/thi thật thì không ép quay lại bài đánh giá (chưa có kết quả thì hệ thống mặc định HSK 1)
+    has_progress = has_learning_progress(db, uid)
+
     if latest_done:
         st = latest_done["trang_thai_phan_tich"]
         is_completed = st == "xong"
-        redirect = None if is_completed else f"/danh-gia-dau-vao/lam-bai/{int(latest_done['luot_id'])}"
+        # Phân tích lỗi ('loi') cũng không ép chuyển hướng để học viên không bị kẹt; vẫn tự mở lại /danh-gia-dau-vao để thử lại
+        redirect = None if is_completed or has_progress or st == "loi" else f"/danh-gia-dau-vao/lam-bai/{int(latest_done['luot_id'])}"
         return {
             "uu_tien": 1 if is_completed else 2,
             "da_danh_gia_xong": is_completed,
             "tu_dong_chuyen_huong": redirect,
-            "da_co_tien_do": is_completed,
+            "da_co_tien_do": is_completed or has_progress,
             "luot_dang_lam_id": None,
             "ket_qua_gan_nhat": dict(latest_done),
             "cap_muc_tieu_id": cap_muc_tieu_id,
@@ -123,8 +127,8 @@ def entry_gate(db: Session, uid: int) -> dict:
         return {
             "uu_tien": 3,
             "da_danh_gia_xong": False,
-            "tu_dong_chuyen_huong": f"/danh-gia-dau-vao/lam-bai/{int(open_luot_id)}",
-            "da_co_tien_do": False,
+            "tu_dong_chuyen_huong": None if has_progress else f"/danh-gia-dau-vao/lam-bai/{int(open_luot_id)}",
+            "da_co_tien_do": has_progress,
             "luot_dang_lam_id": int(open_luot_id),
             "ket_qua_gan_nhat": None,
             "cap_muc_tieu_id": cap_muc_tieu_id,
@@ -133,8 +137,8 @@ def entry_gate(db: Session, uid: int) -> dict:
     return {
         "uu_tien": 4,
         "da_danh_gia_xong": False,
-        "tu_dong_chuyen_huong": "/danh-gia-dau-vao",
-        "da_co_tien_do": False,
+        "tu_dong_chuyen_huong": None if has_progress else "/danh-gia-dau-vao",
+        "da_co_tien_do": has_progress,
         "luot_dang_lam_id": None,
         "ket_qua_gan_nhat": None,
         "cap_muc_tieu_id": cap_muc_tieu_id,
