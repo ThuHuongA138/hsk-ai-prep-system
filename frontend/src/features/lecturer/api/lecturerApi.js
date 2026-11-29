@@ -33,7 +33,9 @@ export const questionAction = (token, id, action, body) => http.post(`/api/giang
 export const needsAudioCheck = (q) => q?.ky_nang === "nghe" && Boolean(q.dung_on_luyen || q.dung_dau_vao);
 
 export function publishBody(q) {
-  if (!needsAudioCheck(q)) return { ok: true, body: undefined };
+  // Chưa có tệp âm thanh thì không hỏi "đã nghe chưa": gửi luôn để backend báo cần tải tệp trước
+  const hasAudio = Boolean(q?.tep_audio || (q?.cau_con || []).some((c) => c.tep_audio));
+  if (!needsAudioCheck(q) || !hasAudio) return { ok: true, body: undefined };
   const ok = window.confirm(
     [
       "Câu Nghe này dùng cho Ôn luyện/Đánh giá đầu vào.",

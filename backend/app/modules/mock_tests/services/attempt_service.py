@@ -103,7 +103,7 @@ def _grade_single_exam_writing(q: dict, options: dict, student_text: str) -> tup
 
 def _prepare_writing_grades(db: Session, bo_de_id: int, luot_id: int) -> dict[int, tuple[float, str, str, str, str] | None]:
     """Thu thập các câu `viet_mo`/`dich_cau` có bài làm, giải phóng kết nối đọc rồi gọi AI chấm trước khi khóa nộp bài."""
-    items, questions, options = load_items(db, bo_de_id)
+    items, questions, options = load_items(db, bo_de_id, luot_id, resolve=True)
     answers = _answers(db, luot_id)
     tasks: list[tuple[int, dict, str]] = []
     for item in items:
@@ -314,7 +314,7 @@ def start_random_exam(db: Session, uid: int) -> dict:
         unseen = [e for e in valid_exams if e["ma_goc_id"] not in done_roots]
         chosen = random.SystemRandom().choice(unseen if unseen else valid_exams)
 
-        items, _, _ = load_items(db, chosen["id"])
+        items, _, _ = load_items(db, chosen["id"], resolve=True)
         scored = [i for i in items if not i["la_cau_vi_du"]]
         if not scored:
             raise ConflictError("Hiện chưa có bộ đề thi thử phù hợp cho trình độ của bạn.")
@@ -426,7 +426,7 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
 
     # Chuẩn đề thi HSK quốc tế: từ HSK 3 trở lên đề thi không in Pinyin trên chữ Hán
     hide_pinyin = int(raw_exam.get("thu_tu_cap") or 1) >= 3
-    items, questions, options = load_items(db, raw_exam["id"])
+    items, questions, options = load_items(db, raw_exam["id"], luot_id, resolve=True)
     answers = _answers(db, luot_id)
     passages, shaped = {}, []
     for item in items:
@@ -474,7 +474,7 @@ def save_answer(db: Session, luot_id: int, uid: int, body) -> dict:
             raise ConflictError("Đã hết giờ, bài được nộp tự động")
 
         # Kiểm tra khóa phần thi một chiều chuẩn HSK máy tính (严禁跨区)
-        items, _, _ = load_items(db, int(attempt["bo_de_id"]))
+        items, _, _ = load_items(db, int(attempt["bo_de_id"]), luot_id, resolve=True)
         _, cur_skill, locked_past = _section_state(items, attempt["vi_tri_hien_tai"])
         target_item = next((it for it in items if not it["la_cau_vi_du"] and int(it["cau_hoi_id"]) == body.cau_hoi_id), None)
         if target_item is None:
@@ -537,7 +537,7 @@ def advance_section(db: Session, luot_id: int, uid: int) -> dict:
         if attempt["con_lai_giay"] <= 0:
             raise ConflictError("Đã hết giờ làm bài")
 
-        items, _, _ = load_items(db, int(attempt["bo_de_id"]))
+        items, _, _ = load_items(db, int(attempt["bo_de_id"]), luot_id, resolve=True)
         answers = _answers(db, luot_id)
         ordered_skills, cur_skill, _ = _section_state(items, attempt["vi_tri_hien_tai"])
         cur_idx = ordered_skills.index(cur_skill) if cur_skill in ordered_skills else 0
@@ -586,7 +586,7 @@ def _submit_locked(
     graded_writing: dict[int, tuple[float, str, str, str, str] | None] | None = None,
 ) -> None:
     """Chấm hoàn tất (gồm cả câu Viết do AI vừa chấm) và đóng lượt khi đang giữ khóa dòng `luot_lam` (AT21)."""
-    items, questions, options = load_items(db, attempt["bo_de_id"])
+    items, questions, options = load_items(db, attempt["bo_de_id"], attempt["id"], resolve=True)
     answers = _answers(db, attempt["id"])
     graded_writing = graded_writing or {}
 
@@ -660,7 +660,7 @@ def submit_attempt(db: Session, luot_id: int, uid: int, het_gio: bool = False, t
     is_timeout = int(snap["con_lai_giay"] or 0) <= 0 or (het_gio and int(snap["con_lai_giay"] or 0) <= 5)
 
     if not is_timeout and not thu_bai_vi_pham:
-        items, _, _ = load_items(db, int(snap["bo_de_id"]))
+        items, _, _ = load_items(db, int(snap["bo_de_id"]), luot_id, resolve=True)
         answers = _answers(db, luot_id)
         missing_numbers = []
         for item in items:
@@ -780,7 +780,7 @@ def get_result(db: Session, luot_id: int, uid: int) -> dict:
     if attempt["trang_thai"] != "da_nop":
         raise ConflictError("Bài chưa nộp")
     exam = _mask_exam_after_submit(exam_version(db, attempt["bo_de_id"]))
-    items, questions, options = load_items(db, exam["id"])
+    items, questions, options = load_items(db, exam["id"], luot_id, resolve=True)
     answers = _answers(db, luot_id)
     results = _current_results(db, [a["id"] for a in answers.values()])
     passages, shaped = {}, []
@@ -854,7 +854,7 @@ def history(db: Session, uid: int) -> list[dict]:
         # Lượt đang làm dở ẩn tên cấp HSK; lượt đã nộp mới hiện tên cấp (A2)
         if item["trang_thai"] == "da_nop":
             item["ten"] = f"Bài thi thử {item['ten_cap_do']}"
-            items, questions, _ = load_items(db, item["bo_de_id"])
+            items, questions, _ = load_items(db, item["bo_de_id"], item["id"], resolve=True)
             item["diem"] = score_attempt(db, item, items, questions, _answers(db, item["id"]))
         else:
             item["ten"] = "Kỳ thi thử đang làm"

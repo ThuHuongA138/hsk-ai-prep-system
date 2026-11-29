@@ -75,7 +75,7 @@ def _attempt(db: Session, luot_id: int, uid: int) -> dict:
 
 def group_scores(db: Session, attempt: dict, cap_ma: str) -> tuple[list[dict], bool]:
     """Nhóm kỹ năng × dạng câu, xếp từ yếu lên; kèm phần thi và số câu sai. Trả (nhóm, đã chấm xong)."""
-    items, questions, _ = load_items(db, attempt["bo_de_id"])
+    items, questions, _ = load_items(db, attempt["bo_de_id"], attempt["id"], resolve=True)
     answers = _answers(db, attempt["id"])
     results = _current_results(db, [a["id"] for a in answers.values()])
     groups: dict[tuple, dict] = {}

@@ -167,6 +167,7 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
    - Khi bấm **Duyệt & Xuất bản (`publish_question`)**: kiểm tra đầy đủ thành phần bắt buộc theo dạng câu, ghi `nguoi_duyet_id` và `duyet_luc = NOW()`.
    - Với câu Nghe dùng độc lập (bật `dung_on_luyen = 1` hoặc `dung_dau_vao = 1`): bắt buộc có `tep_audio` tồn tại thật trên máy chủ và `da_kiem_tra_audio = 1`. Khi bấm Đăng, giao diện hỏi Giảng viên **xác nhận đã nghe kiểm tra tệp âm thanh**; có xác nhận thì backend bật cờ rồi mới đăng, không xác nhận hoặc thiếu tệp thì từ chối (422). Duyệt câu/phần do AI soạn được tính là đã nghe kiểm tra. **Mỗi khi `tep_audio` bị thay đổi hoặc xóa trắng, backend tự động đặt lại `da_kiem_tra_audio = 0`.**
    - Câu hỏi đã đăng/đã có người làm khi chỉnh sửa luôn tạo phiên bản mới (`phien_ban + 1`), giữ nguyên lịch sử các lượt làm cũ (`AT25`).
+   - **Bài ôn, đề thi đã đăng tự dùng phiên bản mới** (`grading.load_set_items(..., resolve=True)`): lượt **mới** lấy bản đang đăng mới nhất của từng câu gốc (sửa câu sai là có hiệu lực ngay, không phải đăng lại bài/đề); câu bị **ẩn hẳn** (không còn bản đang đăng) thì không xuất hiện ở lượt mới. Lượt **đã bắt đầu** giữ đúng phiên bản đã gắn vào câu trả lời lúc bắt đầu, nên lượt đang làm dở và lịch sử, điểm cũ không đổi. Kiểm tra vượt cũng rút từ bản đang đăng.
 
 ## 5. Phúc khảo câu Viết & Báo lỗi nội dung
 - Sau khi câu đã chấm (bài ôn) hoặc bài đã nộp (thi thử), Học viên bấm **"Báo lỗi / Xin phúc khảo"**:

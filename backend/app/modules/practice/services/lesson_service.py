@@ -99,7 +99,7 @@ def start_lesson(db: Session, ma_goc_id: int, uid: int) -> int:
         purpose = {"da_xong": "on_lai", "da_vuot": "on_lai", "chua_dat": "lam_lai"}.get(slot["trang_thai"], "hoc_moi")
         if purpose in CONSUMING and energy <= 0:
             raise ConflictError(out_of_energy_message(db, uid, max_energy))
-        items, questions, _ = load_items(db, lesson["id"])
+        items, questions, _ = load_items(db, lesson["id"], resolve=True)
         if not items:
             raise RuleError("Bài chưa có câu hỏi")
         result = db.execute(
@@ -353,7 +353,7 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
                 WHERE t.ma_goc_id = :g ORDER BY (t.trang_thai = 'da_dang') DESC, t.phien_ban DESC LIMIT 1"""),
         {"g": lesson_row["thua_id"]},
     ).mappings().one()
-    _, questions, options = load_items(db, attempt["bo_de_id"])
+    _, questions, options = load_items(db, attempt["bo_de_id"], luot_id, resolve=True)
     answers = _answers(db, luot_id)
     allow_hints = lesson_row["loai"] == "bai"  # Kiểm tra cuối thửa tắt gợi ý & Hỏi Xiang khi đang làm (AT23)
     items = []
@@ -456,7 +456,7 @@ def open_hint(db: Session, luot_id: int, uid: int, cau_hoi_id: int) -> dict:
             raise RuleError("Câu hỏi không thuộc lượt này")
         if answer["xac_nhan_luc"] is not None:
             raise ConflictError("Câu này đã kiểm tra xong")
-        _, questions, _ = load_items(db, attempt["bo_de_id"])
+        _, questions, _ = load_items(db, attempt["bo_de_id"], luot_id, resolve=True)
         q = questions[cau_hoi_id]
         skill = q.get("ky_nang") or "doc"
         h1, h2 = _hint_texts(q, skill)
@@ -481,7 +481,7 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
         answer = next((a for a in answers if a["cau_hoi_id"] == body.cau_hoi_id), None)
         if answer is None:
             raise RuleError("Câu hỏi không thuộc lượt này")
-        _, questions, options = load_items(db, attempt["bo_de_id"])
+        _, questions, options = load_items(db, attempt["bo_de_id"], luot_id, resolve=True)
         q = questions[answer["cau_hoi_id"]]
         if answer["xac_nhan_luc"] is not None:  # Gửi lặp: trả lại kết quả cũ, không trừ thêm
             w_dup = _word_for_question(db, q, options)

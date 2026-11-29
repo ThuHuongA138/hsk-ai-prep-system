@@ -104,5 +104,37 @@ class NotebookXiangSkippedTest(unittest.TestCase):
             nb._attempt, nb._answers = orig
 
 
+
+class _VerDb:
+    """CSDL giả cho _resolve_versions: câu 10 (gốc 10) có bản mới 11; câu 20 (gốc 20) đã ẩn hẳn."""
+
+    def __init__(self, pinned=None):
+        self.pinned = pinned or []
+
+    def execute(self, stmt, params=None):
+        sql = str(stmt)
+        if "SELECT id, ma_goc_id FROM cau_hoi" in sql:
+            rows = [(10, 10), (20, 20), (30, 30)]
+        elif "trang_thai = 'da_dang'" in sql:
+            rows = [(10, 11), (30, 30)]
+        else:
+            rows = self.pinned
+        return _Rows(rows)
+
+
+class ResolveVersionsTest(unittest.TestCase):
+    ITEMS = [{"cau_hoi_id": 10, "la_cau_vi_du": 0}, {"cau_hoi_id": 20, "la_cau_vi_du": 0}, {"cau_hoi_id": 30, "la_cau_vi_du": 1}]
+
+    def test_new_attempt_uses_latest_published_and_drops_hidden(self):
+        from app.modules.grading.question_loader import _resolve_versions
+        out = _resolve_versions(_VerDb(), [dict(i) for i in self.ITEMS], None)
+        self.assertEqual([i["cau_hoi_id"] for i in out], [11, 30])
+
+    def test_started_attempt_keeps_pinned_versions(self):
+        from app.modules.grading.question_loader import _resolve_versions
+        out = _resolve_versions(_VerDb(pinned=[(10, 10), (20, 20)]), [dict(i) for i in self.ITEMS], 99)
+        self.assertEqual([i["cau_hoi_id"] for i in out], [10, 20, 30])
+
+
 if __name__ == "__main__":
     unittest.main()

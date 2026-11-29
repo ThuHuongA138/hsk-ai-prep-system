@@ -56,11 +56,14 @@ def _pool(db: Session, target: dict) -> list[int]:
         raise ConflictError("Thửa đầu tiên luôn mở, không cần vượt")
     marks, params = in_params("t", before)
     rows = db.execute(
-        text(f"""SELECT DISTINCT q.id FROM bo_de b
+        # Dùng phiên bản ĐANG ĐĂNG mới nhất của câu gốc: câu đã sửa lấy bản mới, câu đã ẩn hẳn thì không rút
+        text(f"""SELECT DISTINCT p.id FROM bo_de b
                  JOIN bo_de_cau_hoi i ON i.bo_de_id = b.id
                  JOIN cau_hoi q ON q.id = i.cau_hoi_id
+                 JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = q.ma_goc_id AND x.trang_thai = 'da_dang'
+                                           ORDER BY x.phien_ban DESC LIMIT 1)
                  WHERE b.thua_id IN ({marks}) AND b.loai IN ('bai', 'cuoi_thua') AND b.trang_thai = 'da_dang'
-                   AND q.dang IN ('chon_mot', 'dung_sai', 'chon_bo_chung', 'sap_xep', 'dien_chu')"""),
+                   AND p.dang IN ('chon_mot', 'dung_sai', 'chon_bo_chung', 'sap_xep', 'dien_chu')"""),
         params,
     ).all()
     return [int(r[0]) for r in rows]

@@ -61,7 +61,7 @@ def build_context(db: Session, uid: int, luot_id: int, cau_hoi_id: int) -> str:
     if not practice and attempt["trang_thai"] != "da_nop":
         raise ConflictError("Hỏi Xiang mở sau khi nộp bài thi")
 
-    _, questions, options = load_items(db, attempt["bo_de_id"])
+    _, questions, options = load_items(db, attempt["bo_de_id"], luot_id, resolve=True)
     q = questions.get(cau_hoi_id)
     if q is None:
         raise NotFoundError()

@@ -29,7 +29,7 @@ def student_stats(db: Session, uid: int) -> dict:
     latest = None  # cấp của lượt chấm xong gần nhất: mở trang thì chọn sẵn cấp này
     for r in reversed(rows):  # cũ → mới
         attempt = dict(r)
-        items, questions, _ = load_items(db, attempt["bo_de_id"])
+        items, questions, _ = load_items(db, attempt["bo_de_id"], attempt["id"], resolve=True)
         score = score_attempt(db, attempt, items, questions, _answers(db, attempt["id"]))
         if score["so_cau_cho_cham"]:
             pending += 1

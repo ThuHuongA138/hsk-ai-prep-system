@@ -371,4 +371,10 @@ def award_full_score(db: Session, cau_tra_loi_id: int, uid: int, bao_loi_id: int
          "ld": f"Câu hỏi có lỗi nội dung đã xác nhận (báo lỗi #{bao_loi_id}): tính đúng cho học viên", "uid": uid},
     )
     _reconcile_practice_benefits(db, answer, question, full, include_skipped=True)
+    # Câu hỏi lỗi thì các lần "sai" trước đó của học viên với câu gốc này cũng không đáng tin: gỡ hẳn khỏi Sổ tay
+    db.execute(
+        text("""UPDATE so_tay SET trang_thai = 'da_loai', cap_nhat_luc = NOW()
+                WHERE nguoi_dung_id = :u AND cau_hoi_goc_id = :g AND trang_thai IN ('can_on', 'cho_on_lai')"""),
+        {"u": int(answer["nguoi_dung_id"]), "g": int(question.get("ma_goc_id") or question["id"])},
+    )
     return True

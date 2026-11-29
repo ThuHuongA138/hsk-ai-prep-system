@@ -47,8 +47,52 @@ def load_questions_by_ids(db: Session, ids: list[int]) -> tuple[dict[int, dict],
     return questions, options
 
 
-def load_set_items(db: Session, bo_de_id: int) -> tuple[list[dict], dict[int, dict], dict[int, dict]]:
-    """Nạp danh sách câu theo thứ tự của một bộ đề/bài học, kèm câu hỏi và phương án."""
+def _resolve_versions(db: Session, items: list[dict], luot_id: int | None) -> list[dict]:
+    """Chọn phiên bản câu hỏi học viên thực sự làm cho từng vị trí của bộ đề/bài học.
+
+    Bộ đề gắn mã một phiên bản cụ thể; khi Giảng viên sửa câu (đăng phiên bản mới) hoặc ẩn câu lỗi,
+    bài đã đăng phải dùng theo:
+    - Lượt đã bắt đầu (`luot_id`): giữ đúng phiên bản đã gắn vào câu trả lời lúc bắt đầu (lịch sử không đổi);
+      câu tính điểm không thuộc lượt đó thì bỏ (nó không có trong lượt).
+    - Lượt mới (`luot_id` None): dùng phiên bản đang đăng mới nhất của câu gốc; câu gốc không còn bản đang đăng
+      (đã ẩn hẳn) thì bỏ khỏi lượt mới. Câu ví dụ không tính điểm thì giữ bản đã gắn nếu không có bản đang đăng.
+    """
+    ids = [int(i["cau_hoi_id"]) for i in items]
+    marks = ", ".join(f":q{i}" for i in range(len(ids)))
+    params = {f"q{i}": v for i, v in enumerate(ids)}
+    root_of = {int(r[0]): int(r[1]) for r in db.execute(
+        text(f"SELECT id, ma_goc_id FROM cau_hoi WHERE id IN ({marks})"), params).all()}
+    roots = sorted(set(root_of.values()))
+    rmarks = ", ".join(f":r{i}" for i in range(len(roots)))
+    rparams = {f"r{i}": v for i, v in enumerate(roots)}
+    current = {int(r[0]): int(r[1]) for r in db.execute(text(f"""
+        SELECT x.ma_goc_id, x.id FROM cau_hoi x
+        WHERE x.ma_goc_id IN ({rmarks}) AND x.trang_thai = 'da_dang'
+          AND x.phien_ban = (SELECT MAX(y.phien_ban) FROM cau_hoi y WHERE y.ma_goc_id = x.ma_goc_id AND y.trang_thai = 'da_dang')"""),
+        rparams).all()}
+    pinned: dict[int, int] = {}
+    if luot_id is not None:
+        pinned = {int(r[0]): int(r[1]) for r in db.execute(text("""
+            SELECT c.ma_goc_id, a.cau_hoi_id FROM cau_tra_loi a JOIN cau_hoi c ON c.id = a.cau_hoi_id
+            WHERE a.luot_lam_id = :l"""), {"l": luot_id}).all()}
+    out = []
+    for item in items:
+        root = root_of.get(int(item["cau_hoi_id"]), int(item["cau_hoi_id"]))
+        if luot_id is not None and not item["la_cau_vi_du"]:
+            chosen = pinned.get(root)
+        else:
+            chosen = current.get(root) or (int(item["cau_hoi_id"]) if item["la_cau_vi_du"] else None)
+        if chosen is not None:
+            out.append({**item, "cau_hoi_id": chosen})
+    return out
+
+
+def load_set_items(db: Session, bo_de_id: int, luot_id: int | None = None,
+                   resolve: bool = False) -> tuple[list[dict], dict[int, dict], dict[int, dict]]:
+    """Nạp danh sách câu theo thứ tự của một bộ đề/bài học, kèm câu hỏi và phương án.
+
+    `resolve=True` (luồng làm bài của Học viên): chọn phiên bản theo `_resolve_versions` — lượt mới dùng bản đang
+    đăng mới nhất, lượt `luot_id` đã bắt đầu giữ bản đã gắn. Mặc định trả đúng mã đã lưu trong bộ đề (soạn đề)."""
     items = [
         dict(r)
         for r in db.execute(
@@ -56,6 +100,8 @@ def load_set_items(db: Session, bo_de_id: int) -> tuple[list[dict], dict[int, di
             {"id": bo_de_id},
         ).mappings().all()
     ]
+    if items and resolve:
+        items = _resolve_versions(db, items, luot_id)
     if not items:
         return [], {}, {}
     questions, options = load_questions_by_ids(db, [i["cau_hoi_id"] for i in items])
