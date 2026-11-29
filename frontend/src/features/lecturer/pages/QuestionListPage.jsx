@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import Icon from "../../../shared/components/Icon.jsx";
 import { useRequest } from "../../../shared/api/useRequest.js";
-import { deleteQuestion, listQuestions, questionAction } from "../api/lecturerApi.js";
+import { deleteQuestion, listQuestions, needsAudioCheck, questionAction } from "../api/lecturerApi.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { DANG_LABELS, SKILL_LABELS, STATUS_LABELS } from "../utils/labels.js";
 import { useLevels } from "../hooks/useLevels.js";
@@ -31,6 +31,7 @@ function usedFor(item) {
 
 export default function QuestionListPage() {
   const { token } = useAuth();
+  const navigate = useNavigate();
   const levels = useLevels();
   const [params] = useSearchParams();
   const [filters, setFilters] = useState({ cap_do_id: "", ky_nang: "", dang: "", trang_thai: params.get("trang_thai") || "", q: "" });
@@ -52,6 +53,11 @@ export default function QuestionListPage() {
 
   async function act(item, action) {
     if (action === "xoa" && !window.confirm("Xóa bản nháp này? Không hoàn tác được.")) return;
+    // Câu Nghe phải được nghe kiểm tra trước khi đăng: danh sách không có trình phát nên chuyển sang trang soạn câu
+    if (action === "dang" && needsAudioCheck(item)) {
+      navigate(`/giang-vien/cau-hoi/${item.id}`, { state: { notice: "Hãy nghe kiểm tra tệp âm thanh bên dưới rồi bấm Đăng." } });
+      return;
+    }
     setBusyId(item.id);
     setMessage({ type: "", text: "" });
     try {

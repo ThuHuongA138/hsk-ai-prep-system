@@ -62,6 +62,29 @@ def _slot_state(db: Session, uid: int, lesson: dict) -> dict:
     raise NotFoundError()
 
 
+def out_of_energy_message(db: Session, uid: int, max_energy: int) -> str:
+    """Gợi ý cách hồi năng lượng đúng với tình trạng thật của học viên, không chỉ vào chỗ không còn tác dụng."""
+    from app.modules.mistake_notebook.services.notebook_service import (
+        GRADABLE, PRACTICE_ONLY, RECOVERY_DAILY_LIMIT, recoveries_today,
+    )
+
+    left = max(0, RECOVERY_DAILY_LIMIT - recoveries_today(db, uid))
+    # Cùng điều kiện với start_review: chỉ câu thuộc bài Ôn luyện, còn bản đang đăng và chấm tự động được
+    has_notes = db.execute(text(f"""
+        SELECT 1 FROM so_tay s
+        JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = s.cau_hoi_goc_id AND x.trang_thai = 'da_dang'
+                                  ORDER BY x.phien_ban DESC LIMIT 1)
+        WHERE s.nguoi_dung_id = :u AND s.trang_thai IN ('can_on', 'cho_on_lai') AND p.dang IN {GRADABLE}
+          AND {PRACTICE_ONLY} LIMIT 1"""), {"u": uid}).first() is not None
+    head = f"Hết năng lượng (0/{max_energy})."
+    if left and has_notes:
+        return (f"{head} Vào Sổ tay câu sai, ôn đạt từ 80% để hồi ngay +1 năng lượng "
+                f"(hôm nay còn {left}/{RECOVERY_DAILY_LIMIT} lượt), hoặc nhận thưởng Nhiệm vụ ngày.")
+    reason = "Hôm nay bạn đã dùng hết lượt hồi năng lượng từ Sổ tay." if not left else "Sổ tay chưa có câu cần ôn."
+    return (f"{head} {reason} Hãy nhận thưởng Nhiệm vụ ngày nếu còn; năng lượng sẽ hồi đầy vào ngày mai. "
+            "Trong lúc chờ, bạn vẫn ôn lại các bài đã học (không tốn năng lượng).")
+
+
 def start_lesson(db: Session, ma_goc_id: int, uid: int) -> int:
     try:
         db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
@@ -75,9 +98,7 @@ def start_lesson(db: Session, ma_goc_id: int, uid: int) -> int:
             return int(slot["luot_dang_lam"])
         purpose = {"da_xong": "on_lai", "da_vuot": "on_lai", "chua_dat": "lam_lai"}.get(slot["trang_thai"], "hoc_moi")
         if purpose in CONSUMING and energy <= 0:
-            raise ConflictError(
-                f"Hết năng lượng (0/{max_energy}). Hãy vào Sổ tay câu sai làm đúng từ 80% để hồi ngay +1 năng lượng hoặc nhận Nhiệm vụ ngày!"
-            )
+            raise ConflictError(out_of_energy_message(db, uid, max_energy))
         items, questions, _ = load_items(db, lesson["id"])
         if not items:
             raise RuleError("Bài chưa có câu hỏi")
@@ -136,8 +157,11 @@ def _pass_mark(q: dict) -> float:
     return float(q["nguong_dat"] or 6.0) if q["dang"] in ("viet_mo", "dich_cau") else 1.0
 
 
-def _grade_open_writing(q: dict, options: dict, student_text: str) -> tuple[float, str, str, str, str]:
-    """Chấm câu Viết / Dịch trong Ôn luyện theo mô hình hướng dẫn của Cambridge Write & Improve."""
+def _grade_open_writing(q: dict, options: dict, student_text: str) -> tuple[float, str, str, str, str] | None:
+    """Chấm câu Viết / Dịch trong Ôn luyện theo mô hình hướng dẫn của Cambridge Write & Improve.
+
+    Trả None khi không chấm được một cách tin cậy (AI tắt hoặc lỗi, bài không khớp nguyên văn đáp án):
+    câu được ghi `ket_qua_cham.trang_thai = 'loi'` để Giảng viên chấm, không tính là học viên làm sai."""
     max_score = float(q.get("diem_toi_da") or 10.0)
     threshold = _pass_mark(q)
     ref_ans = (q.get("dich_nghia") or "").strip()
@@ -166,18 +190,18 @@ def _grade_open_writing(q: dict, options: dict, student_text: str) -> tuple[floa
                 "ai",
             )
 
+    # Dự phòng tất định: chỉ kết luận khi chắc chắn, còn lại để Giảng viên chấm (không đoán điểm bằng so từ)
     norm_in = normalize_answer_text(student_text)
     refs = [r for r in ([ref_ans] + accepted) if r]
     if any(norm_in == normalize_answer_text(r) for r in refs):
         return max_score, "Câu viết/dịch rõ ràng, chính xác cấu trúc và ý nghĩa.", refs[0], "", "code"
-    if must_word and must_word not in student_text:
-        return 2.0, f"Bài viết chưa sử dụng từ bắt buộc «{must_word}».", refs[0] if refs else "", f"Hãy đặt câu có chứa từ «{must_word}» đúng vị trí ngữ pháp.", "code"
-    words_ref = {w for r in refs for w in normalize_answer_text(r).split() if len(w) >= 2}
-    matched = sum(1 for w in words_ref if w in norm_in) if words_ref else 0
-    ratio = matched / max(1, len(words_ref)) if words_ref else 0.5
-    sc = round(max_score * min(1.0, ratio * 1.15), 1)
-    nx = "Đã truyền tải được ý chính, có thể trau chuốt thêm cách diễn đạt." if sc >= threshold else "Câu trả lời cần điều chỉnh lại từ vựng hoặc cấu trúc để sát nghĩa hơn."
-    return sc, nx, refs[0] if refs else "", "Kiểm tra lại chủ ngữ, trạng ngữ và động từ chính trong câu.", "code"
+    if q["dang"] == "viet_mo" and must_word and must_word not in student_text:
+        return (min(2.0, max(0.0, threshold - 1)), f"Bài viết chưa sử dụng từ bắt buộc «{must_word}».", refs[0] if refs else "",
+                f"Hãy đặt câu có chứa từ «{must_word}» đúng vị trí ngữ pháp.", "code")
+    return None
+
+
+PENDING_NOTE = "Chưa chấm tự động được câu này. Giảng viên sẽ chấm và kết quả hiện ở bài làm; câu không bị tính sai, không trừ năng lượng."
 
 
 def _feedback(q: dict, options: dict, answer: dict, energy_cut: int, word: dict | None = None) -> dict:
@@ -204,9 +228,19 @@ def _feedback(q: dict, options: dict, answer: dict, energy_cut: int, word: dict 
         }
 
     h1, _ = _hint_texts(q, q.get("ky_nang") or "doc")
+    pending = q["dang"] in ("viet_mo", "dich_cau") and answer.get("diem") is None
+    if pending:  # chờ Giảng viên chấm: chưa kết luận đúng/sai nên chưa hiện đáp án
+        return {
+            "dung": False, "bo_qua": False, "cho_cham": True,
+            "dap_an_id": None, "dap_an_chap_nhan": [], "giai_thich": None, "dich_nghia": None, "loi_nghe": None,
+            "goi_mo": None, "diem": None, "diem_toi_da": float(q.get("diem_toi_da") or 1.0),
+            "nhan_xet": PENDING_NOTE, "cau_sua": None, "ly_do_sua": None,
+            "nang_luong_tru": energy_cut, "tu_vung": None,
+        }
     return {
         "dung": dung,
         "bo_qua": False,
+        "cho_cham": False,
         "dap_an_id": correct_option_id(q, options) if q["dang"] in CHOICE_TYPES else None,
         "dap_an_chap_nhan": [o["noi_dung"] for o in options[q["id"]]["chap_nhan"]],
         "giai_thich": q["giai_thich"],
@@ -291,7 +325,10 @@ def _summary(db: Session, attempt: dict, lesson_row: dict, answers: list[dict], 
         for a in answers
         if not (a["diem"] is not None and float(a["diem"]) >= _pass_mark(questions[a["cau_hoi_id"]]))
         and a.get("trang_thai_thao_tac") != "bo_qua"
+        and not (a["diem"] is None and questions[a["cau_hoi_id"]]["dang"] in ("viet_mo", "dich_cau"))  # đang chờ chấm
     ]
+    pending = sum(1 for a in answers if a["diem"] is None and a.get("trang_thai_thao_tac") == "da_tra_loi"
+                  and questions[a["cau_hoi_id"]]["dang"] in ("viet_mo", "dich_cau"))
     return {
         "so_dung": right,
         "tong": total,
@@ -300,6 +337,7 @@ def _summary(db: Session, attempt: dict, lesson_row: dict, answers: list[dict], 
         "nang_luong_thuong": nl_thuong,
         "ly_do_kn": reason if kn else None,
         "cau_can_on": wrong,
+        "so_cau_cho_cham": pending,
     }
 
 
@@ -467,9 +505,15 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
 
         # Nếu là câu Dịch / Viết mở và có nhập bài làm -> đóng giao dịch đọc trước khi gọi AI chấm kiểu Write & Improve
         diem_cham, nx_cham, cs_cham, ld_cham, nguon_cham = 0.0, None, None, None, "code"
+        pending = False  # AI không chấm được: chờ Giảng viên, không tính sai
         if not is_skipped and q["dang"] in ("viet_mo", "dich_cau"):
             db.rollback()
-            diem_cham, nx_cham, cs_cham, ld_cham, nguon_cham = _grade_open_writing(q, options, van_ban)
+            graded = _grade_open_writing(q, options, van_ban)
+            if graded is None:
+                pending, diem_cham = True, None
+                nguon_cham = "ai" if ai_ready() else "code"
+            else:
+                diem_cham, nx_cham, cs_cham, ld_cham, nguon_cham = graded
             attempt = _lock(db, luot_id, uid)
             if attempt["trang_thai"] != "dang_lam":
                 raise ConflictError("Lượt này đã kết thúc")
@@ -480,14 +524,14 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
                 db.commit()
                 return {"ket_qua": _feedback(q, options, answer, int(answer["nang_luong_tru"]), w_dup), "ket_thuc": False,
                         **path_view.energy_and_kn(db, uid)}
-            correct = diem_cham >= _pass_mark(q)
+            correct = (not pending) and diem_cham >= _pass_mark(q)
         else:
             answer.update({"phuong_an_chon_id": option_id, "van_ban": van_ban, "trang_thai_thao_tac": trang_thai_tt})
             correct = (not is_skipped) and bool(_is_correct(q, answer, options))
             diem_cham = 1.0 if correct else 0.0
 
         cut = 0
-        if not correct:
+        if not correct and not pending:
             if attempt["muc_dich"] in CONSUMING:
                 db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
                 energy, _ = path_view.sync_user_energy(db, uid, auto_commit=False)
@@ -517,9 +561,9 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
         )
         db.execute(
             text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, nhan_xet, cau_sua, ly_do_sua)
-                    VALUES (:a, 1, :ng, 'hoan_tat', :pbl, :d, :nx, :cs, :ld)"""),
+                    VALUES (:a, 1, :ng, :st, :pbl, :d, :nx, :cs, :ld)"""),
             {
-                "a": answer["id"], "ng": nguon_cham, "pbl": new_pbl,
+                "a": answer["id"], "ng": nguon_cham, "st": "loi" if pending else "hoan_tat", "pbl": new_pbl,
                 "d": diem_cham, "nx": nx_cham, "cs": cs_cham, "ld": ld_cham,
             },
         )

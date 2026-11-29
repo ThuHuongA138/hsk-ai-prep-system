@@ -151,7 +151,7 @@ Dự án tổ chức theo **Phân hệ theo miền nghiệp vụ (Feature / Doma
 - **Tại sao không sửa đè trực tiếp câu hỏi đã đăng?**
   - Tại [save_question.py](file:///d:/HSK_AI/backend/app/modules/questions/services/save_question.py): câu hỏi đang ở trạng thái `'nhap'` thì sửa trực tiếp (`_edit_draft`); nhưng nếu câu đã `'da_dang'` hoặc `'da_an'` (đã có học viên làm bài trỏ tới `cau_hoi_id` đó), hàm `_new_version()` sẽ tạo dòng mới với `phien_ban + 1` và giữ nguyên `ma_goc_id`. Nhờ vậy lịch sử bài thi cũ của học viên không bao giờ bị lệch đề hay đổi đáp án!
 - **Bảo vệ hai lớp cho `da_kiem_tra_audio`**:
-  - Lớp 1 (Ứng dụng): Hàm `resolve_audio_verified_flag()` trong [question_rules.py](file:///d:/HSK_AI/backend/app/modules/questions/services/question_rules.py).
+  - Lớp 1 (Ứng dụng): khi đăng câu Nghe độc lập (`dung_on_luyen` hoặc `dung_dau_vao`), `publish_question()` gọi `_check_listening_audio()` trong [question_status.py](file:///d:/HSK_AI/backend/app/modules/questions/services/question_status.py): tệp âm thanh phải tồn tại thật trong `uploads/` (chặn đường dẫn vượt thư mục) và Giảng viên phải bấm xác nhận đã nghe (`xac_nhan_audio = true`, giao diện hỏi bằng hộp xác nhận ở `publishBody()` trong `lecturerApi.js`) thì cờ mới được đặt `da_kiem_tra_audio = 1`; thiếu một trong hai thì trả 422.
   - Lớp 2 (CSDL vật lý): Trigger `trg_cau_hoi_bi_audio` và `trg_cau_hoi_bu_audio` trong MySQL tự động đặt `da_kiem_tra_audio = 0` ngay khi `tep_audio` bị đổi hoặc xóa trắng, kết hợp `CHECK (da_kiem_tra_audio = 0 OR tep_audio IS NOT NULL)`.
 
 

@@ -168,13 +168,19 @@ def claim_report(db: Session, cau_tra_loi_id: int, uid: int) -> None:
         raise
 
 
-def _reconcile_practice_benefits(db: Session, answer: dict, question: dict, new_score: float) -> None:
+def _pass_mark(question: dict) -> float:
+    """Ngưỡng đạt: Viết mở / Dịch câu theo nguong_dat (mặc định 6), các dạng chấm tự động cần đúng (= 1)."""
+    return float(question.get("nguong_dat") or 6.0) if question["dang"] in ("viet_mo", "dich_cau") else 1.0
+
+
+def _reconcile_practice_benefits(db: Session, answer: dict, question: dict, new_score: float,
+                                 include_skipped: bool = False) -> None:
     """Đồng bộ quyền lợi Học viên khi Giảng viên sửa điểm câu Viết mở / Dịch câu trong bài Ôn luyện:
     - Hoàn năng lượng vào `cau_tra_loi.nang_luong_hoan` + `nguoi_dung.nang_luong` (giữ cân bằng v_doi_soat_nang_luong).
     - Gỡ câu khỏi Sổ tay (`da_loai`) nếu đạt và không còn lần sai nào khác; hoặc đưa vào Sổ tay (`can_on`) nếu bị hạ xuống dưới ngưỡng đạt.
     - Cấp KN lần đầu (`kn_bai` +10 / `kn_cuoi_thua` +20) nếu lượt đã nộp và tất cả các câu trong bài đều đạt.
     """
-    if not answer.get("bo_de_id") or answer.get("trang_thai_thao_tac") == "bo_qua":
+    if not answer.get("bo_de_id") or (answer.get("trang_thai_thao_tac") == "bo_qua" and not include_skipped):
         return
     lesson = db.execute(
         text("SELECT loai, ma_goc_id FROM bo_de WHERE id = :id"),
@@ -185,7 +191,7 @@ def _reconcile_practice_benefits(db: Session, answer: dict, question: dict, new_
 
     student_id = int(answer["nguoi_dung_id"])
     root_qid = int(question.get("ma_goc_id") or question["id"])
-    threshold = float(question.get("nguong_dat") or 6.0)
+    threshold = _pass_mark(question)
     passed_now = float(new_score) >= threshold
 
     if passed_now:
@@ -222,7 +228,7 @@ def _reconcile_practice_benefits(db: Session, answer: dict, question: dict, new_
                 WHERE l2.nguoi_dung_id = :u
                   AND COALESCE(q2.ma_goc_id, q2.id) = :g
                   AND a2.trang_thai_thao_tac <> 'bo_qua'
-                  AND v2.diem < COALESCE(q2.nguong_dat, 6.0)
+                  AND v2.diem < IF(q2.dang IN ('viet_mo', 'dich_cau'), COALESCE(q2.nguong_dat, 6.0), 1)
                 LIMIT 1
             """),
             {"u": student_id, "g": root_qid},
@@ -337,3 +343,32 @@ def decide(db: Session, cau_tra_loi_id: int, body, uid: int) -> None:
     except Exception:
         db.rollback()
         raise
+
+
+def award_full_score(db: Session, cau_tra_loi_id: int, uid: int, bao_loi_id: int) -> bool:
+    """Báo lỗi nội dung được Giảng viên xác nhận làm học viên bị chấm sai (đề/đáp án/âm thanh lỗi):
+    thêm lần chấm mới của Giảng viên với điểm tối đa (giữ lịch sử chấm cũ), rồi đối soát quyền lợi bài Ôn luyện
+    giống phúc khảo: hoàn năng lượng đã trừ (không vượt trần), gỡ khỏi Sổ tay, cộng KN nếu cả bài đạt.
+    Điểm Thi thử và trình độ tính lại từ kết quả hiện hành nên tự cập nhật. Không commit (để người gọi commit).
+    Trả False khi câu đã đạt sẵn hoặc là lỗi kỹ thuật (không có gì để bù)."""
+    answer = _answer(db, cau_tra_loi_id, for_update=True)
+    if answer["trang_thai_thao_tac"] == "loi_ky_thuat" or (answer["xac_nhan_luc"] is None and answer["trang_thai_luot"] != "da_nop"):
+        return False
+    question = find_question(db, answer["cau_hoi_id"])
+    current = db.execute(text("SELECT diem FROM v_ket_qua_hien_hanh WHERE cau_tra_loi_id = :id"),
+                         {"id": cau_tra_loi_id}).scalar_one_or_none()
+    if current is not None and float(current) >= _pass_mark(question):
+        return False
+    full = float(question["diem_toi_da"] or 10.0) if question["dang"] in ("viet_mo", "dich_cau") else 1.0
+    next_lan = int(db.execute(text("SELECT COALESCE(MAX(lan), 0) + 1 FROM ket_qua_cham WHERE cau_tra_loi_id = :id"),
+                              {"id": cau_tra_loi_id}).scalar_one())
+    db.execute(
+        text("""
+            INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, ly_do_sua, nguoi_cham_id)
+            VALUES (:id, :lan, 'giang_vien', 'hoan_tat', :pbl, :diem, :ld, :uid)
+        """),
+        {"id": cau_tra_loi_id, "lan": next_lan, "pbl": int(answer.get("phien_ban_luu") or 0), "diem": full,
+         "ld": f"Câu hỏi có lỗi nội dung đã xác nhận (báo lỗi #{bao_loi_id}): tính đúng cho học viên", "uid": uid},
+    )
+    _reconcile_practice_benefits(db, answer, question, full, include_skipped=True)
+    return True

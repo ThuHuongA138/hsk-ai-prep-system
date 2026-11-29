@@ -29,6 +29,23 @@ const WEAK_TYPE_LABEL = {
   khao_sat_dau_vao: "Tín hiệu cần bù ban đầu",
 };
 
+const SKILL_VI = { tu_vung: "Từ vựng", nghe: "Nghe", doc: "Đọc", viet: "Viết" };
+
+// Cấp đã mở theo từng kỹ năng: kỹ năng yếu trong bài đầu vào có thể mở thấp hơn trình độ chung
+function unlockSummary(trinhDo) {
+  if (!trinhDo) return "";
+  const bySkill = trinhDo.mo_theo_ky_nang || {};
+  const lists = Object.values(bySkill).map((l) => l.join(", "));
+  const uneven = lists.length > 0 && new Set(lists).size > 1;
+  if (uneven) {
+    const parts = Object.entries(SKILL_VI).map(([k, vi]) => `${vi}: ${(bySkill[k] || []).at(-1) || "HSK 1"}`);
+    return `Đã mở tới ${parts.join(" · ")}. Kỹ năng còn yếu mở dần bằng bài Bắt đầu cấp để bạn lấp chắc nền tảng trước.`;
+  }
+  return trinhDo.cac_cap_dang_khoa?.length > 0
+    ? `Hệ thống đã mở khóa ${trinhDo.cac_cap_da_mo.join(", ")} ở cả 4 kỹ năng và tạm khóa ${trinhDo.cac_cap_dang_khoa.join(", ")} để bạn lấp chắc các lỗ hổng nền tảng trước khi nâng cấp.`
+    : "Toàn bộ lộ trình HSK 1 – HSK 4 đã mở khóa cho bạn.";
+}
+
 export default function StudentHomePage() {
   const { user, token } = useAuth();
   const navigate = useNavigate();
@@ -118,9 +135,7 @@ export default function StudentHomePage() {
                     : `Chào ${name}, cùng bắt đầu hôm nay nhé!`}
                 </h1>
                 <p className="sd-hero__sub">
-                  {trinhDo?.cac_cap_dang_khoa?.length > 0
-                    ? `Hệ thống đã mở khóa ${trinhDo.cac_cap_da_mo.join(", ")} ở cả 4 kỹ năng và tạm khóa ${trinhDo.cac_cap_dang_khoa.join(", ")} để bạn lấp chắc các lỗ hổng nền tảng trước khi nâng cấp.`
-                    : "Toàn bộ lộ trình HSK 1 – HSK 4 đã mở khóa cho bạn."}
+                  {unlockSummary(trinhDo)}
                 </p>
               </div>
               <img className="sd-hero__masc" src={xiangFace} alt="" />

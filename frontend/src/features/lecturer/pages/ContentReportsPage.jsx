@@ -22,7 +22,7 @@ export default function ContentReportsPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const { data, error, loading } = useRequest((signal) => listReports(token, { tab }, signal), [token, tab, reloadKey]);
   const [openId, setOpenId] = useState(null);
-  const [form, setForm] = useState({ ket_luan: "da_sua", phan_hoi: "" });
+  const [form, setForm] = useState({ ket_luan: "da_sua", phan_hoi: "", tinh_dung: false });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
 
@@ -34,7 +34,7 @@ export default function ContentReportsPage() {
       setMessage({ type: "ok", text: res.message });
       setReloadKey((k) => k + 1);
       setOpenId(null);
-      setForm({ ket_luan: "da_sua", phan_hoi: "" });
+      setForm({ ket_luan: "da_sua", phan_hoi: "", tinh_dung: false });
     } catch (err) {
       setMessage({ type: "bad", text: err?.message || "Thao tác thất bại" });
     } finally {
@@ -85,12 +85,12 @@ export default function ContentReportsPage() {
                   <Link className="xbtn xbtn--ghost xbtn--sm" to={`/giang-vien/cau-hoi/${r.cau_soan_id}`}>Mở câu để sửa</Link>
                   {!r.nhan_luc && <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={busy} onClick={() => run(() => claimReport(token, r.id))}>Nhận xử lý</button>}
                   {(!r.nguoi_xu_ly_id || mine) && openId !== r.id && (
-                    <button type="button" className="xbtn xbtn--sm" disabled={busy} onClick={() => { setOpenId(r.id); setForm({ ket_luan: "da_sua", phan_hoi: "" }); }}>Kết luận</button>
+                    <button type="button" className="xbtn xbtn--sm" disabled={busy} onClick={() => { setOpenId(r.id); setForm({ ket_luan: "da_sua", phan_hoi: "", tinh_dung: false }); }}>Kết luận</button>
                   )}
                 </div>
               )}
               {openId === r.id && (
-                <form className="lv-form" onSubmit={(e) => { e.preventDefault(); run(() => resolveReport(token, r.id, { ket_luan: form.ket_luan, phan_hoi: form.phan_hoi.trim() })); }}>
+                <form className="lv-form" onSubmit={(e) => { e.preventDefault(); run(() => resolveReport(token, r.id, { ket_luan: form.ket_luan, phan_hoi: form.phan_hoi.trim(), tinh_dung: form.ket_luan === "da_sua" && form.tinh_dung })); }}>
                   <div className="lv-checks" role="radiogroup" aria-label="Kết luận">
                     <label><input type="radio" name={`kl-${r.id}`} checked={form.ket_luan === "da_sua"} onChange={() => setForm({ ...form, ket_luan: "da_sua" })} /> Đã sửa</label>
                     <label><input type="radio" name={`kl-${r.id}`} checked={form.ket_luan === "khong_phai_loi"} onChange={() => setForm({ ...form, ket_luan: "khong_phai_loi" })} /> Không phải lỗi</label>
@@ -98,6 +98,12 @@ export default function ContentReportsPage() {
                   <div><label htmlFor={`ph-${r.id}`}>Phản hồi cho học viên</label>
                     <textarea id={`ph-${r.id}`} rows={3} required maxLength={3000} value={form.phan_hoi} onChange={(e) => setForm({ ...form, phan_hoi: e.target.value })} /></div>
                   {form.ket_luan === "da_sua" && <p className="lv-help">Nhớ sửa và đăng lại câu trước (sửa câu đã dùng sẽ tạo phiên bản mới).</p>}
+                  {form.ket_luan === "da_sua" && (
+                    <label className="lv-help">
+                      <input type="checkbox" checked={form.tinh_dung} onChange={(e) => setForm({ ...form, tinh_dung: e.target.checked })} />{" "}
+                      Lỗi làm học viên bị chấm sai (đề/đáp án/âm thanh): tính câu này là đúng cho học viên, hoàn năng lượng đã trừ, gỡ khỏi Sổ tay
+                    </label>
+                  )}
                   <div className="lv-actions">
                     <button type="submit" className="xbtn" disabled={busy}>Gửi kết luận</button>
                     <button type="button" className="xbtn xbtn--ghost" onClick={() => setOpenId(null)}>Hủy</button>

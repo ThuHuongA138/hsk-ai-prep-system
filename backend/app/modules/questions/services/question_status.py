@@ -1,3 +1,4 @@
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.modules.questions.repositories.question_rows import (
@@ -13,6 +14,34 @@ from app.modules.questions.repositories.question_rows import (
 )
 from app.modules.questions.services.errors import ConflictError, NotFoundError
 from app.modules.questions.services.question_rules import QuestionRuleError
+from app.storage.static_media import UPLOADS_DIR
+
+
+def _audio_file_exists(rel_path: str) -> bool:
+    """Tệp âm thanh có tồn tại thật trong thư mục uploads (chặn đường dẫn vượt ra ngoài)."""
+    rel = rel_path.strip().lstrip("/").removeprefix("media/")
+    path = (UPLOADS_DIR / rel).resolve()
+    return path.is_relative_to(UPLOADS_DIR.resolve()) and path.is_file()
+
+
+def _check_listening_audio(db: Session, row: dict, children: list[dict], audio_confirmed: bool) -> None:
+    """Câu Nghe độc lập (dùng Ôn luyện hoặc Đánh giá đầu vào) phải có tệp âm thanh thật và được
+    Giảng viên xác nhận đã nghe kiểm tra (da_kiem_tra_audio = 1) trước khi đăng."""
+    if row["ky_nang"] != "nghe" or not (row["dung_on_luyen"] or row["dung_dau_vao"]):
+        return
+    with_audio = [r for r in [row] + children if r["tep_audio"]]
+    if not with_audio:
+        raise QuestionRuleError("Câu Nghe cần tải tệp âm thanh trước khi đăng")
+    if any(not _audio_file_exists(r["tep_audio"]) for r in with_audio):
+        raise QuestionRuleError("Không tìm thấy tệp âm thanh trên máy chủ, hãy tải lại tệp trước khi đăng")
+    ids = [r["id"] for r in with_audio]
+    marks = ", ".join(f":a{i}" for i in range(len(ids)))
+    params = {f"a{i}": v for i, v in enumerate(ids)}
+    unverified = db.execute(text(f"SELECT COUNT(*) FROM cau_hoi WHERE id IN ({marks}) AND da_kiem_tra_audio = 0"), params).scalar_one()
+    if unverified and not audio_confirmed:
+        raise QuestionRuleError("Hãy nghe kiểm tra tệp âm thanh và bấm xác nhận trước khi đăng câu Nghe")
+    if unverified:
+        db.execute(text(f"UPDATE cau_hoi SET da_kiem_tra_audio = 1 WHERE id IN ({marks}) AND tep_audio IS NOT NULL"), params)
 
 
 def _load_top(db: Session, cau_hoi_id: int) -> dict:
@@ -26,7 +55,7 @@ def _family(db: Session, row: dict) -> list[int]:
     return [row["id"]] + [c["id"] for c in list_children(db, row["id"], for_update=True)]
 
 
-def publish_question(db: Session, cau_hoi_id: int, nguoi_duyet_id: int | None = None) -> None:
+def publish_question(db: Session, cau_hoi_id: int, nguoi_duyet_id: int | None = None, audio_confirmed: bool = False) -> None:
     """Đăng bản nháp (= Giảng viên duyệt); bản đang dùng trước đó chuyển sang đã ẩn (lượt mới dùng bản mới).
     Lượt đang làm và lịch sử vẫn giữ phiên bản cũ đã ghim."""
     try:
@@ -38,6 +67,7 @@ def publish_question(db: Session, cau_hoi_id: int, nguoi_duyet_id: int | None = 
             children = list_children(db, row["id"])
             if not row["tep_audio"] and not any(c["tep_audio"] for c in children):
                 raise QuestionRuleError("Câu Nghe soạn với AI cần tải tệp âm thanh thật khớp lời nghe trước khi đăng")
+        _check_listening_audio(db, row, list_children(db, row["id"], for_update=True), audio_confirmed)
         for old_id in published_versions(db, row["ma_goc_id"]):
             old = find_question(db, old_id, for_update=True)
             set_status(db, _family(db, old), "da_an")

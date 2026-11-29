@@ -10,6 +10,7 @@ from app.modules.grading.objective_grader import (
 )
 from app.modules.grading.question_loader import (
     QUESTION_FIELDS,
+    displayed_choice_labels,
     load_questions_by_ids,
     load_set_items,
     shuffle_choice_options,
@@ -23,6 +24,7 @@ __all__ = [
     "TEXT_OBJECTIVE_TYPES",
     "QUESTION_FIELDS",
     "correct_option_id",
+    "displayed_choice_labels",
     "is_correct",
     "load_questions_by_ids",
     "load_set_items",

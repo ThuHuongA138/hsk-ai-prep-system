@@ -2,7 +2,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.modules.common.service_errors import ConflictError, NotFoundError
-from app.modules.grading import correct_option_id, load_set_items as load_items
+from app.modules.grading import correct_option_id, displayed_choice_labels, load_set_items as load_items
 
 SKILL = {"nghe": "Nghe", "doc": "Đọc", "viet": "Viết", "tu_vung": "Từ vựng"}
 TYPE = {
@@ -29,7 +29,7 @@ def _attempt(db: Session, luot_id: int, uid: int) -> dict:
 
 def _answer(db: Session, luot_id: int, cau_hoi_id: int) -> dict:
     row = db.execute(
-        text("""SELECT a.phuong_an_chon_id, a.van_ban, a.trang_thai_thao_tac, a.xac_nhan_luc, v.diem
+        text("""SELECT a.phuong_an_chon_id, a.van_ban, a.trang_thai_thao_tac, a.xac_nhan_luc, a.seed_xao, v.diem
                 FROM cau_tra_loi a LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
                 WHERE a.luot_lam_id = :l AND a.cau_hoi_id = :q"""),
         {"l": luot_id, "q": cau_hoi_id},
@@ -39,8 +39,7 @@ def _answer(db: Session, luot_id: int, cau_hoi_id: int) -> dict:
     return dict(row)
 
 
-def _option_text(o: dict, index: int) -> str:
-    label = LETTERS[index] if index < len(LETTERS) else str(index + 1)
+def _option_text(o: dict, label: str) -> str:
     content = (o["noi_dung"] or "").strip() or "(phương án là hình, không có chữ)"
     return f"{label}. {content}"
 
@@ -87,13 +86,14 @@ def build_context(db: Session, uid: int, luot_id: int, cau_hoi_id: int) -> str:
     if q["loi_nghe"]:
         lines.append(f"Lời nghe (kịch bản audio): {q['loi_nghe']}")
     if choices:
-        lines.append("Các phương án:")
-        lines += [f"  {_option_text(o, i)}" for i, o in enumerate(choices)]
-        pick = next((i for i, o in enumerate(choices) if o["id"] == chosen_id), None)
-        right = next((i for i, o in enumerate(choices) if o["id"] == right_id), None)
-        lines.append(f"Học viên chọn: {_option_text(choices[pick], pick) if pick is not None else 'bỏ trống'}")
-        if right is not None:
-            lines.append(f"Đáp án đúng: {_option_text(choices[right], right)}")
+        # Nhãn theo đúng thứ tự trên màn hình học viên: Ôn luyện xáo trộn theo seed và đánh số 1, 2, 3…; Thi thử giữ A, B, C…
+        shown = displayed_choice_labels(q, options, answer.get("seed_xao"), numbered=practice)
+        label = {o["id"]: _option_text(o, lab) for lab, o in shown}
+        lines.append("Các phương án (đúng thứ tự và nhãn học viên thấy trên màn hình):")
+        lines += [f"  {label[o['id']]}" for _, o in shown]
+        lines.append(f"Học viên chọn: {label.get(chosen_id, 'bỏ trống')}")
+        if right_id in label:
+            lines.append(f"Đáp án đúng: {label[right_id]}")
     else:
         lines.append(f"Học viên trả lời: {answer['van_ban'] or 'bỏ trống'}")
         accepted = [o["noi_dung"] for o in options[q["id"]]["chap_nhan"] if o["noi_dung"]]

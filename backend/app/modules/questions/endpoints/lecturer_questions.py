@@ -2,6 +2,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 
 from app.database.session import get_db
 from app.modules.questions.repositories.list_questions import list_questions
@@ -30,6 +31,11 @@ from app.security.require_lecturer import require_lecturer
 
 router = APIRouter(prefix="/giang-vien/cau-hoi")
 group_router = APIRouter(prefix="/giang-vien/nhom-kien-thuc")
+
+class PublishBody(BaseModel):
+    """Giảng viên xác nhận đã nghe kiểm tra tệp âm thanh (bắt buộc với câu Nghe độc lập)."""
+    xac_nhan_audio: bool = False
+
 
 _NOT_FOUND = HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy câu hỏi")
 
@@ -138,9 +144,10 @@ def put_question(
 
 
 @router.post("/{cau_hoi_id}/dang")
-def post_publish(cau_hoi_id: int = Path(..., ge=1), db: Session = Depends(get_db),
+def post_publish(cau_hoi_id: int = Path(..., ge=1), body: PublishBody | None = None, db: Session = Depends(get_db),
                  lecturer: dict = Depends(require_lecturer)):
-    _run(lambda: publish_question(db, cau_hoi_id, lecturer["ma_nguoi_dung"]))
+    confirmed = bool(body and body.xac_nhan_audio)
+    _run(lambda: publish_question(db, cau_hoi_id, lecturer["ma_nguoi_dung"], audio_confirmed=confirmed))
     return {"message": "Đã đăng câu hỏi"}
 
 

@@ -19,6 +19,7 @@ from app.modules.grading import (
     correct_option_id,
     is_correct as _is_correct,
     load_questions_by_ids as _load_questions,
+    displayed_choice_labels,
     shuffle_choice_options as _options_of,
     student_stem,
 )
@@ -78,13 +79,16 @@ def list_notebook(db: Session, uid: int, trang_thai: str | None) -> dict:
         for r in rows:
             q = questions[int(r["cau_hoi_id"])]
             parent = questions.get(q["cau_cha_id"]) if q["cau_cha_id"] else None
+            # Chưa củng cố thì không lộ đáp án/dịch nghĩa ngay trên danh sách: học viên chép đáp án rồi ôn
+            # sẽ "đạt" giả, được hồi năng lượng và được tính củng cố. Đáp án vẫn xem được sau khi Kiểm tra trong lượt ôn.
+            consolidated = r["trang_thai"] == "da_cung_co"
             items.append({
                 "cau_hoi_goc_id": int(r["cau_hoi_goc_id"]), "trang_thai": r["trang_thai"],
                 "han_on": r["han_on"].isoformat() if r["han_on"] else None,
                 "so_lan_sai": max(1, int(r["so_lan_sai"] or 0)), "nguon": r["nguon"],
                 "noi_dung": q["noi_dung"] or (parent and parent["noi_dung"]) or ("(Câu nghe)" if q["tep_audio"] else "(Câu hình)"),
-                "pinyin": q["pinyin"], "dich_nghia": q["dich_nghia"], "ky_nang": q["ky_nang"],
-                "cap_do": levels.get(q["cap_do_id"]), "dap_an": _answer_text(q, options),
+                "pinyin": q["pinyin"], "dich_nghia": q["dich_nghia"] if consolidated else None, "ky_nang": q["ky_nang"],
+                "cap_do": levels.get(q["cap_do_id"]), "dap_an": _answer_text(q, options) if consolidated else None,
             })
     return {"dem": {"can_on": counts.get("can_on", 0), "cho_on_lai": counts.get("cho_on_lai", 0),
                     "da_cung_co": counts.get("da_cung_co", 0), "den_han": due}, "cau": items,
@@ -382,7 +386,8 @@ def review_context(db: Session, luot_id: int, uid: int, cau_hoi_id: int) -> str:
     parent = questions[q["cau_cha_id"]] if q["cau_cha_id"] else None
     owner = q["cau_cha_id"] if q["dang"] == "chon_bo_chung" else q["id"]
     opts = options[owner]["lua_chon"]
-    label = {o["id"]: f"{'ABCDEFGH'[i]}. {o['noi_dung'] or '(hình)'}" for i, o in enumerate(opts)}
+    shown = displayed_choice_labels(q, options, answer.get("seed_xao"), numbered=True)  # đúng thứ tự/nhãn trên màn hình
+    label = {o["id"]: f"{lab}. {o['noi_dung'] or '(hình)'}" for lab, o in shown}
     lines = ["Ôn lại câu sai trong Sổ tay"]
     if parent and parent["noi_dung"]:
         lines.append(f"Ngữ liệu: {parent['noi_dung']}")
@@ -391,7 +396,7 @@ def review_context(db: Session, luot_id: int, uid: int, cau_hoi_id: int) -> str:
         if q.get(key):
             lines.append(f"{name}: {q[key]}")
     if opts:
-        lines.append("Phương án: " + " | ".join(label[o["id"]] for o in opts))
+        lines.append("Phương án (đúng thứ tự và nhãn học viên thấy): " + " | ".join(label[o["id"]] for _, o in shown))
     if q["dang"] in CHOICE_TYPES:
         lines.append(f"Học viên chọn: {label.get(answer['phuong_an_chon_id'], 'bỏ qua')}")
         lines.append(f"Đáp án đúng: {label.get(correct_option_id(q, options), 'không rõ')}")

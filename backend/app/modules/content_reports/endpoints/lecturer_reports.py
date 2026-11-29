@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.modules.common.service_errors import ConflictError, NotFoundError, run_service
 from app.modules.questions.schemas.question_payload import _clean_text
+from app.modules.writing_review.services.review_service import award_full_score
 from app.security.require_lecturer import require_lecturer
 
 router = APIRouter(prefix="/giang-vien/bao-loi")
@@ -26,6 +27,8 @@ class ResolveIn(BaseModel):
 
     ket_luan: Literal["da_sua", "khong_phai_loi"]
     phan_hoi: str = Field(..., min_length=1, max_length=3000)
+    # Lỗi làm học viên bị chấm sai: tính câu là đúng, hoàn năng lượng, gỡ Sổ tay (chỉ đi với ket_luan = da_sua)
+    tinh_dung: bool = False
 
     @field_validator("phan_hoi", mode="before")
     @classmethod
@@ -68,7 +71,8 @@ def list_reports(tab: Literal["moi", "dang", "xong", "tat_ca"] = "moi", trang: i
 
 def _lock(db: Session, bao_loi_id: int) -> dict:
     row = db.execute(
-        text("SELECT id, nguoi_xu_ly_id, nhan_luc, xu_ly_luc FROM bao_loi WHERE id = :id AND loai = 'noi_dung' FOR UPDATE"),
+        text("""SELECT id, cau_tra_loi_id, nguoi_xu_ly_id, nhan_luc, xu_ly_luc FROM bao_loi
+                WHERE id = :id AND loai = 'noi_dung' FOR UPDATE"""),
         {"id": bao_loi_id},
     ).mappings().first()
     if row is None:
@@ -117,6 +121,17 @@ def resolve(body: ResolveIn, bao_loi_id: int = Path(..., ge=1), db: Session = De
             """),
             {"u": uid, "kl": body.ket_luan, "ph": body.phan_hoi, "id": bao_loi_id},
         )
+        awarded = body.ket_luan == "da_sua" and body.tinh_dung and award_full_score(db, int(row["cau_tra_loi_id"]), uid, bao_loi_id)
         db.commit()
-    run_service(action, _NOT_FOUND)
+        return awarded
+
+    try:
+        awarded = run_service(action, _NOT_FOUND)
+    except Exception:
+        db.rollback()
+        raise
+    if awarded:
+        return {"message": "Đã xử lý, tính đúng câu này cho học viên và hoàn quyền lợi"}
+    if body.ket_luan == "da_sua" and body.tinh_dung:
+        return {"message": "Đã xử lý. Câu của học viên đã đạt sẵn (hoặc là lỗi kỹ thuật) nên không cần tính lại"}
     return {"message": "Đã xử lý và gửi phản hồi cho học viên"}

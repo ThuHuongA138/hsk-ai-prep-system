@@ -1176,8 +1176,8 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
         "phan_2_cap_de_xuat": {
             "cap_do": cap_de_xuat,
             "tuyen_bo": (
-                f"Hệ thống đã xếp bạn vào trình độ {cap_de_xuat['ten']} từ 8 câu thực tế: mở khóa lộ trình từ HSK 1 đến {cap_de_xuat['ten']} ở cả 4 kỹ năng "
-                f"và khóa các cấp cao hơn để bạn học chắc nền tảng (hoàn thành lộ trình hoặc thi Vượt cấp để mở cấp kế tiếp)."
+                f"Hệ thống đã xếp bạn vào trình độ {cap_de_xuat['ten']} từ 8 câu thực tế. Mỗi kỹ năng mở tới mức bạn đã làm đúng "
+                f"trong bài (tối đa {cap_de_xuat['ten']}); kỹ năng còn yếu mở tiếp bằng bài Bắt đầu cấp, các cấp cao hơn tạm khóa."
                 if cap_de_xuat
                 else "Kết quả đánh giá trình độ đầu vào của bạn."
             ),

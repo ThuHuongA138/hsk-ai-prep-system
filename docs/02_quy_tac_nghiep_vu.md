@@ -56,6 +56,7 @@
   - Cho phép bấm phát lại; nếu vẫn lỗi, học viên bấm *"Báo lỗi âm thanh / Đổi câu khác"*:
     - Nếu ngân hàng còn câu cùng `ky_nang = 'nghe'`, cùng cấp mục tiêu (hoặc dự phòng cùng cấp thực tế), không trùng câu đã dùng: ghi dòng vào `lich_su_thay_cau` và cập nhật câu mới tại đúng vị trí `thu_tu` đó (tổng vẫn 8 câu).
     - Nếu không còn câu thay thế: đánh dấu `trang_thai_thao_tac = 'loi_ky_thuat'` và cho phép qua câu tiếp theo.
+    - Backend chỉ cho đổi câu có âm thanh/hình (`ky_nang = 'nghe'` hoặc có `tep_audio`/`tep_hinh`) và **tối đa 2 lần mỗi vị trí** (`MAX_REPLACE_PER_SLOT`); quá số lần thì học viên trả lời hoặc bấm Bỏ qua (chống đổi liên tục để né câu khó).
 - **Điều kiện nộp bài đầu vào (`AT03, AT04, AT44`)**:
   - Chỉ được nộp khi cả 8 vị trí đều có `trang_thai_thao_tac IN ('da_tra_loi', 'bo_qua', 'loi_ky_thuat')` (không còn câu `chua_thao_tac`).
 - **Chấm điểm & Phân tích AI**:
@@ -66,7 +67,7 @@
   - Backend kiểm tra JSON nhận định của AI: loại bỏ mọi nhận định sai định dạng hoặc dẫn `thu_tu_cau` không nằm trong `1..8` hoặc dẫn câu `loi_ky_thuat` làm lỗi kiến thức (`AT38, AT52`).
 - **Hiển thị kết quả đầu vào (4 phần rõ ràng)**:
   1. Nhận định năng lực theo từng kỹ năng kèm liên kết tới câu bằng chứng (`AT37`).
-  2. Điểm bắt đầu đề xuất (`cap_de_xuat_id`) — ghi rõ là *"bằng chứng ban đầu"*, không khẳng định đạt cấp, **không tự động mở khóa cấp**.
+  2. Điểm bắt đầu đề xuất (`cap_de_xuat_id`) — ghi rõ là *"bằng chứng ban đầu"*, không khẳng định đạt cấp. **Mở khóa theo bằng chứng từng kỹ năng** (`path_view.placement_skill_orders`): mỗi kỹ năng mở HSK 1 tới cấp thực tế cao nhất của câu làm đúng ở kỹ năng đó, không vượt cấp đề xuất; kỹ năng không có câu đúng chỉ mở HSK 1; kỹ năng chỉ toàn câu lỗi kỹ thuật giữ theo cấp đề xuất. Cấp kỹ năng nào học viên đã từng làm bài thì luôn giữ mở. Kỹ năng còn yếu mở tiếp bằng bài Bắt đầu cấp; thăng trình độ chung (Thi thử đạt chuẩn hoặc vượt cấp đủ 4 kỹ năng) mở trọn HSK 1..cấp mới cho cả 4 kỹ năng.
   3. Bài ôn cụ thể nên học (lưu trong `goi_y_lo_trinh`) và nút mở thẳng; nếu cấp đề xuất của kỹ năng tương ứng đang khóa thì hiện nút *"Làm bài Bắt đầu cấp HSK X (kỹ năng …)"* dẫn đúng vào kiểm tra mở cấp của kỹ năng đó.
   4. Danh sách các cấp hiện đã mở sẵn theo từng kỹ năng.
   - Cuối màn kết quả có mục tùy chọn (bỏ qua được): *"Bạn muốn ôn để thi HSK mấy?"* → lưu vào `nguoi_dung.ks_cap_muc_tieu_id`.
@@ -111,7 +112,7 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
 - Học viên bấm mở gợi ý lần 1 → gọi API mở mức 1 (tăng `cau_tra_loi.muc_goi_y = GREATEST(muc_goi_y, 1)` và trả `goi_y`); sau khi đã mở mức 1 mới được bấm mở mức 2 (`muc_goi_y = 2`, trả `goi_y_2`). Nếu câu chưa có gợi ý do Giảng viên soạn thì trả gợi ý chiến lược an toàn theo dạng câu/kỹ năng (hoặc AI sinh có hậu kiểm không chứa chuỗi đáp án đúng).
 - **Hỏi Xiang chỉ mở SAU khi chấm (`AT15`, `AT23`)**:
   - Bài ôn thường và lượt ôn Sổ tay: chỉ hỏi được câu **đã bấm Kiểm tra**; câu chủ động bỏ qua không mở Hỏi Xiang. Thi thử, Kiểm tra cuối thửa, Kiểm tra vượt: chỉ hỏi được **sau khi nộp cả bài**. Gọi API sớm hơn bị từ chối mã `409`, Backend không gọi AI nên không thể lộ đáp án (`question_context.build_context()`).
-  - Prompt sư phạm buộc Xiang giải thích nguyên nhân đúng/sai, không chỉ đọc đáp án. Giới hạn: 20 câu hỏi/phút/học viên, cách nhau ≥ 2 giây; Sổ tay và Kiểm tra vượt tối đa 60 lượt/ngày.
+  - Prompt sư phạm buộc Xiang giải thích nguyên nhân đúng/sai, không chỉ đọc đáp án. Ngữ cảnh gửi AI gọi phương án theo **đúng thứ tự và nhãn học viên thấy** (đã xáo trộn theo `seed_xao`: số 1, 2, 3… ở Ôn luyện/Sổ tay/Kiểm tra vượt; chữ A, B, C… ở Thi thử – `grading.displayed_choice_labels`). Giới hạn: 20 câu hỏi/phút/học viên, cách nhau ≥ 2 giây; Sổ tay và Kiểm tra vượt tối đa 60 lượt/ngày.
   - Lưu cuộc hỏi đáp vào `hoi_thoai (cau_tra_loi_id)` và `tin_nhan` (`conversation_store.save_exchange()`); đóng giao dịch đọc CSDL trước khi gọi mạng tới AI.
   - **Quy tắc 1 cuộc trò chuyện duy nhất mỗi câu**: Mỗi `cau_tra_loi_id` chỉ có tối đa một dòng `hoi_thoai` (`uq_hoi_thoai_ctl`) xuyên suốt cả trước và sau khi bấm Kiểm tra; mọi tin nhắn mới đều nối tiếp vào cuộc hội thoại hiện có, không bao giờ xóa để tạo cuộc hội thoại mới.
 - Mở gợi ý hoặc Hỏi Xiang **không trừ điểm câu đó và không đổi công thức cộng KN** (`AT16`).
@@ -119,6 +120,9 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
 
 ### 3.3. Chấm & chữa câu Dịch / Viết theo mô hình hướng dẫn (Tham khảo WriteMate AI)
 - Với câu `dich_cau` và `viet_mo`: AI chấm dựa trên đề bài, `tu_bat_buoc` (nếu có) và `tieu_chi_mo_ta`, lưu vào `ket_qua_cham` đủ 4 trường: `diem`, `nhan_xet` (đánh giá mức đạt ý), `cau_sua` (câu viết lại tự nhiên bám ý của học viên) và `ly_do_sua` (chỉ rõ điểm ngữ pháp/từ vựng cần sửa).
+- **AI tắt hoặc lỗi**: backend chỉ tự kết luận khi chắc chắn (khớp nguyên văn đáp án mẫu → điểm tối đa; câu `viet_mo` thiếu `tu_bat_buoc` → dưới ngưỡng đạt). Các trường hợp còn lại ghi `ket_qua_cham.trang_thai = 'loi'` (chờ chấm), **không đoán điểm**:
+  - Ôn luyện: câu chờ chấm không tính sai, không trừ năng lượng, không vào Sổ tay; bài chưa Đạt cho tới khi Giảng viên chấm ở trang *Chấm bài Viết* (tab "AI chấm lỗi"), khi đó quyền lợi được đối soát như phúc khảo.
+  - Thi thử: câu chờ chấm tạm tính 0 điểm và kết quả hiện "Đang chờ chấm"; điểm và trình độ tự tính lại sau khi Giảng viên chấm.
 
 ---
 
@@ -126,6 +130,7 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
 
 1. **Sổ tay câu sai (Mục 5)**:
    - Câu làm sai ở bài Ôn luyện / Kiểm tra cuối thửa tự động vào `so_tay` (`trang_thai = 'can_on'`). Ở bài ôn, câu `bo_qua` không vào Sổ tay (không tính là sai kiến thức) nhưng **vẫn trừ 1 năng lượng** như câu sai; câu `loi_ky_thuat` không tính. Ở Kiểm tra vượt, câu sai **hoặc bỏ trống** đều vào Sổ tay. Câu sai Thi thử không vào Sổ tay (xem lại trong Lịch sử thi).
+   - Danh sách Sổ tay **không hiện đáp án/dịch nghĩa** của câu chưa củng cố (chỉ hiện khi `da_cung_co`), để học viên không chép đáp án rồi ôn "đạt" giả lấy năng lượng và trạng thái củng cố; đáp án xem được sau khi Kiểm tra từng câu trong lượt ôn.
    - Sắp xếp lượt ôn Sổ tay (tối đa 10 câu): ưu tiên câu đến hạn (`han_on <= CURDATE()`), câu thuộc **nhóm kiến thức có lỗi lặp lại**, rồi đến câu sai nhiều lần.
    - Quy tắc củng cố: `can_on` → (tự làm đúng, không phải vừa xem lời giải của câu đó trong cùng ngày và `muc_goi_y = 0`) → `cho_on_lai` (`han_on = CURDATE() + 1 DAY`) → (tự làm đúng khi đến hạn) → `da_cung_co` (`+1 KN` lần đầu). Nếu làm đúng ngay sau khi vừa xem lời giải trong ngày hoặc phải dùng gợi ý mức 2 thì giữ trạng thái để ôn tiếp lần sau. Sau khi làm đúng câu cũ, gợi ý thêm 1 câu tương tự cùng `nhom_kien_thuc_id` + `cap_do_id` nếu ngân hàng có sẵn.
 2. **Mở khóa 3 tầng (Mục 6)**:
@@ -135,7 +140,7 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
    - Mọi luồng Ôn luyện và Thi thử đều bắt buộc đăng nhập tài khoản Học viên (để xác định trình độ đầu vào trước); các đường dẫn công khai cũ `/api/cong-khai/on-luyen/...` đều bị từ chối `401 Unauthorized` (`AT13`).
 3. **Thi thử (Mục 7)**:
    - Học viên **không chọn đề và không chọn cấp**: hệ thống rút đề theo **trình độ HSK hiện tại** của học viên; ẩn danh sách đề và chặn các đường API chọn đề theo ID cũ (`AT17, AT42`). Cấu trúc đề chuẩn HSK 3.0: HSK 1 = 40 câu/40 phút/200 điểm (đạt 120); HSK 2 = 60 câu/60 phút/300 điểm; HSK 3, HSK 4 = 70 câu/85 phút/300 điểm (HSK 2–4 đạt 180).
-   - Khóa phần một chiều Nghe → Đọc → Viết (cả giao diện lẫn `attempt_service.save_answer/advance_section`); băng Nghe 1.0x không tua; rời màn hình/chuyển tab đủ 3 lần thì tự thu bài (đếm ở trình duyệt).
+   - Khóa phần một chiều Nghe → Đọc → Viết (cả giao diện lẫn `attempt_service.save_answer/advance_section`); băng Nghe 1.0x không tua; rời màn hình/chuyển tab đủ 3 lần thì tự thu bài (đếm ở trình duyệt). Tải lại trang (F5) hoặc đóng tab **không** tính là vi phạm (bỏ qua lần ẩn trang ngay sau `beforeunload`/`pagehide`); đồng hồ máy chủ vẫn chạy.
    - **Thăng trình độ**: đạt điểm chuẩn Thi thử của cấp hiện tại, hoặc mở khóa đủ 4/4 kỹ năng lên cấp kế, thì trình độ chung tăng 1 cấp (`path_view._compute_proficiency_state()`).
    - Nếu học viên đang có phiên `de_thi` trạng thái `dang_lam` còn thời gian ở cấp đó: trả lại đúng phiên đang làm (F5 hoặc bấm bắt đầu lại không đổi đề, không đặt lại giờ – `AT18`).
    - Nếu chưa có phiên đang làm: chọn ngẫu nhiên 1 đề hợp lệ (`da_dang`, có `thoi_luong_phut > 0`, đủ câu tính điểm và đủ audio), ưu tiên đề chưa từng nộp (`da_nop`); nếu đã làm hết các đề của cấp thì chọn ngẫu nhiên trong toàn bộ đề hợp lệ của cấp đó; không có đề thì báo *"Chưa có đề phù hợp"*.
@@ -158,7 +163,7 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
 5. **Giảng viên soạn câu hỏi với AI (Mục 9)**:
    - Giảng viên nhập cấp, kỹ năng, chủ đề/nhóm kiến thức, dạng câu, số lượng → AI sinh bản nháp gắn `nguon_noi_dung = 'soan_voi_ai'`, `trang_thai = 'nhap'` (cho phép lưu nháp để sửa dần, không bao giờ tự xuất bản – `AT24`).
    - Khi bấm **Duyệt & Xuất bản (`publish_question`)**: kiểm tra đầy đủ thành phần bắt buộc theo dạng câu, ghi `nguoi_duyet_id` và `duyet_luc = NOW()`.
-   - Với câu Nghe dùng độc lập (bật `dung_on_luyen = 1` hoặc `dung_dau_vao = 1`): bắt buộc có `tep_audio` tồn tại thật trên máy chủ và `da_kiem_tra_audio = 1`. **Mỗi khi `tep_audio` bị thay đổi hoặc xóa trắng, backend tự động đặt lại `da_kiem_tra_audio = 0`.**
+   - Với câu Nghe dùng độc lập (bật `dung_on_luyen = 1` hoặc `dung_dau_vao = 1`): bắt buộc có `tep_audio` tồn tại thật trên máy chủ và `da_kiem_tra_audio = 1`. Khi bấm Đăng, giao diện hỏi Giảng viên **xác nhận đã nghe kiểm tra tệp âm thanh**; có xác nhận thì backend bật cờ rồi mới đăng, không xác nhận hoặc thiếu tệp thì từ chối (422). Duyệt câu/phần do AI soạn được tính là đã nghe kiểm tra. **Mỗi khi `tep_audio` bị thay đổi hoặc xóa trắng, backend tự động đặt lại `da_kiem_tra_audio = 0`.**
    - Câu hỏi đã đăng/đã có người làm khi chỉnh sửa luôn tạo phiên bản mới (`phien_ban + 1`), giữ nguyên lịch sử các lượt làm cũ (`AT25`).
 
 ## 5. Phúc khảo câu Viết & Báo lỗi nội dung
@@ -167,6 +172,7 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
   - **Báo lỗi nội dung** (đề sai, đáp án sai, âm thanh, hình…): ghi `bao_loi.loai = 'noi_dung'`. Đổ về trang *Báo lỗi nội dung*.
   - Mỗi câu trả lời chỉ có 1 phản ánh đang mở (`uq_bao_loi_dang_mo`).
 - Giảng viên **Nhận xử lý** (khóa dòng, tránh 2 người cùng xử lý) rồi **Kết luận**: phúc khảo `giu_nguyen` / `sua_diem` (thêm dòng `ket_qua_cham` lần mới, giữ bản AI cũ); báo lỗi `da_sua` / `khong_phai_loi`.
+- Báo lỗi kết luận `da_sua` mà lỗi đó làm học viên bị chấm sai (đề/đáp án/âm thanh), Giảng viên tick **"Tính đúng cho học viên"** (`tinh_dung = true`): thêm lần chấm mới của Giảng viên với điểm tối đa và đối soát quyền lợi như phúc khảo (hoàn năng lượng, gỡ Sổ tay, cộng KN nếu cả bài đạt). Chỉ áp dụng cho câu trả lời của người báo lỗi.
 - Câu thuộc bài ôn được nâng lên Đạt: tự hoàn lại năng lượng đã trừ (không vượt trần), gỡ khỏi Sổ tay, cộng bù KN nếu cả bài đạt.
 - Học viên xem kết luận và phản hồi tại trang **Cá nhân** (mục *Báo lỗi và phúc khảo đã gửi*).
 

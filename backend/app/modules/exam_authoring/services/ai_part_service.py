@@ -717,7 +717,7 @@ def approve_items(db: Session, cap_do_id: int, part: dict, groups: list[dict], i
         children = [c["id"] for c in list_children(db, new_id)]
         db.rollback()
         try:
-            publish_question(db, new_id, lecturer_id)
+            publish_question(db, new_id, lecturer_id, audio_confirmed=True)  # Giảng viên đã nghe khi duyệt phần
             _verify_audio(db, [new_id, *children])
         except (QuestionRuleError, ConflictError) as err:
             results.append({"stt": index, "id": new_id, "cau_ids": [], "loi": f"Đã lưu nháp nhưng chưa đăng: {err.message}"})

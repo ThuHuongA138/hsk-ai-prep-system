@@ -1,0 +1,80 @@
+"""Kiểm thử đơn vị các lỗi phát hiện khi đóng vai Học viên trên web:
+- Hỏi Xiang gọi phương án theo đúng thứ tự/nhãn học viên thấy (đã xáo trộn theo seed).
+- Đánh giá đầu vào mở khóa cấp theo bằng chứng của từng kỹ năng, không mở đồng loạt cả 4 kỹ năng.
+"""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from app.modules.grading import displayed_choice_labels, shuffle_choice_options
+from app.modules.practice.services import path_view
+
+LEVELS = [{"id": 11, "thu_tu": 1}, {"id": 12, "thu_tu": 2}, {"id": 13, "thu_tu": 3}, {"id": 14, "thu_tu": 4}]
+
+
+def _choice_q():
+    q = {"id": 5, "dang": "chon_mot", "cau_cha_id": None}
+    opts = {5: {"lua_chon": [{"id": i, "noi_dung": t, "tep_hinh": None, "la_dap_an_dung": i == 2}
+                             for i, t in ((1, "小王"), (2, "李明"), (3, "王老师"))], "chap_nhan": []}}
+    return q, opts
+
+
+class DisplayedLabelsTest(unittest.TestCase):
+    def test_labels_follow_shuffled_screen_order(self):
+        q, opts = _choice_q()
+        seed = 123457
+        screen = [o["id"] for o in shuffle_choice_options(q, opts, seed)]
+        shown = displayed_choice_labels(q, opts, seed, numbered=True)
+        self.assertEqual([o["id"] for _, o in shown], screen)
+        self.assertEqual([lab for lab, _ in shown], ["1", "2", "3"])
+
+    def test_mock_exam_keeps_letters_and_original_order(self):
+        q, opts = _choice_q()
+        shown = displayed_choice_labels(q, opts, None, numbered=False)
+        self.assertEqual([(lab, o["id"]) for lab, o in shown], [("A", 1), ("B", 2), ("C", 3)])
+
+
+class _Rows:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def mappings(self):
+        return self
+
+    def all(self):
+        return self.rows
+
+
+class _Db:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def execute(self, *_a, **_k):
+        return _Rows(self.rows)
+
+
+def _ans(skill, cap, diem, dang="chon_mot", tt="da_tra_loi"):
+    return {"ky_nang": skill, "cap_do_id": cap, "dang": dang, "nguong_dat": None, "trang_thai_thao_tac": tt, "diem": diem}
+
+
+class PlacementSkillUnlockTest(unittest.TestCase):
+    def test_weak_listening_only_opens_hsk1(self):
+        rows = [_ans("tu_vung", 12, 1), _ans("tu_vung", 13, 1), _ans("doc", 12, 1), _ans("doc", 13, 1),
+                _ans("nghe", 12, 0), _ans("nghe", 11, 0, tt="bo_qua"),
+                _ans("viet", 14, 10, dang="dich_cau"), _ans("viet", 14, 1, dang="sap_xep")]
+        caps = path_view.placement_skill_orders(_Db(rows), 54, 3, LEVELS)
+        self.assertEqual(caps, {"tu_vung": 3, "doc": 3, "nghe": 1, "viet": 3})
+
+    def test_partial_evidence_caps_at_highest_correct_level(self):
+        rows = [_ans("nghe", 12, 1), _ans("nghe", 13, 0)]
+        self.assertEqual(path_view.placement_skill_orders(_Db(rows), 1, 3, LEVELS)["nghe"], 2)
+
+    def test_technical_errors_only_do_not_penalise(self):
+        rows = [_ans("nghe", 12, None, tt="loi_ky_thuat"), _ans("nghe", 11, None, tt="loi_ky_thuat")]
+        self.assertEqual(path_view.placement_skill_orders(_Db(rows), 1, 3, LEVELS)["nghe"], 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

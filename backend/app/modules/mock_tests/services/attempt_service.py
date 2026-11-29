@@ -52,7 +52,7 @@ def _lock_attempt(db: Session, luot_id: int, uid: int) -> dict:
     return dict(row)
 
 
-def _grade_single_exam_writing(q: dict, options: dict, student_text: str) -> tuple[float, str, str, str, str]:
+def _grade_single_exam_writing(q: dict, options: dict, student_text: str) -> tuple[float, str, str, str, str] | None:
     """Chấm tự động câu Viết đoạn / Đặt câu từ hình (`viet_mo`, `dich_cau`) ngay khi nộp đề thi thử."""
     max_score = float(q.get("diem_toi_da") or 10.0)
     must_word = (q.get("tu_bat_buoc") or "").strip()
@@ -84,12 +84,13 @@ def _grade_single_exam_writing(q: dict, options: dict, student_text: str) -> tup
                 "ai",
             )
 
-    # Bộ chấm dự phòng tất định khi chưa bật khóa AI
+    # Dự phòng tất định: chỉ kết luận khi chắc chắn (khớp nguyên văn câu mẫu, hoặc thiếu từ bắt buộc).
+    # Không đoán điểm theo số chữ Hán: trả None để câu ở trạng thái chờ Giảng viên chấm (tính 0 điểm tạm thời, chưa xét Đạt).
     txt = student_text.strip()
     norm_in = normalize_answer_text(txt)
     if any(norm_in == normalize_answer_text(a) for a in ([ref_vi] + accepted) if a):
         return max_score, "Câu viết chính xác ngữ pháp và đúng trọng tâm đề bài.", accepted[0] if accepted else txt, "", "code"
-    if must_word and must_word not in txt:
+    if q["dang"] == "viet_mo" and must_word and must_word not in txt:
         return (
             round(max_score * 0.2, 2),
             f"Câu viết chưa có từ bắt buộc «{must_word}».",
@@ -97,26 +98,10 @@ def _grade_single_exam_writing(q: dict, options: dict, student_text: str) -> tup
             f"Đề yêu cầu đặt câu hoàn chỉnh có sử dụng từ «{must_word}».",
             "code",
         )
-    cjk_chars = sum(1 for ch in txt if "\u4e00" <= ch <= "\u9fff")
-    if q["dang"] == "viet_mo" and cjk_chars >= 4:
-        sc = round(max_score * (0.8 if len(txt) >= 6 else 0.65), 2)
-        return (
-            sc,
-            "Câu viết có cấu trúc Hán ngữ hợp lệ và dùng đúng từ khóa yêu cầu.",
-            accepted[0] if accepted else txt,
-            "Có thể mở rộng thêm bổ ngữ hoặc trạng ngữ để câu sinh động hơn.",
-            "code",
-        )
-    return (
-        round(max_score * 0.3, 2),
-        "Câu viết còn quá ngắn hoặc chưa đủ thành phần Chủ – Vị.",
-        accepted[0] if accepted else "",
-        "Cần viết câu tiếng Trung hoàn chỉnh đúng ngữ cảnh đề bài.",
-        "code",
-    )
+    return None
 
 
-def _prepare_writing_grades(db: Session, bo_de_id: int, luot_id: int) -> dict[int, tuple[float, str, str, str, str]]:
+def _prepare_writing_grades(db: Session, bo_de_id: int, luot_id: int) -> dict[int, tuple[float, str, str, str, str] | None]:
     """Thu thập các câu `viet_mo`/`dich_cau` có bài làm, giải phóng kết nối đọc rồi gọi AI chấm trước khi khóa nộp bài."""
     items, questions, options = load_items(db, bo_de_id)
     answers = _answers(db, luot_id)
@@ -132,7 +117,7 @@ def _prepare_writing_grades(db: Session, bo_de_id: int, luot_id: int) -> dict[in
             tasks.append((int(ans["id"]), q, str(ans["van_ban"]).strip()))
 
     db.rollback()  # Giải phóng kết nối MySQL trước khi gọi mạng tới AI!
-    graded: dict[int, tuple[float, str, str, str, str]] = {}
+    graded: dict[int, tuple[float, str, str, str, str] | None] = {}
     for ans_id, q, txt in tasks:
         graded[ans_id] = _grade_single_exam_writing(q, options, txt)
     return graded
@@ -598,7 +583,7 @@ def _submit_locked(
     db: Session,
     attempt: dict,
     reason: str,
-    graded_writing: dict[int, tuple[float, str, str, str, str]] | None = None,
+    graded_writing: dict[int, tuple[float, str, str, str, str] | None] | None = None,
 ) -> None:
     """Chấm hoàn tất (gồm cả câu Viết do AI vừa chấm) và đóng lượt khi đang giữ khóa dòng `luot_lam` (AT21)."""
     items, questions, options = load_items(db, attempt["bo_de_id"])
@@ -616,7 +601,14 @@ def _submit_locked(
         correct = is_correct(q, answer, options)
         if correct is None:  # Viết mở / Dịch câu -> lấy điểm AI chấm tự động ngay khi nộp
             ans_id = int(answer["id"])
-            if answer["van_ban"] and ans_id in graded_writing:
+            if answer["van_ban"] and ans_id in graded_writing and graded_writing[ans_id] is None:
+                # Không chấm tự động được: chờ Giảng viên chấm (trang Chấm bài Viết, tab "AI chấm lỗi")
+                db.execute(
+                    text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu)
+                            VALUES (:a, 1, :ng, 'loi', :pbl)"""),
+                    {"a": ans_id, "ng": "ai" if ai_ready() else "code", "pbl": pbl},
+                )
+            elif answer["van_ban"] and ans_id in graded_writing:
                 sc, nx, cs, ld, ng = graded_writing[ans_id]
                 db.execute(
                     text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, nhan_xet, cau_sua, ly_do_sua)

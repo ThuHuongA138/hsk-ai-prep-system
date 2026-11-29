@@ -147,7 +147,7 @@
 | **.env** | File cấu hình bí mật (mật khẩu CSDL, khóa API AI). **Không** đưa lên Git. | `backend/.env` |
 | **requirements.txt** | Danh sách thư viện Python cần cài. | `backend/requirements.txt` |
 | **Pure function (hàm thuần)** | Hàm chỉ tính toán từ đầu vào, không đụng CSDL, nên dễ kiểm thử. | `placement/services/adaptive_rules.py`, `recommendation_rules.py` |
-| **Unit test / pytest** | Đoạn code tự kiểm tra code. `pytest` là công cụ chạy test. | `backend/tests/` (32 test đều đạt) |
+| **Unit test / pytest** | Đoạn code tự kiểm tra code. `pytest` là công cụ chạy test. | `backend/tests/` (50 test đều đạt) |
 
 ### 1.5. Cơ sở dữ liệu (MySQL)
 
@@ -715,7 +715,7 @@ frontend/src/
    - AI soạn đề chạy **nền** 6 bước và tự kiểm định (`exam_checks.py`).
 4. **Lưu:** `cau_hoi`, `phuong_an`, `bo_de`, `bo_de_cau_hoi`; tệp ảnh và audio vào `uploads/`. Đổi audio thì Trigger tự tắt cờ `da_kiem_tra_audio`.
 5. **Hợp lý:** AI chỉ tạo **nháp**, Giảng viên **duyệt** (`nguoi_duyet_id`, `duyet_luc`) mới vào ngân hàng, nên con người chịu trách nhiệm nội dung. Có phiên bản nên bài làm cũ không bị ảnh hưởng.
-6. **Ngoại lệ:** Thiếu đáp án hoặc sai cấu trúc: 422. Xóa câu đã đăng: chỉ cho **ẩn**, xóa được bản nháp. Tải tệp giả đuôi: bị kiểm tra chữ ký tệp. AI lỗi giữa chừng: công việc báo lỗi ở bước đó, có thể chạy lại.
+6. **Ngoại lệ:** Thiếu đáp án hoặc sai cấu trúc: 422. Đăng câu Nghe dùng Ôn luyện/Đầu vào mà thiếu tệp âm thanh, tệp không có trên máy chủ, hoặc Giảng viên chưa xác nhận đã nghe: 422 (`_check_listening_audio` trong `question_status.py`). Xóa câu đã đăng: chỉ cho **ẩn**, xóa được bản nháp. Tải tệp giả đuôi: bị kiểm tra chữ ký tệp. AI lỗi giữa chừng: công việc báo lỗi ở bước đó, có thể chạy lại.
 
 ### 7.8. Quản trị: khóa tài khoản, đổi vai trò
 
@@ -798,6 +798,9 @@ Lỗi giữa giao dịch   ─── try/except: db.rollback(); raise ───�
 **Học viên ôn Sổ tay đi ôn lại để lấy năng lượng được không?**
 → Không. Mỗi lượt ôn đạt từ 80% được +1 năng lượng nhưng **tối đa 3 lần mỗi ngày**. Hệ thống đếm số dòng `hoi_so_tay` hôm nay trong sổ cái `nhat_ky_thuong`, việc đếm diễn ra khi đã khóa dòng người dùng nên bấm song song cũng không vượt được. Trang Sổ tay hiện "Hồi năng lượng hôm nay: x/3".
 
+**Làm sao đảm bảo audio câu Nghe không bị lỗi khi đến tay học viên?**
+→ Khi đăng câu Nghe dùng cho Ôn luyện hoặc Đánh giá đầu vào, backend kiểm tra tệp âm thanh có thật trên máy chủ và bắt Giảng viên bấm xác nhận đã nghe; khi đó mới bật cờ `da_kiem_tra_audio = 1`. Sau này đổi tệp thì 2 Trigger tự hạ cờ về 0. Học viên gặp audio lỗi khi làm Đánh giá đầu vào thì được đổi câu khác cùng cấp (`lich_su_thay_cau`).
+
 **7. Học viên bấm "Kiểm tra" 2 lần thật nhanh có bị trừ 2 năng lượng không?**
 → Không. Câu đã xác nhận (`xac_nhan_luc`) thì trả kết quả cũ. Việc trừ năng lượng nằm trong giao dịch có `SELECT ... FOR UPDATE` trên dòng người dùng, nên 2 request chạy tuần tự. Thêm nữa, View `v_doi_soat_nang_luong` đối soát số dư với sổ cái.
 
@@ -831,7 +834,7 @@ Lỗi giữa giao dịch   ─── try/except: db.rollback(); raise ───�
 - Khi đông người dùng: chuyển giới hạn tần suất sang Redis, chạy nhiều máy chủ.
 
 **16. Em kiểm thử thế nào?**
-→ 32 unit test bằng pytest trong `backend/tests/` (năng lượng, bảo mật phiên, chống lộ đáp án câu sắp xếp…). Kiểm thử thủ công theo kịch bản `docs/04_kich_ban_kiem_thu.md`. Kiểm tra giao diện trên máy tính và điện thoại.
+→ 50 unit test bằng pytest trong `backend/tests/` (năng lượng, bảo mật phiên, chống lộ đáp án câu sắp xếp…). Kiểm thử thủ công theo kịch bản `docs/04_kich_ban_kiem_thu.md`. Kiểm tra giao diện trên máy tính và điện thoại.
 
 **17. Sao dùng SQL thuần (`text()`) mà không dùng ORM?**
 → Thấy rõ câu truy vấn, tối ưu được, kiểm soát `FOR UPDATE` và giao dịch. Vẫn an toàn nhờ tham số `:ten`. Đánh đổi: viết dài hơn.

@@ -273,9 +273,21 @@ export default function ExamSessionPage() {
     const armTimer = setTimeout(() => {
       armed = true;
     }, 1200);
+    // Tải lại trang (F5) hoặc đóng tab cũng làm trang chuyển "hidden": đó không phải chuyển tab sang trang khác
+    // (quy chế cho phép F5, đồng hồ máy chủ vẫn chạy) nên không tính vi phạm. Nếu học viên bấm "Ở lại"
+    // trong hộp thoại rời trang thì cờ tự tắt sau chốc lát để vẫn giám sát chuyển tab như thường.
+    let leaving = false;
+    let leaveTimer = null;
+    const onLeave = () => {
+      leaving = true;
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(() => {
+        leaving = false;
+      }, 1500);
+    };
 
     const onVisibility = () => {
-      if (!armed || submittedRef.current) return;
+      if (!armed || leaving || submittedRef.current) return;
       if (document.visibilityState === "hidden") {
         // Đếm bằng ref rồi mới gọi nộp bài: không đặt tác dụng phụ trong hàm cập nhật state
         // (StrictMode chạy hàm cập nhật 2 lần, có thể gửi lệnh nộp 2 lần).
@@ -295,9 +307,14 @@ export default function ExamSessionPage() {
       }
     };
 
+    window.addEventListener("beforeunload", onLeave);
+    window.addEventListener("pagehide", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       clearTimeout(armTimer);
+      clearTimeout(leaveTimer);
+      window.removeEventListener("beforeunload", onLeave);
+      window.removeEventListener("pagehide", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [data, luotId, submit]);

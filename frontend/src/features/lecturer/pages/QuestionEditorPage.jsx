@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import {
-  createQuestion, deleteQuestion, getQuestion, questionAction, updateQuestion,
+  createQuestion, deleteQuestion, getQuestion, publishBody, questionAction, updateQuestion,
   checkSimilar,
 } from "../api/lecturerApi.js";
 import Icon from "../../../shared/components/Icon.jsx";
@@ -35,7 +35,7 @@ export default function QuestionEditorPage() {
   const [loading, setLoading] = useState(!isNew);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(() => location.state?.notice || "");
 
   useEffect(() => {
     if (isNew) {
@@ -135,7 +135,9 @@ export default function QuestionEditorPage() {
   }
 
   function handleAction(action) {
-    run(() => questionAction(token, id, action), () => reload(id));
+    const { ok, body } = action === "dang" ? publishBody(form) : { ok: true, body: undefined };
+    if (!ok) return;
+    run(() => questionAction(token, id, action, body), () => reload(id));
   }
 
   function handleDelete() {

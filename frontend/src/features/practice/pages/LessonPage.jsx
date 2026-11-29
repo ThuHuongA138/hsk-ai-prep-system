@@ -300,7 +300,7 @@ export default function LessonPage() {
         <p className="sl-meta">
           {data.bai.thua} · {meta}
         </p>
-        <h1>{r.dat ? "Đạt rồi!" : "Chưa đạt"}</h1>
+        <h1>{r.dat ? "Đạt rồi!" : r.so_cau_cho_cham ? "Chờ chấm" : "Chưa đạt"}</h1>
         <p className="sl-score">
           <b>
             {r.so_dung}/{r.tong}
@@ -315,6 +315,12 @@ export default function LessonPage() {
           </p>
         )}
         {data.muc_dich === "on_lai" && <p className="sl-gain">Ôn lại: không tốn năng lượng, không cộng KN.</p>}
+        {r.so_cau_cho_cham > 0 && (
+          <p className="sl-gain">
+            {r.so_cau_cho_cham} câu Viết chưa chấm tự động được, Giảng viên sẽ chấm. Các câu này không bị tính sai và không trừ
+            năng lượng; đạt đủ thì bài tự chuyển sang Đạt.
+          </p>
+        )}
         {r.cau_can_on.length > 0 && (
           <div className="sl-review">
             <b>Câu cần ôn (đã lưu vào Sổ tay)</b>
@@ -355,7 +361,7 @@ export default function LessonPage() {
   const chosen = fb ? current.tra_loi?.phuong_an_chon_id : pick;
   const right = fb?.dap_an_id;
   const allowTutor = data.bai.loai === "bai";
-  const canAskXiang = allowTutor && Boolean(fb) && !fb.bo_qua;
+  const canAskXiang = allowTutor && Boolean(fb) && !fb.bo_qua && !fb.cho_cham;
   const isOpenWriting = q.dang === "viet_mo" || q.dang === "dich_cau";
   const hasAnswer = CHOICE.includes(q.dang) ? pick != null : Boolean(text.trim());
   const canSpeakStem =
@@ -411,7 +417,22 @@ export default function LessonPage() {
     }
   }
 
-  const footer = fb ? (
+  const footer = fb?.cho_cham ? (
+    <footer className="sl-foot sl-foot--fb" role="status">
+      <div className="sl-foot__in">
+        <span className="sl-badge" aria-hidden="true">…</span>
+        <div className="sl-fb">
+          <b>Đang chờ Giảng viên chấm</b>
+          <p>{fb.nhan_xet}</p>
+        </div>
+        <div className="sl-acts">
+          <button type="button" className="xc-btn" onClick={next} disabled={busy} autoFocus>
+            Tiếp tục
+          </button>
+        </div>
+      </div>
+    </footer>
+  ) : fb ? (
     <footer className={`sl-foot sl-foot--fb ${fb.dung ? "is-ok" : "is-bad"}`} role="status">
       <div className="sl-foot__in">
         <span className="sl-badge" aria-hidden="true">

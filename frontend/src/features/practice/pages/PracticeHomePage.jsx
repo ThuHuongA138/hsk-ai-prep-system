@@ -39,7 +39,8 @@ export default function PracticeHomePage() {
         <span className="xc-eyebrow">Lộ trình cá nhân hóa</span>
         <h1>Lộ trình ôn luyện 4 kỹ năng</h1>
         <p>
-          Trình độ chính thức: <b>{currentLevel}</b> · Đã mở khóa trọn bộ từ <b>HSK 1 đến {currentLevel}</b> ở cả 4 kỹ năng.
+          Trình độ chính thức: <b>{currentLevel}</b> · Mỗi kỹ năng mở tới mức đã chứng minh trong bài đánh giá (tối đa{" "}
+          <b>{currentLevel}</b>); kỹ năng còn khóa cấp nào thì làm bài Bắt đầu cấp để mở.
         </p>
       </header>
 
@@ -195,7 +196,7 @@ export default function PracticeHomePage() {
                 </div>
                 <div className="sp-reward">
                   <span>Ôn Sổ tay (≥ 80%)</span>
-                  <b>+1 🌱 / lượt</b>
+                  <b>+1 🌱 / lượt (tối đa 3/ngày)</b>
                 </div>
               </div>
 

@@ -21,6 +21,7 @@ from app.modules.grading import (
     correct_option_id,
     is_correct as _is_correct,
     load_questions_by_ids as _load_questions,
+    displayed_choice_labels,
     shuffle_choice_options as _options_of,
     student_stem,
 )
@@ -249,7 +250,7 @@ def submit_skip(db: Session, luot_id: int, uid: int) -> None:
                         VALUES (:a, 1, 'code', 'hoan_tat', :pbl, :d)"""),
                 {"a": a["id"], "pbl": pbl, "d": 1 if correct else 0},
             )
-            if not is_skipped and not correct:
+            if not correct:  # Kiểm tra vượt: câu sai HOẶC bỏ trống đều vào Sổ tay (khác bài ôn thường)
                 db.execute(
                     text("""INSERT INTO so_tay (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
                             VALUES (:u, :g, 'can_on', CURDATE(), NOW())
@@ -303,9 +304,9 @@ def skip_context(db: Session, luot_id: int, uid: int, cau_hoi_id: int) -> str:
     q = questions[cau_hoi_id]
     parent = questions[q["cau_cha_id"]] if q["cau_cha_id"] else None
     owner = q["cau_cha_id"] if q["dang"] == "chon_bo_chung" else q["id"]
-    letters = "ABCDEFGH"
     opts = options[owner]["lua_chon"]
-    label = {o["id"]: f"{letters[i]}. {o['noi_dung'] or '(hình)'}" for i, o in enumerate(opts)}
+    shown = displayed_choice_labels(q, options, answer.get("seed_xao"), numbered=True)  # đúng thứ tự/nhãn trên màn hình
+    label = {o["id"]: f"{lab}. {o['noi_dung'] or '(hình)'}" for lab, o in shown}
     title = {"vuot_thua": f"Kiểm tra vượt tới thửa {attempt['thua']}",
              "bat_dau_cap": f"Kiểm tra bắt đầu cấp {attempt['ten_cap_do']} (câu của cấp thấp hơn)",
              "vuot_chang": f"Kiểm tra vượt cấp {attempt['ten_cap_do']}"}[attempt["loai"]]
@@ -317,7 +318,7 @@ def skip_context(db: Session, luot_id: int, uid: int, cau_hoi_id: int) -> str:
         if q.get(key):
             lines.append(f"{name}: {q[key]}")
     if opts:
-        lines.append("Phương án: " + " | ".join(label[o["id"]] for o in opts))
+        lines.append("Phương án (đúng thứ tự và nhãn học viên thấy): " + " | ".join(label[o["id"]] for _, o in shown))
     if q["dang"] in CHOICE_TYPES:
         lines.append(f"Học viên chọn: {label.get(answer['phuong_an_chon_id'], 'bỏ trống')}")
         lines.append(f"Đáp án đúng: {label.get(correct_option_id(q, options), 'không rõ')}")

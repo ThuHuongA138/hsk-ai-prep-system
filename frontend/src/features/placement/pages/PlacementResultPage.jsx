@@ -363,7 +363,7 @@ export default function PlacementResultPage() {
               ))}
             </ul>
           ) : (
-            <p className="xc-muted">Lộ trình {capDeXuat?.ten || "HSK 1"} ở cả 4 kỹ năng đã mở sẵn cho bạn.</p>
+            <p className="xc-muted">Lộ trình đã mở sẵn theo từng kỹ năng (xem danh sách cấp đã mở bên dưới).</p>
           )}
 
           <form onSubmit={handleSaveGoal} style={{ paddingTop: "14px", borderTop: "1px solid var(--line)" }}>

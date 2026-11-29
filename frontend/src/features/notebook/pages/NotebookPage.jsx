@@ -94,7 +94,11 @@ export default function NotebookPage() {
                 </div>
                 <div className="nb-item__a">
                   <span className="nb-label">Đáp án</span>
-                  <b className={LATIN.test(c.dap_an || "") ? "" : "hz"}>{c.dap_an || "—"}</b>
+                  {c.dap_an ? (
+                    <b className={LATIN.test(c.dap_an) ? "" : "hz"}>{c.dap_an}</b>
+                  ) : (
+                    <small className="xc-muted">Ẩn tới khi củng cố. Làm lượt ôn rồi xem lời giải sau khi Kiểm tra.</small>
+                  )}
                 </div>
                 <div className="nb-item__meta">
                   <span className={`nb-state st-${c.trang_thai}`}>{STATE[c.trang_thai]}</span>

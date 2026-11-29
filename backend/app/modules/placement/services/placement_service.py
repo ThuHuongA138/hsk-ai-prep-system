@@ -30,6 +30,7 @@ from app.modules.placement.services.adaptive_rules import (
 )
 
 TOTAL_QUESTIONS = 8
+MAX_REPLACE_PER_SLOT = 2  # Số lần tối đa được "Báo lỗi âm thanh / Đổi câu khác" ở mỗi vị trí câu
 
 
 def _levels_by_order(db: Session) -> dict[int, dict]:
@@ -305,12 +306,18 @@ def _shape_current_step(db: Session, row: dict) -> dict:
     q = questions[int(row["cau_hoi_id"])]
     levels_by_id = _levels_by_id(db)
     actual_lv = levels_by_id.get(int(q["cap_do_id"]))
+    swapped = int(db.execute(
+        text("SELECT COUNT(*) FROM lich_su_thay_cau WHERE luot_lam_id = :l AND thu_tu_vi_tri = :t"),
+        {"l": row["luot_lam_id"], "t": int(row["thu_tu"])},
+    ).scalar_one()) if row.get("luot_lam_id") else 0
+    swaps_left = max(0, MAX_REPLACE_PER_SLOT - swapped)
     return {
         "thu_tu": int(row["thu_tu"]),
         "tong_so_cau": TOTAL_QUESTIONS,
         "ky_nang": q["ky_nang"],
         "cap_hien_thi": actual_lv["ten"] if actual_lv else None,
-        "cho_phep_doi_cau": q["ky_nang"] == "nghe" or bool(q["tep_audio"] or q["tep_hinh"]),
+        "cho_phep_doi_cau": (q["ky_nang"] == "nghe" or bool(q["tep_audio"] or q["tep_hinh"])) and swaps_left > 0,
+        "so_lan_doi_con_lai": swaps_left,
         "cau_hoi": {
             "id": q["id"],
             "dang": q["dang"],
@@ -365,7 +372,7 @@ def get_session(db: Session, luot_id: int, uid: int) -> dict:
         db.rollback()
         return {"id": luot_id, "trang_thai": "san_sang_nop", "tong_so_cau": TOTAL_QUESTIONS, "hien_tai": None, "lich_su_buoc": lich_su_buoc}
 
-    step = _shape_current_step(db, dict(cur_row))
+    step = _shape_current_step(db, {**dict(cur_row), "luot_lam_id": luot_id})
     db.rollback()
     return {"id": luot_id, "trang_thai": "dang_lam", "tong_so_cau": TOTAL_QUESTIONS, "hien_tai": step, "lich_su_buoc": lich_su_buoc}
 
@@ -541,6 +548,20 @@ def replace_broken_question(db: Session, luot_id: int, uid: int, ly_do: str = "l
             raise ConflictError("Không có câu đang mở để thay thế")
 
         pos = int(cur["thu_tu"])
+        # Chỉ câu có âm thanh/hình (giống cờ cho_phep_doi_cau ở giao diện) mới được báo lỗi để đổi câu,
+        # và mỗi vị trí đổi tối đa MAX_REPLACE_PER_SLOT lần: chặn việc đổi liên tục để né câu khó.
+        media = db.execute(text("SELECT ky_nang, tep_audio, tep_hinh FROM cau_hoi WHERE id = :id"),
+                           {"id": cur["cau_hoi_id"]}).mappings().first()
+        if media is None or not (media["ky_nang"] == "nghe" or media["tep_audio"] or media["tep_hinh"]):
+            raise RuleError("Câu này không có âm thanh hay hình ảnh nên không đổi câu được; hãy trả lời hoặc bấm Bỏ qua")
+        swapped = int(db.execute(
+            text("SELECT COUNT(*) FROM lich_su_thay_cau WHERE luot_lam_id = :l AND thu_tu_vi_tri = :t"),
+            {"l": luot_id, "t": pos},
+        ).scalar_one())
+        if swapped >= MAX_REPLACE_PER_SLOT:
+            raise ConflictError(
+                f"Câu này đã được đổi {MAX_REPLACE_PER_SLOT} lần. Hãy trả lời hoặc bấm Bỏ qua để sang câu tiếp theo"
+            )
         levels_map = _levels_by_order(db)
         levels_by_id = _levels_by_id(db)
         target_order = levels_by_id.get(int(cur["cap_tham_do_id"]), {}).get("thu_tu", 2)

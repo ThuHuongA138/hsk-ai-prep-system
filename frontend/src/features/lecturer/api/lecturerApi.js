@@ -27,7 +27,23 @@ export const aiReviewDrafts = (token, items) => http.post("/api/giang-vien/cau-h
 export const aiApproveDrafts = (token, items) => http.post("/api/giang-vien/cau-hoi/ai-duyet", { cau_hoi: items }, { token });
 export const listKnowledgeGroups = (token, signal) => http.get("/api/giang-vien/nhom-kien-thuc", { token, signal });
 export const updateQuestion = (token, id, body) => http.put(`/api/giang-vien/cau-hoi/${id}`, body, { token });
-export const questionAction = (token, id, action) => http.post(`/api/giang-vien/cau-hoi/${id}/${action}`, undefined, { token });
+export const questionAction = (token, id, action, body) => http.post(`/api/giang-vien/cau-hoi/${id}/${action}`, body, { token });
+
+// Câu Nghe dùng Ôn luyện / Đánh giá đầu vào: Giảng viên phải xác nhận đã nghe kiểm tra tệp âm thanh trước khi đăng.
+export const needsAudioCheck = (q) => q?.ky_nang === "nghe" && Boolean(q.dung_on_luyen || q.dung_dau_vao);
+
+export function publishBody(q) {
+  if (!needsAudioCheck(q)) return { ok: true, body: undefined };
+  const ok = window.confirm(
+    [
+      "Câu Nghe này dùng cho Ôn luyện/Đánh giá đầu vào.",
+      "",
+      "Bạn đã nghe kiểm tra tệp âm thanh (đúng lời nghe, nghe rõ, không lỗi) chưa?",
+      "Bấm OK để xác nhận và đăng.",
+    ].join(String.fromCharCode(10)),
+  );
+  return { ok, body: ok ? { xac_nhan_audio: true } : undefined };
+}
 export const deleteQuestion = (token, id) => http.delete(`/api/giang-vien/cau-hoi/${id}`, { token });
 
 // Đề thi thử

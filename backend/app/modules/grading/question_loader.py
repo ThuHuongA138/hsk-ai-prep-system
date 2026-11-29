@@ -109,3 +109,14 @@ def shuffle_choice_options(q: dict, options: dict, seed: int | None) -> list[dic
     if q["dang"] != "dung_sai" and seed:
         random.Random(seed).shuffle(opts)
     return opts
+
+
+def displayed_choice_labels(q: dict, options: dict, seed: int | None, numbered: bool) -> list[tuple[str, dict]]:
+    """Phương án trắc nghiệm theo ĐÚNG thứ tự học viên nhìn thấy (cùng seed xáo trộn như lúc làm bài),
+    kèm nhãn giống giao diện: số 1, 2, 3… (Ôn luyện, Sổ tay, Kiểm tra vượt) hoặc chữ A, B, C… (Thi thử).
+    Dùng cho ngữ cảnh Hỏi Xiang để AI gọi đúng phương án học viên thấy trên màn hình."""
+    owner_id = q["cau_cha_id"] if q["dang"] == "chon_bo_chung" else q["id"]
+    full = {o["id"]: o for o in options[owner_id]["lua_chon"]}
+    ordered = [full[o["id"]] for o in shuffle_choice_options(q, options, seed if q["dang"] != "sap_xep" else None) if o["id"] in full]
+    letters = "ABCDEFGH"
+    return [(str(i + 1) if numbered or i >= len(letters) else letters[i], o) for i, o in enumerate(ordered)]

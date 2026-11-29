@@ -486,7 +486,7 @@ def approve_drafts(db: Session, items: list[QuestionIn], lecturer_id: int) -> di
             results.append({"stt": index, "id": None, "loi": error.message})
             continue
         try:
-            publish_question(db, new_id, lecturer_id)
+            publish_question(db, new_id, lecturer_id, audio_confirmed=bool(q.tep_audio))  # Giảng viên nghe khi duyệt nháp
             if q.tep_audio:
                 db.execute(text("UPDATE cau_hoi SET da_kiem_tra_audio = 1 WHERE id = :id AND tep_audio IS NOT NULL"), {"id": new_id})
                 db.commit()
