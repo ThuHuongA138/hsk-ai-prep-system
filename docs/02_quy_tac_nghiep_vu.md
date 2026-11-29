@@ -182,3 +182,8 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
 ## 6. Bảo mật tài khoản & phiên đăng nhập
 - Mật khẩu băm PBKDF2-SHA256 600.000 vòng, muối 16 byte; đăng nhập sai quá 5 lần/15 phút theo email (20 lần theo IP) bị chặn `429`.
 - JWT chứa `sub` (mã người dùng) và `pv` (`phien_ban_phien`). Khóa tài khoản, đổi vai trò, đổi hoặc đặt lại mật khẩu đều tăng `phien_ban_phien` nên token cũ bị từ chối `401` ngay ở yêu cầu kế tiếp; đổi mật khẩu cấp token mới cho thiết bị đang dùng.
+- Phiên bị thu hồi vẫn trả `401` nhưng kèm lý do cụ thể ("Tài khoản của bạn đã bị khóa…" hoặc "Phiên đăng nhập đã kết thúc vì tài khoản vừa được thay đổi…"); giao diện đăng xuất và hiện lý do này một lần ở trang Đăng nhập.
+
+## 7. Quản trị tài khoản
+- **Khóa tài khoản** và **đổi vai trò** bắt buộc nhập lý do (ít nhất 3 ký tự) để ghi `nhat_ky_quan_tri`; mở khóa thì lý do tùy chọn.
+- Khi khóa một Giảng viên hoặc đổi Giảng viên sang Học viên, mọi báo lỗi / phúc khảo người đó đã "Nhận xử lý" nhưng chưa kết luận được **trả lại** (xóa người nhận) để Giảng viên khác nhận tiếp; thông báo thao tác ghi rõ số việc đã trả lại.

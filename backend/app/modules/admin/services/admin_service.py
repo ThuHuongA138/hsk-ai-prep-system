@@ -77,17 +77,41 @@ def _log(db: Session, admin_id: int, user_id: int, action: str, old: int | None,
         VALUES (:a, :u, :h, :o, :n, :r)"""), {"a": admin_id, "u": user_id, "h": action, "o": old, "n": new, "r": reason})
 
 
+def _require_reason(reason: str | None) -> None:
+    """Khóa tài khoản và đổi vai trò ảnh hưởng quyền truy cập: bắt buộc ghi lý do cho nhật ký kiểm toán."""
+    if not reason or len(reason.strip()) < 3:
+        raise RuleError("Nhập lý do (ít nhất 3 ký tự) để ghi vào nhật ký quản trị")
+
+
+def _release_claims(db: Session, user_id: int) -> int:
+    """Trả lại báo lỗi / phúc khảo mà Giảng viên này đã "Nhận xử lý" nhưng chưa kết luận,
+    để Giảng viên khác nhận tiếp (tránh việc bị kẹt khi người nhận bị khóa hoặc thôi làm Giảng viên)."""
+    first = db.execute(text("""UPDATE bao_loi SET nguoi_xu_ly_id = NULL, nhan_luc = NULL
+                               WHERE nguoi_xu_ly_id = :u AND xu_ly_luc IS NULL"""), {"u": user_id}).rowcount
+    extra = db.execute(text("""UPDATE bao_loi SET bs_nguoi_xu_ly_id = NULL, bs_nhan_luc = NULL
+                               WHERE bs_nguoi_xu_ly_id = :u AND bs_gui_luc IS NOT NULL AND bs_xu_ly_luc IS NULL"""),
+                       {"u": user_id}).rowcount
+    return int(first or 0) + int(extra or 0)
+
+
+def _released_note(count: int) -> str:
+    return f"; đã trả lại {count} báo lỗi/phúc khảo đang xử lý để Giảng viên khác nhận" if count else ""
+
+
 def set_locked(db: Session, admin_id: int, user_id: int, lock: bool, reason: str | None) -> str:
     try:
+        if lock:
+            _require_reason(reason)
         target = _target(db, admin_id, user_id)
         wanted = "khoa" if lock else "hoat_dong"
         if target["trang_thai"] == wanted:
             raise ConflictError("Tài khoản đã bị khóa" if lock else "Tài khoản đang hoạt động")
         db.execute(text(f"""UPDATE nguoi_dung SET trang_thai = :t{', phien_ban_phien = phien_ban_phien + 1' if lock else ''}
                             WHERE id = :id"""), {"t": wanted, "id": user_id})
+        released = _release_claims(db, user_id) if lock else 0
         _log(db, admin_id, user_id, "khoa" if lock else "mo_khoa", None, None, reason)
         db.commit()
-        return "Đã khóa tài khoản" if lock else "Đã mở khóa tài khoản"
+        return ("Đã khóa tài khoản" + _released_note(released)) if lock else "Đã mở khóa tài khoản"
     except Exception:
         db.rollback()
         raise
@@ -97,15 +121,17 @@ def set_role(db: Session, admin_id: int, user_id: int, role_id: int, reason: str
     try:
         if role_id not in ASSIGNABLE:
             raise RuleError("Chỉ đổi giữa Học viên và Giảng viên")
+        _require_reason(reason)
         target = _target(db, admin_id, user_id)
         if target["vai_tro_id"] == role_id:
             raise ConflictError("Tài khoản đã có vai trò này")
         # Tăng phien_ban_phien để buộc đăng nhập lại với vai trò mới (token cũ mất hiệu lực)
         db.execute(text("UPDATE nguoi_dung SET vai_tro_id = :v, phien_ban_phien = phien_ban_phien + 1 WHERE id = :id"),
                    {"v": role_id, "id": user_id})
+        released = _release_claims(db, user_id) if target["vai_tro_id"] == int(Role.GIANG_VIEN) else 0
         _log(db, admin_id, user_id, "doi_vai_tro", target["vai_tro_id"], role_id, reason)
         db.commit()
-        return "Đã đổi vai trò"
+        return "Đã đổi vai trò" + _released_note(released)
     except Exception:
         db.rollback()
         raise

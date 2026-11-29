@@ -147,7 +147,7 @@
 | **.env** | File cấu hình bí mật (mật khẩu CSDL, khóa API AI). **Không** đưa lên Git. | `backend/.env` |
 | **requirements.txt** | Danh sách thư viện Python cần cài. | `backend/requirements.txt` |
 | **Pure function (hàm thuần)** | Hàm chỉ tính toán từ đầu vào, không đụng CSDL, nên dễ kiểm thử. | `placement/services/adaptive_rules.py`, `recommendation_rules.py` |
-| **Unit test / pytest** | Đoạn code tự kiểm tra code. `pytest` là công cụ chạy test. | `backend/tests/` (55 test đều đạt) |
+| **Unit test / pytest** | Đoạn code tự kiểm tra code. `pytest` là công cụ chạy test. | `backend/tests/` (59 test đều đạt) |
 
 ### 1.5. Cơ sở dữ liệu (MySQL)
 
@@ -834,7 +834,7 @@ Lỗi giữa giao dịch   ─── try/except: db.rollback(); raise ───�
 - Khi đông người dùng: chuyển giới hạn tần suất sang Redis, chạy nhiều máy chủ.
 
 **16. Em kiểm thử thế nào?**
-→ 55 unit test bằng pytest trong `backend/tests/` (năng lượng, bảo mật phiên, chống lộ đáp án câu sắp xếp…). Kiểm thử thủ công theo kịch bản `docs/04_kich_ban_kiem_thu.md`. Kiểm tra giao diện trên máy tính và điện thoại.
+→ 59 unit test bằng pytest trong `backend/tests/` (năng lượng, bảo mật phiên, chống lộ đáp án câu sắp xếp…). Kiểm thử thủ công theo kịch bản `docs/04_kich_ban_kiem_thu.md`. Kiểm tra giao diện trên máy tính và điện thoại.
 
 **17. Sao dùng SQL thuần (`text()`) mà không dùng ORM?**
 → Thấy rõ câu truy vấn, tối ưu được, kiểm soát `FOR UPDATE` và giao dịch. Vẫn an toàn nhờ tham số `:ten`. Đánh đổi: viết dài hơn.

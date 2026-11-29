@@ -34,9 +34,14 @@ def get_current_user(
     user = find_user_by_id(db, ma_nguoi_dung)
     if user is None:
         raise _unauthorized()
-    # Token cấp trước lần khóa / đổi vai trò / đổi mật khẩu gần nhất thì mất hiệu lực
+    # Token cấp trước lần khóa / đổi vai trò / đổi mật khẩu gần nhất thì mất hiệu lực.
+    # Vẫn trả 401 để giao diện đăng xuất, kèm lý do cụ thể để trang Đăng nhập báo cho người dùng.
     if int(user["phien_ban_phien"]) != phien_ban:
-        raise _unauthorized()
+        reason = ("Tài khoản của bạn đã bị khóa. Liên hệ Quản trị viên nếu cần hỗ trợ."
+                  if user["trang_thai"] != ACTIVE
+                  else "Phiên đăng nhập đã kết thúc vì tài khoản vừa được thay đổi (vai trò hoặc mật khẩu). Hãy đăng nhập lại.")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=reason,
+                            headers={"WWW-Authenticate": "Bearer"})
     if user["trang_thai"] != ACTIVE:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

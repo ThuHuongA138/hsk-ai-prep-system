@@ -3,6 +3,8 @@
 
 
 export const SESSION_EXPIRED_EVENT = "xianglingo-session-expired";
+// Lý do bị đăng xuất (khóa tài khoản, đổi vai trò...) để trang Đăng nhập hiện một lần
+export const LOGOUT_REASON_KEY = "xianglingo-logout-reason";
 
 // lưu thông tin khi API báo lỗi
 export class HttpError extends Error {
@@ -87,7 +89,8 @@ export async function request(path, { method = "GET", body, token, signal } = {}
   if (!response.ok) {
     // Token bị thu hồi (khóa tài khoản, đổi vai trò, đổi mật khẩu) hoặc hết hạn: báo cho AuthContext đăng xuất
     if (response.status === 401 && token) {
-      window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
+      // Kèm lý do từ máy chủ (bị khóa, đổi vai trò/mật khẩu) để trang Đăng nhập báo cho người dùng
+      window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: { message: data?.detail } }));
     }
     throw new HttpError(
       response.status,

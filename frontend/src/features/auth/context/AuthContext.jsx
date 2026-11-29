@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { http, SESSION_EXPIRED_EVENT } from "../../../shared/api/httpClient.js";
+import { http, LOGOUT_REASON_KEY, SESSION_EXPIRED_EVENT } from "../../../shared/api/httpClient.js";
 
 const AuthContext = createContext(null);
 // Giữ đăng nhập khi tải lại trang; đóng tab thì mất (sessionStorage). Chỉ lưu token, không lưu thông tin khác.
@@ -69,8 +69,20 @@ export function AuthProvider({ children }) {
 
   // Máy chủ trả 401 cho token đang dùng (bị thu hồi hoặc hết hạn) -> đăng xuất để RequireRole đưa về trang Đăng nhập
   useEffect(() => {
-    window.addEventListener(SESSION_EXPIRED_EVENT, logout);
-    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, logout);
+    const onExpired = (event) => {
+      const detail = event?.detail?.message;
+      const reason = typeof detail === "string" && !detail.startsWith("Chưa đăng nhập")
+        ? detail
+        : "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.";
+      try {
+        sessionStorage.setItem(LOGOUT_REASON_KEY, reason);
+      } catch {
+        /* bỏ qua */
+      }
+      logout();
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
   }, [logout]);
 
   const value = useMemo(

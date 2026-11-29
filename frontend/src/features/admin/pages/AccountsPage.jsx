@@ -72,6 +72,8 @@ export default function AccountsPage() {
     }
   }
 
+  // Khóa và đổi vai trò ảnh hưởng quyền truy cập nên bắt buộc ghi lý do cho nhật ký kiểm toán; mở khóa thì tùy chọn
+  const reasonRequired = Boolean(dialog && dialog.kind !== "mo_khoa");
   const title = dialog && (dialog.kind === "khoa" ? "Khóa tài khoản?" : dialog.kind === "mo_khoa" ? "Mở khóa tài khoản?"
     : `Đổi thành ${ROLE_NAME[dialog.row.vai_tro_id === 1 ? 3 : 1]}?`);
   const hint = dialog && (dialog.kind === "khoa" ? "Người này bị đăng xuất và không đăng nhập được cho tới khi mở khóa. Dữ liệu học tập được giữ nguyên."
@@ -193,11 +195,15 @@ export default function AccountsPage() {
             <h2 id="ad-dlg">{title}</h2>
             <p><b>{dialog.row.ho_ten}</b> · {dialog.row.email}</p>
             <p>{hint}</p>
-            <label htmlFor="ad-reason">Lý do (ghi vào nhật ký, không bắt buộc)</label>
-            <input id="ad-reason" maxLength={255} value={reason} onChange={(e) => setReason(e.target.value)} />
+            <label htmlFor="ad-reason">
+              {reasonRequired ? "Lý do (bắt buộc, ghi vào nhật ký)" : "Lý do (ghi vào nhật ký, không bắt buộc)"}
+            </label>
+            <input id="ad-reason" maxLength={255} value={reason} required={reasonRequired} autoFocus
+              onChange={(e) => setReason(e.target.value)} />
             <div className="ad-modal__acts">
               <button type="button" className="xbtn xbtn--ghost" onClick={() => setDialog(null)} disabled={busy}>Hủy</button>
-              <button type="button" className={`xbtn${dialog.kind === "khoa" ? " xbtn--danger" : ""}`} onClick={confirm} disabled={busy}>
+              <button type="button" className={`xbtn${dialog.kind === "khoa" ? " xbtn--danger" : ""}`} onClick={confirm}
+                disabled={busy || (reasonRequired && reason.trim().length < 3)}>
                 {busy ? "Đang lưu…" : "Xác nhận"}
               </button>
             </div>
