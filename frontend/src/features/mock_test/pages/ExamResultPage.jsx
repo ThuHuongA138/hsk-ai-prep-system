@@ -17,6 +17,7 @@ import ExamShell from "../components/ExamShell.jsx";
 import QuestionNav from "../components/QuestionNav.jsx";
 import RoadmapCard from "../components/RoadmapCard.jsx";
 import { buildPaper } from "../utils/paper.js";
+import { countReview, filterReviewItems, reviewStatus } from "../utils/review.js";
 
 const SKILL = {
   nghe: { vi: "Nghe hiểu", zh: "听力" },
@@ -63,16 +64,10 @@ export default function ExamResultPage() {
 
   const allSections = useMemo(() => (data ? buildPaper(data.cau_hoi) : []), [data]);
 
-  const filteredItems = useMemo(() => {
-    if (!data) return [];
-    if (reviewFilter === "all") return data.cau_hoi;
-    return data.cau_hoi.filter((it) => {
-      if (it.la_cau_vi_du) return false;
-      if (reviewFilter === "wrong") return it.ket_qua?.dung !== true;
-      if (reviewFilter === "correct") return it.ket_qua?.dung === true;
-      return true;
-    });
-  }, [data, reviewFilter]);
+  const filteredItems = useMemo(
+    () => (data ? filterReviewItems(data.cau_hoi, reviewFilter) : []),
+    [data, reviewFilter]
+  );
 
   const filteredSections = useMemo(() => buildPaper(filteredItems), [filteredItems]);
 
@@ -80,9 +75,7 @@ export default function ExamResultPage() {
     (no) => {
       if (!data) return;
       const target = data.cau_hoi.find((i) => !i.la_cau_vi_du && i.so_cau === no);
-      const isOk = target?.ket_qua?.dung === true;
-      const hiddenByFilter =
-        (reviewFilter === "wrong" && isOk) || (reviewFilter === "correct" && !isOk);
+      const hiddenByFilter = reviewFilter !== "all" && target && reviewStatus(target) !== reviewFilter;
       if (hiddenByFilter) {
         setReviewFilter("all");
         setTimeout(() => {
@@ -113,10 +106,8 @@ export default function ExamResultPage() {
   }
 
   const d = data.diem;
-  const scoredItems = data.cau_hoi.filter((i) => !i.la_cau_vi_du);
-  const correctCount = scoredItems.filter((i) => i.ket_qua?.dung === true).length;
-  const wrongCount = scoredItems.length - correctCount;
-  const accuracyPct = scoredItems.length > 0 ? Math.round((correctCount / scoredItems.length) * 100) : 0;
+  const { total: scoredTotal, correct: correctCount, wrong: wrongCount, pending: pendingCount } = countReview(data.cau_hoi);
+  const accuracyPct = scoredTotal > 0 ? Math.round((correctCount / scoredTotal) * 100) : 0;
   const maxPerSkill = d.ky_nang.length > 0 ? Math.round(d.diem_toi_da / d.ky_nang.length) : 100;
   const durationText = formatDurationUsed(data.bat_dau_luc, data.nop_luc);
 
@@ -226,7 +217,7 @@ export default function ExamResultPage() {
                 <strong className="ibt-cert__total-num">{d.tong_diem.toFixed(0)}</strong>
                 <span className="ibt-cert__total-max">trên thang {d.diem_toi_da} điểm</span>
                 <span className="ibt-cert__acc-pill">
-                  Đúng {correctCount}/{scoredItems.length} câu ({accuracyPct}%)
+                  Đúng {correctCount}/{scoredTotal} câu ({accuracyPct}%)
                 </span>
               </div>
 
@@ -300,7 +291,7 @@ export default function ExamResultPage() {
                 className={`ibt-review-tab${reviewFilter === "all" ? " is-active" : ""}`}
                 onClick={() => setReviewFilter("all")}
               >
-                Tất cả ({scoredItems.length})
+                Tất cả ({scoredTotal})
               </button>
               <button
                 type="button"
@@ -351,7 +342,7 @@ export default function ExamResultPage() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
               <p className="xt-side__stat">Phiếu đối chiếu</p>
               <span style={{ fontSize: "12.5px", fontWeight: 700, color: "var(--ink-3)" }}>
-                {correctCount}/{scoredItems.length} đạt
+                {correctCount}/{scoredTotal} đạt
               </span>
             </div>
 
@@ -369,6 +360,11 @@ export default function ExamResultPage() {
               <span>
                 <span className="xt-dot is-bad" style={{ margin: 0 }} /> Chưa đạt ({wrongCount})
               </span>
+              {pendingCount > 0 && (
+                <span>
+                  <span className="xt-dot is-pending" style={{ margin: 0 }} /> Chờ chấm ({pendingCount})
+                </span>
+              )}
             </div>
           </div>
         </aside>

@@ -32,7 +32,7 @@
 .xg .xt-nav__btn.is-bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 .xg .xt-nav__btn.is-pending { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
 .xt-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 3px 0 8px; vertical-align: middle; }
-.xt-dot.is-ok { background: var(--good); } .xt-dot.is-bad { background: var(--bad); }
+.xt-dot.is-ok { background: var(--good); } .xt-dot.is-bad { background: var(--bad); } .xt-dot.is-pending { background: var(--warn); }
 
 .xt-cover { padding: 22px 24px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); text-align: center; }
 .xt-cover__kicker { font-family: var(--f-hz); color: var(--teal-ink); font-weight: 700; letter-spacing: .08em; }
