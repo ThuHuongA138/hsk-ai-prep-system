@@ -100,3 +100,13 @@
   .sh-duo { grid-template-columns: 1fr; }
   .xc-exam { flex-wrap: wrap; }
 }
+
+/* Điện thoại nhỏ: thanh trên không được rộng hơn màn hình (tránh trình duyệt thu nhỏ cả trang) */
+@media (max-width: 560px) {
+  .xg--tabs .xg-top { gap: 6px; padding: 8px 12px; min-width: 0; }
+  .xg--tabs .xg-top__title { display: none; } /* tab đáy và tiêu đề lớn của trang đã cho biết vị trí */
+  .xg--tabs .xg-top .sp-stats { margin-left: auto; }
+  .xg--tabs .xg-top .sp-stats { min-width: 0; flex: 0 1 auto; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+  .xg--tabs .xg-top .sp-stats::-webkit-scrollbar { display: none; }
+  .xg--tabs .xg-top .sp-stat { flex: 0 0 auto; padding: 0 9px !important; min-height: 34px !important; gap: 4px; }
+}

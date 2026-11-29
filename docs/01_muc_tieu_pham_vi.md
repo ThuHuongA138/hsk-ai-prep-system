@@ -22,15 +22,17 @@
 
 | Hệ thống | Điểm mạnh tham khảo | Hạn chế đối với bài toán luyện HSK cá nhân hóa | Cách Xianglingo kế thừa & khắc phục |
 |---|---|---|---|
-| **Duolingo** | Bản đồ bài học trực quan theo chặng; ghép mảnh câu (`Sentence Builder`); duy trì động lực qua chuỗi ngày và năng lượng. | Ít giải thích ngữ pháp chuyên sâu; đề xuất ôn tập đóng kín, không chỉ rõ nhóm lỗi ngữ pháp HSK hay lý do chọn bài. | Kế thừa bản đồ thửa/ô, câu bấm mảnh, chuỗi ngày & KN; bổ sung hồ sơ năng lực `kỹ năng × nhóm kiến thức` có lý do tường minh. |
-| **SuperChinese** | Có kiểm tra xếp lớp đầu vào và lộ trình bám sát HSK. | Phản hồi câu viết/dịch và trợ giảng hỏi đáp tiếng Việt hạn chế; giảng viên không thể tự mở rộng ngân hàng câu hỏi riêng. | Xây dựng bài đánh giá đầu vào 8 câu thích ứng (rẽ nhánh thực tế) và phân hệ để Giảng viên chủ động biên soạn, duyệt học liệu. |
-| **WriteMate AI / Cambridge Write & Improve** | Quy trình luyện viết/dịch chủ động: gợi ý khung cấu trúc trước khi viết, chấm theo tiêu chí (rubric), sửa câu giữ nguyên ý người học kèm giải thích lý do sai. | Công cụ viết tiếng Anh/AI chung dễ viết hộ toàn bài nếu người học hỏi thẳng; không khóa từ vựng theo cấp HSK 1–4; không nối lỗi sai vào lộ trình mở khóa. | Kế thừa luồng **Gợi ý 2 mức (không viết hộ) → Chấm theo tiêu chí → Trả `nhan_xet`, `cau_sua`, `ly_do_sua`**, đồng thời gắn nhóm lỗi vào Sổ tay và lộ trình HSK. |
+| **ChineseTestOnline** | Kho đề thi thử HSK/HSKK/BCT/YCT, giao diện phòng thi bấm giờ, chấm nhanh trắc nghiệm, lưu lịch sử. | Chất lượng audio, định dạng đề chưa đồng đều; chưa bám HSK 3.0 (Viết từ HSK 2); không chấm chữa câu Viết theo ngữ nghĩa, không có trợ giảng AI. | Phòng thi chuẩn HSK 3.0 rút đề ngẫu nhiên theo trình độ, AI chấm câu Viết, Xiang giải thích sau khi nộp. |
+| **HSK Club** | Thẻ ghi nhớ từ vựng + lặp lại ngắt quãng (SRS), chia theo cấp. | Chủ yếu học từ đơn lẻ, thiếu lộ trình 4 kỹ năng và phòng thi; Giảng viên không tự soạn đề. | Sổ tay câu sai theo SRS (Cần ôn → Chờ ôn lại → Đã củng cố) và phân hệ Giảng viên. |
+| **Duolingo** | Bản đồ chặng học, ghép mảnh câu, chuỗi ngày, năng lượng, KN, nhiệm vụ ngày. | Ít giải thích ngữ pháp bằng tiếng Việt; đề xuất bài đóng kín, không nói lý do; không có đề thi HSK bấm giờ. | Kế thừa bản đồ thửa, ghép mảnh, chuỗi ngày, năng lượng, KN; thêm hồ sơ năng lực `kỹ năng × nhóm kiến thức` có lý do chọn bài. |
+| **HelloChinese** | Giải thích ngữ pháp sơ cấp dễ hiểu, bài tập đa dạng theo chủ đề. | Không có phòng thi bảo mật đề, khóa phần một chiều, giám sát chuyển tab; người dạy không mở rộng được ngân hàng câu hỏi. | Phòng thi kiểu HSK iBT và Xưởng câu hỏi/đề AI có kiểm định cho Giảng viên. |
+| **SuperTest (HSK Online)** | Định hướng thi thử sát hạch theo cấp. | Phản hồi câu Viết và trợ giảng tiếng Việt hạn chế. | Kết hợp thi thử với gợi ý lộ trình sau thi dựa trên nhóm câu dưới 60%. |
 
 ## 4. Công nghệ sử dụng (Ánh xạ mục `2.3` LVTN)
-- **Backend**: Python 3, FastAPI, SQLAlchemy Core (`text()` truy vấn tham số hóa, không phụ thuộc ORM ngầm), PyJWT, Google Auth.
+- **Backend**: Python 3, FastAPI, Pydantic v2, SQLAlchemy Core (`text()` truy vấn tham số hóa, không phụ thuộc ORM ngầm), PyMySQL, PyJWT, Google Auth, Edge TTS (giọng đọc), pytest (kiểm thử).
 - **Cơ sở dữ liệu**: MySQL 8.0+ / 8.4 (`utf8mb4`, `InnoDB`, ràng buộc `CHECK`, khóa ngoại kép, chỉ mục biểu thức và `VIEW`).
 - **Tích hợp AI**: OpenAI SDK (tương thích OpenAI / Gemini endpoint qua cấu hình `.env`), kiểm soát timeout và kiểm chứng JSON đầu ra tại backend.
-- **Frontend**: React 18, Vite, React Router v6, CSS thuần theo biến thiết kế (`tokens.css`).
+- **Frontend**: React 19, React Router 7, Vite 8, CSS thuần theo biến thiết kế (`tokens.css`), giao diện dùng được trên máy tính và điện thoại (thanh tab đáy cho Học viên).
 
 ## 5. Bảng kết quả cần đạt & Tiêu chí đánh giá (Ánh xạ mục `1.4` và `5.1` LVTN)
 
@@ -38,7 +40,7 @@
 |---|---|---|---|
 | **MT01** | Đánh giá trình độ đầu vào 8 câu thích ứng | Chức năng | Học viên mới vào thẳng bài 8 câu (không qua khảo sát tích chọn); rẽ nhánh đúng 4.096 tổ hợp câu 1–6; xử lý được lỗi audio và thiếu câu dự phòng (`AT01–AT11, AT31–AT38, AT44, AT46–AT47`). |
 | **MT02** | Hồ sơ năng lực & "Bài phù hợp với bạn hôm nay" | Chức năng | Tính theo `kỹ năng × nhóm kiến thức` từ dữ liệu thật; hàm chọn bài là hàm thuần kiểm thử được; học viên mẫu A–D nhận lý do và bằng chứng riêng chính xác (`AT12, AT39–AT40, AT48–AT50, AT53`). |
-| **MT03** | Gợi ý 2 mức & Hỏi Xiang có kiểm soát | Chức năng | Không gửi đáp án xuống trình duyệt trước khi được xem; không lộ đáp án khi bấm gợi ý hoặc hỏi Xiang trước khi kiểm tra; ghi nhận tách bạch tự làm đúng và làm đúng nhờ hỗ trợ (`AT14–AT16, AT45`). |
+| **MT03** | Gợi ý 2 mức & Hỏi Xiang có kiểm soát | Chức năng | Không gửi đáp án xuống trình duyệt trước khi được xem; gợi ý không lộ đáp án; Hỏi Xiang chỉ mở sau khi bấm Kiểm tra (bài ôn, Sổ tay) hoặc sau khi nộp cả bài (Thi thử, kiểm tra cuối thửa, kiểm tra vượt); ghi nhận tách bạch tự làm đúng và làm đúng nhờ hỗ trợ (`AT14–AT16, AT45`). |
 | **MT04** | Chấm & chữa câu Dịch / Viết bằng AI | Chức năng | Chấm theo tiêu chí ý chính và ngưỡng đạt (`nguong_dat`), trả về nhận xét, câu sửa gợi ý và lý do sửa; thử lại dùng lại điểm hợp lệ (`AT07, AT10, AT36`). |
 | **MT05** | Lộ trình mở khóa 3 tầng & Sổ tay cá nhân hóa | Chức năng | Hiển thị rõ điều kiện mở, tiến độ hiện tại và phần còn thiếu; chặn vượt khóa qua API; Sổ tay ưu tiên nhóm lỗi lặp lại và xét mức hỗ trợ (`AT13, AT25`). |
 | **MT06** | Thi thử cấp đề ngẫu nhiên & thao tác phòng thi | Chức năng | Không lộ danh sách đề trước khi thi; chặn API chọn đề cũ; chặn nộp tay khi còn câu trống; hết giờ tự nộp; hỗ trợ phím tắt an toàn (`AT17–AT23, AT41–AT43`). |

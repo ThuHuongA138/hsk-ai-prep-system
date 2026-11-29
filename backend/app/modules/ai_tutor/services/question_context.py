@@ -56,6 +56,9 @@ def build_context(db: Session, uid: int, luot_id: int, cau_hoi_id: int) -> str:
         raise ConflictError("Hãy bấm Kiểm tra trước khi hỏi Xiang về câu này")
     if practice and answer.get("trang_thai_thao_tac") == "bo_qua":
         raise ConflictError("Câu đã bỏ qua không mở Hỏi Xiang để tránh lộ đáp án")
+    # Kiểm tra cuối thửa là bài kiểm tra: chỉ mở Hỏi Xiang sau khi nộp cả bài (quy tắc AT23), giống giao diện
+    if attempt["loai"] == "cuoi_thua" and attempt["trang_thai"] != "da_nop":
+        raise ConflictError("Hỏi Xiang mở sau khi nộp bài kiểm tra cuối thửa")
     if not practice and attempt["trang_thai"] != "da_nop":
         raise ConflictError("Hỏi Xiang mở sau khi nộp bài thi")
 

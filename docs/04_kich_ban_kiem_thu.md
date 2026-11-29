@@ -10,11 +10,12 @@
    - Không kết nối CSDL, không gọi mạng OpenAI; tốc độ chạy tính bằng mili-giây.
    - Kiểm tra vét cạn **4.096 tổ hợp** trạng thái (`da_tra_loi` đúng, `da_tra_loi` sai, `bo_qua`, `loi_ky_thuat`) của câu 1–6 bài đánh giá đầu vào + rẽ nhánh cấp câu 7–8 + thứ tự chọn cấp dự phòng khi thiếu câu (`AT46, AT47`).
    - Kiểm tra hàm thuần chọn *"Bài phù hợp với bạn hôm nay"* trên hàng chục cấu hình hồ sơ năng lực, ngưỡng `≥ 2 câu sai` (`AT39`), mức dùng gợi ý và phá hòa.
-   - Kiểm tra bộ lọc hậu kiểm đầu ra AI (chặn lộ đáp án trước khi chấm, loại nhận định dẫn sai câu bằng chứng – `AT14, AT15, AT52`).
-2. **Tầng 2 — Kiểm thử tích hợp API & Dữ liệu mẫu (`backend/tests/integration/`)**:
-   - Chạy trên CSDL kiểm thử tách biệt (`xianglingo_test`), nạp dữ liệu mẫu và **4 học viên mẫu A–D** để xuất bảng minh chứng tự động cho báo cáo LVTN (`AT48, AT49`).
-   - Kiểm tra phân quyền chéo giữa các tài khoản (`AT29, AT51`), vượt khóa API (`AT13, AT42`), chống nộp trùng / cộng trùng KN & chuỗi ngày (`AT21, AT27`), giả lập AI lỗi / timeout / trả sai định dạng (`AT10, AT30, AT35, AT36`).
-3. **Tầng 3 — Kịch bản kiểm thử giao diện & Demo (UI / E2E)**:
+   - Kiểm tra bảo mật phiên đăng nhập (thu hồi JWT theo `phien_ban_phien`, chặn dò mật khẩu, đổi mật khẩu) và chống lộ đáp án câu Sắp xếp (`test_auth_session_security.py`, `test_sentence_order_no_leak.py`).
+   - Đối soát sổ cái năng lượng trong giao dịch CSDL thử nghiệm rồi hoàn tác (`test_energy_tiers.py`). Tổng cộng **30 ca kiểm thử tự động** (`pytest -q`).
+2. **Tầng 2 — Kiểm thử API thủ công trên CSDL phát triển (Swagger / Postman / F12 Network)**:
+   - Dùng tài khoản thử tạm thời, chạy xong thì xóa dữ liệu thử. Kiểm tra phân quyền chéo giữa các tài khoản (`AT29, AT51`), vượt khóa API (`AT13, AT42`), chống nộp trùng khi gửi đồng thời nhiều yêu cầu nộp bài (`AT21, AT27`).
+   - Chưa có bộ kiểm thử tích hợp tự động riêng (thư mục `backend/tests/integration/` đang để trống).
+3. **Tầng 3 — Kịch bản kiểm thử giao diện & Demo (thủ công trên trình duyệt, khổ máy tính và điện thoại)**:
    - Kiểm tra F5 giữ trạng thái (`AT05, AT18`), lỗi audio & đổi câu tại chỗ (`AT06, AT33, AT44`), phím tắt phòng thi & bảo vệ ô nhập chữ (`AT22, AT43`), chuyển tài khoản SPA không rò state (`AT29`).
 
 ---

@@ -1,5 +1,10 @@
 # Báo cáo rà soát nghiệp vụ `NV.docx` & đối chiếu Code / Schema SQL
 
+> [!IMPORTANT]
+> **Tài liệu lịch sử (24/11/2026), viết TRƯỚC khi hoàn thiện mã nguồn.** Các mục "Bắt buộc sửa" bên dưới đã được xử lý
+> trong các bản cập nhật sau đó (CSDL 24 bảng 3NF, đủ 21 phân hệ, các tệp 0 byte nhắc tới đã được thay bằng mã nguồn thật).
+> Quy tắc nghiệp vụ hiện hành xem `02_quy_tac_nghiep_vu.md`; CSDL xem `03_thiet_ke_csdl.md`; luồng code xem `05_ban_do_luong_code_bao_ve_lvtn.md`.
+
 > [!NOTE]
 > Báo cáo này thực hiện ở chế độ **chỉ đọc**: chưa chỉnh sửa bất kỳ tệp mã nguồn nào trong `d:\HSK_AI` và chưa chạy câu lệnh SQL nào lên cơ sở dữ liệu. Mọi phát hiện bám sát nội dung hiện có, không tự suy đoán hay tự thêm quy tắc nghiệp vụ mới.
 

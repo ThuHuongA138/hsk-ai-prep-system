@@ -77,7 +77,7 @@ Dự án tổ chức theo **Phân hệ theo miền nghiệp vụ (Feature / Doma
 
 ### Chức năng 1: Đánh giá trình độ đầu vào thích ứng 8 câu (`placement/`)
 1. **Dữ liệu bắt đầu từ đâu?**
-   - Học viên mới đăng nhập vào [StudentHomePage.jsx](file:///d:/HSK_AI/frontend/src/features/home/pages/StudentHomePage.jsx) gọi `getPlacementGate()` kiểm tra phân luồng. Nếu chưa có tiến độ học, trình duyệt chuyển tới `/danh-gia-dau-vao` ([PlacementTestPage.jsx](file:///d:/HSK_AI/frontend/src/features/placement/pages/PlacementTestPage.jsx)). Mỗi câu học viên chọn đáp án/nhập bản dịch, trang đo `thoi_gian_lam_giay` và gửi JSON `{cau_hoi_id, phuong_an_chon_id, van_ban, bo_qua, thoi_gian_lam_giay}`.
+   - Học viên mới đăng nhập, khung trang Học viên [StudentLayout.jsx](file:///d:/HSK_AI/frontend/src/layouts/StudentLayout.jsx) gọi `getPlacementGate()` (`GET /api/danh-gia-dau-vao/trang-thai` → `placement_service.entry_gate()`) kiểm tra phân luồng. Nếu chưa có tiến độ học, trình duyệt chuyển tới `/danh-gia-dau-vao` ([PlacementTestPage.jsx](file:///d:/HSK_AI/frontend/src/features/placement/pages/PlacementTestPage.jsx)). Mỗi câu học viên chọn đáp án/nhập bản dịch, trang đo `thoi_gian_lam_giay` và gửi JSON `{cau_hoi_id, phuong_an_chon_id, van_ban, bo_qua, thoi_gian_lam_giay}`.
 2. **Đi qua những thành phần nào?**
    - `PlacementTestPage.jsx` → `placementApi.submitPlacementStep()` → `POST /api/danh-gia-dau-vao/luot/{luot_id}/tra-loi` ([student_placement.py](file:///d:/HSK_AI/backend/app/modules/placement/endpoints/student_placement.py)) → `placement_service.submit_step()` → nộp xong câu 8 chuyển sang `PlacementResultPage.jsx` → gọi `POST /api/danh-gia-dau-vao/luot/{luot_id}/phan-tich` → `placement_analyzer.analyze_placement()`.
 3. **Logic nghiệp vụ được xử lý ở đâu và như thế nào?**
@@ -138,7 +138,7 @@ Dự án tổ chức theo **Phân hệ theo miền nghiệp vụ (Feature / Doma
 1. **Dữ liệu bắt đầu từ đâu?**
    - Khi Học viên mở [StudentHomePage.jsx](file:///d:/HSK_AI/frontend/src/features/home/pages/StudentHomePage.jsx), giao diện gọi `GET /api/on-luyen/ho-so-ca-nhan` ([student_practice.py](file:///d:/HSK_AI/backend/app/modules/practice/endpoints/student_practice.py)).
 2. **Logic nghiệp vụ xử lý ở đâu và như thế nào?**
-   - Tầng đọc CSDL tại [competency_service.py](file:///d:/HSK_AI/backend/app/modules/practice/services/competency_service.py) (`_load_competency_matrix`): quét toàn bộ câu trả lời đã chốt của học viên, **loại trừ hoàn toàn câu `loi_ky_thuat` và câu chưa chấm** (`AT38`), phân loại thành 3 chiều: *Tự làm đúng*, *Làm đúng nhờ hỗ trợ (`muc_goi_y > 0` hoặc Hỏi Xiang trước khi kiểm tra)* và *Làm sai/Bỏ qua*, gom theo ma trận **`kỹ năng × nhóm kiến thức`**.
+   - Tầng đọc CSDL tại [competency_service.py](file:///d:/HSK_AI/backend/app/modules/practice/services/competency_service.py) (`_load_competency_matrix`): quét toàn bộ câu trả lời đã chốt của học viên, **loại trừ hoàn toàn câu `loi_ky_thuat` và câu chưa chấm** (`AT38`), phân loại thành 3 chiều: *Tự làm đúng*, *Làm đúng nhờ hỗ trợ (`muc_goi_y > 0`)* và *Làm sai/Bỏ qua*, gom theo ma trận **`kỹ năng × nhóm kiến thức`**.
    - Tầng quyết định tất định tách riêng thành **hàm thuần** `select_today_lesson()` tại [recommendation_rules.py](file:///d:/HSK_AI/backend/app/modules/practice/services/recommendation_rules.py): xét trên danh sách bài `da_dang` đang mở (`AT53`) theo **5 mức ưu tiên** (Bù kiến thức nền `< 50%` với `≥ 2` lỗi → Lỗi lặp lại `< 60%` → Làm đúng nhưng phụ thuộc gợi ý → Ôn nhắc lại sau `≥ 7` ngày / đến hạn Sổ tay → Bài mới gần mục tiêu HSK nhất) và xuất câu giải thích đếm từ số liệu thật (`AT49`).
 3. **Ngoại lệ đã chặn**:
    - Mới sai **1 câu đơn lẻ** trong nhóm kiến thức không bao giờ bị kết luận vội là yếu cả nhóm (`AT39`).
@@ -212,7 +212,7 @@ Dự án tổ chức theo **Phân hệ theo miền nghiệp vụ (Feature / Doma
   1. **Tự động khóa Toàn màn hình (`requestFullscreen`)** ngay khi bấm mở đề và hiện thanh nhắc nếu bấm `Esc` thoát toàn màn hình.
   2. **Khóa nút `Back` trình duyệt (`popstate`) & chặn đóng tab nhầm (`beforeunload`)** trong suốt thời gian làm bài để không bị đứt băng Nghe; đồng hồ tính trên MySQL Server nên dù tắt máy vẫn không dừng và không thể đổi sang đề khác (`AT18`).
   3. **Chặn chuột phải, chặn `Copy/Cut` đề thi và chặn `Paste/Drop` (`Ctrl+V`)** trên ô nhập bài Viết chữ Hán — bắt buộc thí sinh tự gõ bằng bộ gõ Pinyin.
-  4. **Giám sát chuyển Tab / thu nhỏ cửa sổ 3 mức (`visibilitychange` — `切屏监控`)**: Bộ đếm vi phạm lưu cứng theo lượt thi (`F5` không xóa được). Rời màn hình lần `1/3` và `2/3` bật hộp cảnh báo quy chế; đến **lần thứ 3 (`3/3`) hệ thống tự động cưỡng chế thu bài ngay lập tức** (`thu_bai_vi_pham = True`) và xuất Phiếu điểm trên những câu đã làm.
+  4. **Giám sát chuyển Tab / thu nhỏ cửa sổ 3 mức (`visibilitychange` — `切屏监控`)**: Bộ đếm vi phạm do trình duyệt đếm và lưu theo lượt thi trong `localStorage` (`F5` không xóa được; máy chủ không tự đếm, đã ghi ở mục 5.2 báo cáo). Rời màn hình lần `1/3` và `2/3` bật hộp cảnh báo quy chế; đến **lần thứ 3 (`3/3`) hệ thống tự động cưỡng chế thu bài ngay lập tức** (`thu_bai_vi_pham = True`) và xuất Phiếu điểm trên những câu đã làm.
   5. **Minh bạch quy chế trước giờ thi**: Toàn bộ quy định trên được công bố rõ tại [MockTestLobbyPage.jsx](file:///d:/HSK_AI/frontend/src/features/mock_test/pages/MockTestLobbyPage.jsx) và thí sinh bắt buộc tích xác nhận cam kết mới mở được niêm phong đề.
 
 ### Câu 10: *"Sau khi Đánh giá đầu vào xếp học viên ở HSK 2, quy tắc nào quyết định khi nào tài khoản chính thức thăng lên Trình độ HSK 3?"*
@@ -220,6 +220,6 @@ Dự án tổ chức theo **Phân hệ theo miền nghiệp vụ (Feature / Doma
   Hệ thống thiết kế **vòng lặp học tập khép kín** tại `_compute_proficiency_state()` và `current_proficiency()` trong [path_view.py](file:///d:/HSK_AI/backend/app/modules/practice/services/path_view.py):
   1. Nếu học viên mới mở sớm **1 kỹ năng đơn lẻ** lên HSK 3 (ví dụ chỉ vượt 10 câu Từ vựng), riêng kỹ năng Từ vựng đó được học HSK 3 nhưng **Trình độ chung của tài khoản vẫn giữ ở HSK 2** để không đẩy vội học viên vào đề Thi thử HSK 3 khi Nghe/Đọc chưa vững.
   2. Tài khoản **chính thức thăng từ Trình độ `HSK L` lên `HSK L+1`** khi đạt **1 trong 2 cột mốc năng lực toàn diện**:
-     - **Thi sát hạch đạt chuẩn**: Vượt qua kỳ **Thi thử `HSK L`** với tổng điểm `≥ diem_dat_thi` (`≥ 120/200` ở HSK 1–2; `≥ 180/300` ở HSK 3), HOẶC
+     - **Thi sát hạch đạt chuẩn**: Vượt qua kỳ **Thi thử `HSK L`** với tổng điểm `≥ diem_dat_thi` (`≥ 120/200` ở HSK 1; `≥ 180/300` ở HSK 2, 3, 4), HOẶC
      - **Hoàn thành lộ trình 4 kỹ năng**: Chinh phục mở khóa đủ **cả 4/4 kỹ năng** (*Nghe, Đọc, Từ vựng, Viết*) lên `HSK L+1`.
   3. Ngay khi đạt chuẩn, hệ thống tự động nâng huy hiệu `HSK trình độ`, mở khóa đồng bộ cả 4 kỹ năng ở cấp mới trên Bản đồ Ôn luyện và nâng kho rút đề Thi thử ngẫu nhiên lên cấp mới; đồng thời công bố minh bạch quy tắc & điểm mục tiêu ngay trên Trang chủ, Lộ trình ôn, Phòng chờ và Phiếu báo điểm.

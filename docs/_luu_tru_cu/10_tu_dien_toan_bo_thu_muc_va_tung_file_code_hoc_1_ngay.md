@@ -593,7 +593,7 @@ Khi mở cây thư mục bên trái VS Code, bạn chỉ cần nhìn **mấy ch�
   - **Các hành động bên trong**: `normalize_answer_text`: dọn sạch dấu cách thừa khi học viên gõ chữ để chấm không bị oan | `is_correct`: so đáp án học viên chọn/gõ với đáp án chuẩn để phán Đúng hay Sai
 - **`backend/app/modules/grading/question_loader.py`**
   - **Làm việc gì**: Người phát đề: lấy câu hỏi + đáp án từ kho ra và trộn đảo vị trí A, B, C, D để học viên không học vẹt vị trí.
-  - **Các hành động bên trong**: `load_questions_by_ids`: lấy đề câu hỏi và các lựa chọn A, B, C, D từ kho ra | `shuffle_choice_options`: đảo lộn vị trí A, B, C, D để làm lại không nhớ vẹt vị trí cũ
+  - **Các hành động bên trong**: `load_questions_by_ids`: lấy đề câu hỏi và các lựa chọn A, B, C, D từ kho ra | `shuffle_choice_options`: đảo lộn vị trí A, B, C, D để làm lại không nhớ vẹt vị trí cũ; riêng câu Sắp xếp thì luôn xáo các mảnh và đảm bảo không bao giờ trùng đúng thứ tự đáp án | `student_stem`: không gửi đề bài dạng liệt kê mảnh "A / B / C" của câu Sắp xếp (vì đề đó thường ghi sẵn đúng thứ tự đáp án)
 - **`backend/app/security/client_ip.py`**
   - **Làm việc gì**: Xem địa chỉ mạng của người dùng để nếu ai cố tình bấm phá liên tục thì tạm chặn lại.
   - **Các hành động bên trong**: `get_client_ip`: xem địa chỉ mạng của máy đang bấm để chống bấm phá liên tục
@@ -626,10 +626,10 @@ Khi mở cây thư mục bên trái VS Code, bạn chỉ cần nhìn **mấy ch�
   - **Làm việc gì**: Đánh số 3 chức vụ trong web: 1 là Học viên, 2 là Giảng viên, 3 là Quản trị viên.
 - **`backend/app/security/token_issuer.py`**
   - **Làm việc gì**: Máy in vé vào cổng (JWT): khi đăng nhập đúng thì cấp cho trình duyệt 1 tấm vé điện tử.
-  - **Các hành động bên trong**: `create_access_token`: in thẻ vé đăng nhập (JWT) phát cho trình duyệt giữ
+  - **Các hành động bên trong**: `create_access_token`: in thẻ vé đăng nhập (JWT) chứa mã người dùng và số phiên bản phiên `pv` | `issue_access_token`: đọc `phien_ban_phien` hiện tại trong CSDL rồi in vé. Khi khóa tài khoản, đổi vai trò, đổi hoặc đặt lại mật khẩu, số này tăng 1 nên mọi vé cũ mất hiệu lực ngay
 - **`backend/app/security/token_verifier.py`**
   - **Làm việc gì**: Máy soát vé: kiểm tra tấm vé đăng nhập gửi lên là vé thật hay vé giả, còn hạn hay hết hạn.
-  - **Các hành động bên trong**: `verify_access_token`: kiểm tra thẻ vé đăng nhập là thật hay giả, còn hạn không
+  - **Các hành động bên trong**: `verify_access_token`: kiểm tra thẻ vé đăng nhập là thật hay giả, còn hạn không, trả về (mã người dùng, số phiên bản phiên) để `current_user.py` so với CSDL
 - **`backend/app/storage/private_files.py`**
   - **Làm việc gì**: Tủ khóa kín cất các file sách PDF tài liệu ôn tập — bắt buộc phải đăng nhập tài khoản Học viên mới mở đọc được.
   - **Các hành động bên trong**: `resolve`: Giảng viên ghi kết luận đã sửa xong và gửi lời nhắn báo cho học viên
@@ -704,8 +704,11 @@ Khi mở cây thư mục bên trái VS Code, bạn chỉ cần nhìn **mấy ch�
   - **Khi nào mở**: Mở khi hỏi logic kiểm tra đăng nhập.
   - **Các hành động bên trong**: `authenticate_user`: dò kho xem email + mật khẩu đúng không và tài khoản có bị khóa không
 - ⭐ **`backend/app/modules/auth/services/enforce_request_limit.py`**
-  - **Làm việc gì**: Chống bấm phá: ai nhập sai mật khẩu hoặc bấm gửi lại mail liên tục quá nhiều lần sẽ bắt chờ.
-  - **Khi nào mở**: Chống spam đăng nhập / gửi mail.
+  - **Làm việc gì**: Chống bấm phá: ai đăng ký, gửi lại mail xác minh, quên mật khẩu hoặc liên kết Google liên tục quá nhiều lần sẽ bắt chờ.
+  - **Khi nào mở**: Chống spam gửi mail (đếm sai mật khẩu khi đăng nhập nằm ở `login_throttle.py`).
+- ⭐ **`backend/app/modules/auth/services/login_throttle.py`**
+  - **Làm việc gì**: Chống dò mật khẩu: đăng nhập sai quá 5 lần trong 15 phút với cùng email (hoặc 20 lần từ cùng IP) thì trả lỗi 429 bắt chờ; đăng nhập đúng thì xóa bộ đếm của email đó.
+  - **Các hành động bên trong**: `retry_after_seconds`: còn phải chờ bao lâu | `record_failure`: ghi 1 lần sai | `reset`: xóa bộ đếm khi đăng nhập đúng
   - **Các hành động bên trong**: `check_and_record_request`: đếm số lần bấm — ai bấm sai/gửi mail liên tục quá nhanh thì bắt chờ
 - ⭐ **`backend/app/modules/auth/services/link_google_account.py`**
   - **Làm việc gì**: Nối tài khoản Google vào tài khoản email đã tạo từ trước.
@@ -783,6 +786,9 @@ Khi mở cây thư mục bên trái VS Code, bạn chỉ cần nhìn **mấy ch�
   - **Làm việc gì**: Trợ giảng AI Xiang: kiểm tra học viên đã tự trả lời câu hỏi chưa (chưa trả lời thì không chỉ bài!), rồi nhờ AI giải thích lỗi sai và lưu lịch sử đoạn chat.
   - **Khi nào mở**: Mở ngay khi hỏi về chức năng chat Hỏi Xiang.
   - **Các hành động bên trong**: `ask_xiang`: kiểm tra đã bấm Kiểm tra câu đó chưa, rồi nhờ AI Xiang giải thích dễ hiểu và lưu tin nhắn
+- **`backend/app/modules/ai_tutor/services/conversation_store.py`**
+  - **Làm việc gì**: Cuốn sổ ghi chép trò chuyện: sau khi Xiang trả lời xong thì lưu câu hỏi của học viên và câu trả lời vào bảng `hoi_thoai` + `tin_nhan` (mỗi câu trả lời có đúng 1 cuộc hội thoại).
+  - **Các hành động bên trong**: `save_exchange`: lưu một cặp tin nhắn trong giao dịch ngắn riêng, lỗi khi lưu không làm hỏng câu trả lời | `last_student_message`: lấy câu hỏi mới nhất của học viên
 - **`backend/app/modules/content_reports/router.py`**
   - **Làm việc gì**: Dây nối đường dẫn của mục «Báo lỗi câu hỏi» vào tổng đài máy chủ.
 - **`backend/app/modules/content_reports/endpoints/lecturer_reports.py`**
@@ -790,7 +796,7 @@ Khi mở cây thư mục bên trái VS Code, bạn chỉ cần nhìn **mấy ch�
   - **Các hành động bên trong**: `list_reports`: xem danh sách báo lỗi câu hỏi học viên gửi lên | `claim`: Giảng viên bấm Nhận xử lý (khóa lại để giảng viên khác không làm trùng) | `resolve`: Giảng viên ghi kết luận đã sửa xong và gửi lời nhắn báo cho học viên
 - **`backend/app/modules/content_reports/endpoints/student_reports.py`**
   - **Làm việc gì**: Học viên gửi báo cáo khi thấy câu hỏi có lỗi sai hoặc xin Giảng viên chấm lại câu Viết.
-  - **Các hành động bên trong**: `post_report`: lưu báo lỗi của Học viên gửi lên | `my_reports`: lấy danh sách báo lỗi của riêng Học viên đó
+  - **Các hành động bên trong**: `post_report`: lưu báo lỗi nội dung (`bao_loi.loai = 'noi_dung'`), hoặc nếu chọn `cham_sai_viet` thì lưu yêu cầu phúc khảo câu Viết/Dịch (`loai = 'cham_sai'`, ghi lần chấm bị phản ánh `lan_bi_bao`) | `my_reports`: lấy danh sách báo lỗi và phúc khảo của riêng Học viên đó kèm kết luận
 - **`backend/app/modules/materials/router.py`**
   - **Làm việc gì**: Dây nối đường dẫn của mục «Kho Tài liệu PDF» vào tổng đài máy chủ.
 - **`backend/app/modules/materials/endpoints/lecturer_materials.py`**

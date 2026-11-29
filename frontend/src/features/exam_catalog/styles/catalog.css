@@ -115,7 +115,7 @@ html[data-theme="dark"] .public-layout .xc{
 .xc-card [role="status"] { color: var(--ink-2); font-weight: 600; }
 
 /* Thẻ kỹ năng */
-.xc-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: 1fr; }
+.xc-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) { .xc-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .xc .xc-skill { display: flex; align-items: center; gap: 18px; height: 100%; padding: 22px; border-radius: 24px; background: var(--surface);
   color: var(--ink); text-decoration: none; box-shadow: var(--shadow); border: 2px solid transparent; transition: transform .16s, border-color .16s; }
