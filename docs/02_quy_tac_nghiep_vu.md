@@ -154,7 +154,7 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
      - Củng cố câu Sổ tay (`kn_cung_co`): **+1 KN** (lần đầu mỗi `cau_hoi_goc_id`).
    - **Bình năng lượng mở rộng theo Trình độ HSK (`5 → 6 → 8 → 10`)**:
      - Trần năng lượng tối đa theo cấp HSK chính thức: **HSK 1 = 5**, **HSK 2 = 6**, **HSK 3 = 8**, **HSK 4 = 10**; tự động mở rộng khi thăng cấp (`thang_cap_nl`) và hồi đầy bình **một lần mỗi ngày**, ở lần đầu mở ứng dụng trong ngày khi chưa bị trừ năng lượng (`hoi_ngay`). Mọi phần thưởng năng lượng chỉ cộng khi bình chưa đầy.
-     - Hồi năng lượng trong ngày (đối soát cân bằng qua `v_doi_soat_nang_luong`): Nhiệm vụ ngày (`+1/nhiệm vụ`), hoàn thành 1 lượt Ôn Sổ tay đạt **≥ 80% câu đúng** (`hoi_so_tay`: `+1/lượt`, không giới hạn số lần khi bình chưa đầy), và vượt Kiểm tra cuối thửa 10/10 (`thuong_cuoi_thua`: `+1`).
+     - Hồi năng lượng trong ngày (đối soát cân bằng qua `v_doi_soat_nang_luong`): Nhiệm vụ ngày (`+1/nhiệm vụ`), hoàn thành 1 lượt Ôn Sổ tay đạt **≥ 80% câu đúng** (`hoi_so_tay`: `+1/lượt` khi bình chưa đầy, **tối đa 3 lần mỗi ngày** — `RECOVERY_DAILY_LIMIT` trong `notebook_service.py`, chống ôn lặp lại cùng câu để cày năng lượng), và vượt Kiểm tra cuối thửa 10/10 (`thuong_cuoi_thua`: `+1`).
 5. **Giảng viên soạn câu hỏi với AI (Mục 9)**:
    - Giảng viên nhập cấp, kỹ năng, chủ đề/nhóm kiến thức, dạng câu, số lượng → AI sinh bản nháp gắn `nguon_noi_dung = 'soan_voi_ai'`, `trang_thai = 'nhap'` (cho phép lưu nháp để sửa dần, không bao giờ tự xuất bản – `AT24`).
    - Khi bấm **Duyệt & Xuất bản (`publish_question`)**: kiểm tra đầy đủ thành phần bắt buộc theo dạng câu, ghi `nguoi_duyet_id` và `duyet_luc = NOW()`.

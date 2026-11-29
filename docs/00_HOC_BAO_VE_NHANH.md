@@ -87,7 +87,7 @@
 | **Proxy** | "Người chuyển tiếp". Khi chạy thử, Vite nhận yêu cầu `/api` và `/media` rồi chuyển sang backend ở cổng 8000. | `frontend/vite.config.js` |
 | **Port (cổng)** | Số "cửa" của một chương trình trên máy. | Frontend 5173, Backend 8000, MySQL 3306. |
 | **localhost / 127.0.0.1** | Chính máy tính của mình. | |
-| **CORS** | Luật của trình duyệt về việc trang ở địa chỉ này gọi API ở địa chỉ khác. | Cấu hình trong `backend/app/main.py`. |
+| **CORS** | Luật của trình duyệt về việc trang ở địa chỉ này gọi API ở địa chỉ khác. | Dự án **không cần bật CORS** vì Vite proxy làm cho FE và API "chung một địa chỉ" (cùng gốc). Khi chạy thật cũng đặt chung sau một máy chủ chuyển tiếp (ví dụ Nginx). |
 | **HTTPS** | HTTP có mã hóa đường truyền. | Khi chạy thật cần bật (hiện chạy trên máy nên chưa có). |
 
 ### 1.2. Mã trạng thái HTTP hay gặp trong dự án
@@ -147,7 +147,7 @@
 | **.env** | File cấu hình bí mật (mật khẩu CSDL, khóa API AI). **Không** đưa lên Git. | `backend/.env` |
 | **requirements.txt** | Danh sách thư viện Python cần cài. | `backend/requirements.txt` |
 | **Pure function (hàm thuần)** | Hàm chỉ tính toán từ đầu vào, không đụng CSDL, nên dễ kiểm thử. | `placement/services/adaptive_rules.py`, `recommendation_rules.py` |
-| **Unit test / pytest** | Đoạn code tự kiểm tra code. `pytest` là công cụ chạy test. | `backend/tests/` (30 test đều đạt) |
+| **Unit test / pytest** | Đoạn code tự kiểm tra code. `pytest` là công cụ chạy test. | `backend/tests/` (32 test đều đạt) |
 
 ### 1.5. Cơ sở dữ liệu (MySQL)
 
@@ -278,7 +278,7 @@ HSK_AI/
 ```
 backend/
 ├── app/
-│   ├── main.py            ← Điểm khởi động: tạo FastAPI, gắn CORS, gắn /api, phục vụ /media
+│   ├── main.py            ← Điểm khởi động: tạo FastAPI, gắn /api, phục vụ /media (không bật CORS vì dùng proxy cùng gốc)
 │   ├── api/router.py      ← Gom 19 router của các mô-đun, thêm tiền tố /api
 │   ├── core/              ← Đọc cấu hình từ .env (config, auth_config, google_config, mail_config)
 │   ├── database/          ← Kết nối CSDL
@@ -659,14 +659,14 @@ frontend/src/
 **Nghiệp vụ:**
 - Câu làm sai thì vào sổ tay với trạng thái `can_on`.
 - Ôn đúng thì chuyển sang `cho_on_lai` (hẹn ngày ôn tiếp, `han_on`). Đúng tiếp thì thành `da_cung_co` (+1 KN).
-- Ôn một phiên đạt từ 80% trở lên được +1 năng lượng.
+- Ôn một phiên đạt từ 80% trở lên được +1 năng lượng, **tối đa 3 lần mỗi ngày** (`RECOVERY_DAILY_LIMIT`).
 - Có 3 nhiệm vụ mỗi ngày, hoàn thành thì nhận thưởng.
 
 1. **Bắt đầu:** `NotebookPage` (danh sách) và `NotebookReviewPage` (làm lại câu).
 2. **Đi qua:** `notebookApi.js` → `mistake_notebook/endpoints/student_notebook.py` → `notebook_service` (`start_review`, `check_answer`…) → `grading`. Nhiệm vụ: `DailyMissions.jsx` → `missions.list_missions` / `claim`.
 3. **Xử lý:** `notebook_service` chuyển trạng thái và tính `han_on`. `missions.claim` kiểm tra đã đủ điều kiện và chưa nhận trong ngày.
 4. **Lưu:** `so_tay` (khóa duy nhất `nguoi_dung_id + cau_hoi_goc_id`, theo **câu gốc** nên sửa câu thành phiên bản mới vẫn giữ lịch sử), `luot_lam`, `cau_tra_loi`, `nhat_ky_thuong` (`nv_so_tay`, `hoi_so_tay`, `kn_cung_co`).
-5. **Hợp lý:** Lặp lại ngắt quãng giúp nhớ lâu. Thưởng qua sổ cái nên đối soát được.
+5. **Hợp lý:** Lặp lại ngắt quãng giúp nhớ lâu. Thưởng qua sổ cái nên đối soát được. Giới hạn 3 lần hồi năng lượng mỗi ngày chặn việc ôn đi ôn lại cùng một câu để "cày" năng lượng (đếm các dòng `hoi_so_tay` hôm nay trong `nhat_ky_thuong`, trong lúc đang khóa dòng người dùng `FOR UPDATE`).
 6. **Ngoại lệ:** Nhận thưởng nhiệm vụ 2 lần: chặn theo ngày và lý do. Câu gốc bị ẩn: bỏ khỏi phiên ôn. Lượt của người khác: 404.
 
 ### 7.5. Hỏi Xiang (gia sư AI)
@@ -795,6 +795,9 @@ Lỗi giữa giao dịch   ─── try/except: db.rollback(); raise ───�
 **6. Admin khóa một học viên đang đăng nhập thì sao?**
 → `set_locked` tăng `phien_ban_phien`. Request kế tiếp của học viên mang `pv` cũ nên `current_user` trả 401, và FE tự đăng xuất. Bị khóa có hiệu lực **ngay lập tức**.
 
+**Học viên ôn Sổ tay đi ôn lại để lấy năng lượng được không?**
+→ Không. Mỗi lượt ôn đạt từ 80% được +1 năng lượng nhưng **tối đa 3 lần mỗi ngày**. Hệ thống đếm số dòng `hoi_so_tay` hôm nay trong sổ cái `nhat_ky_thuong`, việc đếm diễn ra khi đã khóa dòng người dùng nên bấm song song cũng không vượt được. Trang Sổ tay hiện "Hồi năng lượng hôm nay: x/3".
+
 **7. Học viên bấm "Kiểm tra" 2 lần thật nhanh có bị trừ 2 năng lượng không?**
 → Không. Câu đã xác nhận (`xac_nhan_luc`) thì trả kết quả cũ. Việc trừ năng lượng nằm trong giao dịch có `SELECT ... FOR UPDATE` trên dòng người dùng, nên 2 request chạy tuần tự. Thêm nữa, View `v_doi_soat_nang_luong` đối soát số dư với sổ cái.
 
@@ -828,7 +831,7 @@ Lỗi giữa giao dịch   ─── try/except: db.rollback(); raise ───�
 - Khi đông người dùng: chuyển giới hạn tần suất sang Redis, chạy nhiều máy chủ.
 
 **16. Em kiểm thử thế nào?**
-→ 30 unit test bằng pytest trong `backend/tests/` (năng lượng, bảo mật phiên, chống lộ đáp án câu sắp xếp…). Kiểm thử thủ công theo kịch bản `docs/04_kich_ban_kiem_thu.md`. Kiểm tra giao diện trên máy tính và điện thoại.
+→ 32 unit test bằng pytest trong `backend/tests/` (năng lượng, bảo mật phiên, chống lộ đáp án câu sắp xếp…). Kiểm thử thủ công theo kịch bản `docs/04_kich_ban_kiem_thu.md`. Kiểm tra giao diện trên máy tính và điện thoại.
 
 **17. Sao dùng SQL thuần (`text()`) mà không dùng ORM?**
 → Thấy rõ câu truy vấn, tối ưu được, kiểm soát `FOR UPDATE` và giao dịch. Vẫn an toàn nhờ tham số `:ten`. Đánh đổi: viết dài hơn.
@@ -882,6 +885,7 @@ XƯƠNG SỐNG : luot_lam → cau_tra_loi → ket_qua_cham (nhiều lần: code/
 ÔN LUYỆN   : Kiểm tra → sai: −1 năng lượng + vào Sổ tay · bài +10 KN · cuối thửa +20 KN
              · trần năng lượng 5→6→8→10
 SỔ TAY     : can_on → cho_on_lai → da_cung_co (+1 KN) · 3 nhiệm vụ/ngày
+             · ôn đạt ≥ 80% → +1 năng lượng, tối đa 3 lần/ngày
 THI THỬ    : đề ngẫu nhiên theo cấp · HSK1 40c/40'/200 (đạt 120) · HSK2 60c/60'/300 (180)
              · HSK3-4 70c/85'/300 (180) · Nghe→Đọc→Viết một chiều · rời tab 3 lần nộp · đạt = thăng cấp
 PHÚC KHẢO  : bao_loi cham_sai (chỉ Viết/Dịch) → GV giu_nguyen / sua_diem (thêm lần chấm mới, đạt thì hoàn NL + KN)

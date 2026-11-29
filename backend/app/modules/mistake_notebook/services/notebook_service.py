@@ -27,6 +27,7 @@ from app.modules.practice.services import path_view
 
 REVIEW_SIZE = 10
 RECOVERY_MIN_RATIO = 0.8
+RECOVERY_DAILY_LIMIT = 3  # Tối đa số lần hồi +1 năng lượng từ Sổ tay mỗi ngày (chống ôn lặp để cày năng lượng)
 GRADABLE = "('chon_mot', 'dung_sai', 'chon_bo_chung', 'sap_xep', 'dien_chu')"
 SOURCE_SQL = """(SELECT COALESCE(b.ten, CASE l.loai_boc_cau WHEN 'vuot_thua' THEN 'Kiểm tra vượt thửa' WHEN 'so_tay' THEN 'Ôn Sổ tay'
                                        ELSE 'Bài kiểm tra' END)
@@ -86,7 +87,17 @@ def list_notebook(db: Session, uid: int, trang_thai: str | None) -> dict:
                 "cap_do": levels.get(q["cap_do_id"]), "dap_an": _answer_text(q, options),
             })
     return {"dem": {"can_on": counts.get("can_on", 0), "cho_on_lai": counts.get("cho_on_lai", 0),
-                    "da_cung_co": counts.get("da_cung_co", 0), "den_han": due}, "cau": items}
+                    "da_cung_co": counts.get("da_cung_co", 0), "den_han": due}, "cau": items,
+            "hoi_nang_luong": {"da_dung": recoveries_today(db, uid), "toi_da": RECOVERY_DAILY_LIMIT}}
+
+
+def recoveries_today(db: Session, uid: int) -> int:
+    """Số lần đã hồi năng lượng từ Sổ tay trong hôm nay (đọc sổ cái nhat_ky_thuong)."""
+    return int(db.execute(
+        text("""SELECT COUNT(*) FROM nhat_ky_thuong
+                WHERE nguoi_dung_id = :u AND ly_do = 'hoi_so_tay' AND tao_luc >= CURDATE()"""),
+        {"u": uid},
+    ).scalar_one())
 
 
 def start_review(db: Session, uid: int) -> int:
@@ -296,6 +307,7 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
         db.execute(text("UPDATE luot_lam SET vi_tri_hien_tai = :v WHERE id = :id"), {"v": answer["thu_tu"] + 1, "id": luot_id})
         finished = all(a["xac_nhan_luc"] is not None for a in answers)
         energy_recovered = 0
+        daily_limit_reached = False
         if finished:
             db.execute(text("UPDATE luot_lam SET trang_thai = 'da_nop', nop_luc = NOW(), ly_do_nop = 'nop_tay' WHERE id = :id"),
                        {"id": luot_id})
@@ -307,7 +319,9 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
             if total_q > 0 and (clean_right / total_q) >= RECOVERY_MIN_RATIO:
                 db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
                 cur_e, max_e = path_view.sync_user_energy(db, uid, auto_commit=False)
-                if cur_e < max_e:
+                used_today = recoveries_today(db, uid)
+                daily_limit_reached = used_today >= RECOVERY_DAILY_LIMIT
+                if cur_e < max_e and not daily_limit_reached:
                     ins_e = db.execute(
                         text("""INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, luot_lam_id, ly_do, so_luong)
                                 VALUES (:u, :l, 'hoi_so_tay', 1)"""),
@@ -317,7 +331,8 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
                         db.execute(text("UPDATE nguoi_dung SET nang_luong = nang_luong + 1 WHERE id = :u"), {"u": uid})
                         energy_recovered = 1
         db.commit()
-        return {"ket_qua": _feedback(q, options, answer, state), "ket_thuc": finished, "nang_luong_hoi": energy_recovered}
+        return {"ket_qua": _feedback(q, options, answer, state), "ket_thuc": finished, "nang_luong_hoi": energy_recovered,
+                "het_luot_hoi_hom_nay": daily_limit_reached, "gioi_han_hoi_ngay": RECOVERY_DAILY_LIMIT}
     except Exception:
         db.rollback()
         raise

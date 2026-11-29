@@ -81,7 +81,12 @@ export default function NotebookReviewPage() {
           i.thu_tu === current.thu_tu ? { ...i, tra_loi: body, ket_qua: res.ket_qua } : i
         ),
         ket_qua: res.ket_thuc
-          ? { ...(d.ket_qua || {}), nang_luong_hoi: res.nang_luong_hoi || 0 }
+          ? {
+              ...(d.ket_qua || {}),
+              nang_luong_hoi: res.nang_luong_hoi || 0,
+              het_luot_hoi_hom_nay: Boolean(res.het_luot_hoi_hom_nay),
+              gioi_han_hoi_ngay: res.gioi_han_hoi_ngay,
+            }
           : d.ket_qua,
       }));
       if (res.ket_thuc) {
@@ -220,9 +225,13 @@ export default function NotebookReviewPage() {
         </p>
         {recovered > 0 ? (
           <p className="sl-gain">🌱 +{recovered} năng lượng hồi phục (đạt từ 80% câu đúng)!</p>
+        ) : pct >= 80 && data.ket_qua?.het_luot_hoi_hom_nay ? (
+          <p className="sl-note" style={{ fontWeight: 700 }}>
+            Hôm nay bạn đã dùng hết {data.ket_qua.gioi_han_hoi_ngay || 3} lượt hồi năng lượng từ Sổ tay. Ngày mai quay lại nhé!
+          </p>
         ) : pct < 80 ? (
           <p className="sl-note" style={{ color: "var(--coral-ink)", fontWeight: 700 }}>
-            Đạt từ 80% câu đúng trong một lượt ôn Sổ tay sẽ tự hồi ngay +1 🌱 khi bình năng lượng chưa đầy.
+            Đạt từ 80% câu đúng trong một lượt ôn Sổ tay sẽ tự hồi ngay +1 🌱 khi bình năng lượng chưa đầy (tối đa 3 lần mỗi ngày).
           </p>
         ) : null}
         <p className="sl-note">Câu sai giữ ở trạng thái Cần ôn; câu đúng lần đầu được hẹn ôn lại ngày mai.</p>

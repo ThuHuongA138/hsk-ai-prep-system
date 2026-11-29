@@ -251,7 +251,7 @@ export default function StudentStats({ stats, compact = false }) {
             <div className="sr-now" style={{ marginBottom: "12px", borderColor: "var(--coral, #D95F43)" }}>
               <b>Bạn đã hết năng lượng (0/{stats.nang_luong_toi_da})!</b>
               <p style={{ margin: "4px 0 0", fontSize: "14px" }}>
-                Hãy vào <b>Sổ tay câu sai</b> làm đúng từ <b>80%</b> để hồi ngay <b>+1 🌱</b> (không giới hạn số lần trong ngày), hoặc làm <b>Nhiệm vụ ngày</b> bên dưới.
+                Hãy vào <b>Sổ tay câu sai</b> làm đúng từ <b>80%</b> để hồi ngay <b>+1 🌱</b> (tối đa 3 lần mỗi ngày), hoặc làm <b>Nhiệm vụ ngày</b> bên dưới.
               </p>
             </div>
           )}
@@ -265,7 +265,7 @@ export default function StudentStats({ stats, compact = false }) {
               Học bài mới hoặc làm lại bài chưa đạt: mỗi câu trả lời sai hoặc bỏ qua bị trừ <b>−1 năng lượng</b> (câu sai tự động lưu vào <b>Sổ tay câu sai</b>).
             </li>
             <li>
-              <b>Hồi năng lượng không bị kẹt:</b> (1) Mỗi nhiệm vụ ngày hoàn thành nhận <b>+1 🌱</b>; (2) Mỗi lượt <b>Ôn Sổ tay đạt ≥ 80% câu đúng</b> tự hồi ngay <b>+1 🌱</b> (nhiều lần trong ngày tới đầy bình {stats.nang_luong_toi_da}/{stats.nang_luong_toi_da}); (3) Vượt <b>Kiểm tra cuối thửa 10/10</b> thưởng nóng <b>+1 🌱</b>.
+              <b>Hồi năng lượng không bị kẹt:</b> (1) Mỗi nhiệm vụ ngày hoàn thành nhận <b>+1 🌱</b>; (2) Mỗi lượt <b>Ôn Sổ tay đạt ≥ 80% câu đúng</b> tự hồi ngay <b>+1 🌱</b> (tối đa 3 lần mỗi ngày); (3) Vượt <b>Kiểm tra cuối thửa 10/10</b> thưởng nóng <b>+1 🌱</b>.
             </li>
             <li>
               <b>Miễn phí năng lượng:</b> Ôn Sổ tay câu sai, Ôn lại bài đã xong, Kiểm tra Vượt thửa/Bắt đầu cấp và Thi thử đều <b>không tốn năng lượng</b>.
@@ -368,7 +368,7 @@ export default function StudentStats({ stats, compact = false }) {
               ôn Sổ tay <b>không tốn năng lượng</b>.
             </li>
             <li>
-              Hồi năng lượng trong ngày: Nhiệm vụ ngày (<b>+1 🌱/nhiệm vụ</b>), Ôn Sổ tay đạt ≥ 80% (<b>+1 🌱/lượt</b>, không giới hạn số lần khi chưa đầy), và vượt Kiểm tra cuối thửa 10/10 (<b>+1 🌱</b>).
+              Hồi năng lượng trong ngày: Nhiệm vụ ngày (<b>+1 🌱/nhiệm vụ</b>), Ôn Sổ tay đạt ≥ 80% (<b>+1 🌱/lượt</b>, tối đa 3 lần mỗi ngày), và vượt Kiểm tra cuối thửa 10/10 (<b>+1 🌱</b>).
             </li>
             <li>Chuỗi ngày tăng 1 khi trong ngày bạn nộp xong ít nhất 1 bài có trả lời câu hỏi.</li>
           </ul>

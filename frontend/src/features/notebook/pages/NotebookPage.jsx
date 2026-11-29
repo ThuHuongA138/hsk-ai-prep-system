@@ -60,6 +60,11 @@ export default function NotebookPage() {
             <Icon name="replay" /> {pending ? `Ôn ngay (tối đa ${Math.min(10, pending)} câu)` : "Chưa có câu cần ôn"}
           </button>
           <p className="nb-hint">Đúng lần đầu → Chờ ôn lại (hẹn hôm sau). Đúng khi đến hạn → Đã củng cố, +1 KN. Sai → Cần ôn.</p>
+          {data?.hoi_nang_luong && (
+            <p className="nb-hint">
+              Hồi năng lượng hôm nay: <b>{data.hoi_nang_luong.da_dung}/{data.hoi_nang_luong.toi_da}</b> lượt (ôn đạt từ 80% được +1 🌱).
+            </p>
+          )}
           {error && <p role="alert">{error}</p>}
         </div>
         <DailyMissions />

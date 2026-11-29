@@ -40,7 +40,7 @@ export default function DailyMissions({ compact = false, reloadKey = 0, onClaime
         {data?.nhiem_vu && <span className="nb-energy"><Icon name="sprout" size={16} />{data.nang_luong}/{data.nang_luong_toi_da}</span>}
       </div>
       <p className="xc-muted" style={{ margin: "-2px 0 8px", fontSize: "13px", lineHeight: 1.45 }}>
-        Hoàn thành nhiệm vụ bên dưới rồi bấm <b>Nhận +1</b>, hoặc <b>Ôn Sổ tay đạt từ 80% câu đúng</b> để hồi ngay <b>+1 🌱</b> bất cứ lúc nào khi bình chưa đầy.
+        Hoàn thành nhiệm vụ bên dưới rồi bấm <b>Nhận +1</b>, hoặc <b>Ôn Sổ tay đạt từ 80% câu đúng</b> để hồi ngay <b>+1 🌱</b> khi bình chưa đầy (tối đa 3 lần mỗi ngày).
       </p>
       {error && <p className="xc-muted">Không tải được nhiệm vụ.</p>}
       <ul>
