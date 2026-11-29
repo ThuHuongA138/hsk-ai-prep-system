@@ -24,7 +24,7 @@ import "../styles/studentDashboard.css";
 const firstName = (name) => (name || "").trim().split(/\s+/).pop() || "bạn";
 
 const WEAK_TYPE_LABEL = {
-  loi_kien_thuc: "Lỗ hổng lặp lại khi luyện tập",
+  loi_kien_thuc: "Lỗ hổng lặp lại qua các bài đã làm",
   can_goi_y: "Cần củng cố độ tự chủ",
   khao_sat_dau_vao: "Tín hiệu cần bù ban đầu",
 };

@@ -318,7 +318,7 @@ CREATE TABLE luot_lam (
   trang_thai             ENUM('dang_lam','da_nop','da_bo','tam_dung') NOT NULL DEFAULT 'dang_lam',
   bat_dau_luc            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   nop_luc                DATETIME NULL,
-  ly_do_nop              ENUM('nop_tay','het_gio') NULL,
+  ly_do_nop              ENUM('nop_tay','het_gio','vi_pham') NULL,
   vi_tri_hien_tai        SMALLINT UNSIGNED NOT NULL DEFAULT 1,
   vi_tri_audio_chung_ms  INT UNSIGNED NULL,
   ap_dung_luc            DATETIME NULL,

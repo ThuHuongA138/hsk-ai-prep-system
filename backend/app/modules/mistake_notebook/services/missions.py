@@ -13,7 +13,7 @@ from app.modules.practice.services import path_view
 MISSIONS = [
     {"ma": "nv_so_tay", "ten": "Ôn 5 câu trong Sổ tay", "can": 5, "duong_dan": "/hoc-vien/so-tay-cau-sai", "nut": "Ôn ngay"},
     {"ma": "nv_on_luyen", "ten": "Hoàn thành 1 bài Ôn luyện", "can": 1, "duong_dan": "/hoc-vien/on-luyen", "nut": "Học tiếp"},
-    {"ma": "nv_thi_thu", "ten": "Hoàn thành 1 lượt Thi thử", "can": 1, "duong_dan": "/hoc-vien/thi-thu", "nut": "Chọn đề"},
+    {"ma": "nv_thi_thu", "ten": "Hoàn thành 1 lượt Thi thử", "can": 1, "duong_dan": "/hoc-vien/thi-thu", "nut": "Vào thi thử"},
 ]
 
 

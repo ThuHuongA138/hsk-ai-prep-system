@@ -690,7 +690,9 @@ def submit_attempt(db: Session, luot_id: int, uid: int, het_gio: bool = False, t
         if attempt["trang_thai"] != "dang_lam":
             db.commit()
             return {"trang_thai": attempt["trang_thai"], "ly_do_nop": attempt["ly_do_nop"]}
-        final_reason = "het_gio" if (attempt["con_lai_giay"] <= 0 or (het_gio and attempt["con_lai_giay"] <= 5)) else "nop_tay"
+        timed_out = attempt["con_lai_giay"] <= 0 or (het_gio and attempt["con_lai_giay"] <= 5)
+        # Thu bài vì chuyển tab đủ 3 lần: ghi đúng lý do 'vi_pham' để lịch sử/Giảng viên phân biệt với nộp tay
+        final_reason = "het_gio" if timed_out else ("vi_pham" if thu_bai_vi_pham else "nop_tay")
         _submit_locked(db, attempt, final_reason, graded_map)
         db.commit()
         return {"trang_thai": "da_nop", "ly_do_nop": final_reason}

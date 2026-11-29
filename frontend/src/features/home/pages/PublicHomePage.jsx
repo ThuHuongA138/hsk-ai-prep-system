@@ -79,7 +79,7 @@ export default function PublicHomePage() {
               { n: 1, c: "#16B2AA", title: "Đánh giá thích ứng 8 câu", main: "Từ vựng · Đọc · Nghe · Viết", desc: "Tự tăng/hạ độ khó HSK 1–4 theo từng cặp câu thực tế" },
               { n: 2, c: "#EF6F57", title: "Chẩn đoán lỗ hổng thật", main: "Kèm câu bằng chứng cụ thể", desc: "Tách bạch tự làm đúng, đúng nhờ gợi ý và lỗi lặp lại" },
               { n: 3, c: "#2F4F9A", title: "Bài phù hợp hôm nay", main: "Đề xuất 5 mức ưu tiên", desc: "Gợi ý 2 tầng & Hỏi Xiang hướng dẫn tư duy, không giải hộ" },
-              { n: 4, c: "#E0A030", title: "Thi thử đề ngẫu nhiên", main: "40–85 phút chuẩn HSK 3.0", desc: "Bảo mật danh sách đề, tự chọn cấp từ kết quả đầu vào" },
+              { n: 4, c: "#E0A030", title: "Thi thử đề ngẫu nhiên", main: "40–85 phút chuẩn HSK 3.0", desc: "Bảo mật danh sách đề, hệ thống tự cấp đề theo trình độ của bạn" },
             ].map((s) => (
               <div key={s.n} className="pk-card cat" style={{ "--c": s.c }} aria-label={`Bước ${s.n}: ${s.title}`}>
                 <div className="pk-top"><span className="lv-ic" style={{ "--c": s.c }}>{s.n}</span></div>

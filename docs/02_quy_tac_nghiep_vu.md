@@ -70,6 +70,7 @@
   2. Điểm bắt đầu đề xuất (`cap_de_xuat_id`) — ghi rõ là *"bằng chứng ban đầu"*, không khẳng định đạt cấp. **Mở khóa theo bằng chứng từng kỹ năng** (`path_view.placement_skill_orders`): mỗi kỹ năng mở HSK 1 tới cấp thực tế cao nhất của câu làm đúng ở kỹ năng đó, không vượt cấp đề xuất; kỹ năng không có câu đúng chỉ mở HSK 1; kỹ năng chỉ toàn câu lỗi kỹ thuật giữ theo cấp đề xuất. Cấp kỹ năng nào học viên đã từng làm bài thì luôn giữ mở. Kỹ năng còn yếu mở tiếp bằng bài Bắt đầu cấp; thăng trình độ chung (Thi thử đạt chuẩn hoặc vượt cấp đủ 4 kỹ năng) mở trọn HSK 1..cấp mới cho cả 4 kỹ năng.
   3. Bài ôn cụ thể nên học (lưu trong `goi_y_lo_trinh`) và nút mở thẳng; nếu cấp đề xuất của kỹ năng tương ứng đang khóa thì hiện nút *"Làm bài Bắt đầu cấp HSK X (kỹ năng …)"* dẫn đúng vào kiểm tra mở cấp của kỹ năng đó.
   4. Danh sách các cấp hiện đã mở sẵn theo từng kỹ năng.
+  - Phân tích xong, hệ thống mở thẳng màn hình kết quả này (`/danh-gia-dau-vao/ket-qua/:luotId`) rồi học viên mới vào Trang chủ.
   - Cuối màn kết quả có mục tùy chọn (bỏ qua được): *"Bạn muốn ôn để thi HSK mấy?"* → lưu vào `nguoi_dung.ks_cap_muc_tieu_id`.
 
 ---
@@ -113,6 +114,7 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
 - **Hỏi Xiang chỉ mở SAU khi chấm (`AT15`, `AT23`)**:
   - Bài ôn thường và lượt ôn Sổ tay: chỉ hỏi được câu **đã bấm Kiểm tra**; câu chủ động bỏ qua không mở Hỏi Xiang. Thi thử, Kiểm tra cuối thửa, Kiểm tra vượt: chỉ hỏi được **sau khi nộp cả bài**. Gọi API sớm hơn bị từ chối mã `409`, Backend không gọi AI nên không thể lộ đáp án (`question_context.build_context()`).
   - Prompt sư phạm buộc Xiang giải thích nguyên nhân đúng/sai, không chỉ đọc đáp án. Ngữ cảnh gửi AI gọi phương án theo **đúng thứ tự và nhãn học viên thấy** (đã xáo trộn theo `seed_xao`: số 1, 2, 3… ở Ôn luyện/Sổ tay/Kiểm tra vượt; chữ A, B, C… ở Thi thử – `grading.displayed_choice_labels`). Giới hạn: 20 câu hỏi/phút/học viên, cách nhau ≥ 2 giây; Sổ tay và Kiểm tra vượt tối đa 60 lượt/ngày.
+  - Lượt ôn Sổ tay: backend cũng chặn Hỏi Xiang ở câu đã bỏ qua (`review_context`). Câu gốc đã được Xiang trả lời trong ngày thì làm đúng lại trong ngày đó **không** được nâng củng cố (giống quy tắc vừa xem lời giải).
   - Lưu cuộc hỏi đáp vào `hoi_thoai (cau_tra_loi_id)` và `tin_nhan` (`conversation_store.save_exchange()`); đóng giao dịch đọc CSDL trước khi gọi mạng tới AI.
   - **Quy tắc 1 cuộc trò chuyện duy nhất mỗi câu**: Mỗi `cau_tra_loi_id` chỉ có tối đa một dòng `hoi_thoai` (`uq_hoi_thoai_ctl`) xuyên suốt cả trước và sau khi bấm Kiểm tra; mọi tin nhắn mới đều nối tiếp vào cuộc hội thoại hiện có, không bao giờ xóa để tạo cuộc hội thoại mới.
 - Mở gợi ý hoặc Hỏi Xiang **không trừ điểm câu đó và không đổi công thức cộng KN** (`AT16`).
@@ -140,7 +142,7 @@ Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm 
    - Mọi luồng Ôn luyện và Thi thử đều bắt buộc đăng nhập tài khoản Học viên (để xác định trình độ đầu vào trước); các đường dẫn công khai cũ `/api/cong-khai/on-luyen/...` đều bị từ chối `401 Unauthorized` (`AT13`).
 3. **Thi thử (Mục 7)**:
    - Học viên **không chọn đề và không chọn cấp**: hệ thống rút đề theo **trình độ HSK hiện tại** của học viên; ẩn danh sách đề và chặn các đường API chọn đề theo ID cũ (`AT17, AT42`). Cấu trúc đề chuẩn HSK 3.0: HSK 1 = 40 câu/40 phút/200 điểm (đạt 120); HSK 2 = 60 câu/60 phút/300 điểm; HSK 3, HSK 4 = 70 câu/85 phút/300 điểm (HSK 2–4 đạt 180).
-   - Khóa phần một chiều Nghe → Đọc → Viết (cả giao diện lẫn `attempt_service.save_answer/advance_section`); băng Nghe 1.0x không tua; rời màn hình/chuyển tab đủ 3 lần thì tự thu bài (đếm ở trình duyệt). Tải lại trang (F5) hoặc đóng tab **không** tính là vi phạm (bỏ qua lần ẩn trang ngay sau `beforeunload`/`pagehide`); đồng hồ máy chủ vẫn chạy.
+   - Khóa phần một chiều Nghe → Đọc → Viết (cả giao diện lẫn `attempt_service.save_answer/advance_section`); băng Nghe 1.0x không tua; rời màn hình/chuyển tab đủ 3 lần thì tự thu bài (đếm ở trình duyệt). Tải lại trang (F5) hoặc đóng tab **không** tính là vi phạm (bỏ qua lần ẩn trang ngay sau `beforeunload`/`pagehide`); đồng hồ máy chủ vẫn chạy. Bài bị thu do vi phạm ghi `luot_lam.ly_do_nop = 'vi_pham'` (script `backend/scripts/2026_11_29_ly_do_nop_vi_pham.sql`), trang kết quả hiện rõ lý do.
    - **Thăng trình độ**: đạt điểm chuẩn Thi thử của cấp hiện tại, hoặc mở khóa đủ 4/4 kỹ năng lên cấp kế, thì trình độ chung tăng 1 cấp (`path_view._compute_proficiency_state()`).
    - Nếu học viên đang có phiên `de_thi` trạng thái `dang_lam` còn thời gian ở cấp đó: trả lại đúng phiên đang làm (F5 hoặc bấm bắt đầu lại không đổi đề, không đặt lại giờ – `AT18`).
    - Nếu chưa có phiên đang làm: chọn ngẫu nhiên 1 đề hợp lệ (`da_dang`, có `thoi_luong_phut > 0`, đủ câu tính điểm và đủ audio), ưu tiên đề chưa từng nộp (`da_nop`); nếu đã làm hết các đề của cấp thì chọn ngẫu nhiên trong toàn bộ đề hợp lệ của cấp đó; không có đề thì báo *"Chưa có đề phù hợp"*.

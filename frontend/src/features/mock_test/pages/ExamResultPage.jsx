@@ -192,7 +192,7 @@ export default function ExamResultPage() {
               </div>
               <div>
                 <dt>Trạng thái thu bài</dt>
-                <dd>{data.ly_do_nop === "het_gio" ? "Tự động thu khi hết giờ" : "Hoàn tất nộp bài"}</dd>
+                <dd>{{ het_gio: "Tự động thu khi hết giờ", vi_pham: "Bị thu bài do rời màn hình thi đủ 3 lần" }[data.ly_do_nop] || "Hoàn tất nộp bài"}</dd>
               </div>
             </dl>
 

@@ -25,6 +25,9 @@ export default function NotebookPage() {
   const [tab, setTab] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Câu đã củng cố: đáp án ẩn sẵn, học viên tự nhớ lại rồi mới bấm "Xem đáp án" (active recall)
+  const [revealed, setRevealed] = useState(() => new Set());
+  const reveal = (id) => setRevealed((prev) => new Set(prev).add(id));
   const { data, error: loadError, loading } = useRequest((signal) => getNotebook(token, tab, signal), [token, tab]);
 
   async function review() {
@@ -85,17 +88,22 @@ export default function NotebookPage() {
         <ul className="nb-list">
           {data.cau.map((c) => {
             const due = c.trang_thai !== "da_cung_co" && (!c.han_on || c.han_on <= today);
+            const shown = revealed.has(c.cau_hoi_goc_id);
             return (
               <li key={c.cau_hoi_goc_id} className={`nb-item st-${c.trang_thai}`}>
                 <div className="nb-item__q">
                   {LATIN.test(c.noi_dung || "") ? <p>{c.noi_dung}</p> : <p className="hz">{c.noi_dung}</p>}
                   {c.pinyin && <small>{c.pinyin}</small>}
-                  {c.dich_nghia && <small>{c.dich_nghia}</small>}
+                  {c.dich_nghia && shown && <small>{c.dich_nghia}</small>}
                 </div>
                 <div className="nb-item__a">
                   <span className="nb-label">Đáp án</span>
-                  {c.dap_an ? (
+                  {c.dap_an && shown ? (
                     <b className={LATIN.test(c.dap_an) ? "" : "hz"}>{c.dap_an}</b>
+                  ) : c.dap_an ? (
+                    <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" onClick={() => reveal(c.cau_hoi_goc_id)}>
+                      Xem đáp án
+                    </button>
                   ) : (
                     <small className="xc-muted">Ẩn tới khi củng cố. Làm lượt ôn rồi xem lời giải sau khi Kiểm tra.</small>
                   )}

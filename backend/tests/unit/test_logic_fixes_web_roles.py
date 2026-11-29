@@ -76,5 +76,33 @@ class PlacementSkillUnlockTest(unittest.TestCase):
         self.assertEqual(path_view.placement_skill_orders(_Db(rows), 1, 3, LEVELS)["nghe"], 3)
 
 
+
+class RegisterNameTest(unittest.TestCase):
+    def test_extra_spaces_are_collapsed(self):
+        from app.modules.auth.schemas.register_request import RegisterRequest
+        body = RegisterRequest(ho_ten="  HV   Thu   Nghiem  ", email="a@b.test", password="Abcdefg123")
+        self.assertEqual(body.ho_ten, "HV Thu Nghiem")
+
+    def test_control_characters_rejected(self):
+        from pydantic import ValidationError
+        from app.modules.auth.schemas.register_request import RegisterRequest
+        with self.assertRaises(ValidationError):
+            RegisterRequest(ho_ten="A\x00B", email="a@b.test", password="Abcdefg123")
+
+
+class NotebookXiangSkippedTest(unittest.TestCase):
+    def test_skipped_question_cannot_ask_xiang(self):
+        from app.modules.common.service_errors import ConflictError
+        from app.modules.mistake_notebook.services import notebook_service as nb
+        orig = (nb._attempt, nb._answers)
+        nb._attempt = lambda *a, **k: {"id": 1, "nguoi_dung_id": 1, "trang_thai": "dang_lam"}
+        nb._answers = lambda *a, **k: [{"cau_hoi_id": 7, "xac_nhan_luc": "x", "trang_thai_thao_tac": "bo_qua"}]
+        try:
+            with self.assertRaises(ConflictError):
+                nb.review_context(None, 1, 1, 7)
+        finally:
+            nb._attempt, nb._answers = orig
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -17,11 +17,11 @@ class RegisterRequest(BaseModel):
     @field_validator("ho_ten")
     @classmethod
     def check_name(cls, value: str) -> str:
-        value = value.strip()
+        if any(ord(ch) < 32 and ch not in " \t" for ch in value):
+            raise ValueError("Họ tên chứa ký tự không hợp lệ")
+        value = " ".join(value.split())  # gộp khoảng trắng thừa giống trang Cá nhân ("A   B" -> "A B")
         if not value:
             raise ValueError("Họ tên không được để trống")
-        if any(ord(ch) < 32 for ch in value):
-            raise ValueError("Họ tên chứa ký tự không hợp lệ")
         return value
 
     @field_validator("email")

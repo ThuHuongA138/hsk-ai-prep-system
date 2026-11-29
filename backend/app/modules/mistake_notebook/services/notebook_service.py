@@ -271,11 +271,16 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
         root = q["ma_goc_id"]
         note = db.execute(text("""SELECT trang_thai, han_on <= CURDATE() AS den_han FROM so_tay
                                   WHERE nguoi_dung_id = :u AND cau_hoi_goc_id = :g FOR UPDATE"""), {"u": uid, "g": root}).mappings().first()
+        # "Tự làm đúng" (mục 2.1): không vừa xem lời giải và không vừa được Xiang giải thích câu gốc này trong ngày
         viewed_today = bool(db.execute(text("""
             SELECT 1 FROM cau_tra_loi x
             JOIN cau_hoi c ON c.id = x.cau_hoi_id
             JOIN luot_lam l ON l.id = x.luot_lam_id
-            WHERE l.nguoi_dung_id = :u AND c.ma_goc_id = :g AND DATE(x.xem_loi_giai_luc) = CURDATE()
+            WHERE l.nguoi_dung_id = :u AND c.ma_goc_id = :g
+              AND (DATE(x.xem_loi_giai_luc) = CURDATE()
+                   OR EXISTS(SELECT 1 FROM hoi_thoai h JOIN tin_nhan t ON t.hoi_thoai_id = h.id
+                             WHERE h.cau_tra_loi_id = x.id AND t.vai = 'xiang' AND t.trang_thai = 'xong'
+                               AND DATE(t.tao_luc) = CURDATE()))
             LIMIT 1"""), {"u": uid, "g": root}).first())
         state = note["trang_thai"] if note else "can_on"
         if is_skipped:
@@ -381,6 +386,8 @@ def review_context(db: Session, luot_id: int, uid: int, cau_hoi_id: int) -> str:
         raise RuleError("Câu hỏi không thuộc lượt này")
     if answer["xac_nhan_luc"] is None:
         raise ConflictError("Hỏi Xiang mở sau khi bấm Kiểm tra")
+    if answer["trang_thai_thao_tac"] == "bo_qua":  # giống bài ôn thường: câu bỏ qua không mở Hỏi Xiang để tránh lộ đáp án
+        raise ConflictError("Câu đã bỏ qua không mở Hỏi Xiang để tránh lộ đáp án")
     questions, options = _load_questions(db, [cau_hoi_id])
     q = questions[cau_hoi_id]
     parent = questions[q["cau_cha_id"]] if q["cau_cha_id"] else None
