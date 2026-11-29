@@ -13,15 +13,18 @@ const KINDS = [
   ["giai_thich", "Giải thích chưa đúng"],
   ["khac", "Lỗi khác"],
 ];
+const REGRADE = ["cham_sai_viet", "Xin phúc khảo điểm bài Viết"];
 
 /**
  * Nút "Báo lỗi câu này" (chỉ hiện sau khi câu đã kiểm tra hoặc bài đã nộp).
- * Báo lỗi đổ về Giảng viên; kết luận và phản hồi xem ở trang Cá nhân.
+ * Câu Viết mở / Dịch câu (writing = true) có thêm lựa chọn "Xin phúc khảo điểm bài Viết" đổ về trang Chấm bài Viết.
+ * Báo lỗi nội dung đổ về trang Báo lỗi nội dung của Giảng viên.
  */
-export default function ReportQuestionButton({ luotId, cauHoiId }) {
+export default function ReportQuestionButton({ luotId, cauHoiId, writing = false }) {
   const { token } = useAuth();
+  const kinds = writing ? [REGRADE, ...KINDS] : KINDS;
   const [open, setOpen] = useState(false);
-  const [kind, setKind] = useState("dap_an_sai");
+  const [kind, setKind] = useState(kinds[0][0]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState({ done: false, message: "", error: "" });
@@ -48,20 +51,23 @@ export default function ReportQuestionButton({ luotId, cauHoiId }) {
   return (
     <div className="rq">
       {!open ? (
-        <button type="button" className="rq-open" onClick={() => setOpen(true)}>Báo lỗi câu này</button>
+        <button type="button" className="rq-open" onClick={() => setOpen(true)}>
+          {writing ? "Báo lỗi / Xin phúc khảo" : "Báo lỗi câu này"}
+        </button>
       ) : (
         <form className="rq-form" onSubmit={submit}>
           <label htmlFor={`rq-kind-${cauHoiId}`}>Lỗi gì?</label>
           <select id={`rq-kind-${cauHoiId}`} value={kind} onChange={(e) => setKind(e.target.value)} disabled={busy}>
-            {KINDS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {kinds.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
           <label htmlFor={`rq-text-${cauHoiId}`}>Mô tả ngắn (ít nhất 5 ký tự)</label>
           <textarea id={`rq-text-${cauHoiId}`} rows={2} minLength={5} maxLength={1000} required value={text} disabled={busy}
-            placeholder="Ví dụ: phương án B cũng đúng vì…" onChange={(e) => setText(e.target.value)} />
+            placeholder={kind === REGRADE[0] ? "Ví dụ: bài của em đã dùng đủ từ bắt buộc và đúng ngữ pháp…" : "Ví dụ: phương án B cũng đúng vì…"}
+            onChange={(e) => setText(e.target.value)} />
           {state.error && <p role="alert" className="rq-error">{state.error}</p>}
           <div className="rq-actions">
             <button type="button" className="rq-cancel" onClick={() => setOpen(false)} disabled={busy}>Hủy</button>
-            <button type="submit" className="rq-send" disabled={busy || text.trim().length < 5}>{busy ? "Đang gửi…" : "Gửi báo lỗi"}</button>
+            <button type="submit" className="rq-send" disabled={busy || text.trim().length < 5}>{busy ? "Đang gửi…" : kind === REGRADE[0] ? "Gửi yêu cầu phúc khảo" : "Gửi báo lỗi"}</button>
           </div>
         </form>
       )}

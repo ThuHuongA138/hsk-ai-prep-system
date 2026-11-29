@@ -489,7 +489,7 @@ export default function LessonPage() {
               </p>
             </>
           )}
-          <ReportQuestionButton key={q.id} luotId={luotId} cauHoiId={q.id} />
+          <ReportQuestionButton key={q.id} luotId={luotId} cauHoiId={q.id} writing={["viet_mo", "dich_cau"].includes(q.dang)} />
         </div>
         <div className="sl-acts">
           {canAskXiang && (

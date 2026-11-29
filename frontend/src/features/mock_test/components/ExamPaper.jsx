@@ -79,7 +79,7 @@ function Ask({ mode, item, luotId }) {
   return (
     <div className="xp-ask">
       <XiangChat key={item.cau_hoi.id} luotId={luotId} cauHoiId={item.cau_hoi.id} />
-      <ReportQuestionButton luotId={luotId} cauHoiId={item.cau_hoi.id} />
+      <ReportQuestionButton luotId={luotId} cauHoiId={item.cau_hoi.id} writing={["viet_mo", "dich_cau"].includes(item.cau_hoi.dang)} />
     </div>
   );
 }
