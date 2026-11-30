@@ -274,12 +274,13 @@ def _saved(db: Session, luot_id: int) -> list[dict]:
         text("""SELECT g.thu_tu, g.ky_nang, g.dang_cau, g.ly_do, g.bo_de_id, g.tai_lieu_id,
                        b.ma_goc_id AS bai_ma_goc, b.ten AS bai_ten, t.ten AS thua_ten, t.cap_do_id AS bai_cap_id, cd.ten AS cap_ten,
                        (SELECT COUNT(*) FROM bo_de x WHERE x.ma_goc_id = b.ma_goc_id AND x.trang_thai = 'da_dang') AS bai_dang,
-                       d.ten AS tl_ten, d.trang_thai AS tl_trang_thai
+                       d.id AS tl_id, COALESCE(d.ten, d0.ten) AS tl_ten, d.trang_thai AS tl_trang_thai
                 FROM goi_y_lo_trinh g
                 LEFT JOIN bo_de b ON b.id = g.bo_de_id
                 LEFT JOIN bo_de t ON t.ma_goc_id = b.thua_id AND t.trang_thai = 'da_dang'
                 LEFT JOIN cap_do cd ON cd.id = t.cap_do_id
-                LEFT JOIN tai_lieu d ON d.id = g.tai_lieu_id
+                LEFT JOIN tai_lieu d0 ON d0.id = g.tai_lieu_id
+                LEFT JOIN tai_lieu d ON d.ma_goc_id = d0.ma_goc_id AND d.trang_thai = 'da_dang'
                 WHERE g.luot_lam_id = :l ORDER BY g.thu_tu"""),
         {"l": luot_id},
     ).mappings().all()
@@ -289,7 +290,9 @@ def _saved(db: Session, luot_id: int) -> list[dict]:
             dich = {"loai": "bai", "ma_goc_id": int(r["bai_ma_goc"]), "ten": r["bai_ten"], "thua": r["thua_ten"],
                     "cap": r["cap_ten"], "kha_dung": bool(r["bai_dang"])}
         else:
-            dich = {"loai": "tai_lieu", "id": int(r["tai_lieu_id"]), "ten": r["tl_ten"], "kha_dung": r["tl_trang_thai"] == "da_dang"}
+            # Gợi ý cũ trỏ tới phiên bản đã thay: dẫn sang phiên bản đang đăng cùng mã gốc
+            dich = {"loai": "tai_lieu", "id": int(r["tl_id"] or r["tai_lieu_id"]), "ten": r["tl_ten"],
+                    "kha_dung": r["tl_trang_thai"] == "da_dang"}
         out.append({"thu_tu": r["thu_tu"], "ky_nang": r["ky_nang"], "dang_cau": r["dang_cau"],
                     "ly_do": clean_reason(r["ly_do"]), "dich": dich})
     return out
