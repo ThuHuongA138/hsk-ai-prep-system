@@ -482,7 +482,7 @@ export default function LessonPage() {
         </span>
         <div className="sl-fb">
           <b>
-            {fb.dung ? "Chính xác!" : "Chưa đúng"}
+            {fb.dung ? "Chính xác!" : fb.bo_qua ? "Đã bỏ qua câu này" : "Chưa đúng"}
             {isOpenWriting && fb.diem != null ? ` · ${fb.diem}/${fb.diem_toi_da} điểm` : ""}
           </b>
           {fb.dung ? (
@@ -499,7 +499,7 @@ export default function LessonPage() {
           ) : (
             <>
               {(fb.nhan_xet || fb.goi_mo) && <p>{fb.nhan_xet || fb.goi_mo}</p>}
-              {!revealAnswer ? (
+              {!fb.bo_qua && !revealAnswer ? (
                 <button
                   type="button"
                   className="sl-fb-link"
@@ -548,7 +548,9 @@ export default function LessonPage() {
                   : data.tieu_hao
                   ? "Năng lượng đang 0, không trừ thêm. "
                   : "Ôn lại không trừ năng lượng. "}
-                Câu đã lưu vào Sổ tay.
+                {fb.bo_qua
+                  ? "Câu này không lưu vào Sổ tay. Bạn sẽ gặp lại trong các bài học tiếp theo."
+                  : "Câu đã lưu vào Sổ tay."}
               </p>
             </>
           )}

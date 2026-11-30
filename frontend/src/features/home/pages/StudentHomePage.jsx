@@ -142,16 +142,16 @@ export default function StudentHomePage() {
             </div>
 
             {allLevels.length > 0 && (
-              <div className="sd-level-track" role="list" aria-label="Trạng thái mở khóa các cấp HSK">
+              <div className="sd-level-track" role="list" aria-label="Trình độ HSK chính thức của bạn theo từng cấp">
                 {allLevels.map((lv) => {
                   const isCurrent = lv.thu_tu === currentOrder;
-                  const isUnlocked = lv.thu_tu <= currentOrder;
-                  const cls = isCurrent ? " is-current" : isUnlocked ? " is-unlocked" : " is-locked";
+                  const isReached = lv.thu_tu <= currentOrder;
+                  const cls = isCurrent ? " is-current" : isReached ? " is-unlocked" : " is-locked";
                   return (
                     <div key={lv.id} role="listitem" className={`sd-lv-step${cls}`}>
                       <b>{lv.ten}</b>
                       <small>
-                        {isCurrent ? "★ Trình độ hiện tại" : isUnlocked ? "✓ Đã mở khóa" : "🔒 Đang khóa"}
+                        {isCurrent ? "★ Trình độ hiện tại" : isReached ? "✓ Đã đạt" : "🔒 Chưa đạt"}
                       </small>
                     </div>
                   );
