@@ -246,13 +246,17 @@ export default function StudentHomePage() {
                     <div className="sd-skill-card__top">
                       <strong>{sk.ten_ky_nang}</strong>
                       <span className="sd-skill-card__pct">
-                        {sk.so_cau_da_lam > 0 ? `${sk.ty_le_vung}%` : "—"}
+                        {sk.ty_le_vung != null ? `${sk.ty_le_vung}%` : "—"}
                       </span>
                     </div>
                     <div className="sd-skill-card__bar" aria-hidden="true">
-                      <i style={{ width: `${sk.so_cau_da_lam > 0 ? Math.max(8, sk.ty_le_vung) : 0}%` }} />
+                      <i style={{ width: `${sk.ty_le_vung != null ? Math.max(8, sk.ty_le_vung) : 0}%` }} />
                     </div>
-                    <small>{sk.trang_thai_nhan}</small>
+                    <small>
+                      {sk.trang_thai_nhan}
+                      {sk.so_cau_da_lam > 0 && ` · tự làm đúng ${sk.so_cau_dung}/${sk.so_cau_da_lam} câu`}
+                      {sk.so_cau_nho_ho_tro > 0 && `, ${sk.so_cau_nho_ho_tro} câu nhờ hỗ trợ`}
+                    </small>
                   </Link>
                 );
               })}
@@ -278,6 +282,13 @@ export default function StudentHomePage() {
                 )}
               </div>
 
+              {aiInsights.length > 0 && (
+                <p style={{ fontSize: "13px", color: "var(--ink-3)", margin: "0 0 6px" }}>
+                  Nhận định từ bài đánh giá đầu vào
+                  {placement?.ngay_phan_tich ? ` ngày ${placement.ngay_phan_tich}` : ""}. Kỹ năng đã đủ dữ liệu luyện
+                  tập sẽ dùng kết quả luyện tập thay cho nhận định này.
+                </p>
+              )}
               {aiInsights.length > 0 && (
                 <ul className="plm-insights">
                   {aiInsights.slice(0, 3).map((ins) => (

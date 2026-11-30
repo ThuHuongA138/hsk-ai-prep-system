@@ -199,7 +199,7 @@ export default function LessonPage() {
             type="button"
             className="sl-x"
             aria-label="Thoát bài"
-            onClick={() => (data?.trang_thai === "dang_lam" ? setExitOpen(true) : navigate(mapUrl))}
+            onClick={() => (data?.trang_thai === "dang_lam" ? setExitOpen(true) : navigate(mapUrl, { replace: true }))}
           >
             <Icon name="x" />
           </button>
@@ -272,7 +272,7 @@ export default function LessonPage() {
               <button type="button" className="xc-btn xc-btn--sm" onClick={() => setExitOpen(false)}>
                 Làm tiếp
               </button>
-              <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" onClick={() => navigate(mapUrl)}>
+              <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" onClick={() => navigate(mapUrl, { replace: true })}>
                 Thoát, giữ bài
               </button>
               <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" disabled={busy} onClick={restart}>
@@ -335,12 +335,12 @@ export default function LessonPage() {
         )}
         <div className="sl-done__acts">
           {r.dat ? (
-            <button type="button" className="xc-btn" onClick={() => navigate(mapUrl)}>
+            <button type="button" className="xc-btn" onClick={() => navigate(mapUrl, { replace: true })}>
               Về bản đồ <Icon name="arrow" />
             </button>
           ) : (
             <>
-              <button type="button" className="xc-btn xc-btn--plain" onClick={() => navigate(mapUrl)}>
+              <button type="button" className="xc-btn xc-btn--plain" onClick={() => navigate(mapUrl, { replace: true })}>
                 Để sau
               </button>
               <button type="button" className="xc-btn" disabled={busy} onClick={restart}>

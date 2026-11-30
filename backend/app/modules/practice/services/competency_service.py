@@ -11,8 +11,18 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.modules.common.sql_helpers import in_params
+from app.modules.mock_tests.services.attempt_service import _close_expired_attempts
 from app.modules.practice.services import path_view
 from app.modules.practice.services.recommendation_rules import SKILL_VI, select_today_lesson
+
+MIN_SKILL_ANSWERS = 5  # Dưới 5 câu bằng chứng: kỹ năng hiện "Chưa đủ dữ liệu"
+
+
+def pass_mark(dang: str, nguong_dat) -> float:
+    """Ngưỡng đạt chung: Viết/Dịch theo `nguong_dat` (mặc định 6/10, như Đầu vào và Thi thử), dạng khác cần 1 điểm."""
+    if dang in ("viet_mo", "dich_cau"):
+        return float(nguong_dat or 6.0)
+    return 1.0
 
 
 def _load_competency_matrix(db: Session, uid: int, level_order_by_id: dict[int, int]) -> tuple[list[dict], int]:
@@ -52,7 +62,8 @@ def _load_competency_matrix(db: Session, uid: int, level_order_by_id: dict[int, 
             LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
             WHERE l.nguoi_dung_id = :u
               AND l.trang_thai = 'da_nop'
-              AND a.trang_thai_thao_tac <> 'loi_ky_thuat'
+              AND a.trang_thai_thao_tac IN ('da_tra_loi', 'bo_qua')
+              AND (l.loai_boc_cau IS NULL OR l.loai_boc_cau <> 'danh_gia_dau_vao')
             ORDER BY COALESCE(a.xac_nhan_luc, l.nop_luc) ASC, a.id ASC
         """),
         {"u": uid},
@@ -64,20 +75,16 @@ def _load_competency_matrix(db: Session, uid: int, level_order_by_id: dict[int, 
     for r in rows:
         tt = r["trang_thai_thao_tac"]
         diem = float(r["diem"]) if r["diem"] is not None else None
-        # Bỏ qua câu chưa chấm xong (ví dụ câu viết đang chờ chấm) hoặc chưa thao tác không có điểm
-        if tt == "chua_thao_tac" and diem is None:
-            continue
+        # Bỏ qua câu chưa chấm xong (ví dụ câu viết đang chờ chấm)
         if tt == "da_tra_loi" and diem is None:
             continue
-
-        valid_count += 1
         nhom_id = r["nhom_id"]
         ky_nang = r["ky_nang"]
         if not nhom_id or not ky_nang:
             continue
+        valid_count += 1
 
-        pass_mark = float(r["nguong_dat"]) if r["dang"] in ("viet_mo", "dich_cau") and r["nguong_dat"] else 1.0
-        is_right = tt == "da_tra_loi" and diem is not None and diem >= pass_mark
+        is_right = tt == "da_tra_loi" and diem >= pass_mark(r["dang"], r["nguong_dat"])
         used_support = int(r["muc_goi_y"] or 0) > 0 or bool(r["hoi_truoc_kiem_tra"]) or bool(r["vua_xem_loi_giai_cung_ngay"])
 
         key = (ky_nang, int(nhom_id))
@@ -232,8 +239,46 @@ def _collect_open_candidate_lessons(db: Session, uid: int, all_levels: list[dict
     return candidates
 
 
+def skill_cards(profile_groups: list[dict], weak_skill_set: set[str]) -> list[dict]:
+    """Thanh 4 kỹ năng: tỷ lệ = tự làm đúng / số câu bằng chứng; dưới MIN_SKILL_ANSWERS câu thì chưa kết luận."""
+    totals = {sk: {"tong": 0, "tu_dung": 0, "ho_tro": 0} for sk in ("tu_vung", "nghe", "doc", "viet")}
+    for g in profile_groups:
+        st = totals.get(g["ky_nang"])
+        if st is not None:
+            st["tong"] += int(g["tong"])
+            st["tu_dung"] += int(g["tu_lam_dung"])
+            st["ho_tro"] += int(g["dung_nho_ho_tro"])
+
+    cards = []
+    for sk, st in totals.items():
+        pct = None
+        if st["tong"] == 0:
+            nhan = "Mới mở"
+        elif st["tong"] < MIN_SKILL_ANSWERS:
+            nhan = "Chưa đủ dữ liệu"
+        else:
+            pct = round(100 * st["tu_dung"] / st["tong"])
+            if sk in weak_skill_set and pct < 70:
+                nhan = "Cần ưu tiên bù"
+            elif pct >= 75:
+                nhan = "Nắm vững"
+            else:
+                nhan = "Đang củng cố"
+        cards.append({
+            "ky_nang": sk,
+            "ten_ky_nang": SKILL_VI.get(sk, sk),
+            "so_cau_da_lam": st["tong"],
+            "so_cau_dung": st["tu_dung"],
+            "so_cau_nho_ho_tro": st["ho_tro"],
+            "ty_le_vung": pct,
+            "trang_thai_nhan": nhan,
+        })
+    return cards
+
+
 def get_personal_dashboard(db: Session, uid: int) -> dict:
     """Trả dữ liệu Bảng điều khiển Cá nhân hóa duy nhất cho Trang chủ Học viên (không trùng lặp dữ liệu thừa)."""
+    _close_expired_attempts(db, uid)  # Chốt lượt Thi thử hết giờ trước khi tính, để 2 lần tải ra cùng kết quả
     all_levels = path_view.levels(db)
     level_by_id = {int(l["id"]): l for l in all_levels}
     level_order_by_id = {int(l["id"]): int(l["thu_tu"]) for l in all_levels}
@@ -248,7 +293,8 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
 
     placement_row = db.execute(
         text("""
-            SELECT l.id AS luot_id, k.cap_de_xuat_id, cd.ten AS ten_cap_de_xuat
+            SELECT l.id AS luot_id, k.cap_de_xuat_id, cd.ten AS ten_cap_de_xuat,
+                   DATE_FORMAT(COALESCE(k.hoan_tat_phan_tich_luc, l.nop_luc), '%d/%m/%Y') AS ngay_phan_tich
             FROM ket_qua_dau_vao k
             JOIN luot_lam l ON l.id = k.luot_lam_id
             LEFT JOIN cap_do cd ON cd.id = k.cap_de_xuat_id
@@ -334,8 +380,11 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
             {"l": int(placement_row["luot_id"])},
         ).mappings().all()
         for r in pl_rows:
-            pass_mark = float(r["nguong_dat"] or 6.0) if r["dang"] in ("viet_mo", "dich_cau") else 1.0
-            is_right = r["trang_thai_thao_tac"] == "da_tra_loi" and r["diem"] is not None and float(r["diem"]) >= pass_mark
+            is_right = (
+                r["trang_thai_thao_tac"] == "da_tra_loi"
+                and r["diem"] is not None
+                and float(r["diem"]) >= pass_mark(r["dang"], r["nguong_dat"])
+            )
             if is_right:
                 continue
             kn = r["ky_nang"]
@@ -399,38 +448,8 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
             used_lesson_roots.add(picked["ma_goc_id"])
             prioritized_lessons.append(lesson_info)
 
-    # Tính thanh chỉ số năng lực 4 kỹ năng (Từ vựng, Nghe, Đọc, Viết) để trực quan hóa kiểu WriteMate Studio
-    skill_totals: dict[str, dict[str, int]] = {
-        sk: {"tong": 0, "dung": 0, "yeu": 0} for sk in ("tu_vung", "nghe", "doc", "viet")
-    }
-    for g in profile_groups:
-        sk = g["ky_nang"]
-        if sk in skill_totals:
-            skill_totals[sk]["tong"] += int(g["tong"])
-            skill_totals[sk]["dung"] += int(g["tu_lam_dung"]) + int(g["dung_nho_ho_tro"])
-            skill_totals[sk]["yeu"] += int(g["lam_sai"]) + int(g["bo_qua"])
-
-    ky_nang_4_chieu = []
-    weak_skill_set = {w["ky_nang"] for w in weak_spots}
-    for sk in ("tu_vung", "nghe", "doc", "viet"):
-        st = skill_totals[sk]
-        pct = round(100 * st["dung"] / st["tong"]) if st["tong"] > 0 else 0
-        if st["tong"] == 0:
-            nhan = "Mới mở"
-        elif sk in weak_skill_set and pct < 70:
-            nhan = "Cần ưu tiên bù"
-        elif pct >= 75:
-            nhan = "Nắm vững"
-        else:
-            nhan = "Đang củng cố"
-        ky_nang_4_chieu.append({
-            "ky_nang": sk,
-            "ten_ky_nang": SKILL_VI.get(sk, sk),
-            "so_cau_da_lam": st["tong"],
-            "so_cau_dung": st["dung"],
-            "ty_le_vung": pct,
-            "trang_thai_nhan": nhan,
-        })
+    ky_nang_4_chieu = skill_cards(profile_groups, {w["ky_nang"] for w in weak_spots})
+    enough_skills = {c["ky_nang"] for c in ky_nang_4_chieu if c["ty_le_vung"] is not None}
 
     today_lesson = select_today_lesson(profile_groups, effective_target_order, candidates, total_valid_answers)
     # Nếu mới hoàn thành khảo sát 8 câu (select_today_lesson rơi vào Ưu tiên 5 chung) mà có bài khớp thẳng điểm yếu -> ưu tiên bài điểm yếu lên đầu!
@@ -505,6 +524,8 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
                 "noi_dung": r["noi_dung"],
             }
             for r in nd_rows
+            # Đầu vào chỉ là điểm xuất phát: kỹ năng đã đủ dữ liệu luyện tập thì ẩn nhận định cũ của kỹ năng đó
+            if not (r["ky_nang"] in enough_skills or (r["ky_nang"] is None and enough_skills))
         ]
 
     db.rollback()

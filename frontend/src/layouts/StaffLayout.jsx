@@ -30,6 +30,9 @@ export default function StaffLayout({ roleLabel, menu, badges = {}, tabs = false
     .find((item) => (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)));
   const isTopMenu = menu.some((item) => item.to === location.pathname);
   const homePath = menu[0]?.to || "/";
+  // Nút mũi tên đi "lên" trang cha trong menu (vd. /hoc-vien/on-luyen/nghe → Lộ trình ôn), không lùi lịch sử,
+  // để không quay lại màn kết quả bài vừa làm
+  const parentPath = current && current.to !== homePath && current.to !== location.pathname ? current.to : null;
   const initial = (user?.ho_ten || "?").trim().charAt(0).toUpperCase();
 
   return (
@@ -62,7 +65,7 @@ export default function StaffLayout({ roleLabel, menu, badges = {}, tabs = false
             <Icon name="menu" />
           </button>
           {location.pathname !== homePath && (
-            <BackButton home={homePath} to={isTopMenu ? homePath : null} className="xg-icon-btn" />
+            <BackButton home={homePath} to={isTopMenu ? homePath : parentPath} className="xg-icon-btn" />
           )}
           <span className="xg-top__title">{current?.label ?? roleLabel}</span>
           <span className="xg-top__spacer" />
