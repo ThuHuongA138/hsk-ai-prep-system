@@ -18,8 +18,9 @@ from app.modules.common.service_errors import ConflictError, NotFoundError
 from app.modules.grading import CHOICE_TYPES, correct_option_id, load_questions_by_ids, normalize_answer_text
 from app.modules.placement.services.adaptive_rules import (
     TOTAL_QUESTIONS,
-    confidence_label,
     propose_starting_level_order,
+    skill_reached_levels,
+    weak_skills_by_level,
 )
 from app.modules.placement.services.short_answer_grading import grade_meaning
 from app.modules.practice.services import level_test_service, path_view
@@ -187,6 +188,37 @@ def _load_attempt_bundle(db: Session, luot_id: int, uid: int) -> tuple[dict, dic
         for r in db.execute(text("SELECT id, ma, ten, thu_tu FROM cap_do ORDER BY thu_tu")).mappings().all()
     }
     return dict(attempt), dict(kqdv), ans_rows, questions, options, levels
+
+
+def _ensure_weak_skill_insights(
+    insights: list[dict], outcomes: list[dict], start_lv: dict, levels_by_order: dict[int, dict]
+) -> list[dict]:
+    """Kỹ năng đạt cấp thấp hơn cấp được xếp (luật `weak_skills_by_level`) luôn có nhận định 'diem_yeu'.
+
+    AI và bản dự phòng hay ghi các kỹ năng lẫn đúng/sai là 'nhan_xet', khiến bài nên học không ưu tiên
+    kỹ năng yếu. Kỹ năng đã có nhận định thì đổi nhãn sang 'diem_yeu' (giữ lời AI), chưa có thì thêm câu máy viết.
+    """
+    for kn in weak_skills_by_level(outcomes, int(start_lv["thu_tu"])):
+        evidence = [o["thu_tu"] for o in outcomes if o["ky_nang"] == kn and o["trang_thai_thao_tac"] != "loi_ky_thuat"]
+        existing = next((ins for ins in insights if ins.get("ky_nang") == kn), None)
+        if existing:
+            existing["loai"] = "diem_yeu"
+            existing["bang_chung"] = sorted(set(existing.get("bang_chung") or []) | set(evidence))
+            continue
+        reached = max(
+            (o["cap_thuc_te_thu_tu"] for o in outcomes
+             if o["ky_nang"] == kn and o["trang_thai_thao_tac"] == "da_tra_loi" and o["dung"]),
+            default=0,
+        )
+        reached_txt = f"mới làm đúng tới {levels_by_order[reached]['ten']}" if reached in levels_by_order else "chưa làm đúng câu nào"
+        insights.insert(0, {
+            "ky_nang": kn,
+            "nhom_kien_thuc_id": None,
+            "loai": "diem_yeu",
+            "noi_dung": f"{SKILL_VI.get(kn, kn)} {reached_txt}, thấp hơn trình độ {start_lv['ten']} của bạn nên cần ưu tiên củng cố.",
+            "bang_chung": evidence,
+        })
+    return insights
 
 
 def _build_deterministic_insights(ans_rows: list[dict], questions: dict, levels: dict, start_lv: dict) -> list[dict]:
@@ -765,8 +797,13 @@ def _pick_recommended_lessons(
     start_lv: dict,
     weak_skills: list[str],
     weak_nhom_ids: list[int],
+    max_order_by_skill: dict[str, int] | None = None,
 ) -> list[dict]:
-    """Chọn tối đa 3 bài Ôn luyện cụ thể đang mở và đã đăng để lưu vào `goi_y_lo_trinh`."""
+    """Chọn tối đa 3 bài Ôn luyện cụ thể đang mở và đã đăng để lưu vào `goi_y_lo_trinh`.
+
+    `max_order_by_skill`: trần cấp riêng cho kỹ năng yếu (cấp kỹ năng đó làm đúng được, tối thiểu 1),
+    để học viên sai cả câu Nghe HSK 1 không bị giao bài Nghe HSK 4 chỉ vì cấp chung là HSK 4.
+    """
     lv_all = path_view.levels(db)
     order_skills = weak_skills + [s for s in ("tu_vung", "nghe", "doc", "viet") if s not in weak_skills]
     picks: list[dict] = []
@@ -776,9 +813,10 @@ def _pick_recommended_lessons(
             break
         opened = path_view.opened_levels(db, uid, skill, lv_all)
         # Ưu tiên cấp đề xuất nếu đã mở, nếu chưa mở thì lấy cấp mở cao nhất <= cấp đề xuất để học ngay được
+        cap_limit = (max_order_by_skill or {}).get(skill, start_lv["thu_tu"])
         open_candidates = [
             lv for lv in lv_all
-            if lv["thu_tu"] <= start_lv["thu_tu"] and path_view.level_open(lv, skill, opened)
+            if lv["thu_tu"] <= cap_limit and path_view.level_open(lv, skill, opened)
         ]
         if not open_candidates:
             open_candidates = [lv for lv in lv_all if path_view.level_open(lv, skill, opened)]
@@ -887,6 +925,8 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
             elif a["trang_thai_thao_tac"] == "loi_ky_thuat":
                 tech_cnt += 1
             outcomes_for_level.append({
+                "ky_nang": q["ky_nang"],
+                "thu_tu": int(a["thu_tu"]),
                 "trang_thai_thao_tac": a["trang_thai_thao_tac"],
                 "dung": dung,
                 "cap_thuc_te_thu_tu": actual_lv["thu_tu"],
@@ -932,11 +972,8 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
                     {"nx": note_txt, "kid": int(has_kqc)},
                 )
 
-        do_chac_chan = confidence_label(outcomes_for_level)
-        note_dau = f"Độ chắc chắn của kết quả khảo sát: {do_chac_chan}."
-        if do_chac_chan != "cao":
-            note_dau += " Bạn cứ học 3 bài đầu theo cấp đề xuất, hệ thống sẽ tự điều chỉnh nếu cần."
-        ghi_chu = " ".join([note_dau] + limit_notes)[:1000]
+        insights = _ensure_weak_skill_insights(insights, outcomes_for_level, start_lv, levels_by_order)
+        ghi_chu = " ".join(limit_notes)[:1000]
         db.execute(
             text("""
                 UPDATE ket_qua_dau_vao
@@ -951,7 +988,9 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
 
         weak_skills = [ins["ky_nang"] for ins in insights if ins["loai"] == "diem_yeu" and ins["ky_nang"]]
         weak_nhoms = [ins["nhom_kien_thuc_id"] for ins in insights if ins["loai"] == "diem_yeu" and ins["nhom_kien_thuc_id"]]
-        rec_lessons = _pick_recommended_lessons(db, uid, start_lv, weak_skills, weak_nhoms)
+        reached = skill_reached_levels(outcomes_for_level)
+        weak_caps = {kn: max(1, reached.get(kn, 1)) for kn in weak_skills}
+        rec_lessons = _pick_recommended_lessons(db, uid, start_lv, weak_skills, weak_nhoms, weak_caps)
 
         db.execute(text("DELETE FROM nhan_dinh_bang_chung WHERE luot_lam_id = :l"), {"l": luot_id})
         db.execute(text("DELETE FROM nhan_dinh_dau_vao WHERE luot_lam_id = :l"), {"l": luot_id})

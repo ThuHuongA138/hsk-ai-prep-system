@@ -64,7 +64,7 @@ export default function PlacementTestPage() {
   const [text, setText] = useState("");
   const stepStartedAt = useRef(Date.now());
 
-  // Hàm chạy bước xoay AI tổng hợp cuối bài -> xong mở màn hình kết quả 4 phần (mục 1.3), có câu hỏi mục tiêu HSK
+  // Hàm chạy bước xoay AI tổng hợp cuối bài -> xong vào thẳng trang chủ học viên
   const runFinalAnalysis = useCallback(
     async (targetLuotId) => {
       setAnalyzingFinal(true);
@@ -73,7 +73,8 @@ export default function PlacementTestPage() {
       try {
         await analyzePlacement(token, targetLuotId);
         window.dispatchEvent(new Event("xianglingo:stats"));
-        navigate(`/danh-gia-dau-vao/ket-qua/${targetLuotId}`, { replace: true });
+        // Phân tích xong vào thẳng trang chủ (trình độ, bài hôm nay, nhận định AI đã có ở đó); chi tiết xem từ link "Biên bản đánh giá gốc"
+        navigate("/hoc-vien", { replace: true });
       } catch (err) {
         setAnalyzeErr(err?.message || "Quá trình phân tích tạm thời gián đoạn. Bạn bấm Thử lại nhé.");
       }

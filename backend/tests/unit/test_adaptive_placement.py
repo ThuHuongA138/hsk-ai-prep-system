@@ -16,7 +16,8 @@ from app.modules.placement.services.adaptive_rules import (
     SLOT_SPEC,
     TOTAL_QUESTIONS,
     compute_slot_target_order,
-    confidence_label,
+    skill_reached_levels,
+    weak_skills_by_level,
     fallback_level_orders,
     next_pair_target_order,
     propose_starting_level_order,
@@ -160,24 +161,23 @@ def test_propose_starting_level_rule():
     assert propose_starting_level_order(tech) == 1
 
 
-def test_confidence_label():
-    assert confidence_label([]) == "thấp"
-    assert confidence_label([{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2}] * 3) == "thấp"
-    assert confidence_label([{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2}] * 5) == "trung bình"
-    assert confidence_label([{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2}] * 8) == "cao"
-    # Lệch pha: hiểu câu HSK 4 nhưng không hiểu câu HSK 2 nào
-    skewed = [{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 4}] * 8
-    assert confidence_label(skewed) == "thấp"
-    # Người mới học trả lời đủ 10 câu nhưng sai hết: kết quả HSK 1 rất chắc chắn
-    assert confidence_label([{"trang_thai_thao_tac": "da_tra_loi", "dung": False, "cap_thuc_te_thu_tu": 1}] * 10) == "cao"
-    # Học viên HSK 1 điển hình: đúng các câu HSK 1, sai các câu HSK 2 -> vẫn đạt 'cao'
-    hsk1 = ([{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 1}] * 5
-            + [{"trang_thai_thao_tac": "da_tra_loi", "dung": False, "cap_thuc_te_thu_tu": 2}] * 5)
-    assert confidence_label(hsk1) == "cao"
-    # Bỏ qua không phải bằng chứng: 8 câu bỏ qua + 2 câu trả lời -> 'thấp'
-    skip = ([{"trang_thai_thao_tac": "bo_qua", "dung": False, "cap_thuc_te_thu_tu": 1}] * 8
-            + [{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 1}] * 2)
-    assert confidence_label(skip) == "thấp"
+def test_weak_skills_by_level():
+    def o(kn, lv, dung=True, st="da_tra_loi"):
+        return {"ky_nang": kn, "trang_thai_thao_tac": st, "dung": dung, "cap_thuc_te_thu_tu": lv}
+
+    # Xếp HSK 3: Nghe chỉ đúng tới HSK 2 -> yếu; Từ vựng/Đọc đạt HSK 3+ -> không yếu
+    outs = [o("tu_vung", 2), o("tu_vung", 3), o("tu_vung", 4, False),
+            o("doc", 2), o("doc", 3), o("nghe", 2), o("nghe", 3, False)]
+    assert weak_skills_by_level(outs, 3) == ["nghe"]
+    # Bỏ qua hết một kỹ năng -> đạt 0, yếu nhất đứng đầu
+    outs2 = outs + [o("viet", 1, False, "bo_qua"), o("viet", 1, False, "bo_qua")]
+    assert weak_skills_by_level(outs2, 3) == ["viet", "nghe"]
+    # Kỹ năng chỉ có lỗi kỹ thuật: không có dữ liệu, không bị coi là yếu
+    assert weak_skills_by_level([o("nghe", 2, False, "loi_ky_thuat")], 2) == []
+    # Xếp HSK 1: không kỹ năng nào thấp hơn được nữa trừ khi sai hết
+    assert weak_skills_by_level([o("doc", 1), o("nghe", 2, False)], 1) == ["nghe"]
+    # Cấp đạt từng kỹ năng: Nghe sai cả HSK 2 lẫn HSK 1 -> 0 (bài ôn lấy HSK 1, không lấy cấp chung HSK 4)
+    assert skill_reached_levels([o("nghe", 2, False), o("nghe", 1, False), o("doc", 4), o("doc", 3)]) == {"nghe": 0, "doc": 4}
 
 
 def test_audio_verified_flag_auto_resets():
@@ -205,8 +205,8 @@ class AdaptivePlacementUnitTests(unittest.TestCase):
     def test_starting_level_proposal(self):
         test_propose_starting_level_rule()
 
-    def test_confidence(self):
-        test_confidence_label()
+    def test_weak_skills(self):
+        test_weak_skills_by_level()
 
     def test_audio_flag_reset(self):
         test_audio_verified_flag_auto_resets()

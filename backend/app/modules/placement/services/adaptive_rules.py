@@ -161,20 +161,30 @@ def propose_starting_level_order(outcomes: list[dict]) -> int:
     return 1
 
 
-def confidence_label(outcomes: list[dict]) -> str:
-    """Nhãn độ chắc chắn của kết quả ('cao' | 'trung bình' | 'thấp') để hiển thị cho học viên.
+def skill_reached_levels(outcomes: list[dict]) -> dict[str, int]:
+    """Cấp cao nhất (1..4) làm đúng ở từng kỹ năng; 0 = có làm nhưng chưa đúng câu nào.
 
-    Bằng chứng = số câu ĐÃ TRẢ LỜI (đúng hay sai đều cho biết trình độ), không phải số câu đúng —
-    nếu đếm câu đúng thì học viên HSK 1 (bậc thang lên xuống xen kẽ) không bao giờ đạt 'cao'.
-    Quy tắc: >= 7 câu đã trả lời và không lệch pha -> 'cao'; 4–6 câu -> 'trung bình';
-    <= 3 câu hoặc lệch pha (hiểu câu cấp 3–4 nhưng không hiểu câu HSK 2 nào) -> 'thấp'.
+    Kỹ năng chỉ có câu 'loi_ky_thuat' không xuất hiện trong kết quả (không có dữ liệu).
+    Bài ôn cho kỹ năng yếu lấy ở cấp max(1, cấp này) để vừa sức, không lấy theo cấp chung.
     """
-    answered = [o for o in outcomes if o.get("trang_thai_thao_tac") == "da_tra_loi"]
-    right_levels = [max(1, min(4, int(o.get("cap_thuc_te_thu_tu") or 1))) for o in answered if o.get("dung")]
-    n = len(answered)
-    skewed = any(lv >= 3 for lv in right_levels) and not any(lv == 2 for lv in right_levels)
-    if n <= 3 or skewed:
-        return "thấp"
-    if n >= 7:
-        return "cao"
-    return "trung bình"
+    best: dict[str, int] = {}
+    for o in outcomes:
+        kn = o.get("ky_nang")
+        if not kn or o.get("trang_thai_thao_tac") == "loi_ky_thuat":
+            continue
+        reached = int(o.get("cap_thuc_te_thu_tu") or 1) if (o.get("trang_thai_thao_tac") == "da_tra_loi" and o.get("dung")) else 0
+        best[kn] = max(best.get(kn, 0), reached)
+    return best
+
+
+def weak_skills_by_level(outcomes: list[dict], proposed_order: int) -> list[str]:
+    """Kỹ năng yếu = kỹ năng có cấp cao nhất làm đúng THẤP HƠN cấp được xếp (luật cố định, AI không tham gia).
+
+    Bậc thang cố ý đẩy học viên tới cấp bắt đầu sai, nên kỹ năng nào cũng có câu sai; so cấp đạt giữa
+    các kỹ năng mới là tín hiệu tin cậy (vd xếp HSK 3, Nghe chỉ đúng tới HSK 2 -> Nghe yếu).
+    Mỗi phần tử: {"ky_nang", "trang_thai_thao_tac", "dung", "cap_thuc_te_thu_tu"}. Kỹ năng chỉ có câu
+    'loi_ky_thuat' không có dữ liệu nên không bị coi là yếu. Trả theo thứ tự cấp đạt tăng dần (yếu nhất trước).
+    """
+    best = skill_reached_levels(outcomes)
+    weak = [kn for kn, lv in best.items() if lv < int(proposed_order)]
+    return sorted(weak, key=lambda kn: best[kn])

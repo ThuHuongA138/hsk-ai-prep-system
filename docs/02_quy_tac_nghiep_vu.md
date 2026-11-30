@@ -63,11 +63,13 @@
   - **HSK 2** nếu hiểu **≥ 3 câu từ HSK 2 trở lên**.
   - Còn lại → **HSK 1**.
   - "Hiểu" = `da_tra_loi` và chấm đúng; `bo_qua` không tính là hiểu; `loi_ky_thuat` bị loại hoàn toàn (lỗi hệ thống không phạt học viên).
-- **Nhãn độ chắc chắn** hiển thị kèm kết quả, lưu trong `ket_qua_dau_vao.ghi_chu_gioi_han`:
-  - Đếm số câu **đã trả lời** (`da_tra_loi`, đúng hay sai đều là bằng chứng về trình độ); `bo_qua` và `loi_ky_thuat` không tính. Không đếm số câu đúng, vì bậc thang lên/xuống xen kẽ khiến học viên HSK 1 không bao giờ đủ 7 câu đúng.
-  - **cao**: ≥ 7 câu đã trả lời và không lệch pha.
-  - **trung bình**: 4–6 câu đã trả lời.
-  - **thấp**: ≤ 3 câu đã trả lời, hoặc **lệch pha** (hiểu câu cấp 3–4 nhưng không hiểu câu HSK 2 nào).
+- **Kỹ năng yếu (luật cố định, AI không tham gia)** — `adaptive_rules.weak_skills_by_level()`:
+  - Kỹ năng yếu = kỹ năng có **cấp cao nhất làm đúng thấp hơn cấp được xếp** (vd xếp HSK 3, Nghe chỉ đúng tới HSK 2 → Nghe yếu). Bỏ qua hết hoặc sai hết một kỹ năng = đạt 0.
+  - Không dùng "có câu sai" làm tiêu chí: bậc thang cố ý đẩy học viên tới cấp bắt đầu sai nên kỹ năng nào cũng có câu sai.
+  - Kỹ năng chỉ có câu `loi_ky_thuat` không có dữ liệu, không bị coi là yếu.
+  - Kỹ năng yếu luôn có nhận định loại `diem_yeu` (đổi nhãn nhận định AI đã viết, hoặc thêm câu máy viết) và được ưu tiên khi chọn bài nên học.
+  - Bài ôn cho kỹ năng yếu lấy ở **cấp kỹ năng đó làm đúng được** (`skill_reached_levels`, tối thiểu HSK 1), không lấy cấp chung — vd xếp HSK 4 nhưng sai cả câu Nghe HSK 2 và HSK 1 thì bài Nghe ưu tiên là HSK 1. Áp dụng cho cả `goi_y_lo_trinh` và bài ưu tiên trên Trang chủ.
+- **Không hiển thị nhãn độ chắc chắn.** `ket_qua_dau_vao.ghi_chu_gioi_han` chỉ ghi giới hạn dữ liệu thật (bỏ qua ≥ 3 câu, lỗi kỹ thuật, câu dự phòng).
 - **Quy tắc chọn cấp dự phòng khi thiếu học liệu (`AT47`)**:
   - Chỉ rút các câu `trang_thai = 'da_dang'`, `dung_dau_vao = 1`, `cau_cha_id IS NULL`, đúng `ky_nang` và đúng `dang` của vị trí câu, không trùng câu đã dùng trong phiên (`cau_tra_loi`).
   - Nếu thiếu câu ở cấp mục tiêu $L \in \{1,2,3,4\}$, thử lần lượt theo khoảng cách: $L-1$, $L+1$, $L-2$, $L+2$, $L-3$, $L+3$ (chỉ lấy trong miền `1..4`, ưu tiên cấp thấp hơn trước khi cùng khoảng cách).
@@ -99,8 +101,8 @@
   2. Điểm bắt đầu đề xuất (`cap_de_xuat_id`) — ghi rõ là *"bằng chứng ban đầu"*, không khẳng định đạt cấp. **Mở khóa theo trình độ đầu vào** (`path_view.py`): trình độ đầu vào HSK L mở HSK 1..L cho cả 4 kỹ năng, khớp thanh cấp trên Trang chủ (K3). Cấp kỹ năng nào học viên đã từng làm bài thì luôn giữ mở. Kỹ năng còn yếu mở tiếp bằng bài Bắt đầu cấp; thăng trình độ chung (Thi thử đạt chuẩn hoặc vượt cấp đủ 4 kỹ năng) mở trọn HSK 1..cấp mới cho cả 4 kỹ năng.
   3. Bài ôn cụ thể nên học (lưu trong `goi_y_lo_trinh`) và nút mở thẳng; nếu cấp đề xuất của kỹ năng tương ứng đang khóa thì hiện nút *"Làm bài Bắt đầu cấp HSK X (kỹ năng …)"* dẫn đúng vào kiểm tra mở cấp của kỹ năng đó.
   4. Danh sách các cấp hiện đã mở sẵn theo từng kỹ năng.
-  - Phân tích xong, hệ thống mở thẳng màn hình kết quả này (`/danh-gia-dau-vao/ket-qua/:luotId`) rồi học viên mới vào Trang chủ.
-  - Cuối màn kết quả có mục tùy chọn (bỏ qua được): *"Bạn muốn ôn để thi HSK mấy?"* → lưu vào `nguoi_dung.ks_cap_muc_tieu_id`.
+  - Phân tích xong, hệ thống **vào thẳng Trang chủ** (`/hoc-vien`): ở đó đã có trình độ, cấp mở theo kỹ năng, bài hôm nay và 3 nhận định AI. Màn hình kết quả đầy đủ (`/danh-gia-dau-vao/ket-qua/:luotId`) mở từ link *"Biên bản đánh giá gốc"* trên Trang chủ hoặc từ trang Ôn luyện.
+  - Cuối màn kết quả đầy đủ có mục tùy chọn (bỏ qua được): *"Bạn muốn ôn để thi HSK mấy?"* → lưu vào `nguoi_dung.ks_cap_muc_tieu_id`.
 
 ---
 

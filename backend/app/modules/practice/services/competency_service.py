@@ -368,7 +368,7 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
         pl_rows = db.execute(
             text("""
                 SELECT a.thu_tu, a.trang_thai_thao_tac, q.ky_nang, q.dang, q.nguong_dat,
-                       q.nhom_kien_thuc_id, nkt.ten AS ten_nhom, cd.ten AS ten_cap,
+                       q.nhom_kien_thuc_id, nkt.ten AS ten_nhom, cd.ten AS ten_cap, cd.thu_tu AS cap_thu_tu,
                        v.diem, v.nhan_xet
                 FROM cau_tra_loi a
                 JOIN cau_hoi q ON q.id = a.cau_hoi_id
@@ -380,6 +380,12 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
             """),
             {"l": int(placement_row["luot_id"])},
         ).mappings().all()
+        # Cấp cao nhất làm đúng ở từng kỹ năng: bài khắc phục lấy đúng cấp này (tối thiểu HSK 1), không lấy cấp chung
+        reached_by_skill: dict[str, int] = {}
+        for r in pl_rows:
+            ok = (r["trang_thai_thao_tac"] == "da_tra_loi" and r["diem"] is not None
+                  and float(r["diem"]) >= pass_mark(r["dang"], r["nguong_dat"]))
+            reached_by_skill[r["ky_nang"]] = max(reached_by_skill.get(r["ky_nang"], 0), int(r["cap_thu_tu"] or 1) if ok else 0)
         for r in pl_rows:
             is_right = (
                 r["trang_thai_thao_tac"] == "da_tra_loi"
@@ -405,6 +411,7 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
                 "mo_ta": f"Câu {r['thu_tu']}/{TOTAL_QUESTIONS} khảo sát ({r['ten_cap'] or 'HSK'}) — {act_txt}",
                 "phan_tich_ai": r["nhan_xet"],
                 "muc_do": 2 if r["trang_thai_thao_tac"] == "bo_qua" else 3,
+                "cap_on_thu_tu": max(1, reached_by_skill.get(kn, 1)),
             })
 
     weak_spots.sort(key=lambda x: -x["muc_do"])
@@ -429,7 +436,11 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
         if not matches:
             w["bai_on_khac_phuc"] = None
             continue
-        matches.sort(key=lambda c: (-int((c.get("nhom_cau_count") or {}).get(nid or -1, 0)), -c["cap_thu_tu"], c["so_thua"], c["vi_tri"]))
+        target = w.get("cap_on_thu_tu")
+        matches.sort(key=lambda c: (
+            abs(c["cap_thu_tu"] - target) if target else 0,  # điểm yếu từ khảo sát: bài gần cấp kỹ năng đạt được nhất
+            -int((c.get("nhom_cau_count") or {}).get(nid or -1, 0)), -c["cap_thu_tu"], c["so_thua"], c["vi_tri"],
+        ))
         picked = matches[0]
         lesson_info = {
             "ma_goc_id": picked["ma_goc_id"],
