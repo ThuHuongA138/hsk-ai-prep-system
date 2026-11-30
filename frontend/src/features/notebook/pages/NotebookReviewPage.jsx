@@ -318,7 +318,17 @@ export default function NotebookReviewPage() {
           {fb.trang_thai_moi && (
             <p className="sl-fb__vi">
               Sổ tay: {STATE[fb.trang_thai_moi]}
-              {fb.dung && fb.trang_thai_moi === "da_cung_co" ? " · +1 KN" : ""}
+              {fb.kn_cung_co ? " · +1 KN" : ""}
+            </p>
+          )}
+          {fb.dung && fb.chua_tinh === "tro_giup" && (
+            <p className="sl-fb__vi" style={{ fontWeight: 700 }}>
+              Hôm nay bạn đã xem lời giải hoặc hỏi Xiang câu này nên lần đúng này chưa tính củng cố. Hãy ôn lại từ ngày mai nhé.
+            </p>
+          )}
+          {fb.dung && fb.chua_tinh === "on_som" && (
+            <p className="sl-fb__vi" style={{ fontWeight: 700 }}>
+              Câu này đang hẹn ôn lại vào ngày khác. Ôn sớm vẫn tốt, nhưng phải làm đúng đúng hẹn mới tính củng cố.
             </p>
           )}
         </div>

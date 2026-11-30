@@ -61,5 +61,19 @@ class NotebookFeedbackAndMissionTest(unittest.TestCase):
         self.assertIn("ly_do_nop IN ('nop_tay', 'het_gio')", exam_sql)
 
 
+class NotebookAssistedTodayTest(unittest.TestCase):
+    def test_review_skips_questions_assisted_today(self):
+        # Câu đã xem lời giải / hỏi Xiang hôm nay không được đưa vào lượt ôn trong ngày (đúng cũng không tính)
+        self.assertIn("xem_loi_giai_luc", nb.REVIEWABLE_FROM)
+        self.assertRegex(nb.REVIEWABLE_FROM, r"AND NOT\s+EXISTS")
+
+    def test_feedback_explains_why_correct_is_not_counted(self):
+        q = {"id": 1, "dang": "dien_chu", "cau_cha_id": None, "giai_thich": None, "dich_nghia": None, "loi_nghe": None}
+        opts = {1: {"lua_chon": [], "chap_nhan": [{"noi_dung": "tôi"}]}}
+        a = {"phuong_an_chon_id": None, "van_ban": "tôi", "diem": 1, "trang_thai_thao_tac": "da_tra_loi"}
+        self.assertEqual(nb._feedback(q, opts, a, "can_on", False, "tro_giup")["chua_tinh"], "tro_giup")
+        self.assertIsNone(nb._feedback(q, opts, a, "cho_on_lai")["chua_tinh"])
+
+
 if __name__ == "__main__":
     unittest.main()

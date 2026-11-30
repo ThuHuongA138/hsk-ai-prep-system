@@ -43,15 +43,6 @@ WRONG_SQL = """(SELECT COUNT(DISTINCT a.luot_lam_id) FROM cau_tra_loi a JOIN cau
 # và chấm tự động được (dòng Viết/Dịch cũ còn trong CSDL không ôn được nên ẩn, không đếm là "Cần ôn"/"đến hạn")
 PRACTICE_ONLY = f"""EXISTS(SELECT 1 FROM bo_de_cau_hoi i JOIN bo_de b ON b.id = i.bo_de_id JOIN cau_hoi v ON v.id = i.cau_hoi_id
                           WHERE v.ma_goc_id = s.cau_hoi_goc_id AND b.loai IN ('bai', 'cuoi_thua') AND v.dang IN {GRADABLE})"""
-# Câu đưa được vào lượt ôn (start_review) và cũng là chỉ tiêu nhiệm vụ "Ôn N câu" (missions)
-REVIEWABLE_FROM = f"""
-            FROM so_tay s
-            JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = s.cau_hoi_goc_id AND x.trang_thai = 'da_dang'
-                                      ORDER BY x.phien_ban DESC LIMIT 1)
-            WHERE s.nguoi_dung_id = :u AND s.trang_thai IN ('can_on', 'cho_on_lai') AND p.dang IN {GRADABLE}
-              AND {PRACTICE_ONLY}"""
-
-
 def _assisted_sql(root: str, before: str) -> str:
     """Câu gốc đã được hỗ trợ trong ngày trước thời điểm `before`: xem lời giải hoặc Xiang trả lời (mục 2.1, kiểu Khan Academy).
     Hỗ trợ SAU khi đã tự trả lời không làm mất "tự làm đúng"."""
@@ -64,6 +55,18 @@ def _assisted_sql(root: str, before: str) -> str:
                    OR EXISTS(SELECT 1 FROM hoi_thoai h JOIN tin_nhan t ON t.hoi_thoai_id = h.id
                              WHERE h.cau_tra_loi_id = x.id AND t.vai = 'xiang' AND t.trang_thai = 'xong'
                                AND t.tao_luc >= CURDATE() AND t.tao_luc < {before})))"""
+
+
+# Câu đưa được vào lượt ôn (start_review) và cũng là chỉ tiêu nhiệm vụ "Ôn N câu" (missions)
+REVIEWABLE_FROM = f"""
+            FROM so_tay s
+            JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = s.cau_hoi_goc_id AND x.trang_thai = 'da_dang'
+                                      ORDER BY x.phien_ban DESC LIMIT 1)
+            WHERE s.nguoi_dung_id = :u AND s.trang_thai IN ('can_on', 'cho_on_lai') AND p.dang IN {GRADABLE}
+              AND {PRACTICE_ONLY}
+              -- Câu đã xem lời giải / hỏi Xiang hôm nay: làm đúng hôm nay cũng không được tính, nên không đưa vào
+              -- lượt ôn trong ngày (ôn đi ôn lại vô ích); từ ngày mai câu tự quay lại
+              AND NOT {_assisted_sql('s.cau_hoi_goc_id', 'NOW()')}"""
 
 
 def self_correct_count(db: Session, uid: int, luot_id: int) -> int:
@@ -178,6 +181,12 @@ def start_review(db: Session, uid: int) -> int:
         if not rows:
             any_row = db.execute(text(f"SELECT 1 FROM so_tay s WHERE s.nguoi_dung_id = :u AND s.trang_thai <> 'da_loai' AND {PRACTICE_ONLY} LIMIT 1"),
                                  {"u": uid}).first()
+            pending_assisted = db.execute(text(f"""SELECT 1 FROM so_tay s WHERE s.nguoi_dung_id = :u
+                                                    AND s.trang_thai IN ('can_on', 'cho_on_lai') AND {PRACTICE_ONLY} LIMIT 1"""),
+                                          {"u": uid}).first()
+            if pending_assisted:
+                raise RuleError("Các câu còn cần ôn bạn đã xem lời giải hoặc hỏi Xiang trong hôm nay. "
+                                "Làm đúng ngay lúc này chưa được tính củng cố, hãy quay lại ôn từ ngày mai nhé")
             raise RuleError("Không còn câu cần ôn, các câu đều đã củng cố" if any_row
                             else "Sổ tay trống. Câu làm sai ở Ôn luyện sẽ tự vào đây")
         rng = random.SystemRandom()
@@ -212,7 +221,8 @@ def _answers(db: Session, luot_id: int) -> list[dict]:
         WHERE a.luot_lam_id = :l ORDER BY a.thu_tu"""), {"l": luot_id}).mappings().all()]
 
 
-def _feedback(q: dict, options: dict, a: dict, state: str | None = None, kn: bool = False) -> dict:
+def _feedback(q: dict, options: dict, a: dict, state: str | None = None, kn: bool = False,
+              not_counted: str | None = None) -> dict:
     is_skipped = a.get("trang_thai_thao_tac") == "bo_qua" or (a["phuong_an_chon_id"] is None and not a["van_ban"])
     if is_skipped:
         return {
@@ -238,7 +248,20 @@ def _feedback(q: dict, options: dict, a: dict, state: str | None = None, kn: boo
         "goi_mo": q.get("goi_y") or "Kiểm tra lại nghĩa từ khóa và ngữ cảnh câu trước khi đối chiếu đáp án.",
         "trang_thai_moi": state,
         "kn_cung_co": kn,  # lượt này có thật sự được +1 KN củng cố cho câu này không
+        # Đúng nhưng chưa nâng trạng thái: 'tro_giup' (hôm nay đã xem lời giải / hỏi Xiang / mở gợi ý câu này)
+        # hoặc 'on_som' (câu Chờ ôn lại chưa đến hẹn)
+        "chua_tinh": not_counted,
     }
+
+
+def _assisted_reason(db: Session, uid: int, root: int, a: dict) -> str | None:
+    """Tải lại lượt ôn: câu làm đúng nhưng đã được trợ giúp trước lúc trả lời thì vẫn hiện lý do chưa tính củng cố."""
+    if a["diem"] is None or float(a["diem"]) < 1:
+        return None
+    if int(a.get("muc_goi_y") or 0) > 0:
+        return "tro_giup"
+    assisted = db.execute(text(f"SELECT {_assisted_sql(':g', ':t')}"), {"u": uid, "g": root, "t": a["xac_nhan_luc"]}).scalar()
+    return "tro_giup" if assisted else None
 
 
 def get_review(db: Session, luot_id: int, uid: int) -> dict:
@@ -268,7 +291,8 @@ def get_review(db: Session, luot_id: int, uid: int) -> dict:
                                     "tep_audio": parent["tep_audio"]},
             "phuong_an": _options_of(q, options, a["seed_xao"]),
             "tra_loi": {"phuong_an_chon_id": a["phuong_an_chon_id"], "van_ban": a["van_ban"]} if confirmed else None,
-            "ket_qua": _feedback(q, options, a, states.get(q["ma_goc_id"]), q["ma_goc_id"] in kn_roots) if confirmed else None,
+            "ket_qua": _feedback(q, options, a, states.get(q["ma_goc_id"]), q["ma_goc_id"] in kn_roots,
+                                 _assisted_reason(db, uid, q["ma_goc_id"], a)) if confirmed else None,
         })
     done = all(i["ket_qua"] for i in items)
     result = None
@@ -333,18 +357,22 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
         # "Tự làm đúng" (mục 2.1): trước khi trả lời, trong ngày chưa xem lời giải / chưa được Xiang giải thích câu gốc này
         viewed_today = bool(db.execute(text(f"SELECT {_assisted_sql(':g', 'NOW()')}"), {"u": uid, "g": root}).scalar())
         state = note["trang_thai"] if note else "can_on"
+        not_counted = None
         if is_skipped:
             due = None  # chủ động bỏ qua không nâng củng cố nhưng cũng không tính là sai thêm lần mới
         elif not correct:
             state, due = "can_on", "CURDATE()"
         elif viewed_today or int(answer.get("muc_goi_y") or 0) > 0:
             due = None  # được hỗ trợ (lời giải / Xiang trong ngày, gợi ý) → giữ trạng thái để ôn lại lần sau
+            not_counted = "tro_giup"
         elif state == "can_on":
             state, due = "cho_on_lai", "CURDATE() + INTERVAL 1 DAY"
         elif state == "cho_on_lai" and note and note["den_han"]:
             state, due = "da_cung_co", "NULL"
         else:
             due = None
+            if state == "cho_on_lai":
+                not_counted = "on_som"
         if due is not None:
             db.execute(text(f"""INSERT INTO so_tay (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
                                VALUES (:u, :g, :t, {due}, NOW())
@@ -397,7 +425,7 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
                 else:
                     no_energy_reason = "het_luot"
         db.commit()
-        return {"ket_qua": _feedback(q, options, answer, state, kn_granted), "ket_thuc": finished, "nang_luong_hoi": energy_recovered,
+        return {"ket_qua": _feedback(q, options, answer, state, kn_granted, not_counted), "ket_thuc": finished, "nang_luong_hoi": energy_recovered,
                 "het_luot_hoi_hom_nay": daily_limit_reached, "gioi_han_hoi_ngay": RECOVERY_DAILY_LIMIT,
                 "ly_do_khong_hoi": no_energy_reason}
     except Exception:
