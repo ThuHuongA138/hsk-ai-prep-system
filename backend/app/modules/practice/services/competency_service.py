@@ -102,8 +102,11 @@ def _load_competency_matrix(db: Session, uid: int, level_order_by_id: dict[int, 
             "lam_sai": 0,
             "bo_qua": 0,
             "_history": [],  # lưu ('tu_dung' | 'ho_tro' | 'sai' | 'bo_qua') theo trình tự thời gian
+            "_cap_sai": None,  # cấp thấp nhất trong các câu SAI/BỎ QUA của nhóm
         })
         b["cap_nhom_thu_tu"] = min(b["cap_nhom_thu_tu"], cap_ord)
+        if not is_right:
+            b["_cap_sai"] = cap_ord if b["_cap_sai"] is None else min(b["_cap_sai"], cap_ord)
         b["tong"] += 1
         if tt == "bo_qua":
             b["bo_qua"] += 1
@@ -122,6 +125,11 @@ def _load_competency_matrix(db: Session, uid: int, level_order_by_id: dict[int, 
     groups = []
     for b in buckets.values():
         hist = b.pop("_history")
+        # Cấp của nhóm = cấp thấp nhất nơi học viên SAI/BỎ QUA (chỗ hổng nền thật), không phải cấp thấp nhất của
+        # mọi câu: nhóm trải HSK 1–4 mà chỉ sai câu HSK 4 không còn bị coi là "kiến thức nền HSK 1 còn thiếu"
+        cap_sai = b.pop("_cap_sai")
+        if cap_sai is not None:
+            b["cap_nhom_thu_tu"] = cap_sai
         recent_window = hist[-6:]
         b["sai_gan_day"] = sum(1 for x in recent_window if x == "sai")
         if len(hist) >= 3:
@@ -309,9 +317,15 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
     ).mappings().first()
 
     # Nếu chưa lưu mục tiêu riêng nhưng đã có cấp đề xuất từ Đánh giá đầu vào -> dùng làm mốc định hướng
-    effective_target_order = target_order
-    if effective_target_order is None and placement_row and placement_row["cap_de_xuat_id"]:
-        effective_target_order = level_order_by_id.get(int(placement_row["cap_de_xuat_id"]))
+    # Mục tiêu tự đặt có SÀN là cấp đã đánh giá: xếp HSK 3 mà chọn mục tiêu HSK 1 thì gợi ý không tụt về HSK 1
+    # và vẫn xét lỗ hổng ở HSK 2–3. Chưa đặt mục tiêu thì dùng luôn cấp đánh giá.
+    assessed_order = (
+        level_order_by_id.get(int(placement_row["cap_de_xuat_id"]))
+        if placement_row and placement_row["cap_de_xuat_id"] else None
+    )
+    effective_target_order = max(
+        (o for o in (target_order, assessed_order) if o is not None), default=None
+    )
 
     profile_groups, total_valid_answers = _load_competency_matrix(db, uid, level_order_by_id)
     candidates = _collect_open_candidate_lessons(db, uid, all_levels)

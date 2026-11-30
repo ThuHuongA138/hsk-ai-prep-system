@@ -9,7 +9,9 @@ from app.modules.ai_tutor.services.conversation_store import last_student_messag
 from app.modules.ai_tutor.services import stateless_tutor
 from app.modules.common.schemas import ChatTurnIn as XiangMessage, CheckAnswerIn as CheckIn
 from app.modules.common.service_errors import run_service
+from app.modules.placement.services.placement_service import ensure_entry_gate
 from app.modules.practice.services import competency_service, lesson_service, level_test_service, path_view, skip_service
+from app.security.require_placed_student import require_placed_student
 from app.security.require_student import require_student
 
 router = APIRouter(prefix="/on-luyen")
@@ -54,7 +56,7 @@ def path(ky_nang: Literal["nghe", "doc", "tu_vung", "viet"] = Query(...), cap_do
 
 
 @router.post("/bai/{ma_goc_id}/bat-dau")
-def start(ma_goc_id: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_student)):
+def start(ma_goc_id: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_placed_student)):
     return {"luot_id": run_service(lambda: lesson_service.start_lesson(db, ma_goc_id, student["ma_nguoi_dung"]), _LESSON_404)}
 
 
@@ -88,14 +90,14 @@ _LAND_404 = "Không tìm thấy thửa"
 
 
 @router.post("/vuot/{thua_ma_goc}/bat-dau")
-def start_skip(thua_ma_goc: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_student)):
+def start_skip(thua_ma_goc: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_placed_student)):
     return {"luot_id": run_service(lambda: skip_service.start_skip(db, thua_ma_goc, student["ma_nguoi_dung"]), _LAND_404)}
 
 
 @router.post("/cap/{cap_do_id}/{ky_nang}/{loai}/bat-dau")
 def start_level_test(cap_do_id: int = Path(..., ge=1), ky_nang: Literal["nghe", "doc", "tu_vung", "viet"] = Path(...),
                      loai: Literal["bat-dau-cap", "vuot-chang"] = Path(...),
-                     db: Session = Depends(get_db), student: dict = Depends(require_student)):
+                     db: Session = Depends(get_db), student: dict = Depends(require_placed_student)):
     """Bắt đầu cấp / Vượt chặng (mục 4.2); lượt dùng chung các API /vuot/luot/{id}."""
     kind = loai.replace("-", "_")
     return {"luot_id": run_service(lambda: level_test_service.start(db, student["ma_nguoi_dung"], kind, cap_do_id, ky_nang),

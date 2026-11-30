@@ -43,7 +43,7 @@
 | **AT04** | Cả 10 vị trí đều thuộc `da_tra_loi`, `bo_qua` hoặc `loi_ky_thuat` | Cho phép nộp bài đánh giá đầu vào. |
 | **AT05** | Tải lại trang (F5) khi đang đánh giá | Giữ nguyên câu hiện tại và các câu trả lời đã lưu; không đổi bộ câu. |
 | **AT06** | Không phát được audio câu 7 hoặc 8 | Hiện nút "Báo lỗi âm thanh"; bấm thì câu ghi `loi_ky_thuat`, không tính là `bo_qua` hay sai kiến thức. Không đổi câu. |
-| **AT07** | Câu tự luận (câu 4–9) khác câu mẫu nhưng đúng ý chính | Chấm 3 lớp: khớp biến thể đã duyệt thì kết luận ngay; không khớp thì AI chấm nhị phân 2 lần (bất đồng gọi lần 3); AI nói hiểu nhưng không trúng từ khoá nào thì hạ xuống chưa hiểu và gắn `can_xem_lai`. |
+| **AT07** | Câu tự luận (câu 4–9) khác câu mẫu nhưng đúng ý chính | Chấm 3 lớp: khớp biến thể đã duyệt thì kết luận ngay; không khớp thì AI chấm nhị phân 2 lần (bất đồng gọi lần 3); AI nói hiểu nhưng không trúng từ khoá nào thì hạ xuống chưa hiểu. |
 | **AT08** | Câu sắp xếp từ (câu 10) có nhiều trật tự hợp lệ | Backend chấp nhận mọi trật tự nằm trong `dap_an_chap_nhan`. |
 | **AT09** | Vừa nộp bài đánh giá đầu vào | Màn hình "Xiang đang phân tích…" phản ánh đúng `ket_qua_dau_vao.trang_thai_phan_tich` từ backend. |
 | **AT10** | AI báo lỗi hoặc gửi 2 yêu cầu phân tích trùng lúc | Giữ nguyên bài làm, chặn chạy trùng, hiện nút Thử lại, không sinh điểm/nhận định giả. |

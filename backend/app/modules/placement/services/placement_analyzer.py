@@ -8,7 +8,6 @@
 - Bảng CSDL tác động: `ket_qua_cham`, `ket_qua_dau_vao`, `nhan_dinh_dau_vao`, `nhan_dinh_bang_chung`, `goi_y_lo_trinh`.
 """
 import re
-import threading
 import unicodedata
 
 from sqlalchemy import text
@@ -29,21 +28,24 @@ from app.modules.practice.services import level_test_service, path_view
 ANALYSIS_TIMEOUT_SECONDS = 60
 SKILL_VI = {"tu_vung": "Từ vựng", "doc": "Đọc hiểu", "nghe": "Nghe hiểu", "viet": "Viết & Dịch câu"}
 
-_analyzing_locks: set[int] = set()
-_lock = threading.Lock()
+def _claim_analysis(db: Session, luot_id: int) -> bool:
+    """Giành quyền phân tích bằng CSDL (không bằng RAM): chỉ 1 yêu cầu chuyển được sang 'dang'.
 
-
-def _acquire_analysis(luot_id: int) -> bool:
-    with _lock:
-        if luot_id in _analyzing_locks:
-            return False
-        _analyzing_locks.add(luot_id)
-        return True
-
-
-def _release_analysis(luot_id: int) -> None:
-    with _lock:
-        _analyzing_locks.discard(luot_id)
+    Khóa trong RAM mất khi khởi động lại và không dùng chung giữa nhiều tiến trình, khiến cùng một bài bị chấm AI 2 lần.
+    Lượt 'dang' quá ANALYSIS_TIMEOUT_SECONDS coi như kẹt (tiến trình cũ đã chết) nên được giành lại.
+    """
+    claimed = db.execute(
+        text("""
+            UPDATE ket_qua_dau_vao
+            SET trang_thai_phan_tich = 'dang', bat_dau_phan_tich_luc = NOW()
+            WHERE luot_lam_id = :l AND trang_thai_phan_tich <> 'xong'
+              AND (trang_thai_phan_tich <> 'dang' OR bat_dau_phan_tich_luc IS NULL
+                   OR bat_dau_phan_tich_luc < NOW() - INTERVAL :lim SECOND)
+        """),
+        {"l": luot_id, "lim": ANALYSIS_TIMEOUT_SECONDS},
+    ).rowcount
+    db.commit()  # Kết thúc giao dịch ghi trạng thái trước khi gọi mạng tới AI!
+    return bool(claimed)
 
 
 def _fold_vi(value: str | None) -> str:
@@ -859,28 +861,18 @@ def _pick_recommended_lessons(
 
 
 def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
-    """Thực thi chấm câu 7 (nếu chưa có kết quả khớp `phien_ban_luu`) và phân tích năng lực đầu vào."""
+    """Chấm các câu tự luận 4–9 (nếu chưa có kết quả khớp `phien_ban_luu`) và phân tích năng lực đầu vào."""
     attempt, kqdv, ans_rows, questions, options, levels = _load_attempt_bundle(db, luot_id, uid)
     if kqdv["trang_thai_phan_tich"] == "xong":
         db.rollback()
         return get_placement_result(db, luot_id, uid)
 
-    if not _acquire_analysis(luot_id):
-        db.rollback()
-        return get_placement_result(db, luot_id, uid)
+    if not _claim_analysis(db, luot_id):
+        return get_placement_result(db, luot_id, uid)  # yêu cầu khác đang phân tích lượt này
 
     try:
-        db.execute(
-            text("""
-                UPDATE ket_qua_dau_vao
-                SET trang_thai_phan_tich = 'dang', bat_dau_phan_tich_luc = NOW()
-                WHERE luot_lam_id = :l
-            """),
-            {"l": luot_id},
-        )
-        db.commit()  # Kết thúc giao dịch ghi trạng thái trước khi gọi mạng tới AI!
 
-        # Bước 1: Chấm câu 7 (`dich_cau`) nếu chưa có điểm hoàn tất khớp `phien_ban_luu` (AT36)
+        # Bước 1: Chấm các câu tự luận 4–9 (`dich_cau`) nếu chưa có điểm hoàn tất khớp `phien_ban_luu` (AT36)
         for a in ans_rows:
             q = questions[int(a["cau_hoi_id"])]
             if q["dang"] not in ("viet_mo", "dich_cau"):
@@ -1051,8 +1043,6 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
         )
         db.commit()
         raise
-    finally:
-        _release_analysis(luot_id)
 
     return get_placement_result(db, luot_id, uid)
 
@@ -1076,7 +1066,7 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
             text("SELECT TIMESTAMPDIFF(SECOND, :t, NOW()) > :lim"),
             {"t": kqdv["bat_dau_phan_tich_luc"], "lim": ANALYSIS_TIMEOUT_SECONDS},
         ).scalar_one()
-        if expired and luot_id not in _analyzing_locks:
+        if expired:
             db.execute(text("UPDATE ket_qua_dau_vao SET trang_thai_phan_tich = 'loi' WHERE luot_lam_id = :l"), {"l": luot_id})
             db.commit()
             status = "loi"

@@ -71,6 +71,27 @@ def has_learning_progress(db: Session, uid: int) -> bool:
     return row is not None
 
 
+def ensure_entry_gate(db: Session, uid: int) -> None:
+    """Chặn ở tầng API: học viên mới chưa nộp bài Đánh giá đầu vào 10 câu thì không được bắt đầu bài học/thi.
+
+    Đây là lớp chặn thật (menu chỉ là lớp giao diện). Học viên cũ đã có tiến độ học thật vẫn đi tiếp
+    bình thường, không bị ép làm lại khảo sát (mục 1.1 tài liệu quy tắc nghiệp vụ).
+    """
+    da_lam = db.execute(
+        text("""
+            SELECT 1 FROM luot_lam
+            WHERE nguoi_dung_id = :u AND loai_boc_cau = 'danh_gia_dau_vao' AND trang_thai = 'da_nop'
+            LIMIT 1
+        """),
+        {"u": uid},
+    ).first()
+    if da_lam is None and not has_learning_progress(db, uid):
+        raise ConflictError(
+            "Bạn cần hoàn thành bài Đánh giá trình độ đầu vào 10 câu trước khi bắt đầu bài học. "
+            "Hãy mở mục Đánh giá đầu vào để làm bài."
+        )
+
+
 def entry_gate(db: Session, uid: int) -> dict:
     """Cổng bắt buộc 1 lần cho Học viên:
     - Chưa hoàn tất bài Đánh giá đầu vào 10 câu + AI phân tích -> bắt buộc đưa vào bài đánh giá / màn phân tích.
@@ -143,6 +164,17 @@ def entry_gate(db: Session, uid: int) -> dict:
         "ket_qua_gan_nhat": None,
         "cap_muc_tieu_id": cap_muc_tieu_id,
     }
+
+
+def require_placement_done(db: Session, uid: int) -> None:
+    """Chặn ở backend việc bắt đầu bài ôn / vượt thửa / Bắt đầu cấp / Thi thử khi cổng khảo sát còn bắt buộc.
+
+    Frontend chỉ chặn trong khung /hoc-vien; gọi thẳng API hoặc mở URL trang làm bài thì vẫn lọt.
+    Dùng đúng luật `entry_gate`: học viên cũ đã có tiến độ học thì không bị chặn (mục 1.1, ưu tiên 1).
+    """
+    gate = entry_gate(db, uid)
+    if gate.get("tu_dong_chuyen_huong"):
+        raise ConflictError("Bạn cần hoàn thành bài Đánh giá trình độ đầu vào 10 câu trước khi bắt đầu học.")
 
 
 def _used_question_ids(db: Session, luot_id: int) -> set[int]:
@@ -250,7 +282,16 @@ def _prior_outcomes(db: Session, luot_id: int, levels_by_id: dict[int, dict]) ->
                 question_cache[qid] = (qs[qid], os_.get(qid, {}))
             qq, oo = question_cache[qid]
             bien_the = [str(o.get("noi_dung") or "") for o in oo.get("chap_nhan", [])]
-            dung = bool(grade_meaning(qq, bien_the, r["van_ban"], allow_ai=False)["hieu"])
+            # Lớp tất định chỉ khẳng định chắc chắn được "đúng" (khớp biến thể / đủ từ khoá).
+            # Không trúng từ khoá NÀO = chưa đủ căn cứ kết luận sai (có thể chỉ là diễn đạt bằng từ khác)
+            # -> None để nhánh rẽ giữ nguyên cấp. Còn trúng một phần từ khoá nhưng chưa đủ = làm sai thật.
+            so_bo = grade_meaning(qq, bien_the, r["van_ban"], allow_ai=False)
+            if so_bo["hieu"]:
+                dung = True
+            elif so_bo.get("so_tu_khoa_trung") == 0:
+                dung = None
+            else:
+                dung = False
         target_lv = levels_by_id.get(int(r["cap_tham_do_id"])) if r["cap_tham_do_id"] else None
         actual_lv = levels_by_id.get(int(r["cap_thuc_te_id"])) if r["cap_thuc_te_id"] else None
         out[int(r["thu_tu"])] = {
@@ -427,7 +468,7 @@ def _advance_or_finalize(db: Session, luot_id: int, cur_pos: int) -> bool:
         db.execute(text("UPDATE luot_lam SET vi_tri_hien_tai = :v WHERE id = :id"), {"v": next_pos, "id": luot_id})
         return False
 
-    # Kiểm tra chắc chắn cả 8 vị trí đều đã kết thúc thao tác (AT03, AT04, AT44)
+    # Kiểm tra chắc chắn cả 10 vị trí đều đã kết thúc thao tác (AT03, AT04, AT44)
     unfinished = int(db.execute(
         text("SELECT COUNT(*) FROM cau_tra_loi WHERE luot_lam_id = :l AND trang_thai_thao_tac = 'chua_thao_tac'"),
         {"l": luot_id},

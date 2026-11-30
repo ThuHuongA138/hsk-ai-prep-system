@@ -13,7 +13,7 @@
 ## 2. Phạm vi thực hiện
 - **Trình độ**: HSK 1 – HSK 4.
 - **Vai trò người dùng (3 vai trò)**:
-  1. **Học viên (`hoc_vien`)**: Đánh giá đầu vào 8 câu, Ôn luyện theo thửa/bài, Gợi ý 2 mức & Hỏi Xiang, Sổ tay câu sai, Thi thử tính giờ ngẫu nhiên theo trình độ, Học liệu cẩm nang, Thống kê & Hồ sơ cá nhân. *(Người dùng chưa đăng nhập ở trang ngoài chỉ xem giới thiệu hệ thống và tra cứu từ điển nhanh; bắt buộc Đăng nhập → Đánh giá đầu vào 8 câu trước khi Ôn luyện và Thi thử).*
+  1. **Học viên (`hoc_vien`)**: Đánh giá đầu vào 10 câu, Ôn luyện theo thửa/bài, Gợi ý 2 mức & Hỏi Xiang, Sổ tay câu sai, Thi thử tính giờ ngẫu nhiên theo trình độ, Học liệu cẩm nang, Thống kê & Hồ sơ cá nhân. *(Người dùng chưa đăng nhập ở trang ngoài chỉ xem giới thiệu hệ thống và tra cứu từ điển nhanh; bắt buộc Đăng nhập → Đánh giá đầu vào 10 câu trước khi Ôn luyện và Thi thử).*
   2. **Giảng viên (`giang_vien`)**: Quản lý cấp độ, từ vựng, ngân hàng câu hỏi (tự soạn & soạn nháp với AI), lộ trình bài ôn, đề thi thử, học liệu, chấm phúc khảo bài viết và xử lý báo lỗi nội dung/chấm điểm.
   3. **Quản trị viên (`quan_tri`)**: Quản lý tài khoản, khóa/mở khóa, phân quyền, mời Giảng viên và tra cứu nhật ký quản trị.
 - **Giới hạn ngoài phạm vi**: Không triển khai kỹ năng Nói (thu âm chấm phát âm); không giám sát phòng thi bằng webcam.
@@ -38,7 +38,7 @@
 
 | Mã mục tiêu | Nội dung cần đạt | Loại | Tiêu chí đánh giá nghiệm thu |
 |---|---|---|---|
-| **MT01** | Đánh giá trình độ đầu vào 8 câu thích ứng | Chức năng | Học viên mới vào thẳng bài 8 câu (không qua khảo sát tích chọn); rẽ nhánh đúng 4.096 tổ hợp câu 1–6; xử lý được lỗi audio và thiếu câu dự phòng (`AT01–AT11, AT31–AT38, AT44, AT46–AT47`). |
+| **MT01** | Đánh giá trình độ đầu vào 10 câu thích ứng | Chức năng | Học viên mới vào thẳng bài 10 câu (không qua khảo sát tích chọn); rẽ nhánh đúng 4.096 tổ hợp câu 1–6; xử lý được lỗi audio và thiếu câu dự phòng (`AT01–AT11, AT31–AT38, AT44, AT46–AT47`). |
 | **MT02** | Hồ sơ năng lực & "Bài phù hợp với bạn hôm nay" | Chức năng | Tính theo `kỹ năng × nhóm kiến thức` từ dữ liệu thật; hàm chọn bài là hàm thuần kiểm thử được; học viên mẫu A–D nhận lý do và bằng chứng riêng chính xác (`AT12, AT39–AT40, AT48–AT50, AT53`). |
 | **MT03** | Gợi ý 2 mức & Hỏi Xiang có kiểm soát | Chức năng | Không gửi đáp án xuống trình duyệt trước khi được xem; gợi ý không lộ đáp án; Hỏi Xiang chỉ mở sau khi bấm Kiểm tra (bài ôn, Sổ tay) hoặc sau khi nộp cả bài (Thi thử, kiểm tra cuối thửa, kiểm tra vượt); ghi nhận tách bạch tự làm đúng và làm đúng nhờ hỗ trợ (`AT14–AT16, AT45`). |
 | **MT04** | Chấm & chữa câu Dịch / Viết bằng AI | Chức năng | Chấm theo tiêu chí ý chính và ngưỡng đạt (`nguong_dat`), trả về nhận xét, câu sửa gợi ý và lý do sửa; thử lại dùng lại điểm hợp lệ (`AT07, AT10, AT36`). |

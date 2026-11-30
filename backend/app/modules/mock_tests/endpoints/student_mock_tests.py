@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.modules.common.service_errors import run_service
 from app.modules.mock_tests.services import attempt_service as svc
+from app.security.require_placed_student import require_placed_student
 from app.security.require_student import require_student
 
 router = APIRouter(prefix="/thi-thu")
@@ -67,7 +68,7 @@ def get_lobby(db: Session = Depends(get_db), student: dict = Depends(require_stu
 def start_random(
     _body: StartExamIn | None = Body(default=None),
     db: Session = Depends(get_db),
-    student: dict = Depends(require_student),
+    student: dict = Depends(require_placed_student),
 ):
     return run_service(lambda: svc.start_random_exam(db, student["ma_nguoi_dung"]), _LEVEL_404)
 

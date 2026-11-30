@@ -197,7 +197,7 @@
 | **Prompt / System prompt** | Câu lệnh gửi cho AI. System prompt là "luật" cố định (ví dụ: Xiang chỉ giảng về câu này, trả lời tiếng Việt). | `integrations/ai/prompts.py` |
 | **Context (ngữ cảnh)** | Thông tin kèm theo để AI trả lời đúng câu hỏi: đề, đáp án, học viên chọn gì. | `ai_tutor/services/question_context.py` → `build_context` |
 | **TTS (Text-to-Speech)** | Đọc chữ thành giọng nói. | Edge TTS: tạo audio bài Nghe và phát âm từ điển |
-| **Adaptive test (thích ứng)** | Bài kiểm tra mà câu sau khó hay dễ tùy câu trước đúng hay sai. | Đánh giá đầu vào 8 câu, `adaptive_rules.py` |
+| **Adaptive test (thích ứng)** | Bài kiểm tra mà câu sau khó hay dễ tùy câu trước đúng hay sai. | Đánh giá đầu vào 10 câu, `adaptive_rules.py` |
 | **SRS (lặp lại ngắt quãng)** | Ôn lại câu sai theo lịch để nhớ lâu. | Sổ tay câu sai: `can_on` → `cho_on_lai` → `da_cung_co` |
 | **Gamification / dopamine** | Yếu tố trò chơi tạo động lực: năng lượng, điểm KN, nhiệm vụ ngày, mở khóa bài. | `nhat_ky_thuong`, `missions` |
 | **Năng lượng (NL)** | Trả lời **sai** trong Ôn luyện thì bị trừ 1. Trần bình tăng theo cấp: 5 → 6 → 8 → 10. Hồi đầy mỗi ngày một lần. | `path_view.sync_user_energy` |
@@ -343,7 +343,7 @@ Quy ước tên file endpoint: `student_*.py` dành cho Học viên, `lecturer_*
 | `writing_review` | Giảng viên chấm và phúc khảo câu Viết | Giảng viên |
 | `content_reports` | Học viên báo lỗi nội dung hoặc xin phúc khảo; Giảng viên xử lý | Cả hai |
 | `lecturer_dashboard` | Trang tổng quan Giảng viên | Giảng viên |
-| `placement` | Đánh giá đầu vào thích ứng 8 câu, AI phân tích, đặt mục tiêu | Học viên |
+| `placement` | Đánh giá đầu vào thích ứng 10 câu, AI phân tích, đặt mục tiêu | Học viên |
 | `practice` | Ôn luyện theo bản đồ: bài, kiểm tra vượt chặng, năng lượng, KN, hồ sơ năng lực | Học viên |
 | `mistake_notebook` | Sổ tay câu sai (ôn lại), nhiệm vụ hằng ngày | Học viên |
 | `mock_tests` | Thi thử: vào thi, làm bài, chuyển phần, nộp, chấm, kết quả, lịch sử, lộ trình, thống kê | Học viên |
@@ -557,10 +557,10 @@ frontend/src/
 
 > Mẫu trả lời: **(1) Bắt đầu từ đâu → (2) Đi qua đâu → (3) Xử lý ở đâu → (4) Lưu thế nào → (5) Hợp lý chưa → (6) Ngoại lệ**
 
-### 7.1. Đánh giá đầu vào thích ứng (8 câu)
+### 7.1. Đánh giá đầu vào thích ứng (10 câu)
 
 **Nghiệp vụ:**
-- Học viên mới phải làm 8 câu trước khi vào học. `StudentLayout` gọi `getPlacementGate` để kiểm tra.
+- Học viên mới phải làm 10 câu trước khi vào học. `StudentLayout` gọi `getPlacementGate` để kiểm tra.
 - Câu sau khó hay dễ phụ thuộc câu trước đúng hay sai. Có 4 nhánh mỗi bước qua 6 bước chọn, nên có 4⁶ = 4.096 tổ hợp đường đi.
 - Hết bài thì AI phân tích điểm mạnh, điểm yếu, đề xuất cấp và lộ trình.
 
@@ -577,7 +577,7 @@ frontend/src/
    - Báo lỗi âm thanh: câu ghi `loi_ky_thuat` (không có `ket_qua_cham`) và một `bao_loi` cho Giảng viên. Không đổi câu.
    - Kết quả: `ket_qua_dau_vao` (trạng thái phân tích, cấp đề xuất), `nhan_dinh_dau_vao` (nhận định), `nhan_dinh_bang_chung` (câu nào chứng minh nhận định, khóa ngoại kép bắt buộc câu thuộc đúng lượt), `goi_y_lo_trinh`.
    - Mục tiêu học: `nguoi_dung.ks_cap_muc_tieu_id`, `ks_phut_moi_ngay`.
-5. **Hợp lý:** 8 câu là đủ ngắn để không gây nản. Luật chọn câu là hàm thuần nên có unit test. AI chỉ **diễn giải** kết quả, không quyết định điểm. Bằng chứng ràng buộc ở mức CSDL.
+5. **Hợp lý:** 10 câu là đủ ngắn để không gây nản. Luật chọn câu là hàm thuần nên có unit test. AI chỉ **diễn giải** kết quả, không quyết định điểm. Bằng chứng ràng buộc ở mức CSDL.
 6. **Ngoại lệ:**
    - Audio lỗi thật: nút "Báo lỗi âm thanh" chỉ hiện khi thẻ audio lỗi; backend kiểm tra tệp không có hoặc rỗng mới nhận, ghi `loi_ky_thuat` (không tính điểm, không tính là kiến thức yếu) rồi sang câu kế. Audio bình thường thì từ chối.
    - AI lỗi hoặc chưa cấu hình: `ket_qua_dau_vao.trang_thai_phan_tich = 'loi'`, vẫn có kết quả theo điểm; cột `ghi_chu_gioi_han` ghi hạn chế.
@@ -820,7 +820,7 @@ Lỗi giữa giao dịch   ─── try/except: db.rollback(); raise ───�
 → Hỏi Xiang chỉ mở sau khi chấm hoặc nộp bài (`question_context.build_context` trả 409 nếu chưa). Ngữ cảnh lấy từ CSDL. System prompt buộc Xiang chỉ giảng về câu đó.
 
 **13. Đánh giá đầu vào "thích ứng" là gì?**
-→ Câu sau chọn theo kết quả câu trước (đúng thì lên cấp khó hơn, sai thì xuống), do các hàm thuần trong `adaptive_rules.py`. 8 câu nhưng có 4.096 đường đi, xác định nhanh trình độ.
+→ Câu sau chọn theo kết quả câu trước (đúng thì lên cấp khó hơn, sai thì xuống), do các hàm thuần trong `adaptive_rules.py`. 10 câu nhưng có 4.096 đường đi, xác định nhanh trình độ.
 
 **14. Chống gian lận khi thi thử thế nào?**
 → Không gửi đáp án; giờ tính ở máy chủ; khóa chiều Nghe → Đọc → Viết; toàn màn hình; rời tab 3 lần tự nộp; audio thi giới hạn. Hạn chế: đếm rời tab ở trình duyệt.
@@ -884,7 +884,7 @@ CHỐNG GIAN : không gửi đáp án trước khi chấm · xáo phương án/m
 DỮ LIỆU ĐÚNG: giao dịch + SELECT…FOR UPDATE · sổ cái nhat_ky_thuong + v_doi_soat_nang_luong
              · phiên bản ma_goc_id/phien_ban
 XƯƠNG SỐNG : luot_lam → cau_tra_loi → ket_qua_cham (nhiều lần: code/ai/giang_vien) → v_ket_qua_hien_hanh
-ĐẦU VÀO    : 8 câu thích ứng (adaptive_rules) · 4^6 = 4.096 đường · AI phân tích, có bằng chứng
+ĐẦU VÀO    : 10 câu thích ứng (adaptive_rules) · 4^6 = 4.096 đường · AI phân tích, có bằng chứng
 ÔN LUYỆN   : Kiểm tra → sai: −1 năng lượng + vào Sổ tay · bài +10 KN · cuối thửa +20 KN
              · trần năng lượng 5→6→8→10
 SỔ TAY     : can_on → cho_on_lai → da_cung_co (+1 KN) · 3 nhiệm vụ/ngày

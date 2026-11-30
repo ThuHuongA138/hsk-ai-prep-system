@@ -50,7 +50,9 @@ def next_pair_target_order(
       vống/hạ oan: ví dụ câu HSK 1 làm đúng chỉ lên HSK 2 (không nhảy thẳng HSK 3). Bỏ trống tham số
       này thì dùng `current_target_order` như hành vi cũ.
     """
-    if first_action == "loi_ky_thuat":
+    # Lỗi kỹ thuật, hoặc câu tự luận chấm sơ bộ (không AI) chưa kết luận được (first_correct=None):
+    # giữ nguyên cấp, không coi là sai để không đẩy học viên xuống cấp oan
+    if first_action == "loi_ky_thuat" or (first_action == "da_tra_loi" and first_correct is None):
         return max(1, min(4, int(current_target_order)))
     base = max(1, min(4, int(actual_order if actual_order is not None else current_target_order)))
     if first_action == "da_tra_loi" and first_correct is True:

@@ -18,6 +18,7 @@
 4. **Ưu tiên 4 — Chưa có phiên đánh giá và chưa có tiến độ học**:
    - Đưa thẳng vào bài đánh giá đầu vào 10 câu (không qua trang khảo sát `/khao-sat` cũ).
 - *Giảng viên và Quản trị viên đăng nhập không bao giờ bị đưa vào đánh giá đầu vào (`AT32`).*
+- **Backend cũng chặn** (không chỉ giao diện): khi cổng còn bắt buộc (ưu tiên 2–4 có chuyển hướng), các API bắt đầu bài Ôn luyện, Vượt thửa, Bắt đầu cấp/Vượt chặng và Thi thử trả `409` (`require_placed_student`), nên gọi thẳng API hay mở URL trang làm bài cũng không bỏ qua được khảo sát.
 
 ### 1.2. Cấu trúc 10 câu & Quy tắc rẽ nhánh tất định
 
@@ -43,6 +44,7 @@
   - Câu mở bậc thang (câu 1, 4, 7) thăm dò **HSK 2**.
   - **Đúng** → câu kế lên **+1 cấp**; **Sai** hoặc **Chủ động bỏ qua (`bo_qua`)** → **−1 cấp**; luôn trong miền HSK 1..4.
   - Gặp **Lỗi kỹ thuật (`loi_ky_thuat`)**: không rẽ sang nhánh sai, câu kế **giữ nguyên cấp** đang thăm dò.
+  - Câu Đọc/Nghe (`dich_cau`) chưa có điểm AI lúc chọn câu kế được **chấm sơ bộ tất định** (biến thể + từ khoá, không gọi AI). Khớp thì tính đúng; **không khớp thì coi là chưa kết luận và giữ nguyên cấp** (học viên có thể diễn đạt đúng nghĩa bằng từ khác), không hạ cấp như câu sai. Điểm chính thức vẫn do bước phân tích chấm đủ 3 lớp.
   - Nếu câu trước phải dùng **cấp dự phòng** (`AT47`), nhánh rẽ bám theo **cấp thực tế** của câu đó, không bám cấp dự định. Ví dụ câu dự phòng HSK 1 làm đúng thì câu kế ở HSK 2, không nhảy thẳng HSK 3.
   - Vì sao 3 bậc thang liên tiếp: câu 1→2→3 và 4→5→6 cho phép leo tới HSK 4 chỉ trong 3 câu mỗi kỹ năng, đồng thời vẫn có 2 lần kiểm tra lại cùng một kỹ năng trước khi kết luận.
 - **Quy tắc tính cấp thăm dò mục tiêu cho Câu 9–10 (dựa trên 3 câu Từ vựng đã chấm máy xong)**:
@@ -55,7 +57,7 @@
 - **Ba lớp chấm câu tự luận `dich_cau` (câu 4–9), theo thứ tự rẻ → đắt:**
   1. **Lớp 1 — biến thể đã duyệt**: so khớp với `cau_hoi_lua_chon.vai_tro = 'chap_nhan'` của câu (bỏ dấu câu, không phân biệt hoa thường, chấp nhận gõ thiếu dấu, phủ ≥ 80% token). Khớp thì **kết luận ngay**, không gọi AI → tốn 0 đồng, tất định.
   2. **Lớp 2 — AI chấm nhị phân 2 lần độc lập**: mỗi lần AI chỉ trả `{"hieu": true|false}` sau khi so câu trả lời với **nghĩa chuẩn**, không chấm thang điểm, không biết cấp HSK của câu. `cau_hoi.tu_bat_buoc` chỉ được đưa vào làm **gợi ý tham khảo** (AI được phép diễn đạt bằng từ khác), tuyệt đối không bắt buộc đủ từng chữ — nếu không, câu diễn đạt lại đúng nghĩa sẽ bị chấm oan. Prompt có 4 ví dụ mẫu (2 đạt, 2 không đạt) để chặn cả hai kiểu sai: đòi đúng từng từ và chấm lỏng. Hai lần bất đồng thì gọi **lần 3** lấy đa số. Nhờ vậy AI không thể "chấm lỏng dần" hay tự quyết định trình độ.
-  3. **Lớp 3 — lưới từ khoá**: chỉ áp dụng với câu **có `tu_bat_buoc` do người soạn đề đặt**. AI nói "hiểu" nhưng câu trả lời **không trúng từ khoá cốt lõi nào** → hạ xuống "chưa hiểu" và gắn cờ `can_xem_lai` để Giảng viên rà lại. Câu chưa có từ khoá thì **không hạ điểm** (chỉ gắn cờ), vì danh sách suy từ nghĩa chuẩn không đủ tin cậy. AI hỏng/không có mạng → dùng luôn lưới từ khoá (đạt ≥ một nửa số từ khoá) để bài khảo sát vẫn chạy được.
+  3. **Lớp 3 — lưới từ khoá**: chỉ áp dụng với câu **có `tu_bat_buoc` do người soạn đề đặt**. AI nói "hiểu" nhưng câu trả lời **không trúng từ khoá cốt lõi nào** → hạ xuống "chưa hiểu". Câu chưa có từ khoá thì **không hạ điểm**, vì danh sách suy từ nghĩa chuẩn không đủ tin cậy. AI hỏng/không có mạng → dùng luôn lưới từ khoá (đạt ≥ một nửa số từ khoá) để bài khảo sát vẫn chạy được.
   - Câu 1–3 và câu 10 **chấm hoàn toàn bằng máy** — đây là 4 điểm neo tất định: nếu AI chấm lệch, so 4 câu neo này là phát hiện được ngay.
 - **Quy tắc xếp cấp đề xuất từ 10 câu (luật cố định, AI không tham gia):**
   - **HSK 4** nếu hiểu **≥ 2 câu cấp HSK 4** và hiểu **≥ 3 câu từ HSK 3 trở lên**.
@@ -92,7 +94,7 @@
   - Chỉ được nộp khi cả 10 vị trí đều có `trang_thai_thao_tac IN ('da_tra_loi', 'bo_qua', 'loi_ky_thuat')` (không còn câu `chua_thao_tac`).
 - **Chấm điểm & Phân tích AI**:
   - Câu 1–3 (`dien_chu`) và Câu 10 (`sap_xep`, chấp nhận nhiều trật tự trong `phuong_an.vai_tro = 'dap_an_chap_nhan'`) do **backend chấm ngay**, tất định, là 4 điểm neo kiểm tra AI.
-  - Câu 4–9 (`dich_cau`) chấm **3 lớp** như Mục 1.2. Kết quả lưu vào `ket_qua_cham`: `diem` chỉ nhận **0 hoặc `diem_toi_da`** (phép đo nhị phân "hiểu / chưa hiểu"), còn `nhan_xet` giải thích vì sao; `nguon` = `code` (khớp biến thể / lưới từ khoá) hoặc `ai`. Cờ `can_xem_lai` nằm trong `mo_hinh`/`ly_do_sua` để Giảng viên rà.
+  - Câu 4–9 (`dich_cau`) chấm **3 lớp** như Mục 1.2. Kết quả lưu vào `ket_qua_cham`: `diem` chỉ nhận **0 hoặc `diem_toi_da`** (phép đo nhị phân "hiểu / chưa hiểu"), còn `nhan_xet` giải thích vì sao; `nguon` = `code` (khớp biến thể / lưới từ khoá) hoặc `ai`. Cờ `can_xem_lai` chỉ dùng nội bộ lúc chấm, **chưa được lưu vào CSDL** (bảng `ket_qua_cham` không có cột này), nên chưa có màn hình cho Giảng viên rà lại.
   - Câu được tính là **Đúng** khi `diem >= nguong_dat`.
   - Trạng thái phân tích lưu tại `ket_qua_dau_vao.trang_thai_phan_tich` (`chua → dang → xong | loi`), có thời hạn xử lý (`60 giây` kể từ `bat_dau_phan_tich_luc`; quá hạn tự coi là `loi` để cho bấm **Thử lại** – `AT35`).
   - Không giữ giao dịch CSDL mở trong lúc gọi OpenAI; khóa chống gọi trùng theo `luot_lam_id`. Khi bấm **Thử lại**, câu 7 nếu đã có `ket_qua_cham.trang_thai = 'hoan_tat'` khớp `phien_ban_luu` thì dùng lại điểm, chỉ chạy lại bước còn thiếu (`AT36`).
@@ -125,6 +127,8 @@
 Hàm `select_today_lesson(profile, target_level, candidate_lessons)` là **hàm thuần (pure function)** không truy cập CSDL, không gọi AI, chỉ xét trên danh sách bài ôn (`bo_de.loai = 'bai'`) **đã xuất bản (`da_dang`) và đang mở (không khóa)** với học viên (`AT53`):
 
 1. **Ưu tiên 1 — Kiến thức nền còn thiếu**: Nhóm kiến thức ở cấp thấp hơn hoặc bằng mục tiêu (`ks_cap_muc_tieu_id`), nằm trong bài chưa đạt (`chua_dat`) hoặc có từ **≥ 2 câu sai / bỏ qua** trở lên và tỷ lệ tự làm đúng `< 50%`. *(Một câu sai đơn lẻ không bao giờ kết luận yếu nhóm kiến thức – `AT39`).*
+   - **Cấp của nhóm** = cấp thấp nhất trong các câu học viên **làm sai / bỏ qua** của nhóm (chỗ hổng nền thật), không phải cấp thấp nhất của mọi câu trong nhóm.
+   - **Mục tiêu dùng để lọc có sàn là cấp đã đánh giá**: mục tiêu hiệu lực = `max(ks_cap_muc_tieu_id, cấp đề xuất khảo sát)`; chưa đặt mục tiêu thì dùng cấp đề xuất.
 2. **Ưu tiên 2 — Lỗi sai lặp lại**: Nhóm kiến thức có **≥ 2 lần làm sai** trong lịch sử gần đây và tỷ lệ tự làm đúng trên tối thiểu 3 câu gần nhất của nhóm đó `< 60%` (chưa được khắc phục – `AT50`).
 3. **Ưu tiên 3 — Làm đúng nhưng cần nhiều gợi ý**: Nhóm kiến thức có tỷ lệ đúng `≥ 60%` nhưng có **≥ 2 câu** (hoặc `≥ 50%` số câu làm đúng trong nhóm) thuộc diện *Làm đúng nhờ hỗ trợ*.
 4. **Ưu tiên 4 — Nội dung cần ôn lại**: Bài đã đạt (`da_xong`) có câu đến hạn trong Sổ tay hoặc lần hoàn thành gần nhất cách hiện tại **≥ 7 ngày**.

@@ -6,7 +6,7 @@
   1) Lớp 1 - so khớp biến thể đã duyệt (tất định, không gọi AI).
   2) Lớp 2 - AI chấm nhị phân 2 lần độc lập, bất đồng thì gọi lần 3 lấy đa số.
   3) Lớp 3 - lưới an toàn: AI nói "hiểu" nhưng không trúng từ khoá cốt lõi nào -> hạ xuống không hiểu,
-     gắn cờ `can_xem_lai` để Giảng viên rà lại (chống AI chấm lỏng dần theo thời gian).
+     (chống AI chấm lỏng dần theo thời gian). Cờ `can_xem_lai` chỉ trả về cho nơi gọi, chưa lưu vào CSDL.
 - Không phụ thuộc CSDL và không import tầng ORM, nhờ vậy kiểm thử được mà không cần cài sqlalchemy.
 """
 import re
@@ -127,11 +127,11 @@ def grade_meaning(q: dict, variants: list[str], answer: str | None, allow_ai: bo
 
     if not answer:
         return {"hieu": False, "nguon": "code", "so_lan": 0, "ly_do": "Bỏ trống hoặc bỏ qua.",
-                "can_xem_lai": False, "diem": 0.0, "diem_toi_da": max_score}
+                "can_xem_lai": False, "diem": 0.0, "diem_toi_da": max_score, "so_tu_khoa_trung": 0}
 
     if matches_variants(answer, variants):
         return {"hieu": True, "nguon": "bien_the", "so_lan": 0, "ly_do": "Khớp biến thể nghĩa đã duyệt.",
-                "can_xem_lai": False, "diem": max_score, "diem_toi_da": max_score}
+                "can_xem_lai": False, "diem": max_score, "diem_toi_da": max_score, "so_tu_khoa_trung": None}
 
     mandatory = build_keywords(q, reference)
     # Từ khoá do người soạn đề đặt (`tu_bat_buoc`) mới đáng tin để đưa cho AI làm gợi ý và để làm
@@ -178,4 +178,4 @@ def grade_meaning(q: dict, variants: list[str], answer: str | None, allow_ai: bo
 
     return {"hieu": hieu, "nguon": nguon, "so_lan": len(votes), "ly_do": ly_do,
             "can_xem_lai": can_xem_lai, "diem": max_score if hieu else 0.0, "diem_toi_da": max_score,
-            "nguong_dat": dieu_kien}
+            "nguong_dat": dieu_kien, "so_tu_khoa_trung": hits}

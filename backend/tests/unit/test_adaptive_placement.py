@@ -249,3 +249,13 @@ def test_weak_skill_insight_never_keeps_praise_text():
     note = [{"ky_nang": "viet", "loai": "nhan_xet", "noi_dung": "Viết còn lúng túng.", "bang_chung": [10]}]
     out = _ensure_weak_skill_insights(note, outcomes, {"thu_tu": 3, "ten": "HSK 3"}, levels)
     assert (out[0]["loai"], out[0]["noi_dung"]) == ("diem_yeu", "Viết còn lúng túng.")
+
+
+def test_unsure_preliminary_grade_holds_level():
+    """Câu tự luận chấm sơ bộ chưa kết luận (dung=None) thì giữ cấp, không hạ cấp như câu sai."""
+    from app.modules.placement.services.adaptive_rules import next_pair_target_order
+
+    assert next_pair_target_order("da_tra_loi", None, 2, 2) == 2
+    assert next_pair_target_order("da_tra_loi", None, 3, 3) == 3
+    assert next_pair_target_order("da_tra_loi", False, 2, 2) == 1  # sai chắc chắn vẫn hạ
+    assert next_pair_target_order("bo_qua", None, 2, 2) == 1  # bỏ qua vẫn hạ
