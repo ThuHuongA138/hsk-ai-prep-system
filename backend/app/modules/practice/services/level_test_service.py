@@ -7,7 +7,7 @@
   Đúng 15/15 → mở cấp kế; L là cấp cuối → ghi hoàn thành lộ trình kỹ năng.
 - Chung: Học viên xác nhận trước khi bắt đầu; không tốn năng lượng, không đếm ngược; giấu đáp án đến khi nộp;
   chỉ dùng câu có đáp án xác định; thiếu câu thì không mở, không lấy câu cấp/kỹ năng khác bù.
-  Thoát giữ câu đã lưu; chưa đạt giữ quyền cũ; mỗi lượt độc lập. Đạt lần đầu +20 KN (mỗi cấp × kỹ năng).
+  Thoát giữ câu đã lưu; chưa đạt giữ quyền cũ; mỗi lượt độc lập; 1 lượt/ngày cho mỗi bài (kể cả lượt bỏ dở). Đạt lần đầu +20 KN (mỗi cấp × kỹ năng).
 - Lưu bằng cột có sẵn: luot_lam.loai_boc_cau = 'bat_dau_cap' | 'vuot_chang', cap_do_id, ky_nang, ap_dung_luc.
   Lấy bài, lưu câu, nộp, Hỏi Xiang dùng chung với kiểm tra vượt thửa (skip_service).
 """
@@ -20,6 +20,8 @@ from app.modules.common.service_errors import ConflictError, NotFoundError, Rule
 from app.modules.practice.services import path_view
 
 SIZE = {"bat_dau_cap": 10, "vuot_chang": 15}
+# Như Course Challenge của Khan Academy: không làm lại ngay để nhớ đáp án. Mỗi bài kiểm tra 1 lượt/ngày, tính cả lượt đã thoát.
+ONE_TRY_MSG = "Hôm nay bạn đã làm bài kiểm tra này. Hãy ôn thêm rồi quay lại vào ngày mai"
 GRADABLE_SQL = "('chon_mot', 'dung_sai', 'chon_bo_chung', 'sap_xep', 'dien_chu')"
 
 
@@ -45,6 +47,14 @@ def _open_attempt(db: Session, uid: int, kind: str, cap_do_id: int, skill: str) 
     ).scalar_one_or_none()
 
 
+def _tried_today(db: Session, uid: int, kind: str, cap_do_id: int, skill: str) -> bool:
+    return db.execute(
+        text("""SELECT 1 FROM luot_lam WHERE nguoi_dung_id = :u AND loai_boc_cau = :t AND cap_do_id = :c AND ky_nang = :k
+                AND trang_thai IN ('da_nop', 'da_bo') AND bat_dau_luc >= CURDATE() LIMIT 1"""),
+        {"u": uid, "t": kind, "c": cap_do_id, "k": skill},
+    ).first() is not None
+
+
 def _below(lv: list[dict], level: dict) -> dict | None:
     i = next(k for k, l in enumerate(lv) if l["id"] == level["id"])
     return lv[i - 1] if i > 0 else None
@@ -66,8 +76,11 @@ def start_info(db: Session, uid: int, skill: str, level: dict, lv: list[dict]) -
     if len(_pool(db, below["id"], skill)) < SIZE["bat_dau_cap"]:
         info["ly_do"] = f"{below['ten']} chưa đủ câu hỏi để mở kiểm tra"
         return info
-    info["duoc_lam"] = True
     info["luot_dang_lam"] = _open_attempt(db, uid, "bat_dau_cap", level["id"], skill)
+    if not info["luot_dang_lam"] and _tried_today(db, uid, "bat_dau_cap", level["id"], skill):
+        info["ly_do"] = ONE_TRY_MSG
+        return info
+    info["duoc_lam"] = True
     return info
 
 
@@ -89,8 +102,11 @@ def stage_info(db: Session, uid: int, skill: str, level: dict, lv: list[dict], l
     if len(_pool(db, level["id"], skill)) < SIZE["vuot_chang"]:
         info["ly_do"] = "Cấp này chưa đủ câu hỏi để mở kiểm tra vượt cấp"
         return info
-    info["duoc_lam"] = True
     info["luot_dang_lam"] = _open_attempt(db, uid, "vuot_chang", level["id"], skill)
+    if not info["luot_dang_lam"] and _tried_today(db, uid, "vuot_chang", level["id"], skill):
+        info["ly_do"] = ONE_TRY_MSG
+        return info
+    info["duoc_lam"] = True
     return info
 
 

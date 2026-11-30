@@ -42,6 +42,43 @@ WRONG_SQL = """(SELECT COUNT(DISTINCT a.luot_lam_id) FROM cau_tra_loi a JOIN cau
 # Sổ tay chỉ gồm câu nằm trong bài Ôn luyện/cuối thửa (câu đề Thi thử dùng chung âm thanh/hình nên xem lại ở Lịch sử thi)
 PRACTICE_ONLY = """EXISTS(SELECT 1 FROM bo_de_cau_hoi i JOIN bo_de b ON b.id = i.bo_de_id JOIN cau_hoi v ON v.id = i.cau_hoi_id
                           WHERE v.ma_goc_id = s.cau_hoi_goc_id AND b.loai IN ('bai', 'cuoi_thua'))"""
+# Câu đưa được vào lượt ôn (start_review) và cũng là chỉ tiêu nhiệm vụ "Ôn N câu" (missions)
+REVIEWABLE_FROM = f"""
+            FROM so_tay s
+            JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = s.cau_hoi_goc_id AND x.trang_thai = 'da_dang'
+                                      ORDER BY x.phien_ban DESC LIMIT 1)
+            WHERE s.nguoi_dung_id = :u AND s.trang_thai IN ('can_on', 'cho_on_lai') AND p.dang IN {GRADABLE}
+              AND {PRACTICE_ONLY}"""
+
+
+def _assisted_sql(root: str, before: str) -> str:
+    """Câu gốc đã được hỗ trợ trong ngày trước thời điểm `before`: xem lời giải hoặc Xiang trả lời (mục 2.1, kiểu Khan Academy).
+    Hỗ trợ SAU khi đã tự trả lời không làm mất "tự làm đúng"."""
+    return f"""EXISTS(
+            SELECT 1 FROM cau_tra_loi x
+            JOIN cau_hoi c ON c.id = x.cau_hoi_id
+            JOIN luot_lam lx ON lx.id = x.luot_lam_id
+            WHERE lx.nguoi_dung_id = :u AND c.ma_goc_id = {root}
+              AND ((x.xem_loi_giai_luc >= CURDATE() AND x.xem_loi_giai_luc < {before})
+                   OR EXISTS(SELECT 1 FROM hoi_thoai h JOIN tin_nhan t ON t.hoi_thoai_id = h.id
+                             WHERE h.cau_tra_loi_id = x.id AND t.vai = 'xiang' AND t.trang_thai = 'xong'
+                               AND t.tao_luc >= CURDATE() AND t.tao_luc < {before})))"""
+
+
+def self_correct_count(db: Session, uid: int, luot_id: int) -> int:
+    """Số câu tự làm đúng trong lượt ôn: cùng quy tắc với nâng củng cố; xem lời giải / hỏi Xiang SAU khi trả lời không bị trừ."""
+    return int(db.execute(text(f"""
+        SELECT COUNT(*) FROM cau_tra_loi a
+        JOIN cau_hoi q ON q.id = a.cau_hoi_id
+        JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
+        WHERE a.luot_lam_id = :l AND v.diem >= 1 AND COALESCE(a.muc_goi_y, 0) = 0
+          AND NOT {_assisted_sql('q.ma_goc_id', 'a.xac_nhan_luc')}"""), {"u": uid, "l": luot_id}).scalar_one())
+
+
+def reviewable_count(db: Session, uid: int) -> int:
+    return int(db.execute(text(f"SELECT COUNT(*) {REVIEWABLE_FROM}"), {"u": uid}).scalar_one())
+
+
 # bản đang đăng của câu gốc (nếu có), không thì bản gốc
 CURRENT_SQL = """COALESCE((SELECT p.id FROM cau_hoi p WHERE p.ma_goc_id = s.cau_hoi_goc_id AND p.trang_thai = 'da_dang'
                            ORDER BY p.phien_ban DESC LIMIT 1), s.cau_hoi_goc_id)"""
@@ -122,12 +159,7 @@ def start_review(db: Session, uid: int) -> int:
                 return int(open_id)
             db.execute(text("UPDATE luot_lam SET trang_thai = 'da_bo' WHERE id = :id"), {"id": open_id})
         rows = db.execute(text(f"""
-            SELECT s.cau_hoi_goc_id, p.id AS cau_hoi_id
-            FROM so_tay s
-            JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = s.cau_hoi_goc_id AND x.trang_thai = 'da_dang'
-                                      ORDER BY x.phien_ban DESC LIMIT 1)
-            WHERE s.nguoi_dung_id = :u AND s.trang_thai IN ('can_on', 'cho_on_lai') AND p.dang IN {GRADABLE}
-              AND {PRACTICE_ONLY}
+            SELECT s.cau_hoi_goc_id, p.id AS cau_hoi_id {REVIEWABLE_FROM}
             ORDER BY (s.han_on IS NULL OR s.han_on <= CURDATE()) DESC, {WRONG_SQL} DESC, s.cap_nhat_luc ASC
             LIMIT {REVIEW_SIZE}"""), {"u": uid}).mappings().all()
         if not rows:
@@ -271,24 +303,15 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
         root = q["ma_goc_id"]
         note = db.execute(text("""SELECT trang_thai, han_on <= CURDATE() AS den_han FROM so_tay
                                   WHERE nguoi_dung_id = :u AND cau_hoi_goc_id = :g FOR UPDATE"""), {"u": uid, "g": root}).mappings().first()
-        # "Tự làm đúng" (mục 2.1): không vừa xem lời giải và không vừa được Xiang giải thích câu gốc này trong ngày
-        viewed_today = bool(db.execute(text("""
-            SELECT 1 FROM cau_tra_loi x
-            JOIN cau_hoi c ON c.id = x.cau_hoi_id
-            JOIN luot_lam l ON l.id = x.luot_lam_id
-            WHERE l.nguoi_dung_id = :u AND c.ma_goc_id = :g
-              AND (DATE(x.xem_loi_giai_luc) = CURDATE()
-                   OR EXISTS(SELECT 1 FROM hoi_thoai h JOIN tin_nhan t ON t.hoi_thoai_id = h.id
-                             WHERE h.cau_tra_loi_id = x.id AND t.vai = 'xiang' AND t.trang_thai = 'xong'
-                               AND DATE(t.tao_luc) = CURDATE()))
-            LIMIT 1"""), {"u": uid, "g": root}).first())
+        # "Tự làm đúng" (mục 2.1): trước khi trả lời, trong ngày chưa xem lời giải / chưa được Xiang giải thích câu gốc này
+        viewed_today = bool(db.execute(text(f"SELECT {_assisted_sql(':g', 'NOW()')}"), {"u": uid, "g": root}).scalar())
         state = note["trang_thai"] if note else "can_on"
         if is_skipped:
             due = None  # chủ động bỏ qua không nâng củng cố nhưng cũng không tính là sai thêm lần mới
         elif not correct:
             state, due = "can_on", "CURDATE()"
-        elif viewed_today or int(answer.get("muc_goi_y") or 0) >= 2:
-            due = None  # vừa xem lời giải trong ngày hoặc dùng gợi ý sâu → giữ trạng thái để ôn lại lần sau
+        elif viewed_today or int(answer.get("muc_goi_y") or 0) > 0:
+            due = None  # được hỗ trợ (lời giải / Xiang trong ngày, gợi ý) → giữ trạng thái để ôn lại lần sau
         elif state == "can_on":
             state, due = "cho_on_lai", "CURDATE() + INTERVAL 1 DAY"
         elif state == "cho_on_lai" and note and note["den_han"]:
@@ -321,10 +344,7 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
             db.execute(text("UPDATE luot_lam SET trang_thai = 'da_nop', nop_luc = NOW(), ly_do_nop = 'nop_tay' WHERE id = :id"),
                        {"id": luot_id})
             total_q = len(answers)
-            clean_right = sum(
-                1 for a in answers
-                if a["diem"] is not None and float(a["diem"]) >= 1 and a.get("xem_loi_giai_luc") is None
-            )
+            clean_right = self_correct_count(db, uid, luot_id)
             if total_q > 0 and (clean_right / total_q) >= RECOVERY_MIN_RATIO:
                 db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
                 cur_e, max_e = path_view.sync_user_energy(db, uid, auto_commit=False)

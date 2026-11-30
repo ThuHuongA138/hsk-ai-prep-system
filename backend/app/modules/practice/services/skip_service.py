@@ -26,6 +26,7 @@ from app.modules.grading import (
     student_stem,
 )
 from app.modules.practice.services import path_view
+from app.modules.practice.services.level_test_service import ONE_TRY_MSG
 
 SKIP_SIZE = 10
 KN_SKIP = 20
@@ -91,6 +92,14 @@ def start_skip(db: Session, thua_ma_goc: int, uid: int) -> int:
         if open_id:
             db.commit()
             return int(open_id)
+        tried = db.execute(
+            text("""SELECT 1 FROM luot_lam l JOIN bo_de t ON t.id = l.thua_dich_id
+                    WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'vuot_thua' AND l.trang_thai IN ('da_nop', 'da_bo')
+                      AND l.bat_dau_luc >= CURDATE() AND t.ma_goc_id = :g LIMIT 1"""),
+            {"u": uid, "g": target["ma_goc_id"]},
+        ).first()
+        if tried:
+            raise RuleError(ONE_TRY_MSG)
         pool = _pool(db, target)
         if len(pool) < SKIP_SIZE:
             raise RuleError("Chưa đủ câu hỏi ở các thửa trước để mở kiểm tra vượt")

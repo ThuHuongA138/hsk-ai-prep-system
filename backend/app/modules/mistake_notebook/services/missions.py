@@ -40,6 +40,12 @@ def _progress(db: Session, uid: int) -> dict:
     return {"nv_so_tay": int(so_tay), "nv_on_luyen": int(on_luyen), "nv_thi_thu": int(thi_thu)}
 
 
+def _reviewable(db: Session, uid: int) -> int:
+    """Số câu Sổ tay ôn được ngay (đúng điều kiện chọn câu của lượt ôn), để chỉ tiêu luôn làm được trong ngày."""
+    from app.modules.mistake_notebook.services.notebook_service import reviewable_count  # tránh import vòng
+    return reviewable_count(db, uid)
+
+
 def _effective_target(m: dict, notebook_count: int, done_raw: int) -> tuple[int, str]:
     if m["ma"] == "nv_so_tay" and 0 < max(notebook_count, done_raw) < m["can"]:
         target = max(notebook_count, done_raw)
@@ -53,15 +59,13 @@ def list_missions(db: Session, uid: int) -> dict:
     claimed = {r[0] for r in db.execute(text("""
         SELECT ly_do FROM nhat_ky_thuong WHERE nguoi_dung_id = :u AND tao_luc >= CURDATE()
           AND ly_do IN ('nv_so_tay', 'nv_on_luyen', 'nv_thi_thu')"""), {"u": uid}).all()}
-    notebook = int(db.execute(text("""SELECT COUNT(*) FROM so_tay s JOIN cau_hoi g ON g.id = s.cau_hoi_goc_id
-                                      WHERE s.nguoi_dung_id = :u AND s.trang_thai <> 'da_loai' AND g.dung_on_luyen = 1"""),
-                              {"u": uid}).scalar_one())
+    notebook = _reviewable(db, uid)
     items = []
     for m in MISSIONS:
         can_eff, ten_eff = _effective_target(m, notebook, progress[m["ma"]])
         done = min(progress[m["ma"]], can_eff)
         items.append({**m, "ten": ten_eff, "can": can_eff, "da_lam": done, "xong": done >= can_eff, "da_nhan": m["ma"] in claimed,
-                      "ghi_chu": "Sổ tay hiện đang trống (câu làm sai khi học sẽ tự lưu vào đây)" if m["ma"] == "nv_so_tay" and notebook == 0 and done == 0 else None})
+                      "ghi_chu": "Sổ tay chưa có câu cần ôn (câu làm sai khi học sẽ tự lưu vào đây)" if m["ma"] == "nv_so_tay" and notebook == 0 and done == 0 else None})
     return {"nang_luong": energy, "nang_luong_toi_da": max_energy, "nhiem_vu": items}
 
 
@@ -72,9 +76,7 @@ def claim(db: Session, uid: int, ma: str) -> dict:
     try:
         db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
         energy, max_energy = path_view.sync_user_energy(db, uid, auto_commit=False)
-        notebook = int(db.execute(text("""SELECT COUNT(*) FROM so_tay s JOIN cau_hoi g ON g.id = s.cau_hoi_goc_id
-                                          WHERE s.nguoi_dung_id = :u AND s.trang_thai <> 'da_loai' AND g.dung_on_luyen = 1"""),
-                                  {"u": uid}).scalar_one())
+        notebook = _reviewable(db, uid)
         prog = _progress(db, uid)
         can_eff, _ = _effective_target(mission, notebook, prog[ma])
         if prog[ma] < can_eff:
