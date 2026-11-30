@@ -26,14 +26,18 @@ GRADABLE_SQL = "('chon_mot', 'dung_sai', 'chon_bo_chung', 'sap_xep', 'dien_chu')
 
 
 def _pool(db: Session, cap_do_id: int, skill: str) -> list[int]:
-    """Câu có đáp án xác định trong bài/cuối thửa đang đăng của mọi thửa đang đăng ở cấp × kỹ năng."""
+    """Câu có đáp án xác định trong bài/cuối thửa đang đăng của mọi thửa đang đăng ở cấp × kỹ năng.
+    Dùng phiên bản ĐANG ĐĂNG mới nhất của câu gốc (giống skip_service._pool): câu đã sửa lấy bản mới,
+    câu đã ẩn hẳn không rút, một câu gốc chỉ xuất hiện một lần."""
     rows = db.execute(
-        text(f"""SELECT DISTINCT q.id FROM bo_de t
+        text(f"""SELECT DISTINCT p.id FROM bo_de t
                  JOIN bo_de b ON b.thua_id = t.ma_goc_id AND b.loai IN ('bai', 'cuoi_thua') AND b.trang_thai = 'da_dang'
                  JOIN bo_de_cau_hoi i ON i.bo_de_id = b.id
                  JOIN cau_hoi q ON q.id = i.cau_hoi_id
+                 JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = q.ma_goc_id AND x.trang_thai = 'da_dang'
+                                           ORDER BY x.phien_ban DESC LIMIT 1)
                  WHERE t.loai = 'thua' AND t.trang_thai = 'da_dang' AND t.cap_do_id = :c AND t.ky_nang = :k
-                   AND q.dang IN {GRADABLE_SQL}"""),
+                   AND p.dang IN {GRADABLE_SQL}"""),
         {"c": cap_do_id, "k": skill},
     ).all()
     return [int(r[0]) for r in rows]

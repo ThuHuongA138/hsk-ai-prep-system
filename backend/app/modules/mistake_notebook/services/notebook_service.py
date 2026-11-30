@@ -40,8 +40,9 @@ WRONG_SQL = """(SELECT COUNT(DISTINCT a.luot_lam_id) FROM cau_tra_loi a JOIN cau
                  JOIN luot_lam l ON l.id = a.luot_lam_id JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
                  WHERE l.nguoi_dung_id = s.nguoi_dung_id AND x.ma_goc_id = s.cau_hoi_goc_id AND v.diem < 1)"""
 # Sổ tay chỉ gồm câu nằm trong bài Ôn luyện/cuối thửa (câu đề Thi thử dùng chung âm thanh/hình nên xem lại ở Lịch sử thi)
-PRACTICE_ONLY = """EXISTS(SELECT 1 FROM bo_de_cau_hoi i JOIN bo_de b ON b.id = i.bo_de_id JOIN cau_hoi v ON v.id = i.cau_hoi_id
-                          WHERE v.ma_goc_id = s.cau_hoi_goc_id AND b.loai IN ('bai', 'cuoi_thua'))"""
+# và chấm tự động được (dòng Viết/Dịch cũ còn trong CSDL không ôn được nên ẩn, không đếm là "Cần ôn"/"đến hạn")
+PRACTICE_ONLY = f"""EXISTS(SELECT 1 FROM bo_de_cau_hoi i JOIN bo_de b ON b.id = i.bo_de_id JOIN cau_hoi v ON v.id = i.cau_hoi_id
+                          WHERE v.ma_goc_id = s.cau_hoi_goc_id AND b.loai IN ('bai', 'cuoi_thua') AND v.dang IN {GRADABLE})"""
 # Câu đưa được vào lượt ôn (start_review) và cũng là chỉ tiêu nhiệm vụ "Ôn N câu" (missions)
 REVIEWABLE_FROM = f"""
             FROM so_tay s
@@ -255,7 +256,9 @@ def get_review(db: Session, luot_id: int, uid: int) -> dict:
         items.append({
             "thu_tu": a["thu_tu"],
             "cau_hoi": {"id": q["id"], "dang": q["dang"], "noi_dung": student_stem(q), "pinyin": q["pinyin"], "tep_hinh": q["tep_hinh"],
-                        "tep_audio": q["tep_audio"], "mo_ta_hinh": q["mo_ta_hinh"], "goi_y": q["goi_y"], "ky_nang": q["ky_nang"], "nghia_cau": q["dich_nghia"] if q["dang"] == "sap_xep" else None},
+                        # Không gửi gợi ý trước khi Kiểm tra (mục 3.2): Sổ tay không ghi nhận mở gợi ý nên học viên
+                        # xem gợi ý vẫn bị tính "tự làm đúng". Gợi ý mở (goi_mo) có trong kết quả sau khi Kiểm tra.
+                        "tep_audio": q["tep_audio"], "mo_ta_hinh": q["mo_ta_hinh"], "ky_nang": q["ky_nang"], "nghia_cau": q["dich_nghia"] if q["dang"] == "sap_xep" else None},
             "ngu_lieu": parent and {"noi_dung": parent["noi_dung"], "pinyin": parent["pinyin"], "tep_hinh": parent["tep_hinh"],
                                     "tep_audio": parent["tep_audio"]},
             "phuong_an": _options_of(q, options, a["seed_xao"]),

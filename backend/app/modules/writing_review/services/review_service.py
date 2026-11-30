@@ -269,7 +269,7 @@ def _reconcile_practice_benefits(db: Session, answer: dict, question: dict, new_
                     """),
                     {"u": student_id, "l": answer["luot_lam_id"], "r": reason, "n": amount, "g": lesson["ma_goc_id"]},
                 )
-    else:
+    elif question["dang"] not in ("viet_mo", "dich_cau"):  # Sổ tay chỉ ôn được câu chấm tự động
         db.execute(
             text("""
                 INSERT INTO so_tay (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)

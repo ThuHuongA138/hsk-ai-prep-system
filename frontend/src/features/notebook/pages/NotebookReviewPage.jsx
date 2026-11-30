@@ -405,7 +405,6 @@ export default function NotebookReviewPage() {
           onKeyDown={(e) => e.key === "Enter" && text.trim() && submit(false)}
         />
       )}
-      {q.goi_y && !fb && q.dang !== "sap_xep" && <p className="sl-hint">Gợi ý: {q.goi_y}</p>}
       {fb && !fb.bo_qua && chatOpen && (
         <XiangChat
           key={`xiang-${q.id}`}

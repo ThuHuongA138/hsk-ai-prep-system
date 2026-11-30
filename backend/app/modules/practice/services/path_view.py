@@ -120,10 +120,11 @@ def _mock_exam_stats(db: Session, uid: int, lv: list[dict]) -> tuple[set[int], d
                    ) AS tong_ty_le
             FROM luot_lam l
             JOIN bo_de b ON b.id = l.bo_de_id
-            JOIN bo_de_cau_hoi i ON i.bo_de_id = b.id AND i.la_cau_vi_du = 0
-            JOIN cau_hoi q ON q.id = i.cau_hoi_id
+            -- Theo câu trả lời của lượt (mỗi câu tính điểm có đúng 1 dòng, đã gắn phiên bản lúc bắt đầu),
+            -- không theo bo_de_cau_hoi: câu đã sửa/ẩn sau khi soạn đề sẽ không khớp mã và bị tính nhầm là chờ chấm
+            JOIN cau_tra_loi a ON a.luot_lam_id = l.id
+            JOIN cau_hoi q ON q.id = a.cau_hoi_id
             LEFT JOIN cau_hoi p ON p.id = q.cau_cha_id
-            LEFT JOIN cau_tra_loi a ON a.luot_lam_id = l.id AND a.cau_hoi_id = i.cau_hoi_id
             LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
             WHERE l.nguoi_dung_id = :u
               AND b.loai = 'de_thi'

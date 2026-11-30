@@ -22,7 +22,8 @@ def _progress(db: Session, uid: int) -> dict:
     so_tay = db.execute(text("""
         SELECT COUNT(DISTINCT q.ma_goc_id) FROM cau_tra_loi a
         JOIN luot_lam l ON l.id = a.luot_lam_id JOIN cau_hoi q ON q.id = a.cau_hoi_id
-        WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'so_tay' AND a.xac_nhan_luc >= CURDATE()"""), p).scalar_one()
+        WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'so_tay' AND a.xac_nhan_luc >= CURDATE()
+          AND a.trang_thai_thao_tac = 'da_tra_loi'"""), p).scalar_one()  # câu Bỏ qua không tính là đã ôn
     on_luyen = db.execute(text("""
         SELECT COUNT(*) FROM luot_lam l LEFT JOIN bo_de b ON b.id = l.bo_de_id
         WHERE l.nguoi_dung_id = :u AND l.trang_thai = 'da_nop' AND l.nop_luc >= CURDATE()

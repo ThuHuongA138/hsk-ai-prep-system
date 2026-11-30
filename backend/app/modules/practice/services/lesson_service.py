@@ -538,7 +538,9 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
                 cut = 1 if energy > 0 else 0
                 if cut:
                     db.execute(text("UPDATE nguoi_dung SET nang_luong = nang_luong - 1 WHERE id = :u"), {"u": uid})
-            if not is_skipped:  # Chỉ câu trả lời sai mới vào Sổ tay; câu Bỏ qua không tính là sai kiến thức
+            # Chỉ câu trả lời sai mới vào Sổ tay; câu Bỏ qua không tính là sai kiến thức.
+            # Câu Viết/Dịch không vào: lượt ôn Sổ tay chỉ chấm tự động được, câu sẽ kẹt "Cần ôn" mãi.
+            if not is_skipped and q["dang"] not in ("viet_mo", "dich_cau"):
                 db.execute(
                     text("""INSERT INTO so_tay (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
                             VALUES (:u, :g, 'can_on', CURDATE(), NOW())
