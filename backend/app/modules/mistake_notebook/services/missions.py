@@ -47,9 +47,12 @@ def _reviewable(db: Session, uid: int) -> int:
 
 
 def _effective_target(m: dict, notebook_count: int, done_raw: int) -> tuple[int, str]:
-    if m["ma"] == "nv_so_tay" and 0 < max(notebook_count, done_raw) < m["can"]:
-        target = max(notebook_count, done_raw)
-        return target, f"Ôn hết {target} câu trong Sổ tay"
+    if m["ma"] == "nv_so_tay":
+        if max(notebook_count, done_raw) == 0:
+            return 0, m["ten"]  # Sổ tay không còn câu cần ôn: nhiệm vụ không áp dụng hôm nay (ẩn đi, không chặn ai)
+        if max(notebook_count, done_raw) < m["can"]:
+            target = max(notebook_count, done_raw)
+            return target, f"Ôn hết {target} câu trong Sổ tay"
     return m["can"], m["ten"]
 
 
@@ -63,6 +66,8 @@ def list_missions(db: Session, uid: int) -> dict:
     items = []
     for m in MISSIONS:
         can_eff, ten_eff = _effective_target(m, notebook, progress[m["ma"]])
+        if can_eff == 0 and m["ma"] not in claimed:
+            continue  # không áp dụng hôm nay: ẩn khỏi danh sách
         done = min(progress[m["ma"]], can_eff)
         items.append({**m, "ten": ten_eff, "can": can_eff, "da_lam": done, "xong": done >= can_eff, "da_nhan": m["ma"] in claimed,
                       "ghi_chu": "Sổ tay chưa có câu cần ôn (câu làm sai khi học sẽ tự lưu vào đây)" if m["ma"] == "nv_so_tay" and notebook == 0 and done == 0 else None})
@@ -79,6 +84,8 @@ def claim(db: Session, uid: int, ma: str) -> dict:
         notebook = _reviewable(db, uid)
         prog = _progress(db, uid)
         can_eff, _ = _effective_target(mission, notebook, prog[ma])
+        if can_eff == 0:
+            raise RuleError("Hôm nay nhiệm vụ này chưa áp dụng (Sổ tay không có câu cần ôn)")
         if prog[ma] < can_eff:
             raise RuleError("Chưa hoàn thành nhiệm vụ")
         if db.execute(text("SELECT 1 FROM nhat_ky_thuong WHERE nguoi_dung_id = :u AND ly_do = :l AND tao_luc >= CURDATE()"),

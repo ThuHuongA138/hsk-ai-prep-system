@@ -394,7 +394,7 @@ export default function StudentHomePage() {
                   disabled={busyReview}
                   onClick={handleQuickNotebookReview}
                 >
-                  {busyReview ? "Đang mở…" : `Ôn ngay ${Math.min(10, notebook.den_han)} câu đến hạn`}
+                  {busyReview ? "Đang mở…" : `Ôn ngay ${Math.min(5, notebook.den_han)} câu đến hạn`}
                 </button>
               </>
             ) : (

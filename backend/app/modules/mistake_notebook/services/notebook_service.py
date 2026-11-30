@@ -26,7 +26,7 @@ from app.modules.grading import (
 from app.modules.mistake_notebook.services import missions
 from app.modules.practice.services import path_view
 
-REVIEW_SIZE = 10
+REVIEW_SIZE = 5  # khớp chỉ tiêu nhiệm vụ "Ôn 5 câu trong Sổ tay"
 RECOVERY_MIN_RATIO = 0.8
 RECOVERY_DAILY_LIMIT = 3  # Tối đa số lần hồi +1 năng lượng từ Sổ tay mỗi ngày (chống ôn lặp để cày năng lượng)
 GRADABLE = "('chon_mot', 'dung_sai', 'chon_bo_chung', 'sap_xep', 'dien_chu')"
@@ -144,6 +144,9 @@ def recoveries_today(db: Session, uid: int) -> int:
 def start_review(db: Session, uid: int) -> int:
     try:
         db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
+        # lượt ôn mở từ ngày trước: đóng, không mở lại (bộ câu cũ có thể đã lệch với số câu cần ôn hôm nay)
+        db.execute(text("""UPDATE luot_lam SET trang_thai = 'da_bo' WHERE nguoi_dung_id = :u AND loai_boc_cau = 'so_tay'
+                           AND trang_thai = 'dang_lam' AND bat_dau_luc < CURDATE()"""), {"u": uid})
         open_id = db.execute(text("""SELECT id FROM luot_lam WHERE nguoi_dung_id = :u AND loai_boc_cau = 'so_tay'
                                      AND trang_thai = 'dang_lam' ORDER BY id DESC LIMIT 1"""), {"u": uid}).scalar_one_or_none()
         if open_id:
@@ -154,14 +157,23 @@ def start_review(db: Session, uid: int) -> int:
                     SELECT 1 FROM bo_de_cau_hoi i JOIN bo_de b ON b.id = i.bo_de_id JOIN cau_hoi v ON v.id = i.cau_hoi_id
                     WHERE v.ma_goc_id = COALESCE(c.ma_goc_id, c.id) AND b.loai IN ('bai', 'cuoi_thua'))
                 LIMIT 1"""), {"l": open_id}).first()
-            if stale is None:
+            # lượt tạo khi giới hạn còn lớn hơn REVIEW_SIZE (vd. 10 câu) → bỏ, tạo lượt mới đúng số câu
+            oversized = int(db.execute(text("SELECT COUNT(*) FROM cau_tra_loi WHERE luot_lam_id = :l"),
+                                       {"l": open_id}).scalar_one()) > REVIEW_SIZE
+            if stale is None and not oversized:
                 db.commit()
                 return int(open_id)
             db.execute(text("UPDATE luot_lam SET trang_thai = 'da_bo' WHERE id = :id"), {"id": open_id})
+        # Nhiệm vụ "Ôn 5 câu": đã ôn 2 câu hôm nay thì lượt mới chỉ cần 3 câu; xong nhiệm vụ thì lượt đủ REVIEW_SIZE
+        done_today = missions._progress(db, uid)["nv_so_tay"]
+        size = REVIEW_SIZE - done_today if done_today < REVIEW_SIZE else REVIEW_SIZE
         rows = db.execute(text(f"""
             SELECT s.cau_hoi_goc_id, p.id AS cau_hoi_id {REVIEWABLE_FROM}
-            ORDER BY (s.han_on IS NULL OR s.han_on <= CURDATE()) DESC, {WRONG_SQL} DESC, s.cap_nhat_luc ASC
-            LIMIT {REVIEW_SIZE}"""), {"u": uid}).mappings().all()
+            ORDER BY EXISTS(SELECT 1 FROM cau_tra_loi a JOIN luot_lam l ON l.id = a.luot_lam_id JOIN cau_hoi c ON c.id = a.cau_hoi_id
+                            WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'so_tay' AND a.xac_nhan_luc >= CURDATE()
+                              AND c.ma_goc_id = s.cau_hoi_goc_id) ASC,
+                     (s.han_on IS NULL OR s.han_on <= CURDATE()) DESC, {WRONG_SQL} DESC, s.cap_nhat_luc ASC
+            LIMIT {size}"""), {"u": uid}).mappings().all()
         if not rows:
             any_row = db.execute(text(f"SELECT 1 FROM so_tay s WHERE s.nguoi_dung_id = :u AND s.trang_thai <> 'da_loai' AND {PRACTICE_ONLY} LIMIT 1"),
                                  {"u": uid}).first()

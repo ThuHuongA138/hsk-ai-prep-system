@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useRequest } from "../../../shared/api/useRequest.js";
 import Icon from "../../../shared/components/Icon.jsx";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
-import { claimMission, getMissions } from "../api/notebookApi.js";
+import { claimMission, getMissions, startNotebookReview } from "../api/notebookApi.js";
 import "../styles/notebook.css";
 
 const ICON = { nv_so_tay: "book", nv_on_luyen: "route", nv_thi_thu: "timer" };
@@ -15,6 +15,20 @@ export default function DailyMissions({ compact = false, reloadKey = 0, onClaime
   const [key, setKey] = useState(0);
   const [busy, setBusy] = useState(null);
   const [note, setNote] = useState("");
+  const navigate = useNavigate();
+
+  // "Ôn ngay" của nhiệm vụ Sổ tay mở thẳng lượt ôn (không qua trang danh sách)
+  async function startReview() {
+    setBusy("nv_so_tay"); setNote("");
+    try {
+      const res = await startNotebookReview(token);
+      onNavigate?.();
+      navigate(`/so-tay/on/${res.luot_id}`);
+    } catch (err) {
+      setNote(err?.message || "Chưa mở được lượt ôn Sổ tay");
+      setBusy(null);
+    }
+  }
   const { data, error } = useRequest((signal) => getMissions(token, signal), [token, key, reloadKey]);
 
   async function claim(ma) {
@@ -60,6 +74,10 @@ export default function DailyMissions({ compact = false, reloadKey = 0, onClaime
                   <button type="button" className="xc-btn xc-btn--sm" disabled={busy === m.ma || full}
                     title={full ? "Năng lượng đang đầy, quyền nhận giữ đến hết hôm nay" : undefined} onClick={() => claim(m.ma)}>
                     {full ? `Đầy ${data.nang_luong_toi_da}/${data.nang_luong_toi_da}` : "Nhận +1"}
+                  </button>
+                ) : m.ma === "nv_so_tay" ? (
+                  <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" disabled={busy === m.ma} onClick={startReview}>
+                    {m.nut}
                   </button>
                 ) : <Link className="xc-btn xc-btn--plain xc-btn--sm" to={m.duong_dan} onClick={onNavigate}>{m.nut}</Link>}
             </li>

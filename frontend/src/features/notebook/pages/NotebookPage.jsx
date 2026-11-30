@@ -60,7 +60,7 @@ export default function NotebookPage() {
             <span><b>{d?.da_cung_co ?? "–"}</b>Đã củng cố</span>
           </div>
           <button type="button" className="xc-btn xc-btn--coral" disabled={busy || !pending} onClick={review}>
-            <Icon name="replay" /> {pending ? `Ôn ngay (tối đa ${Math.min(10, pending)} câu)` : "Chưa có câu cần ôn"}
+            <Icon name="replay" /> {pending ? `Ôn ngay (tối đa ${Math.min(5, pending)} câu)` : "Chưa có câu cần ôn"}
           </button>
           <p className="nb-hint">Đúng lần đầu → Chờ ôn lại (hẹn hôm sau). Đúng khi đến hạn → Đã củng cố, +1 KN. Sai → Cần ôn.</p>
           {data?.hoi_nang_luong && (
