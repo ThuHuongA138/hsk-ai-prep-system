@@ -101,8 +101,9 @@ def _grade_single_exam_writing(q: dict, options: dict, student_text: str) -> tup
     return None
 
 
-def _prepare_writing_grades(db: Session, bo_de_id: int, luot_id: int) -> dict[int, tuple[float, str, str, str, str] | None]:
-    """Thu thập các câu `viet_mo`/`dich_cau` có bài làm, giải phóng kết nối đọc rồi gọi AI chấm trước khi khóa nộp bài."""
+def _prepare_writing_grades(db: Session, bo_de_id: int, luot_id: int) -> dict[int, tuple[str, tuple | None]]:
+    """Thu thập các câu `viet_mo`/`dich_cau` có bài làm, giải phóng kết nối đọc rồi gọi AI chấm trước khi khóa nộp bài.
+    Trả {cau_tra_loi_id: (bài làm đã chấm, kết quả chấm | None)} để lúc khóa so lại với bài làm hiện tại."""
     items, questions, options = load_items(db, bo_de_id, luot_id, resolve=True)
     answers = _answers(db, luot_id)
     tasks: list[tuple[int, dict, str]] = []
@@ -117,9 +118,9 @@ def _prepare_writing_grades(db: Session, bo_de_id: int, luot_id: int) -> dict[in
             tasks.append((int(ans["id"]), q, str(ans["van_ban"]).strip()))
 
     db.rollback()  # Giải phóng kết nối MySQL trước khi gọi mạng tới AI!
-    graded: dict[int, tuple[float, str, str, str, str] | None] = {}
+    graded: dict[int, tuple[str, tuple | None]] = {}
     for ans_id, q, txt in tasks:
-        graded[ans_id] = _grade_single_exam_writing(q, options, txt)
+        graded[ans_id] = (txt, _grade_single_exam_writing(q, options, txt))
     return graded
 
 
@@ -583,7 +584,7 @@ def _submit_locked(
     db: Session,
     attempt: dict,
     reason: str,
-    graded_writing: dict[int, tuple[float, str, str, str, str] | None] | None = None,
+    graded_writing: dict[int, tuple[str, tuple | None]] | None = None,
 ) -> None:
     """Chấm hoàn tất (gồm cả câu Viết do AI vừa chấm) và đóng lượt khi đang giữ khóa dòng `luot_lam` (AT21)."""
     items, questions, options = load_items(db, attempt["bo_de_id"], attempt["id"], resolve=True)
@@ -601,15 +602,18 @@ def _submit_locked(
         correct = is_correct(q, answer, options)
         if correct is None:  # Viết mở / Dịch câu -> lấy điểm AI chấm tự động ngay khi nộp
             ans_id = int(answer["id"])
-            if answer["van_ban"] and ans_id in graded_writing and graded_writing[ans_id] is None:
-                # Không chấm tự động được: chờ Giảng viên chấm (trang Chấm bài Viết, tab "AI chấm lỗi")
+            txt = (answer["van_ban"] or "").strip()
+            graded_txt, grade = graded_writing.get(ans_id, (None, None))
+            if txt and (grade is None or graded_txt != txt):
+                # Không chấm tự động được, hoặc bài làm được lưu/sửa trong lúc AI đang chấm (chưa chấm bản hiện tại):
+                # chờ Giảng viên chấm (trang Chấm bài Viết, tab "AI chấm lỗi"), không ghi 0 điểm
                 db.execute(
                     text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu)
                             VALUES (:a, 1, :ng, 'loi', :pbl)"""),
                     {"a": ans_id, "ng": "ai" if ai_ready() else "code", "pbl": pbl},
                 )
-            elif answer["van_ban"] and ans_id in graded_writing:
-                sc, nx, cs, ld, ng = graded_writing[ans_id]
+            elif txt:
+                sc, nx, cs, ld, ng = grade
                 db.execute(
                     text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, nhan_xet, cau_sua, ly_do_sua)
                             VALUES (:a, 1, :ng, 'hoan_tat', :pbl, :d, :nx, :cs, :ld)"""),
