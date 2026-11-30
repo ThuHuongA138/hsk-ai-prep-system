@@ -93,7 +93,7 @@ Dự án tổ chức theo **Phân hệ theo miền nghiệp vụ (Feature / Doma
    - Rất hợp lý: tách hàm thuần `adaptive_rules.py` giúp kiểm thử tự động toàn bộ `4^6 = 4.096` tổ hợp trong `< 0.1 giây` không cần DB; đồng thời đóng giao dịch đọc (`db.rollback()`) trước khi gọi OpenAI nên không bao giờ làm nghẽn kết nối MySQL.
 6. **Đã xử lý đầy đủ ngoại lệ chưa?**
    - F5 tải lại trang giữ nguyên đúng câu đang làm (`start_placement` khóa dòng `FOR UPDATE` trên `nguoi_dung`);
-   - Lỗi không phát được audio ở câu 5–6: bấm đổi câu khác ghi vào `lich_su_thay_cau`; hết câu thay thế thì ghi `'loi_ky_thuat'` và không tính là sai kiến thức;
+   - Lỗi không phát được audio: nút "Báo lỗi âm thanh" chỉ hiện khi thẻ audio lỗi; backend kiểm tra tệp không có hoặc rỗng mới ghi `'loi_ky_thuat'` (không tính điểm, không tính là sai kiến thức), không đổi câu;
    - AI bịa số câu ngoài `1..8` hoặc dẫn câu `loi_ky_thuat`: bị hàm `_ask_ai_insights()` lọc bỏ;
    - Bấm **Thử lại** khi phân tích gián đoạn: kiểm tra `cham_phien_ban_luu == phien_ban_luu` để tái sử dụng điểm câu 7 đã chấm, không gọi AI chấm lại.
 

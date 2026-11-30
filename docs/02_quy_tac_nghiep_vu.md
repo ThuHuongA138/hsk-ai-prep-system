@@ -45,7 +45,7 @@
     4. Các trường hợp còn lại → **HSK 1**.
   - Nếu trong câu 1–4 có câu `loi_ky_thuat` hoặc phải dùng cấp dự phòng làm không chạm tới HSK 3, vẫn tính theo công thức trên và ghi nhận vào `ket_qua_dau_vao.ghi_chu_gioi_han`.
 - **Quy tắc chọn cấp dự phòng khi thiếu học liệu (`AT47`)**:
-  - Chỉ rút các câu `trang_thai = 'da_dang'`, `dung_dau_vao = 1`, `cau_cha_id IS NULL`, đúng `ky_nang` và đúng `dang` của vị trí câu, không trùng câu đã dùng trong phiên (gồm cả `cau_tra_loi` và `lich_su_thay_cau`).
+  - Chỉ rút các câu `trang_thai = 'da_dang'`, `dung_dau_vao = 1`, `cau_cha_id IS NULL`, đúng `ky_nang` và đúng `dang` của vị trí câu, không trùng câu đã dùng trong phiên (`cau_tra_loi`).
   - Nếu thiếu câu ở cấp mục tiêu $L \in \{1,2,3,4\}$, thử lần lượt theo khoảng cách: $L-1$, $L+1$, $L-2$, $L+2$, $L-3$, $L+3$ (chỉ lấy trong miền `1..4`, ưu tiên cấp thấp hơn trước khi cùng khoảng cách).
   - Lưu `cap_tham_do_id = L` trên `cau_tra_loi`; cấp thực tế đọc từ `v_cau_hoi.cap_do_id`. Khi hai giá trị khác nhau, kết quả ghi rõ *"Chưa thăm dò được mức HSK L ở kỹ năng …"*.
   - Nếu toàn bộ dải HSK 1–4 không còn câu phù hợp cho vị trí đó: dừng tạo/tiếp tục bài đánh giá, báo *"Ngân hàng chưa đủ học liệu đánh giá đầu vào"* và cho phép học viên vào thẳng lộ trình nền tảng mở sẵn (không tự đổi dạng câu, không xuất kết quả đánh giá đầy đủ).
@@ -53,10 +53,11 @@
 ### 1.3. Trải nghiệm làm bài, Xử lý lỗi audio & Nộp bài đầu vào
 - Mỗi màn 1 câu (`Câu x/8`), đã qua câu sau thì không quay lại sửa câu trước; không đếm ngược giờ, không có gợi ý, không có Hỏi Xiang.
 - **Lỗi phát âm thanh ở câu 5–6 (`AT06, AT33, AT44`)**:
-  - Cho phép bấm phát lại; nếu vẫn lỗi, học viên bấm *"Báo lỗi âm thanh / Đổi câu khác"*:
-    - Nếu ngân hàng còn câu cùng `ky_nang = 'nghe'`, cùng cấp mục tiêu (hoặc dự phòng cùng cấp thực tế), không trùng câu đã dùng: ghi dòng vào `lich_su_thay_cau` và cập nhật câu mới tại đúng vị trí `thu_tu` đó (tổng vẫn 8 câu).
-    - Nếu không còn câu thay thế: đánh dấu `trang_thai_thao_tac = 'loi_ky_thuat'` và cho phép qua câu tiếp theo.
-    - Backend chỉ cho đổi câu có âm thanh/hình (`ky_nang = 'nghe'` hoặc có `tep_audio`/`tep_hinh`) và **tối đa 2 lần mỗi vị trí** (`MAX_REPLACE_PER_SLOT`); quá số lần thì học viên trả lời hoặc bấm Bỏ qua (chống đổi liên tục để né câu khó).
+  - **Không có đổi câu.** Nút *"Báo lỗi âm thanh"* chỉ hiện khi thẻ audio báo lỗi tải/phát (sự kiện `onError`); audio phát bình thường thì không có nút.
+  - Bấm nút (`POST /danh-gia-dau-vao/luot/{id}/bao-loi-am-thanh`, gửi `cau_hoi_id` của câu đang mở): câu đó ghi `trang_thai_thao_tac = 'loi_ky_thuat'`, **không chấm điểm, không tính là kiến thức yếu**, rồi sang câu tiếp theo. Không thay sang câu khác.
+  - Chống lạm dụng để né câu khó: backend tự kiểm tra tệp âm thanh. Chỉ nhận khi tệp không có trên máy chủ hoặc rỗng; tệp vẫn bình thường thì từ chối, kể cả khi gọi API trực tiếp. Khi đó học viên trả lời hoặc bấm Bỏ qua.
+  - Mỗi báo lỗi được nhận cũng ghi một `bao_loi` (`loai = 'noi_dung'`, "Âm thanh lỗi") để Giảng viên sửa tệp.
+  - Bảng `lich_su_thay_cau` vẫn giữ trong CSDL (dữ liệu cũ) nhưng không còn được ghi.
 - **Điều kiện nộp bài đầu vào (`AT03, AT04, AT44`)**:
   - Chỉ được nộp khi cả 8 vị trí đều có `trang_thai_thao_tac IN ('da_tra_loi', 'bo_qua', 'loi_ky_thuat')` (không còn câu `chua_thao_tac`).
 - **Chấm điểm & Phân tích AI**:

@@ -534,7 +534,7 @@ frontend/src/
 
 | # | Chức năng | Trang FE | Hàm API FE → HTTP API | Endpoint BE | Service | Bảng |
 |---|---|---|---|---|---|---|
-| 23 | **Đánh giá đầu vào** | `placement/pages/PlacementTestPage.jsx`, `PlacementResultPage.jsx` | `placementApi.js`: `trang-thai`, `bat-dau`, `luot/{id}`, `tra-loi`, `doi-cau`, `phan-tich`, `ket-qua`, `muc-tieu` | `placement/endpoints/student_placement.py` | `placement_service.entry_gate` / `start_placement` / `get_session` / `submit_step` / `replace_broken_question` / `get_placement_result` / `save_target_level`; `adaptive_rules.*`; `placement_analyzer.analyze_placement` (AI) | `luot_lam`, `cau_tra_loi`, `ket_qua_cham`, `lich_su_thay_cau`, `ket_qua_dau_vao`, `nhan_dinh_dau_vao`, `nhan_dinh_bang_chung`, `goi_y_lo_trinh`, `nguoi_dung` |
+| 23 | **Đánh giá đầu vào** | `placement/pages/PlacementTestPage.jsx`, `PlacementResultPage.jsx` | `placementApi.js`: `trang-thai`, `bat-dau`, `luot/{id}`, `tra-loi`, `bao-loi-am-thanh`, `phan-tich`, `ket-qua`, `muc-tieu` | `placement/endpoints/student_placement.py` | `placement_service.entry_gate` / `start_placement` / `get_session` / `submit_step` / `report_broken_audio` / `get_placement_result` / `save_target_level`; `adaptive_rules.*`; `placement_analyzer.analyze_placement` (AI) | `luot_lam`, `cau_tra_loi`, `ket_qua_cham`, `bao_loi`, `ket_qua_dau_vao`, `nhan_dinh_dau_vao`, `nhan_dinh_bang_chung`, `goi_y_lo_trinh`, `nguoi_dung` |
 | 24 | Trang chủ, hồ sơ năng lực | `home/pages/StudentHomePage.jsx` | `getPersonalDashboard` → `GET /api/on-luyen/ho-so-ca-nhan` | `practice/endpoints/...` | `competency_service.get_personal_dashboard`, `recommendation_rules.select_today_lesson` | `luot_lam`, `cau_tra_loi`, `ket_qua_cham` |
 | 25 | Bản đồ ôn luyện | `PracticeHomePage`, `PracticeMapPage` | `getPracticeOverview`, `getSkillPath` | `practice/endpoints/...` | `path_view.overview`, `path_view.skill_path` (mở khóa 3 tầng, năng lượng) | `bo_de`, `luot_lam`, `nguoi_dung` |
 | 26 | **Làm bài ôn** | `practice/pages/LessonPage.jsx` | `startLesson`, `getLessonAttempt`, `checkAnswer`, `openLessonHint`, `markLessonSolutionViewed`, `abandonAttempt` | `practice/endpoints/...` | `lesson_service.start_lesson` / `get_attempt` / `check_answer` / `open_hint` / `mark_solution_viewed` / `abandon` | `luot_lam`, `cau_tra_loi`, `ket_qua_cham`, `so_tay`, `nhat_ky_thuong`, `nguoi_dung` |
@@ -574,12 +574,12 @@ frontend/src/
 4. **Lưu:**
    - `luot_lam` (`loai_boc_cau='danh_gia_dau_vao'`, không gắn cấp hay kỹ năng).
    - Mỗi câu là 1 `cau_tra_loi` (có `cap_tham_do_id` = cấp đang thăm dò) và một `ket_qua_cham`.
-   - Đổi câu do lỗi audio hoặc hình: `lich_su_thay_cau`.
+   - Báo lỗi âm thanh: câu ghi `loi_ky_thuat` (không có `ket_qua_cham`) và một `bao_loi` cho Giảng viên. Không đổi câu.
    - Kết quả: `ket_qua_dau_vao` (trạng thái phân tích, cấp đề xuất), `nhan_dinh_dau_vao` (nhận định), `nhan_dinh_bang_chung` (câu nào chứng minh nhận định, khóa ngoại kép bắt buộc câu thuộc đúng lượt), `goi_y_lo_trinh`.
    - Mục tiêu học: `nguoi_dung.ks_cap_muc_tieu_id`, `ks_phut_moi_ngay`.
 5. **Hợp lý:** 8 câu là đủ ngắn để không gây nản. Luật chọn câu là hàm thuần nên có unit test. AI chỉ **diễn giải** kết quả, không quyết định điểm. Bằng chứng ràng buộc ở mức CSDL.
 6. **Ngoại lệ:**
-   - Câu bị lỗi kỹ thuật: `doi-cau` thay câu cùng cấp, ghi lịch sử.
+   - Audio lỗi thật: nút "Báo lỗi âm thanh" chỉ hiện khi thẻ audio lỗi; backend kiểm tra tệp không có hoặc rỗng mới nhận, ghi `loi_ky_thuat` (không tính điểm, không tính là kiến thức yếu) rồi sang câu kế. Audio bình thường thì từ chối.
    - AI lỗi hoặc chưa cấu hình: `ket_qua_dau_vao.trang_thai_phan_tich = 'loi'`, vẫn có kết quả theo điểm; cột `ghi_chu_gioi_han` ghi hạn chế.
    - Mở lượt của người khác: 404.
    - Gửi lại cùng một câu: kiểm tra vị trí hiện tại.
@@ -799,7 +799,7 @@ Lỗi giữa giao dịch   ─── try/except: db.rollback(); raise ───�
 → Không. Mỗi lượt ôn đạt từ 80% được +1 năng lượng nhưng **tối đa 3 lần mỗi ngày**. Hệ thống đếm số dòng `hoi_so_tay` hôm nay trong sổ cái `nhat_ky_thuong`, việc đếm diễn ra khi đã khóa dòng người dùng nên bấm song song cũng không vượt được. Trang Sổ tay hiện "Hồi năng lượng hôm nay: x/3".
 
 **Làm sao đảm bảo audio câu Nghe không bị lỗi khi đến tay học viên?**
-→ Khi đăng câu Nghe dùng cho Ôn luyện hoặc Đánh giá đầu vào, backend kiểm tra tệp âm thanh có thật trên máy chủ và bắt Giảng viên bấm xác nhận đã nghe; khi đó mới bật cờ `da_kiem_tra_audio = 1`. Sau này đổi tệp thì 2 Trigger tự hạ cờ về 0. Học viên gặp audio lỗi khi làm Đánh giá đầu vào thì được đổi câu khác cùng cấp (`lich_su_thay_cau`).
+→ Khi đăng câu Nghe dùng cho Ôn luyện hoặc Đánh giá đầu vào, backend kiểm tra tệp âm thanh có thật trên máy chủ và bắt Giảng viên bấm xác nhận đã nghe; khi đó mới bật cờ `da_kiem_tra_audio = 1`. Sau này đổi tệp thì 2 Trigger tự hạ cờ về 0. Học viên gặp audio lỗi thật khi làm Đánh giá đầu vào thì bấm "Báo lỗi âm thanh": câu đó không tính điểm, không đổi sang câu khác.
 
 **7. Học viên bấm "Kiểm tra" 2 lần thật nhanh có bị trừ 2 năng lượng không?**
 → Không. Câu đã xác nhận (`xac_nhan_luc`) thì trả kết quả cũ. Việc trừ năng lượng nằm trong giao dịch có `SELECT ... FOR UPDATE` trên dòng người dùng, nên 2 request chạy tuần tự. Thêm nữa, View `v_doi_soat_nang_luong` đối soát số dư với sổ cái.

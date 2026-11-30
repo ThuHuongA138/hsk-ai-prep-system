@@ -4,9 +4,9 @@
   1) Kiểm tra cổng phân luồng Ưu tiên 1–4 khi Học viên vào hệ thống (`entry_gate`).
   2) Mở hoặc khôi phục phiên 8 câu đang làm dở (`start_placement`, `get_session`).
   3) Nhận câu trả lời / Bỏ qua từng câu, chấm ngay các câu khách quan, tính nhánh thích ứng cho câu kế tiếp (`submit_step`).
-  4) Xử lý đổi câu tại chỗ khi lỗi âm thanh / hình ảnh và ghi vết `lich_su_thay_cau` (`replace_broken_question`).
+  4) Ghi nhận báo lỗi âm thanh thật (tệp không có trên máy chủ) thành `loi_ky_thuat`, không đổi câu (`report_broken_audio`).
   5) Lưu mục tiêu cấp HSK tùy chọn của học viên vào `nguoi_dung.ks_cap_muc_tieu_id` (`save_target_level`).
-- Bảng CSDL tác động: `luot_lam`, `cau_tra_loi`, `ket_qua_cham`, `lich_su_thay_cau`, `ket_qua_dau_vao`, `nguoi_dung`.
+- Bảng CSDL tác động: `luot_lam`, `cau_tra_loi`, `ket_qua_cham`, `bao_loi`, `ket_qua_dau_vao`, `nguoi_dung`.
 """
 import random
 
@@ -23,6 +23,7 @@ from app.modules.grading import (
     shuffle_choice_options,
     student_stem,
 )
+from app.storage.static_media import UPLOADS_DIR
 from app.modules.placement.services.adaptive_rules import (
     SLOT_SPEC,
     compute_slot_target_order,
@@ -30,7 +31,6 @@ from app.modules.placement.services.adaptive_rules import (
 )
 
 TOTAL_QUESTIONS = 8
-MAX_REPLACE_PER_SLOT = 2  # Số lần tối đa được "Báo lỗi âm thanh / Đổi câu khác" ở mỗi vị trí câu
 
 
 def _levels_by_order(db: Session) -> dict[int, dict]:
@@ -146,18 +146,11 @@ def entry_gate(db: Session, uid: int) -> dict:
 
 
 def _used_question_ids(db: Session, luot_id: int) -> set[int]:
-    """Tập hợp toàn bộ câu hỏi đã xuất hiện trong phiên (cả câu đang giữ và câu đã bị thay do lỗi kỹ thuật)."""
-    used = {
+    """Tập hợp các câu hỏi đã xuất hiện trong phiên để không lặp câu."""
+    return {
         int(r[0])
         for r in db.execute(text("SELECT cau_hoi_id FROM cau_tra_loi WHERE luot_lam_id = :l"), {"l": luot_id}).all()
     }
-    for cu, moi in db.execute(
-        text("SELECT cau_hoi_cu_id, cau_hoi_moi_id FROM lich_su_thay_cau WHERE luot_lam_id = :l"),
-        {"l": luot_id},
-    ).all():
-        used.add(int(cu))
-        used.add(int(moi))
-    return used
 
 
 def _pick_question_for_slot(
@@ -310,18 +303,11 @@ def _shape_current_step(db: Session, row: dict) -> dict:
     q = questions[int(row["cau_hoi_id"])]
     levels_by_id = _levels_by_id(db)
     actual_lv = levels_by_id.get(int(q["cap_do_id"]))
-    swapped = int(db.execute(
-        text("SELECT COUNT(*) FROM lich_su_thay_cau WHERE luot_lam_id = :l AND thu_tu_vi_tri = :t"),
-        {"l": row["luot_lam_id"], "t": int(row["thu_tu"])},
-    ).scalar_one()) if row.get("luot_lam_id") else 0
-    swaps_left = max(0, MAX_REPLACE_PER_SLOT - swapped)
     return {
         "thu_tu": int(row["thu_tu"]),
         "tong_so_cau": TOTAL_QUESTIONS,
         "ky_nang": q["ky_nang"],
         "cap_hien_thi": actual_lv["ten"] if actual_lv else None,
-        "cho_phep_doi_cau": (q["ky_nang"] == "nghe" or bool(q["tep_audio"] or q["tep_hinh"])) and swaps_left > 0,
-        "so_lan_doi_con_lai": swaps_left,
         "cau_hoi": {
             "id": q["id"],
             "dang": q["dang"],
@@ -376,7 +362,7 @@ def get_session(db: Session, luot_id: int, uid: int) -> dict:
         db.rollback()
         return {"id": luot_id, "trang_thai": "san_sang_nop", "tong_so_cau": TOTAL_QUESTIONS, "hien_tai": None, "lich_su_buoc": lich_su_buoc}
 
-    step = _shape_current_step(db, {**dict(cur_row), "luot_lam_id": luot_id})
+    step = _shape_current_step(db, dict(cur_row))
     db.rollback()
     return {"id": luot_id, "trang_thai": "dang_lam", "tong_so_cau": TOTAL_QUESTIONS, "hien_tai": step, "lich_su_buoc": lich_su_buoc}
 
@@ -528,11 +514,19 @@ def submit_step(db: Session, luot_id: int, uid: int, body) -> dict:
     return {**get_session(db, luot_id, uid), "da_nop": False}
 
 
-def replace_broken_question(db: Session, luot_id: int, uid: int, ly_do: str = "loi_audio") -> dict:
-    """Đổi câu khác cùng vị trí khi tệp âm thanh/hình bị lỗi (AT06, AT33).
+def _audio_file_missing(tep_audio: str) -> bool:
+    """Tệp âm thanh không có trên máy chủ hoặc rỗng (0 byte) -> lỗi kỹ thuật thật."""
+    rel = tep_audio.removeprefix("/media/").lstrip("/")
+    f = UPLOADS_DIR / rel
+    return not f.is_file() or f.stat().st_size == 0
 
-    - Còn câu phù hợp chưa dùng: lưu `lich_su_thay_cau` và cập nhật `cau_hoi_id` tại chỗ (giữ tổng 8 câu).
-    - Hết câu thay thế: đánh dấu `trang_thai_thao_tac = 'loi_ky_thuat'` và chuyển sang vị trí kế tiếp (AT44).
+
+def report_broken_audio(db: Session, luot_id: int, uid: int, cau_hoi_id: int) -> dict:
+    """Học viên báo lỗi âm thanh cho câu đang mở: ghi `loi_ky_thuat` (không chấm điểm, không tính là kiến thức yếu)
+    rồi sang câu kế tiếp. Không đổi sang câu khác.
+
+    Chống lạm dụng để né câu khó: máy chủ tự kiểm tra tệp âm thanh; tệp vẫn có và phát được thì từ chối.
+    Báo lỗi được chuyển vào luồng "Báo lỗi nội dung" để Giảng viên sửa tệp.
     """
     try:
         attempt = _lock_attempt(db, luot_id, uid, for_update=True)
@@ -541,58 +535,23 @@ def replace_broken_question(db: Session, luot_id: int, uid: int, ly_do: str = "l
 
         cur = db.execute(
             text("""
-                SELECT id, cau_hoi_id, thu_tu, cap_tham_do_id
-                FROM cau_tra_loi
-                WHERE luot_lam_id = :l AND trang_thai_thao_tac = 'chua_thao_tac'
-                ORDER BY thu_tu LIMIT 1 FOR UPDATE
+                SELECT a.id, a.cau_hoi_id, a.thu_tu, q.tep_audio
+                FROM cau_tra_loi a JOIN cau_hoi q ON q.id = a.cau_hoi_id
+                WHERE a.luot_lam_id = :l AND a.trang_thai_thao_tac = 'chua_thao_tac'
+                ORDER BY a.thu_tu LIMIT 1 FOR UPDATE
             """),
             {"l": luot_id},
         ).mappings().first()
         if cur is None:
-            raise ConflictError("Không có câu đang mở để thay thế")
+            raise ConflictError("Không có câu đang mở")
+        if int(cur["cau_hoi_id"]) != cau_hoi_id:
+            raise ConflictError("Câu hỏi gửi lên không khớp vị trí hiện tại")
+        if not cur["tep_audio"]:
+            raise RuleError("Câu này không có âm thanh")
+        if not _audio_file_missing(cur["tep_audio"]):
+            raise RuleError("Âm thanh của câu này vẫn phát bình thường. Hãy tải lại trang và nghe lại, "
+                            "hoặc bấm Bỏ qua nếu chưa biết đáp án.")
 
-        pos = int(cur["thu_tu"])
-        # Chỉ câu có âm thanh/hình (giống cờ cho_phep_doi_cau ở giao diện) mới được báo lỗi để đổi câu,
-        # và mỗi vị trí đổi tối đa MAX_REPLACE_PER_SLOT lần: chặn việc đổi liên tục để né câu khó.
-        media = db.execute(text("SELECT ky_nang, tep_audio, tep_hinh FROM cau_hoi WHERE id = :id"),
-                           {"id": cur["cau_hoi_id"]}).mappings().first()
-        if media is None or not (media["ky_nang"] == "nghe" or media["tep_audio"] or media["tep_hinh"]):
-            raise RuleError("Câu này không có âm thanh hay hình ảnh nên không đổi câu được; hãy trả lời hoặc bấm Bỏ qua")
-        swapped = int(db.execute(
-            text("SELECT COUNT(*) FROM lich_su_thay_cau WHERE luot_lam_id = :l AND thu_tu_vi_tri = :t"),
-            {"l": luot_id, "t": pos},
-        ).scalar_one())
-        if swapped >= MAX_REPLACE_PER_SLOT:
-            raise ConflictError(
-                f"Câu này đã được đổi {MAX_REPLACE_PER_SLOT} lần. Hãy trả lời hoặc bấm Bỏ qua để sang câu tiếp theo"
-            )
-        levels_map = _levels_by_order(db)
-        levels_by_id = _levels_by_id(db)
-        target_order = levels_by_id.get(int(cur["cap_tham_do_id"]), {}).get("thu_tu", 2)
-        used = _used_question_ids(db, luot_id)
-
-        try:
-            new_qid, _ = _pick_question_for_slot(db, pos, int(target_order), levels_map, used)
-        except RuleError:
-            new_qid = None
-
-        if new_qid is not None:
-            seed = random.SystemRandom().randrange(1, 2**31)
-            db.execute(
-                text("""
-                    INSERT INTO lich_su_thay_cau (luot_lam_id, thu_tu_vi_tri, cau_hoi_cu_id, cau_hoi_moi_id, ly_do)
-                    VALUES (:l, :t, :cu, :moi, :ld)
-                """),
-                {"l": luot_id, "t": pos, "cu": cur["cau_hoi_id"], "moi": new_qid, "ld": ly_do},
-            )
-            db.execute(
-                text("UPDATE cau_tra_loi SET cau_hoi_id = :q, seed_xao = :s WHERE id = :id"),
-                {"q": new_qid, "s": seed, "id": cur["id"]},
-            )
-            db.commit()
-            return {**get_session(db, luot_id, uid), "da_thay_cau": True, "da_nop": False}
-
-        # Không còn câu thay thế -> ghi nhận lỗi kỹ thuật (không tính là sai kiến thức) và qua vị trí kế
         db.execute(
             text("""
                 UPDATE cau_tra_loi
@@ -602,15 +561,20 @@ def replace_broken_question(db: Session, luot_id: int, uid: int, ly_do: str = "l
             """),
             {"id": cur["id"]},
         )
-        finished = _advance_or_finalize(db, luot_id, pos)
+        db.execute(
+            text("INSERT INTO bao_loi (cau_tra_loi_id, loai, ly_do) VALUES (:a, 'noi_dung', :r)"),
+            {"a": cur["id"], "r": "[Âm thanh lỗi hoặc không khớp] Học viên báo không phát được âm thanh "
+                                  "trong Đánh giá đầu vào; máy chủ không tìm thấy tệp hoặc tệp rỗng."},
+        )
+        finished = _advance_or_finalize(db, luot_id, int(cur["thu_tu"]))
         db.commit()
     except Exception:
         db.rollback()
         raise
 
     if finished:
-        return {"da_thay_cau": False, "da_nop": True, "luot_id": luot_id, "hien_tai": None}
-    return {**get_session(db, luot_id, uid), "da_thay_cau": False, "da_nop": False}
+        return {"da_nop": True, "luot_id": luot_id, "hien_tai": None}
+    return {**get_session(db, luot_id, uid), "da_nop": False}
 
 
 def defer_placement(db: Session, uid: int) -> None:

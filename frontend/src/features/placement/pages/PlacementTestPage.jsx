@@ -27,7 +27,7 @@ import {
   analyzePlacement,
   getPlacementGate,
   getPlacementSession,
-  replaceBrokenQuestion,
+  reportBrokenAudio,
   startPlacement,
   submitPlacementStep,
 } from "../api/placementApi.js";
@@ -59,6 +59,7 @@ export default function PlacementTestPage() {
   const [analyzeErr, setAnalyzeErr] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [brokenAudioId, setBrokenAudioId] = useState(null); // id câu có thẻ audio báo lỗi tải/phát
   const [pick, setPick] = useState(null);
   const [text, setText] = useState("");
   const stepStartedAt = useRef(Date.now());
@@ -190,14 +191,13 @@ export default function PlacementTestPage() {
     }
   }
 
-  async function handleReplaceBroken() {
+  async function handleReportAudio() {
     if (!step || !luotId || busy || analyzingFinal) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const reason = step.cau_hoi.tep_audio ? "loi_audio" : "loi_hinh_anh";
-      const res = await replaceBrokenQuestion(token, luotId, reason);
+      const res = await reportBrokenAudio(token, luotId, step.cau_hoi.id);
       setPick(null);
       setText("");
       if (res.da_nop) {
@@ -207,13 +207,9 @@ export default function PlacementTestPage() {
       }
       setStep(res.hien_tai);
       stepStartedAt.current = Date.now();
-      setNotice(
-        res.da_thay_cau
-          ? "Đã đổi sang câu hỏi khác cùng kỹ năng cho bạn."
-          : "Câu gặp sự cố kỹ thuật đã được bỏ qua mà không tính là lỗi kiến thức."
-      );
+      setNotice("Đã ghi nhận lỗi âm thanh. Câu đó không tính điểm và không tính là kiến thức yếu.");
     } catch (err) {
-      setError(err?.message || "Chưa đổi được câu hỏi");
+      setError(err?.message || "Chưa gửi được báo lỗi âm thanh");
     } finally {
       setBusy(false);
     }
@@ -348,10 +344,17 @@ export default function PlacementTestPage() {
 
           {q.tep_audio && (
             <div className="plm-audio-bar">
-              <audio key={q.id} className="sl-audio" controls src={mediaUrl(q.tep_audio)} />
-              {step.cho_phep_doi_cau && (
-                <button type="button" className="plm-link-btn" onClick={handleReplaceBroken} disabled={busy}>
-                  Không nghe được âm thanh? Đổi câu khác
+              <audio
+                key={q.id}
+                className="sl-audio"
+                controls
+                src={mediaUrl(q.tep_audio)}
+                onError={() => setBrokenAudioId(q.id)}
+              />
+              {/* Chỉ hiện khi thẻ audio báo lỗi tải/phát; máy chủ vẫn tự kiểm tra tệp trước khi nhận */}
+              {brokenAudioId === q.id && (
+                <button type="button" className="plm-link-btn" onClick={handleReportAudio} disabled={busy}>
+                  Báo lỗi âm thanh
                 </button>
               )}
             </div>

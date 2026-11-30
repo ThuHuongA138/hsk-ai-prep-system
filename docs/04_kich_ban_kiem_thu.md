@@ -16,7 +16,7 @@
    - Dùng tài khoản thử tạm thời, chạy xong thì xóa dữ liệu thử. Kiểm tra phân quyền chéo giữa các tài khoản (`AT29, AT51`), vượt khóa API (`AT13, AT42`), chống nộp trùng khi gửi đồng thời nhiều yêu cầu nộp bài (`AT21, AT27`).
    - Chưa có bộ kiểm thử tích hợp tự động riêng (thư mục `backend/tests/integration/` đang để trống).
 3. **Tầng 3 — Kịch bản kiểm thử giao diện & Demo (thủ công trên trình duyệt, khổ máy tính và điện thoại)**:
-   - Kiểm tra F5 giữ trạng thái (`AT05, AT18`), lỗi audio & đổi câu tại chỗ (`AT06, AT33, AT44`), phím tắt phòng thi & bảo vệ ô nhập chữ (`AT22, AT43`), chuyển tài khoản SPA không rò state (`AT29`).
+   - Kiểm tra F5 giữ trạng thái (`AT05, AT18`), lỗi audio & báo lỗi âm thanh (`AT06, AT33, AT44`), phím tắt phòng thi & bảo vệ ô nhập chữ (`AT22, AT43`), chuyển tài khoản SPA không rò state (`AT29`).
 
 ---
 
@@ -42,7 +42,7 @@
 | **AT03** | Còn câu `chua_thao_tac` | Phân biệt với `bo_qua`; chặn nộp phiên đánh giá. |
 | **AT04** | Cả 8 vị trí đều thuộc `da_tra_loi`, `bo_qua` hoặc `loi_ky_thuat` | Cho phép nộp bài đánh giá đầu vào. |
 | **AT05** | Tải lại trang (F5) khi đang đánh giá | Giữ nguyên câu hiện tại và các câu trả lời đã lưu; không đổi bộ câu. |
-| **AT06** | Không phát được audio câu 5 hoặc 6 | Cho thử lại hoặc đổi câu cùng dạng/kỹ năng/cấp; không tính là `bo_qua` hay sai kiến thức. |
+| **AT06** | Không phát được audio câu 5 hoặc 6 | Hiện nút "Báo lỗi âm thanh"; bấm thì câu ghi `loi_ky_thuat`, không tính là `bo_qua` hay sai kiến thức. Không đổi câu. |
 | **AT07** | Câu dịch (câu 7) khác câu mẫu nhưng đúng ý chính | AI chấm theo `tieu_chi_mo_ta` và `nguong_dat`, không so khớp chuỗi cứng; lưu nhận xét & câu sửa. |
 | **AT08** | Câu sắp xếp từ (câu 8) có nhiều trật tự hợp lệ | Backend chấp nhận mọi trật tự nằm trong `dap_an_chap_nhan`. |
 | **AT09** | Vừa nộp bài đánh giá đầu vào | Màn hình "Xiang đang phân tích…" phản ánh đúng `ket_qua_dau_vao.trang_thai_phan_tich` từ backend. |
@@ -69,7 +69,7 @@
 | **AT30** | Dịch vụ AI tắt hoặc mất kết nối | Trắc nghiệm, sắp xếp câu, chọn bài hôm nay, mở khóa, chuỗi ngày, KN vẫn hoạt động bình thường. |
 | **AT31** | Học viên đã có tiến độ học và có phiên đánh giá tự nguyện dở | Không bị tự động đẩy vào bài đánh giá; chỉ tiếp tục khi học viên tự bấm. |
 | **AT32** | Tài khoản Giảng viên hoặc Quản trị viên đăng nhập | Đi thẳng vào phân hệ tương ứng, không bị chuyển hướng sang đánh giá đầu vào. |
-| **AT33** | Đổi câu do lỗi audio ở câu 5 hoặc 6 | Câu mới cùng dạng, kỹ năng, cấp, không trùng câu đã dùng (`lich_su_thay_cau`); tổng giữ nguyên 8 vị trí. |
+| **AT33** | Báo lỗi âm thanh ở Đánh giá đầu vào | Audio phát bình thường: không có nút, gọi API `bao-loi-am-thanh` trực tiếp bị từ chối. Tệp không có hoặc rỗng trên máy chủ: nhận, câu ghi `loi_ky_thuat`, không có `ket_qua_cham`, sang câu kế, vẫn đủ 8 vị trí. Không còn API đổi câu. (`tests/unit/test_placement_audio_report.py`) |
 | **AT34** | Câu đầu cặp (1, 3, 5) bị `loi_ky_thuat` | Câu kế giữ nguyên ở cấp đang thăm dò (HSK 2), không rẽ xuống nhánh câu sai (HSK 1). |
 | **AT35** | Phân tích AI quá thời hạn xử lý (`> 60s`) | Tự thoát trạng thái `dang` sang `loi` để học viên bấm Thử lại được. |
 | **AT36** | Bấm Thử lại phân tích sau khi AI lỗi | Tái sử dụng kết quả chấm câu 7 nếu `ket_qua_cham.phien_ban_luu` khớp `cau_tra_loi.phien_ban_luu`; khác thì chấm lại. |
@@ -80,7 +80,7 @@
 | **AT41** | Đồng hồ Thi thử chạm 0 | Tự động nộp ngay, không bật hộp thoại chờ xác nhận. |
 | **AT42** | Gọi trực tiếp API xem danh sách đề / bắt đầu theo ID đề cũ | Bị từ chối; học viên không tự chỉ định được mã đề thi thử. |
 | **AT43** | Nhấn phím mũi tên ở biên giới hạn điều hướng phần thi | Không chuyển lùi/tiến sang phần thi bị khóa điều hướng. |
-| **AT44** | Lỗi audio không còn câu thay thế trong đánh giá đầu vào | Ghi `loi_ky_thuat`, vẫn nộp được kết quả giới hạn và nêu rõ kỹ năng Nghe chưa đánh giá đủ. |
+| **AT44** | Báo lỗi âm thanh được nhận trong đánh giá đầu vào | Ghi `loi_ky_thuat`, vẫn nộp được kết quả giới hạn và nêu rõ kỹ năng Nghe chưa đánh giá đủ. |
 | **AT45** | Tự làm đúng (`muc_goi_y = 0`), chấm xong mới xem lời giải | Ghi `xem_loi_giai_luc` riêng; `muc_goi_y` giữ nguyên `0` và câu đó vẫn tính là tự làm đúng. |
 | **AT46** | Chạy tự động 4.096 tổ hợp câu 1–6 + quy tắc câu 7–8 | Mọi tổ hợp đều ra đúng cấp thăm dò của câu 2, 4, 6 và câu 7–8; câu 5–6 không ảnh hưởng cấp câu 7–8. |
 | **AT47** | Ngân hàng thiếu câu ở cấp thăm dò mục tiêu | Chọn đúng thứ tự cấp dự phòng, lưu `cap_tham_do_id`, ghi chú mức chưa thăm dò; rỗng hẳn thì báo thiếu học liệu. |

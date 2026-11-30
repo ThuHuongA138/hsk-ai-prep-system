@@ -20,8 +20,8 @@ export const getPlacementSession = (token, luotId, signal) =>
 export const submitPlacementStep = (token, luotId, body) =>
   http.post(`/api/danh-gia-dau-vao/luot/${luotId}/tra-loi`, body, { token });
 
-export const replaceBrokenQuestion = (token, luotId, lyDo = "loi_audio") =>
-  http.post(`/api/danh-gia-dau-vao/luot/${luotId}/doi-cau`, { ly_do: lyDo }, { token });
+export const reportBrokenAudio = (token, luotId, cauHoiId) =>
+  http.post(`/api/danh-gia-dau-vao/luot/${luotId}/bao-loi-am-thanh`, { cau_hoi_id: cauHoiId }, { token });
 
 export const analyzePlacement = (token, luotId) =>
   http.post(`/api/danh-gia-dau-vao/luot/${luotId}/phan-tich`, undefined, { token });

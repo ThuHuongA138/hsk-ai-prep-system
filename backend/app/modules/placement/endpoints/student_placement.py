@@ -3,8 +3,6 @@
 - Vai trò: Nhận HTTP request từ Frontend, kiểm tra xác thực vai trò Học viên (`require_student`),
   validate dữ liệu đầu vào bằng Pydantic rồi ủy quyền cho `placement_service` và `placement_analyzer`.
 """
-from typing import Literal
-
 from fastapi import APIRouter, Depends, Path
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
@@ -28,10 +26,10 @@ class StepSubmitIn(BaseModel):
     thoi_gian_lam_giay: int | None = Field(None, ge=0, le=3600)
 
 
-class ReplaceQuestionIn(BaseModel):
+class AudioErrorIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    ly_do: Literal["loi_audio", "loi_hinh_anh", "loi_hien_thi", "loi_noi_dung"] = "loi_audio"
+    cau_hoi_id: int = Field(..., ge=1)
 
 
 class TargetGoalIn(BaseModel):
@@ -73,15 +71,15 @@ def answer_step(
     return run_service(lambda: placement_service.submit_step(db, luot_id, student["ma_nguoi_dung"], body), _NOT_FOUND)
 
 
-@router.post("/luot/{luot_id}/doi-cau")
-def replace_broken(
-    body: ReplaceQuestionIn,
+@router.post("/luot/{luot_id}/bao-loi-am-thanh")
+def report_audio_error(
+    body: AudioErrorIn,
     luot_id: int = Path(..., ge=1),
     db: Session = Depends(get_db),
     student: dict = Depends(require_student),
 ):
     return run_service(
-        lambda: placement_service.replace_broken_question(db, luot_id, student["ma_nguoi_dung"], body.ly_do),
+        lambda: placement_service.report_broken_audio(db, luot_id, student["ma_nguoi_dung"], body.cau_hoi_id),
         _NOT_FOUND,
     )
 
