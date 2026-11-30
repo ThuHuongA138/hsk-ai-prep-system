@@ -1,10 +1,11 @@
 """Kiểm thử đơn vị các lỗi phát hiện khi đóng vai Học viên trên web:
 - Hỏi Xiang gọi phương án theo đúng thứ tự/nhãn học viên thấy (đã xáo trộn theo seed).
-- Đánh giá đầu vào mở khóa cấp theo bằng chứng của từng kỹ năng, không mở đồng loạt cả 4 kỹ năng.
+- Đánh giá đầu vào HSK L mở HSK 1..L cho cả 4 kỹ năng (K3).
 """
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -55,26 +56,24 @@ class _Db:
         return _Rows(self.rows)
 
 
-def _ans(skill, cap, diem, dang="chon_mot", tt="da_tra_loi"):
-    return {"ky_nang": skill, "cap_do_id": cap, "dang": dang, "nguong_dat": None, "trang_thai_thao_tac": tt, "diem": diem}
-
-
 class PlacementSkillUnlockTest(unittest.TestCase):
-    def test_weak_listening_only_opens_hsk1(self):
-        rows = [_ans("tu_vung", 12, 1), _ans("tu_vung", 13, 1), _ans("doc", 12, 1), _ans("doc", 13, 1),
-                _ans("nghe", 12, 0), _ans("nghe", 11, 0, tt="bo_qua"),
-                _ans("viet", 14, 10, dang="dich_cau"), _ans("viet", 14, 1, dang="sap_xep")]
-        caps = path_view.placement_skill_orders(_Db(rows), 54, 3, LEVELS)
-        self.assertEqual(caps, {"tu_vung": 3, "doc": 3, "nghe": 1, "viet": 3})
+    """K3: trình độ khảo sát HSK L mở HSK 1..L cho cả 4 kỹ năng, cấp trên khóa (khớp thanh cấp trang chủ)."""
 
-    def test_partial_evidence_caps_at_highest_correct_level(self):
-        rows = [_ans("nghe", 12, 1), _ans("nghe", 13, 0)]
-        self.assertEqual(path_view.placement_skill_orders(_Db(rows), 1, 3, LEVELS)["nghe"], 2)
+    def _state(self, base_order):
+        none = {sk: set() for sk in path_view.SKILLS}
+        with patch.object(path_view, "assessed_level_order", return_value=base_order),              patch.object(path_view, "practiced_skill_orders", return_value=none),              patch.object(path_view, "level_tests", return_value={"bat_dau_cap": [], "vuot_chang": []}),              patch.object(path_view, "_mock_exam_stats", return_value=(set(), {})):
+            return path_view._compute_proficiency_state(None, 1, LEVELS)
 
-    def test_technical_errors_only_do_not_penalise(self):
-        rows = [_ans("nghe", 12, None, tt="loi_ky_thuat"), _ans("nghe", 11, None, tt="loi_ky_thuat")]
-        self.assertEqual(path_view.placement_skill_orders(_Db(rows), 1, 3, LEVELS)["nghe"], 3)
+    def test_hsk2_opens_hsk1_and_hsk2_for_every_skill(self):
+        st = self._state(2)
+        self.assertEqual(st["cur_order"], 2)
+        for sk in path_view.SKILLS:
+            self.assertEqual(st["skill_orders"][sk], {1, 2}, sk)
 
+    def test_hsk3_opens_up_to_hsk3_for_every_skill(self):
+        st = self._state(3)
+        for sk in path_view.SKILLS:
+            self.assertEqual(st["skill_orders"][sk], {1, 2, 3}, sk)
 
 
 class RegisterNameTest(unittest.TestCase):

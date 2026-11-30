@@ -60,46 +60,6 @@ def assessed_level_order(db: Session, uid: int, lv: list[dict] | None = None) ->
     return 1
 
 
-def placement_skill_orders(db: Session, uid: int, base_order: int, lv: list[dict]) -> dict[str, int]:
-    """Cấp cao nhất được mở sẵn cho TỪNG kỹ năng sau Đánh giá đầu vào (không vượt trình độ chung `base_order`).
-
-    Bằng chứng = cấp thực tế cao nhất của câu làm ĐÚNG ở kỹ năng đó trong 8 câu; không có câu đúng thì chỉ mở HSK 1.
-    Kỹ năng chỉ toàn câu lỗi kỹ thuật (không có bằng chứng) thì giữ theo trình độ chung, không phạt học viên.
-    Ví dụ: đúng Từ vựng/Đọc tới HSK 3 nhưng sai cả 2 câu Nghe → Nghe chỉ mở HSK 1, mở tiếp bằng bài Bắt đầu cấp."""
-    out = {sk: base_order for sk in SKILLS}
-    if not uid:
-        return out
-    order_by_id = {int(l["id"]): int(l["thu_tu"]) for l in lv}
-    rows = db.execute(
-        text("""
-            SELECT q.ky_nang, q.cap_do_id, q.dang, q.nguong_dat, a.trang_thai_thao_tac, v.diem
-            FROM cau_tra_loi a
-            JOIN v_cau_hoi q ON q.id = a.cau_hoi_id
-            LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
-            WHERE a.luot_lam_id = (
-                SELECT l.id FROM luot_lam l JOIN ket_qua_dau_vao k ON k.luot_lam_id = l.id
-                WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'danh_gia_dau_vao' AND k.trang_thai_phan_tich = 'xong'
-                ORDER BY l.id DESC LIMIT 1)
-        """),
-        {"u": uid},
-    ).mappings().all()
-    if not rows:
-        return out
-    evidence: dict[str, int] = {}
-    seen: set[str] = set()
-    for r in rows:
-        sk = r["ky_nang"]
-        if sk not in out or r["trang_thai_thao_tac"] == "loi_ky_thuat":
-            continue
-        seen.add(sk)
-        mark = float(r["nguong_dat"] or 6.0) if r["dang"] in ("viet_mo", "dich_cau") else 1.0
-        if r["diem"] is not None and float(r["diem"]) >= mark:
-            evidence[sk] = max(evidence.get(sk, 1), order_by_id.get(int(r["cap_do_id"] or 0), 1))
-    for sk in seen:
-        out[sk] = min(base_order, evidence.get(sk, 1))
-    return out
-
-
 def practiced_skill_orders(db: Session, uid: int, lv: list[dict]) -> dict[str, set[int]]:
     """Cấp × kỹ năng học viên đã từng làm bài Ôn luyện: luôn giữ mở để không khóa ngược bài đang học dở."""
     out: dict[str, set[int]] = {sk: set() for sk in SKILLS}
@@ -214,11 +174,10 @@ def _compute_proficiency_state(db: Session, uid: int, lv: list[dict]) -> dict:
     raw_skill_orders: dict[str, set[int]] = {}
     id_to_order = {int(l["id"]): int(l["thu_tu"]) for l in lv}
 
-    skill_caps = placement_skill_orders(db, uid, base_order, lv)
     practiced = practiced_skill_orders(db, uid, lv)
     for skill in SKILLS:
-        # Mỗi kỹ năng mở tới mức có bằng chứng trong bài đầu vào (không vượt trình độ chung) + cấp đã từng học
-        s_orders = {int(l["thu_tu"]) for l in lv if int(l["thu_tu"]) <= skill_caps[skill]} | practiced[skill]
+        # Trình độ khảo sát HSK L mở HSK 1..L cho cả 4 kỹ năng (K3) + cấp đã từng học
+        s_orders = {int(l["thu_tu"]) for l in lv if int(l["thu_tu"]) <= base_order} | practiced[skill]
         passed = level_tests(db, uid, skill)
         for cid in passed["bat_dau_cap"]:
             if int(cid) in id_to_order:
@@ -256,7 +215,7 @@ def _compute_proficiency_state(db: Session, uid: int, lv: list[dict]) -> dict:
 
 def opened_levels(db: Session, uid: int, skill: str, lv: list[dict] | None = None) -> set[int]:
     """Tập hợp ID các cấp được mở khóa của học viên ở kỹ năng `skill`:
-    - Sau Đánh giá đầu vào: mở tới mức kỹ năng đó có bằng chứng làm đúng (không vượt trình độ chung), luôn có HSK 1.
+    - Sau Đánh giá đầu vào: mở HSK 1..trình độ khảo sát cho mọi kỹ năng.
     - Cộng thêm cấp đã từng học, cấp mở bằng Bắt đầu cấp / Vượt chặng của riêng kỹ năng đó,
       và trọn HSK 1..cấp mới mỗi khi thăng trình độ chung (Thi thử đạt chuẩn hoặc vượt cấp đủ 4 kỹ năng).
     """
@@ -296,7 +255,7 @@ def current_proficiency(db: Session, uid: int, lv: list[dict] | None = None) -> 
         "diem_thi_cao_nhat": best_cur,
         "cap_tiep_theo": next_lv["ten"] if next_lv else None,
         "so_ky_nang_vuot_cap": skills_at_next,
-        # Cấp đã mở theo từng kỹ năng (kỹ năng yếu trong bài đầu vào có thể mở thấp hơn trình độ chung)
+        # Cấp đã mở theo từng kỹ năng (có thể cao hơn trình độ chung nhờ Bắt đầu cấp / Vượt chặng)
         "mo_theo_ky_nang": {
             sk: [l["ten"] for l in lv if int(l["thu_tu"]) in (state["skill_orders"].get(sk, set()) | {START_ORDER.get(sk, 1)})]
             for sk in SKILLS
