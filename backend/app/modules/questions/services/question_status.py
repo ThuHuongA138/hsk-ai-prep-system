@@ -1,6 +1,7 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.modules.common.sql_helpers import delete_draft_root_row
 from app.modules.questions.repositories.question_rows import (
     delete_question_row,
     exams_using,
@@ -122,7 +123,7 @@ def delete_draft_question(db: Session, cau_hoi_id: int) -> None:
             raise ConflictError("Câu đã có người làm, không xóa được")
         for cid in family[1:]:
             delete_question_row(db, cid)
-        delete_question_row(db, row["id"])
+        delete_draft_root_row(db, row, lambda: delete_question_row(db, row["id"]))
         db.commit()
     except Exception:
         db.rollback()

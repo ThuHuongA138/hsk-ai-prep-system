@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.database.root_id import next_root_id
 from app.modules.common.service_errors import ConflictError, NotFoundError, RuleError
+from app.modules.common.sql_helpers import delete_draft_root_row
 from app.modules.exam_authoring.repositories.exam_rows import (
     delete_exam_row,
     has_attempts,
@@ -361,7 +362,7 @@ def delete_lesson(db: Session, bo_de_id: int) -> None:
             raise ConflictError("Bài đã có người làm, không xóa được")
         if row["phien_ban"] == 1 and db.execute(text("SELECT COUNT(*) FROM bo_de WHERE ma_goc_id = :g"), {"g": row["ma_goc_id"]}).scalar_one() > 1:
             raise ConflictError("Không xóa được phiên bản gốc khi đã có phiên bản sau")
-        delete_exam_row(db, row["id"])
+        delete_draft_root_row(db, row, lambda: delete_exam_row(db, row["id"]))
         db.commit()
     except Exception:
         db.rollback()

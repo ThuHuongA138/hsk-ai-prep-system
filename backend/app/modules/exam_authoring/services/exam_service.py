@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database.integrity import is_duplicate_key
+from app.modules.common.sql_helpers import delete_draft_root_row
 from app.modules.exam_authoring.repositories.exam_rows import (
     count_versions,
     delete_exam_row,
@@ -225,7 +226,7 @@ def delete_draft_exam(db: Session, bo_de_id: int) -> None:
             raise ConflictError("Đề đã có người làm, không xóa được")
         if exam["phien_ban"] == 1 and count_versions(db, exam["ma_goc_id"]) > 1:
             raise ConflictError("Không xóa được phiên bản gốc khi đã có phiên bản sau")
-        delete_exam_row(db, bo_de_id)
+        delete_draft_root_row(db, exam, lambda: delete_exam_row(db, bo_de_id))
         db.commit()
     except Exception:
         db.rollback()
