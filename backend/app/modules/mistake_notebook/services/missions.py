@@ -30,17 +30,8 @@ def _progress(db: Session, uid: int) -> dict:
             b.loai IN ('bai', 'cuoi_thua')
             OR (l.loai_boc_cau IN ('vuot_thua', 'bat_dau_cap', 'vuot_chang') AND l.ap_dung_luc IS NOT NULL)
           )
-          AND NOT EXISTS(
-            SELECT 1 FROM cau_tra_loi a
-            JOIN cau_hoi q ON q.id = a.cau_hoi_id
-            LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
-            WHERE a.luot_lam_id = l.id
-              AND (
-                v.diem IS NULL
-                OR (q.dang IN ('viet_mo', 'dich_cau') AND v.diem < COALESCE(q.nguong_dat, 6.0))
-                OR (q.dang NOT IN ('viet_mo', 'dich_cau') AND v.diem < 1)
-              )
-          )"""), p).scalar_one()
+          AND EXISTS(SELECT 1 FROM cau_tra_loi a WHERE a.luot_lam_id = l.id AND a.trang_thai_thao_tac = 'da_tra_loi')"""),
+        p).scalar_one()
     thi_thu = db.execute(text("""
         SELECT COUNT(*) FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
         WHERE l.nguoi_dung_id = :u AND l.trang_thai = 'da_nop' AND l.nop_luc >= CURDATE() AND b.loai = 'de_thi'
