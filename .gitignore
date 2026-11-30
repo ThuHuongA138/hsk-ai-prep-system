@@ -28,3 +28,7 @@ backend/uploads/tts_dict/
 # File tong hop code tam
 backend/auth_dump.txt
 frontend/frontend_dump.txt
+# Chi muc codegraph va ban dump CSDL (co du lieu ca nhan)
+.codegraph/
+*.sql
+!xianglingo_schema.sql
