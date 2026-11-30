@@ -69,6 +69,8 @@
   - Kỹ năng chỉ có câu `loi_ky_thuat` không có dữ liệu, không bị coi là yếu.
   - Kỹ năng yếu luôn có nhận định loại `diem_yeu` (đổi nhãn nhận định AI đã viết, hoặc thêm câu máy viết) và được ưu tiên khi chọn bài nên học.
   - Bài ôn cho kỹ năng yếu lấy ở **cấp kỹ năng đó làm đúng được** (`skill_reached_levels`, tối thiểu HSK 1), không lấy cấp chung — vd xếp HSK 4 nhưng sai cả câu Nghe HSK 2 và HSK 1 thì bài Nghe ưu tiên là HSK 1. Áp dụng cho cả `goi_y_lo_trinh` và bài ưu tiên trên Trang chủ.
+  - Trang chủ dùng **cùng luật** này: câu khảo sát làm sai chỉ thành "Tín hiệu cần bù" khi thuộc kỹ năng yếu (câu sai ở cấp trên trần là thiết kế của bậc thang). Ô kỹ năng yếu hiện *"Cần ưu tiên bù"* ngay cả khi chưa đủ câu luyện tập; luyện đủ thì nhãn tính theo tỷ lệ đúng thật.
+  - Nếu AI đã viết lời **khen** cho kỹ năng mà luật xếp là yếu, lời đó được thay bằng câu máy viết (không để lời khen dưới nhãn điểm yếu).
 - **Không hiển thị nhãn độ chắc chắn.** `ket_qua_dau_vao.ghi_chu_gioi_han` chỉ ghi giới hạn dữ liệu thật (bỏ qua ≥ 3 câu, lỗi kỹ thuật, câu dự phòng).
 - **Quy tắc chọn cấp dự phòng khi thiếu học liệu (`AT47`)**:
   - Chỉ rút các câu `trang_thai = 'da_dang'`, `dung_dau_vao = 1`, `cau_cha_id IS NULL`, đúng `ky_nang` và đúng `dang` của vị trí câu, không trùng câu đã dùng trong phiên (`cau_tra_loi`).

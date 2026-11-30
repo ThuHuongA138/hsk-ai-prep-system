@@ -7,6 +7,7 @@
   4) Chọn bài ôn cụ thể đang mở lưu vào `goi_y_lo_trinh` và trả về kết quả tách bạch 4 phần (AT09, AT35, AT37).
 - Bảng CSDL tác động: `ket_qua_cham`, `ket_qua_dau_vao`, `nhan_dinh_dau_vao`, `nhan_dinh_bang_chung`, `goi_y_lo_trinh`.
 """
+import re
 import threading
 import unicodedata
 
@@ -200,22 +201,26 @@ def _ensure_weak_skill_insights(
     """
     for kn in weak_skills_by_level(outcomes, int(start_lv["thu_tu"])):
         evidence = [o["thu_tu"] for o in outcomes if o["ky_nang"] == kn and o["trang_thai_thao_tac"] != "loi_ky_thuat"]
-        existing = next((ins for ins in insights if ins.get("ky_nang") == kn), None)
-        if existing:
-            existing["loai"] = "diem_yeu"
-            existing["bang_chung"] = sorted(set(existing.get("bang_chung") or []) | set(evidence))
-            continue
         reached = max(
             (o["cap_thuc_te_thu_tu"] for o in outcomes
              if o["ky_nang"] == kn and o["trang_thai_thao_tac"] == "da_tra_loi" and o["dung"]),
             default=0,
         )
         reached_txt = f"mới làm đúng tới {levels_by_order[reached]['ten']}" if reached in levels_by_order else "chưa làm đúng câu nào"
+        machine_txt = f"{SKILL_VI.get(kn, kn)} {reached_txt}, thấp hơn trình độ {start_lv['ten']} của bạn nên cần ưu tiên củng cố."
+        existing = next((ins for ins in insights if ins.get("ky_nang") == kn), None)
+        if existing:
+            # Lời AI đang KHEN kỹ năng này thì không giữ dưới nhãn điểm yếu (tự mâu thuẫn) -> dùng câu máy viết
+            if existing.get("loai") == "diem_manh":
+                existing["noi_dung"] = machine_txt
+            existing["loai"] = "diem_yeu"
+            existing["bang_chung"] = sorted(set(existing.get("bang_chung") or []) | set(evidence))
+            continue
         insights.insert(0, {
             "ky_nang": kn,
             "nhom_kien_thuc_id": None,
             "loai": "diem_yeu",
-            "noi_dung": f"{SKILL_VI.get(kn, kn)} {reached_txt}, thấp hơn trình độ {start_lv['ten']} của bạn nên cần ưu tiên củng cố.",
+            "noi_dung": machine_txt,
             "bang_chung": evidence,
         })
     return insights
@@ -1228,14 +1233,17 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
         "luot_id": luot_id,
         "nop_luc": attempt["nop_luc"],
         "trang_thai_phan_tich": status,
-        "ghi_chu_gioi_han": kqdv["ghi_chu_gioi_han"],
+        # Biên bản cũ (trước khi bỏ nhãn độ chắc chắn) còn lưu câu này trong CSDL -> lọc khi hiển thị
+        "ghi_chu_gioi_han": re.sub(
+            r"Độ chắc chắn của kết quả khảo sát:[^.]*\.( Bạn cứ học 3 bài đầu[^.]*\.)?\s*", "", kqdv["ghi_chu_gioi_han"] or ""
+        ).strip() or None,
         "tong_quan_diem": {"so_cau_dung": right_count, "so_cau_hop_le": valid_count, "tong_so_cau": len(evidence_items)},
         "phan_1_nhan_dinh": nhan_dinh,
         "phan_2_cap_de_xuat": {
             "cap_do": cap_de_xuat,
             "tuyen_bo": (
-                f"Hệ thống đã xếp bạn vào trình độ {cap_de_xuat['ten']} từ 10 câu thực tế. Mỗi kỹ năng mở tới mức bạn đã làm đúng "
-                f"trong bài (tối đa {cap_de_xuat['ten']}); kỹ năng còn yếu mở tiếp bằng bài Bắt đầu cấp, các cấp cao hơn tạm khóa."
+                f"Hệ thống đã xếp bạn vào trình độ {cap_de_xuat['ten']} từ 10 câu thực tế và mở HSK 1 – {cap_de_xuat['ten']} "
+                f"cho cả 4 kỹ năng. Kỹ năng còn yếu được ưu tiên bài ôn ở đúng cấp bạn đã làm được."
                 if cap_de_xuat
                 else "Kết quả đánh giá trình độ đầu vào của bạn."
             ),

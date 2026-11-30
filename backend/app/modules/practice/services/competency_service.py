@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.modules.common.sql_helpers import in_params
 from app.modules.mock_tests.services.attempt_service import _close_expired_attempts
-from app.modules.placement.services.adaptive_rules import TOTAL_QUESTIONS
+from app.modules.placement.services.adaptive_rules import TOTAL_QUESTIONS, skill_reached_levels, weak_skills_by_level
 from app.modules.practice.services import path_view
 from app.modules.practice.services.recommendation_rules import SKILL_VI, select_today_lesson
 
@@ -253,7 +253,10 @@ def skill_cards(profile_groups: list[dict], weak_skill_set: set[str]) -> list[di
     cards = []
     for sk, st in totals.items():
         pct = None
-        if st["tong"] == 0:
+        if st["tong"] < MIN_SKILL_ANSWERS and sk in weak_skill_set:
+            # Chưa đủ câu luyện tập nhưng khảo sát đã thấy yếu -> báo ngay, tự đổi nhãn khi luyện đủ
+            nhan = "Cần ưu tiên bù"
+        elif st["tong"] == 0:
             nhan = "Mới mở"
         elif st["tong"] < MIN_SKILL_ANSWERS:
             nhan = "Chưa đủ dữ liệu"
@@ -380,13 +383,21 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
             """),
             {"l": int(placement_row["luot_id"])},
         ).mappings().all()
-        # Cấp cao nhất làm đúng ở từng kỹ năng: bài khắc phục lấy đúng cấp này (tối thiểu HSK 1), không lấy cấp chung
-        reached_by_skill: dict[str, int] = {}
+        # Cùng luật với biên bản khảo sát: chỉ kỹ năng có cấp đúng cao nhất THẤP HƠN cấp được xếp mới là điểm yếu
+        # (câu sai ở cấp trên trần là thiết kế của bậc thang, không phải điểm yếu). Bài khắc phục lấy đúng cấp
+        # kỹ năng đó đạt được (tối thiểu HSK 1), không lấy cấp chung.
+        pl_outcomes = [{
+            "ky_nang": r["ky_nang"],
+            "trang_thai_thao_tac": r["trang_thai_thao_tac"],
+            "dung": r["diem"] is not None and float(r["diem"]) >= pass_mark(r["dang"], r["nguong_dat"]),
+            "cap_thuc_te_thu_tu": int(r["cap_thu_tu"] or 1),
+        } for r in pl_rows]
+        reached_by_skill = skill_reached_levels(pl_outcomes)
+        proposed_order = level_order_by_id.get(int(placement_row["cap_de_xuat_id"])) if placement_row["cap_de_xuat_id"] else 1
+        placement_weak = set(weak_skills_by_level(pl_outcomes, int(proposed_order or 1)))
         for r in pl_rows:
-            ok = (r["trang_thai_thao_tac"] == "da_tra_loi" and r["diem"] is not None
-                  and float(r["diem"]) >= pass_mark(r["dang"], r["nguong_dat"]))
-            reached_by_skill[r["ky_nang"]] = max(reached_by_skill.get(r["ky_nang"], 0), int(r["cap_thu_tu"] or 1) if ok else 0)
-        for r in pl_rows:
+            if r["ky_nang"] not in placement_weak:
+                continue
             is_right = (
                 r["trang_thai_thao_tac"] == "da_tra_loi"
                 and r["diem"] is not None

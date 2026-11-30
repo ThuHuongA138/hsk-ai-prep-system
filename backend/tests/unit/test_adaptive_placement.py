@@ -230,3 +230,22 @@ class SlotFallbackTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+def test_weak_skill_insight_never_keeps_praise_text():
+    """AI khen một kỹ năng mà luật xếp là yếu: phải thay bằng câu máy viết, không giữ lời khen dưới nhãn điểm yếu."""
+    from app.modules.placement.services.placement_analyzer import _ensure_weak_skill_insights
+
+    outcomes = [
+        {"ky_nang": "viet", "thu_tu": 9, "trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
+        {"ky_nang": "viet", "thu_tu": 10, "trang_thai_thao_tac": "da_tra_loi", "dung": False, "cap_thuc_te_thu_tu": 2},
+    ]
+    levels = {1: {"ten": "HSK 1"}, 2: {"ten": "HSK 2"}, 3: {"ten": "HSK 3"}}
+    praise = [{"ky_nang": "viet", "loai": "diem_manh", "noi_dung": "Bạn viết rất chuẩn xác.", "bang_chung": [9]}]
+    out = _ensure_weak_skill_insights(praise, outcomes, {"thu_tu": 3, "ten": "HSK 3"}, levels)
+    assert out[0]["loai"] == "diem_yeu"
+    assert "chuẩn xác" not in out[0]["noi_dung"] and "HSK 2" in out[0]["noi_dung"]
+    assert out[0]["bang_chung"] == [9, 10]
+    # Lời AI đã nói về điểm yếu/nhận xét thì giữ nguyên, chỉ đổi nhãn
+    note = [{"ky_nang": "viet", "loai": "nhan_xet", "noi_dung": "Viết còn lúng túng.", "bang_chung": [10]}]
+    out = _ensure_weak_skill_insights(note, outcomes, {"thu_tu": 3, "ten": "HSK 3"}, levels)
+    assert (out[0]["loai"], out[0]["noi_dung"]) == ("diem_yeu", "Viết còn lúng túng.")

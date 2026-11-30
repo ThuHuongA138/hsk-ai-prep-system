@@ -32,6 +32,12 @@ class SkillCardsTest(unittest.TestCase):
         self.assertEqual(card["ty_le_vung"], 40)
         self.assertEqual(card["so_cau_nho_ho_tro"], 6)
 
+    def test_placement_weak_skill_shows_before_practice_data(self):
+        # Mới khảo sát xong, chưa luyện câu nào: kỹ năng yếu báo ngay, kỹ năng khác vẫn "Mới mở"
+        cards = {c["ky_nang"]: c["trang_thai_nhan"] for c in cs.skill_cards([], {"nghe"})}
+        self.assertEqual(cards["nghe"], "Cần ưu tiên bù")
+        self.assertEqual(cards["doc"], "Mới mở")
+
     def test_writing_default_pass_mark_is_six(self):
         self.assertEqual(cs.pass_mark("viet_mo", None), 6.0)
         self.assertEqual(cs.pass_mark("chon_dap_an", None), 1.0)
