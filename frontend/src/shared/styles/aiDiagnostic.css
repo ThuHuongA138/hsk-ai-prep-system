@@ -1,6 +1,6 @@
 /* ==========================================================================
    Xiang AI Diagnostic Studio — lấy cảm hứng từ WriteMate.io & Write & Improve
-   Dùng chung cho Khảo sát đánh giá 8 câu, Báo cáo đầu vào và Chấm bài thực hành
+   Dùng chung cho Khảo sát đánh giá 10 câu, Báo cáo đầu vào và Chấm bài thực hành
    ========================================================================== */
 
 .wm-studio-wrap {
@@ -679,7 +679,7 @@
   transition: width 0.32s ease;
 }
 
-/* Màn hình AI xoay phân tích sau câu 8/8 */
+/* Màn hình AI xoay phân tích sau câu 10/10 */
 .cb-spinner-card {
   display: flex;
   flex-direction: column;

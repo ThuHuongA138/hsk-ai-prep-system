@@ -1,16 +1,22 @@
-"""Kiểm thử đơn vị toàn diện cho thuật toán Đánh giá đầu vào thích ứng 8 câu (AT46, AT47) và quy tắc audio.
+"""Kiểm thử đơn vị cho thuật toán Đánh giá đầu vào thích ứng 10 câu (AT46, AT47) và quy tắc audio.
 
-- Chạy độc lập không cần kết nối CSDL vì `adaptive_rules.py` và `resolve_audio_verified_flag` là các hàm thuần.
-- Kiểm chứng vét cạn toàn bộ 4^6 = 4.096 tổ hợp trạng thái của 6 câu đầu tiên (Đúng, Sai, Bỏ qua, Lỗi kỹ thuật).
+- Chạy độc lập không cần CSDL vì `adaptive_rules.py` và `resolve_audio_verified_flag` là hàm thuần.
+- Vét cạn 4^6 = 4.096 tổ hợp trạng thái của 6 câu đầu (Đúng, Sai, Bỏ qua, Lỗi kỹ thuật),
+  sau đó suy tiếp câu 7–10 để kiểm tra mọi nhánh đều hợp lệ và tất định.
+- Bất biến quan trọng: KHÔNG còn câu trắc nghiệm trong khảo sát (mọi câu phải tự tạo câu trả lời).
 """
 import itertools
+import unittest
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.modules.placement.services.adaptive_rules import (
+    SLOT_SPEC,
+    TOTAL_QUESTIONS,
     compute_slot_target_order,
+    confidence_label,
     fallback_level_orders,
     next_pair_target_order,
     propose_starting_level_order,
@@ -26,88 +32,152 @@ STATES = (
 )
 
 
+def _outcome(action, right, target):
+    return {"trang_thai_thao_tac": action, "dung": right,
+            "cap_muc_tieu_thu_tu": target, "cap_thuc_te_thu_tu": target}
+
+
 def test_exhaustive_4096_adaptive_combinations_at46():
-    """AT46: Vét cạn toàn bộ 4^6 = 4.096 tổ hợp kết quả của câu 1..6, đảm bảo mọi nhánh đều hợp lệ 1..4 và tất định."""
+    """AT46: vét cạn 4^6 tổ hợp câu 1..6, rồi suy câu 7..10; mọi cấp phải nằm trong 1..4."""
     count = 0
     for combo in itertools.product(STATES, repeat=6):
         count += 1
         prior: dict[int, dict] = {}
         for slot_pos in range(1, 7):
             target = compute_slot_target_order(slot_pos, prior)
-            assert target in (1, 2, 3, 4), f"Slot {slot_pos} sinh cấp ngoài miền 1..4: {target}"
+            assert target in (1, 2, 3, 4), f"Câu {slot_pos} sinh cấp ngoài miền 1..4: {target}"
             action, is_right = combo[slot_pos - 1]
-            prior[slot_pos] = {
-                "trang_thai_thao_tac": action,
-                "dung": is_right,
-                "cap_muc_tieu_thu_tu": target,
-                "cap_thuc_te_thu_tu": target,
-            }
+            prior[slot_pos] = _outcome(action, is_right, target)
 
-        # Kiểm tra bất biến cặp (1->2), (3->4), (5->6)
-        for first_pos, second_pos in ((1, 2), (3, 4), (5, 6)):
-            assert prior[first_pos]["cap_muc_tieu_thu_tu"] == 2
-            f_act = prior[first_pos]["trang_thai_thao_tac"]
-            f_ok = prior[first_pos]["dung"]
-            sec_target = prior[second_pos]["cap_muc_tieu_thu_tu"]
-            if f_act == "loi_ky_thuat":
-                assert sec_target == 2
-            elif f_act == "da_tra_loi" and f_ok:
-                assert sec_target == 3
-            else:
-                assert sec_target == 1
+        # Câu mở bậc thang luôn thăm dò HSK 2
+        assert prior[1]["cap_muc_tieu_thu_tu"] == 2
+        assert prior[4]["cap_muc_tieu_thu_tu"] == 2
+        assert prior[7]["cap_muc_tieu_thu_tu"] if 7 in prior else True
 
-        # Câu 7 và Câu 8 chỉ phụ thuộc vào Câu 1..4 (độc lập với Câu 5..6)
+        # Bậc thang 3 bước: câu sau bám cấp thực tế của câu liền trước
+        for prev_pos, cur_pos in ((1, 2), (2, 3), (4, 5), (5, 6)):
+            expected = next_pair_target_order(
+                prior[prev_pos]["trang_thai_thao_tac"],
+                prior[prev_pos]["dung"],
+                prior[prev_pos]["cap_muc_tieu_thu_tu"],
+                prior[prev_pos]["cap_thuc_te_thu_tu"],
+            )
+            assert prior[cur_pos]["cap_muc_tieu_thu_tu"] == expected
+
         t7 = compute_slot_target_order(7, prior)
+        assert t7 == 2
+        prior[7] = _outcome("da_tra_loi", True, t7)
         t8 = compute_slot_target_order(8, prior)
-        assert t7 == t8
-        assert t7 in (1, 2, 3, 4)
+        assert t8 == next_pair_target_order("da_tra_loi", True, t7, t7)
+        prior[8] = _outcome("da_tra_loi", True, t8)
+
+        t9 = compute_slot_target_order(9, prior)
+        assert t9 in (1, 2, 3, 4)
+        prior[9] = _outcome("da_tra_loi", True, t9)
+        t10 = compute_slot_target_order(10, prior)
+        assert t10 == t9, "Câu sắp xếp phải cùng cấp với câu dịch ngay trước"
 
     assert count == 4096
 
 
+def test_slot_spec_has_no_multiple_choice():
+    """Chốt với chủ dự án: khảo sát đo mức độ hiểu, mọi câu đều phải tự tạo câu trả lời."""
+    assert TOTAL_QUESTIONS == 10
+    assert set(SLOT_SPEC) == set(range(1, 11))
+    choice_types = {"chon_mot", "dung_sai", "chon_bo_chung"}
+    for pos, spec in SLOT_SPEC.items():
+        assert spec["dang"], f"Câu {pos} chưa khai báo dạng"
+        assert not (set(spec["dang"]) & choice_types), f"Câu {pos} còn dùng dạng trắc nghiệm"
+    auto_graded = {"dien_chu", "sap_xep"}
+    anchor_slots = [p for p, s in SLOT_SPEC.items() if set(s["dang"]) <= auto_graded]
+    assert len(anchor_slots) >= 3, "Cần ít nhất 3 câu chấm máy làm điểm neo để phát hiện AI trôi"
+
+
 def test_pair_and_writing_edge_cases():
-    """Kiểm tra riêng trường hợp lỗi kỹ thuật không phạt tụt cấp và tính cấp câu 7–8 theo cấp thực tế."""
+    """Lỗi kỹ thuật không phạt tụt cấp; câu Viết tính theo cấp thực tế của 6 câu đầu."""
     assert next_pair_target_order("loi_ky_thuat", None, 2) == 2
     assert next_pair_target_order("da_tra_loi", True, 2) == 3
     assert next_pair_target_order("da_tra_loi", False, 2) == 1
     assert next_pair_target_order("bo_qua", False, 2) == 1
 
-    # Đúng 2 câu HSK 3 ở câu 2 và câu 4 -> câu 7–8 lên HSK 4
+    # Đúng 2 câu HSK 3 ở câu 2 và câu 5 -> câu Viết lên HSK 4
     outcomes_hsk4 = [
         {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
         {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 3},
         {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
+        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
         {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 3},
+        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
     ]
     assert writing_target_order(outcomes_hsk4) == 4
 
-    # Câu 2 bị lỗi kỹ thuật, câu 4 đúng HSK 3 -> còn 1 bằng chứng HSK 3 -> câu 7–8 ở HSK 3
-    outcomes_tech_err = [
-        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
-        {"trang_thai_thao_tac": "loi_ky_thuat", "dung": False, "cap_thuc_te_thu_tu": 3},
-        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
-        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 3},
-    ]
+    # Một câu HSK 3 bị lỗi kỹ thuật -> chỉ còn 1 bằng chứng cao -> câu Viết ở HSK 3
+    outcomes_tech_err = [dict(o) for o in outcomes_hsk4]
+    outcomes_tech_err[1] = {"trang_thai_thao_tac": "loi_ky_thuat", "dung": False, "cap_thuc_te_thu_tu": 3}
     assert writing_target_order(outcomes_tech_err) == 3
 
 
+def test_pair_branch_uses_actual_level_when_fallback():
+    """Khi ngân hàng thiếu câu ở cấp thăm dò, nhánh rẽ bám cấp THỰC TẾ của câu vừa làm (AT47)."""
+    assert next_pair_target_order("da_tra_loi", True, 2, 1) == 2
+    assert next_pair_target_order("da_tra_loi", True, 2, 2) == 3
+    assert next_pair_target_order("da_tra_loi", True, 2, 3) == 4
+    assert next_pair_target_order("da_tra_loi", True, 2, 4) == 4
+    assert next_pair_target_order("da_tra_loi", False, 2, 3) == 2
+    assert next_pair_target_order("bo_qua", False, 2, 1) == 1
+    assert next_pair_target_order("loi_ky_thuat", None, 3, 1) == 3
+
+    prior = {1: {"trang_thai_thao_tac": "da_tra_loi", "dung": True,
+                 "cap_muc_tieu_thu_tu": 2, "cap_thuc_te_thu_tu": 1}}
+    assert compute_slot_target_order(2, prior) == 2
+
+
 def test_fallback_level_orders_at47():
-    """AT47: Ưu tiên chính cấp mục tiêu, sau đó cấp liền dưới trước rồi cấp liền trên."""
+    """AT47: ưu tiên chính cấp mục tiêu, sau đó cấp liền dưới trước rồi cấp liền trên."""
     assert fallback_level_orders(2, 4) == [2, 1, 3, 4]
     assert fallback_level_orders(3, 4) == [3, 2, 4, 1]
     assert fallback_level_orders(1, 4) == [1, 2, 3, 4]
     assert fallback_level_orders(4, 4) == [4, 3, 2, 1]
 
 
-def test_propose_starting_level_conservative():
-    all_wrong = [{"trang_thai_thao_tac": "da_tra_loi", "dung": False, "cap_thuc_te_thu_tu": 1} for _ in range(8)]
-    assert propose_starting_level_order(all_wrong) == 1
+def test_propose_starting_level_rule():
+    """Luật xếp cấp cố định (10 câu): HSK 4 cần >= 2 câu HSK 4 và >= 3 câu từ HSK 3 trở lên."""
+    def right(levels):
+        return [{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": lv} for lv in levels]
 
-    strong_hsk4 = [
-        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": lv}
-        for lv in (2, 3, 2, 3, 2, 3, 4, 4)
-    ]
-    assert propose_starting_level_order(strong_hsk4) == 4
+    assert propose_starting_level_order(right([1] * 10)) == 1
+    assert propose_starting_level_order([]) == 1
+    assert propose_starting_level_order(right([2, 2, 2])) == 2
+    assert propose_starting_level_order(right([2, 3, 2, 3, 2, 3, 2, 3])) == 3
+    assert propose_starting_level_order(right([2, 3, 4, 2, 3, 4, 2, 3, 4, 2])) == 4
+    # 2 câu HSK 4 nhưng chỉ 2 câu từ HSK 3 trở lên -> chưa đủ bằng chứng lên HSK 4
+    assert propose_starting_level_order(right([4, 4, 2, 2])) == 2
+
+    # Bỏ qua và lỗi kỹ thuật không được tính là hiểu
+    skipped = [{"trang_thai_thao_tac": "bo_qua", "dung": False, "cap_thuc_te_thu_tu": 3} for _ in range(5)]
+    assert propose_starting_level_order(skipped) == 1
+    tech = [{"trang_thai_thao_tac": "loi_ky_thuat", "dung": False, "cap_thuc_te_thu_tu": 4} for _ in range(5)]
+    assert propose_starting_level_order(tech) == 1
+
+
+def test_confidence_label():
+    assert confidence_label([]) == "thấp"
+    assert confidence_label([{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2}] * 3) == "thấp"
+    assert confidence_label([{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2}] * 5) == "trung bình"
+    assert confidence_label([{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2}] * 8) == "cao"
+    # Lệch pha: hiểu câu HSK 4 nhưng không hiểu câu HSK 2 nào
+    skewed = [{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 4}] * 8
+    assert confidence_label(skewed) == "thấp"
+    # Người mới học trả lời đủ 10 câu nhưng sai hết: kết quả HSK 1 rất chắc chắn
+    assert confidence_label([{"trang_thai_thao_tac": "da_tra_loi", "dung": False, "cap_thuc_te_thu_tu": 1}] * 10) == "cao"
+    # Học viên HSK 1 điển hình: đúng các câu HSK 1, sai các câu HSK 2 -> vẫn đạt 'cao'
+    hsk1 = ([{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 1}] * 5
+            + [{"trang_thai_thao_tac": "da_tra_loi", "dung": False, "cap_thuc_te_thu_tu": 2}] * 5)
+    assert confidence_label(hsk1) == "cao"
+    # Bỏ qua không phải bằng chứng: 8 câu bỏ qua + 2 câu trả lời -> 'thấp'
+    skip = ([{"trang_thai_thao_tac": "bo_qua", "dung": False, "cap_thuc_te_thu_tu": 1}] * 8
+            + [{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 1}] * 2)
+    assert confidence_label(skip) == "thấp"
 
 
 def test_audio_verified_flag_auto_resets():
@@ -116,24 +186,46 @@ def test_audio_verified_flag_auto_resets():
     assert resolve_audio_verified_flag("audio/a.mp3", None, True) is False
 
 
-import unittest
-
-
 class AdaptivePlacementUnitTests(unittest.TestCase):
     def test_exhaustive_4096_at46(self):
         test_exhaustive_4096_adaptive_combinations_at46()
 
+    def test_no_multiple_choice(self):
+        test_slot_spec_has_no_multiple_choice()
+
     def test_pair_and_writing_edges(self):
         test_pair_and_writing_edge_cases()
+
+    def test_pair_branch_actual_level(self):
+        test_pair_branch_uses_actual_level_when_fallback()
 
     def test_fallback_orders_at47(self):
         test_fallback_level_orders_at47()
 
     def test_starting_level_proposal(self):
-        test_propose_starting_level_conservative()
+        test_propose_starting_level_rule()
+
+    def test_confidence(self):
+        test_confidence_label()
 
     def test_audio_flag_reset(self):
         test_audio_verified_flag_auto_resets()
+
+
+class SlotFallbackTests(unittest.TestCase):
+    """Vị trí Nghe phải hạ cấp được xuống Đọc khi ngân hàng chưa có câu kèm audio (không chặn bài)."""
+
+    def test_audio_slots_degrade_to_reading(self):
+        from app.modules.placement.services.placement_service import slot_pick_stages
+
+        for pos, spec in SLOT_SPEC.items():
+            stages = slot_pick_stages(spec)
+            if spec["require_audio"]:
+                self.assertEqual(stages[0], (spec["ky_nang"], True), f"câu {pos}")
+                self.assertIn(("doc", False), stages, f"câu {pos}")
+                self.assertEqual(stages[-1], ("viet", False), f"câu {pos}")
+            else:
+                self.assertEqual(stages, [(spec["ky_nang"], False)], f"câu {pos}")
 
 
 if __name__ == "__main__":

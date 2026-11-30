@@ -1,10 +1,10 @@
 /**
- * Bài Đánh giá trình độ đầu vào 8 câu thích ứng (chuẩn Cambridge Assessment).
+ * Bài Đánh giá trình độ đầu vào 10 câu thích ứng (chuẩn Cambridge Assessment).
  * - Làm liền mạch Câu 1 → Câu 8 trên một khung tập trung, sạch sẽ:
  *     + Chưa điền / chưa chọn câu trả lời thì khóa nút Tiếp theo.
  *     + Nếu không biết thì bấm "Bỏ qua": hệ thống lưu trạng thái chưa biết và chuyển NGAY sang câu kế tiếp,
  *       TUYỆT ĐỐI KHÔNG tự hiện đáp án hay làm lộ cấp thăm dò.
- * - Ngay khi hoàn thành Câu 8/8: hiện màn hình xoay tiến trình để AI chấm & phân tích toàn bộ 8 câu,
+ * - Ngay khi hoàn thành Câu 10/10: hiện màn hình xoay tiến trình để AI chấm & phân tích toàn bộ 10 câu,
  *   xác định cấp HSK mở khóa và các lỗ hổng kiến thức, sau đó tự động vào thẳng Trang chủ (`/hoc-vien`).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -34,7 +34,7 @@ import {
 import "../styles/placement.css";
 
 const AI_STEPS = [
-  "Đang chấm điểm và đo mức độ hiểu thực tế trên 8 câu trả lời…",
+  "Đang chấm điểm và đo mức độ hiểu thực tế trên 10 câu trả lời…",
   "Đang khoanh vùng lỗ hổng theo 4 kỹ năng (Từ vựng · Nghe · Đọc · Viết)…",
   "Đang thiết lập trình độ HSK mở khóa và xếp bài ôn ưu tiên…",
 ];
@@ -229,7 +229,7 @@ export default function PlacementTestPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [step, busy, analyzingFinal]);
 
-  // MÀN HÌNH AI XOAY PHÂN TÍCH TỔNG HỢP SAU KHI XONG CÂU 8/8
+  // MÀN HÌNH AI XOAY PHÂN TÍCH TỔNG HỢP SAU KHI XONG CÂU 10/10
   if (analyzingFinal) {
     return (
       <div className="xg xc sl" data-theme={theme}>
@@ -239,7 +239,7 @@ export default function PlacementTestPage() {
               <img src={xiangFace} alt="" />
             </div>
             <span className="wm-ai-badge">XIANG AI · ĐANG ĐÁNH GIÁ TRÌNH ĐỘ</span>
-            <h1>Đang phân tích kết quả 8 câu của bạn…</h1>
+            <h1>Đang phân tích kết quả 10 câu của bạn…</h1>
             <p className="xc-muted">
               Hệ thống đang đối chiếu các câu đã trả lời và các câu chưa biết để xác định trình độ HSK cùng lộ trình bài ôn phù hợp nhất.
             </p>
@@ -307,7 +307,7 @@ export default function PlacementTestPage() {
   }
 
   const q = step.cau_hoi;
-  const total = step.tong_so_cau || 8;
+  const total = step.tong_so_cau || 10;
   const pct = Math.round(((step.thu_tu - 1) * 100) / total);
   const hasAnswer = CHOICE.includes(q.dang) ? pick != null : Boolean(text.trim());
 
@@ -335,8 +335,12 @@ export default function PlacementTestPage() {
         <main className="wm-workspace">
           <h1>
             {q.dang === "dich_cau"
-              ? "Dịch câu tiếng Trung sau sang tiếng Việt"
-              : instruction(q, step.ky_nang)}
+              ? q.tep_audio
+                ? "Nghe và gõ nghĩa câu vừa nghe bằng tiếng Việt"
+                : "Gõ nghĩa câu tiếng Trung sau bằng tiếng Việt"
+              : q.dang === "dien_chu"
+                ? "Gõ nghĩa tiếng Việt của từ sau"
+                : instruction(q, step.ky_nang)}
           </h1>
 
           {notice && <p className="plm-note" role="status">{notice}</p>}

@@ -187,7 +187,7 @@ export default function AiDiagnosticPanel({
           {result.nhan_chan_doan && <span className="wm-verdict__tag">{result.nhan_chan_doan}</span>}
           <h3>{headline}</h3>
           <p>
-            Câu {result.thu_tu}/8 · Kỹ năng {result.ten_ky_nang || result.ky_nang}
+            Câu {result.thu_tu}/{result.tong_so_cau || 10} · Kỹ năng {result.ten_ky_nang || result.ky_nang}
           </p>
         </div>
       </div>
@@ -261,7 +261,7 @@ export default function AiDiagnosticPanel({
         )}
       </div>
 
-      {/* Thông báo tự động vào Trang chủ khi hoàn tất câu 8/8 */}
+      {/* Thông báo tự động vào Trang chủ khi hoàn tất câu 10/10 */}
       {finishedCap && (
         <div className="wm-finish-banner">
           <strong>✓ Đã xác định trình độ: {finishedCap.ten}</strong>

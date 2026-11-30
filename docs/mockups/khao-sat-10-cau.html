@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khảo sát 10 câu — bản mô phỏng</title>
+<style>
+body{font-family:var(--font-sans,system-ui,sans-serif);color:var(--foreground);margin:0;padding:2px 0 32px;font-size:14px;line-height:1.55}
+h1{font-size:21px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:12px;margin:28px 0 10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600}
+p.lead{color:var(--muted-foreground);margin:0;font-size:13.5px;max-width:60em}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:700px){.cards{grid-template-columns:1fr}}
+.card{border:1px solid var(--border);border-radius:var(--radius,10px);padding:12px 13px;background:var(--card)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.chip{font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--secondary);color:var(--secondary-foreground);white-space:nowrap}
+.chip.lv{background:var(--accent-surface);color:var(--accent-surface-foreground);font-weight:600}
+.q{font-family:var(--font-mono);font-size:14px;margin:2px 0 4px;word-break:break-word}
+.muted{color:var(--muted-foreground);font-size:12px}
+.ref{font-size:12px;color:var(--muted-foreground);margin-top:5px;border-left:2px solid var(--border);padding-left:8px}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.step{border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--card)}
+.step b{display:block;font-size:12px;margin-bottom:3px}
+.step span{font-size:11.5px;color:var(--muted-foreground);display:block}
+pre{background:var(--code-background);color:var(--code-foreground);border-radius:9px;padding:11px 12px;overflow:auto;font-size:11.5px;line-height:1.5;margin:8px 0;font-family:var(--font-mono)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted-foreground);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+.ok{color:var(--success);font-weight:600}.bad{color:var(--destructive);font-weight:600}
+.persona{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 12px}
+button.p{font:inherit;font-size:12.5px;padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--secondary);color:var(--secondary-foreground);cursor:pointer}
+button.p[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground);border-color:transparent}
+.result{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--card);margin-top:12px}
+.big{font-size:24px;font-weight:700;line-height:1.2}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:var(--warning-surface);color:var(--warning-surface-foreground)}
+.note{font-size:12px;color:var(--muted-foreground);margin-top:8px}
+ul{margin:6px 0 0;padding-left:20px;font-size:13px}li{margin:3px 0}
+</style>
+</head>
+<body>
+<h1>Khảo sát 10 câu: đo mức độ hiểu, không đo mức độ chọn đúng</h1>
+<p class="lead">Bản mô phỏng để bạn duyệt trước khi mình code. Mỗi câu bắt học viên tự diễn đạt nghĩa bằng tiếng Việt — không có 4 đáp án để đoán. AI chỉ làm một việc hẹp: chấm từng câu "hiểu / không hiểu". Cấp HSK do công thức cố định quyết định, không do AI.</p>
+<h2>1 · 10 câu đề xuất (nội dung mẫu)</h2>
+<div class="cards" id="cards"></div>
+<h2>2 · AI chấm như thế nào (3 lớp)</h2>
+<div class="pipe">
+<div class="step"><b>Lớp 1 · So khớp biến thể</b><span>Chuẩn hoá dấu, so với 5–8 cách diễn đạt đã duyệt. Khớp ≥ 85% → kết luận ngay, không gọi AI.</span></div>
+<div class="step"><b>Lớp 2 · AI chấm nhị phân</b><span>2 lần gọi độc lập, temperature 0. Bất đồng → gọi lần 3, lấy đa số. AI chỉ trả hiểu/không hiểu + ý nào còn thiếu.</span></div>
+<div class="step"><b>Lớp 3 · Lưới an toàn</b><span>AI nói "hiểu" nhưng không có từ khoá cốt lõi nào → hạ xuống không hiểu, gắn cờ cần người xem.</span></div>
+<div class="step"><b>Xếp cấp · Công thức cố định</b><span>Đếm số câu hiểu theo cấp. AI không được nhắc tới cấp HSK, không được đề xuất cấp.</span></div>
+<div class="step"><b>Nhận định · AI viết lời</b><span>Mỗi nhận định phải trích số câu dẫn chứng; hậu kiểm mâu thuẫn với dữ liệu, sai thì loại.</span></div>
+</div>
+<p class="muted" style="margin-top:12px">Prompt chấm một câu (rút gọn — bản thật có thêm 2 ví dụ neo):</p>
+<pre>Chấm DUY NHẤT một việc: học viên có hiểu đúng ý câu này không.
+
+Câu gốc: 因为下雨，所以比赛推迟到下周。
+Nghĩa chuẩn: Vì trời mưa nên trận đấu hoãn đến tuần sau.
+Ý bắt buộc: (1) trời mưa là nguyên nhân (2) trận đấu bị hoãn (3) sang tuần sau.
+Học viên viết: "trời mưa nên trận đấu lùi sang tuần sau"
+
+Quy tắc: đủ CẢ 3 ý thì hiểu = true, kể cả diễn đạt khác từ.
+Sai chính tả nhẹ, thiếu dấu, dùng từ đồng nghĩa: KHÔNG trừ.
+Chỉ trả JSON: {"hieu": true, "y_dat": [1,2,3], "y_thieu": [], "ly_do": "..."}</pre>
+<p class="muted">Prompt nhận định (không mớm cấp — khác bản hiện tại):</p>
+<pre>Dưới đây là KẾT QUẢ ĐO của 10 câu, không phải ý kiến của bạn:
+- Câu 2 (Từ vựng, HSK 3): hiểu
+- Câu 5 (Đọc, HSK 3): không hiểu
+...
+
+Viết 3–5 nhận định ngắn cho học viên, mỗi nhận định phải kèm số câu dẫn chứng.
+KHÔNG được nhắc tới cấp HSK, KHÔNG được đề xuất cấp.
+Mỗi dòng phải khớp với dữ liệu ở trên; nếu dữ liệu không đủ thì nói rõ là chưa đủ.
+Chỉ trả JSON mảng: [{"ky_nang":"doc","loai":"diem_yeu","noi_dung":"...","bang_chung":[5]}]</pre>
+<h2>3 · Mô phỏng một lượt làm bài</h2>
+<p class="muted">Bấm một nhân vật để xem kết quả tương ứng. Cấp do công thức; phần chữ là AI viết.</p>
+<div class="persona" id="persona"></div>
+<table id="tbl"></table>
+<div class="result" id="result"></div>
+<h2>4 · Vì sao chính xác hơn trắc nghiệm</h2>
+<table>
+<tr><th>Tiêu chí</th><th>8 câu trắc nghiệm (hiện tại)</th><th>10 câu dạng hiểu (đề xuất)</th></tr>
+<tr><td>Sàn đoán mò</td><td>25% mỗi câu</td><td class="ok">0%</td></tr>
+<tr><td>Lượng thông tin mỗi câu</td><td>1</td><td class="ok">≈ 1,7</td></tr>
+<tr><td>Đúng cấp (ước lượng)</td><td>60–70%</td><td class="ok">≈ 85%</td></tr>
+<tr><td>Lệch ≤ 1 cấp (ước lượng)</td><td>≈ 90%</td><td class="ok">≈ 95%</td></tr>
+<tr><td>Phụ thuộc AI</td><td class="ok">Thấp (1 câu)</td><td class="bad">Cao (9/10 câu)</td></tr>
+<tr><td>Chi phí soạn câu</td><td class="ok">Thấp</td><td class="bad">Cao: nghĩa chuẩn + 5–8 biến thể/câu</td></tr>
+</table>
+<h2>5 · Cần bạn chốt</h2>
+<ul>
+<li>Bỏ hoàn toàn trắc nghiệm, cả phần Từ vựng? (giữ câu 10 sắp xếp làm điểm neo xác định)</li>
+<li>Học viên trả lời bằng <b>tiếng Việt</b> (không bắt gõ chữ Hán) — đúng ý bạn chứ?</li>
+<li>Luật xếp cấp trong mô phỏng: HSK 4 khi hiểu ≥ 2 câu HSK 4 và ≥ 3 câu từ HSK 3 trở lên; HSK 3 khi hiểu ≥ 3 câu HSK 3–4; HSK 2 khi hiểu ≥ 3 câu HSK 2–4.</li>
+<li>Chấp nhận bước hiệu chuẩn: 30–50 câu trả lời chấm tay để đối chiếu AI (QWK ≥ 0,7) trước khi tin kết quả?</li>
+</ul>
+<script>
+var QS = [
+{kn:"Từ vựng",lv:2,q:"开始 (kāishǐ)",ask:"Gõ nghĩa tiếng Việt",ref:"bắt đầu",vars:"bắt đầu · khởi đầu · bắt tay vào làm"},
+{kn:"Từ vựng",lv:3,q:"环境 (huánjìng)",ask:"Gõ nghĩa tiếng Việt",ref:"môi trường",vars:"môi trường · hoàn cảnh xung quanh"},
+{kn:"Từ vựng",lv:4,q:"责任 (zérèn)",ask:"Gõ nghĩa tiếng Việt",ref:"trách nhiệm",vars:"trách nhiệm · bổn phận phải gánh"},
+{kn:"Đọc",lv:2,q:"我今天很忙，没时间去商店。",ask:"Gõ nghĩa cả câu",ref:"Hôm nay tôi rất bận, không có thời gian đi cửa hàng.",vars:"hôm nay bận · không có thời gian · đi cửa hàng"},
+{kn:"Đọc",lv:3,q:"因为下雨，所以比赛推迟到下周。",ask:"Gõ nghĩa cả câu",ref:"Vì trời mưa nên trận đấu hoãn đến tuần sau.",vars:"trời mưa (nguyên nhân) · trận đấu bị hoãn · sang tuần sau"},
+{kn:"Đọc",lv:4,q:"他虽然很累，但还是坚持把工作做完了。",ask:"Gõ nghĩa cả câu",ref:"Dù rất mệt nhưng anh ấy vẫn kiên trì làm xong việc.",vars:"dù mệt · vẫn kiên trì · làm xong công việc"},
+{kn:"Nghe",lv:2,q:"[audio] 请问，洗手间在哪儿？",ask:"Nghe rồi gõ nghĩa",ref:"Xin hỏi, nhà vệ sinh ở đâu?",vars:"nhà vệ sinh · ở đâu"},
+{kn:"Nghe",lv:3,q:"[audio] 我明天要去机场接一个朋友。",ask:"Nghe rồi gõ nghĩa",ref:"Mai tôi ra sân bay đón một người bạn.",vars:"mai · sân bay · đón bạn"},
+{kn:"Viết",lv:3,q:"这个办法虽然简单，但是很有效。",ask:"Dịch sang tiếng Việt",ref:"Cách này tuy đơn giản nhưng rất hiệu quả.",vars:"cách này · đơn giản · hiệu quả"},
+{kn:"Viết",lv:2,q:"我 / 每天 / 骑 / 自行车 / 去 / 学校",ask:"Sắp xếp thành câu",ref:"我每天骑自行车去学校。",vars:"code chấm chính xác — điểm neo"}
+];
+var PERSONS = [
+{id:"h1",name:"HSK 1",hi:[9]},
+{id:"h2",name:"HSK 2",hi:[0,3,6,9]},
+{id:"h3",name:"HSK 3",hi:[0,1,3,4,6,7,9]},
+{id:"h4",name:"HSK 4",hi:[0,1,2,3,4,5,6,7,9]}
+];
+function card(q,i){var hi=q.lv>=3?"HSK "+q.lv:"HSK "+q.lv;return '<div class="card"><div class="row"><span class="chip">Câu '+(i+1)+'</span><span class="chip">'+q.kn+'</span><span class="chip lv">'+hi+'</span></div><div class="q">'+q.q+'</div><div class="muted">Học viên: '+q.ask+'</div><div class="ref"><b>Nghĩa chuẩn:</b> '+q.ref+'<br><b>Biến thể chấp nhận:</b> '+q.vars+'</div></div>';}
+document.getElementById("cards").innerHTML = QS.map(card).join("");
+function levelOf(hi){var c3=0,c4=0,c2=0;hi.forEach(function(i){if(QS[i].lv>=3)c3++;if(QS[i].lv===4)c4++;if(QS[i].lv>=2)c2++;});if(c4>=2&&c3>=3)return 4;if(c3>=3)return 3;if(c2>=3)return 2;return 1;}
+function confOf(hi){var n=hi.length,sk={};hi.forEach(function(i){sk[QS[i].lv]=1;});var skew=(sk[4]||sk[3])&&!sk[2];if(n<=3||skew)return "thấp";if(n>=7)return "cao";return "trung bình";}
+function insight(hi){var out=[],byKn={};QS.forEach(function(q,i){(byKn[q.kn]=byKn[q.kn]||[]).push(i);});Object.keys(byKn).forEach(function(kn){var all=byKn[kn],got=all.filter(function(i){return hi.indexOf(i)>=0;});if(got.length===0){out.push({kn:kn,loai:"diem_yeu",txt:"Phần "+kn+": chưa thể hiện được câu nào (câu "+all.map(function(i){return i+1;}).join(", ")+") — nên ôn lại từ gốc."});}else if(got.length===all.length){out.push({kn:kn,loai:"nhan_xet",txt:"Phần "+kn+": hiểu đủ "+got.length+"/"+all.length+" câu (câu "+got.map(function(i){return i+1;}).join(", ")+")."});}else{out.push({kn:kn,loai:"diem_yeu",txt:"Phần "+kn+": hiểu "+got.length+"/"+all.length+" câu; còn hụt ở câu "+all.filter(function(i){return hi.indexOf(i)<0;}).map(function(i){return i+1;}).join(", ")+"."});}});return out;}
+function render(p){document.querySelectorAll("button.p").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.id===p.id));});
+var hi=p.hi.map(function(i){return i;});
+var rows=QS.map(function(q,i){var ok=hi.indexOf(i)>=0;return '<tr><td>'+(i+1)+'</td><td>'+q.kn+'</td><td>HSK '+q.lv+'</td><td class="'+(ok?"ok":"bad")+'">'+(ok?"hiểu":"chưa hiểu")+'</td></tr>';}).join("");
+document.getElementById("tbl").innerHTML='<tr><th>Câu</th><th>Kỹ năng</th><th>Cấp câu</th><th>Kết quả chấm</th></tr>'+rows;
+var lvl=levelOf(hi),conf=confOf(hi),ins=insight(hi);
+var list=ins.map(function(x){return "<li>"+x.txt+"</li>";}).join("");
+document.getElementById("result").innerHTML='<div class="row"><span class="badge">Độ chắc chắn: '+conf+'</span><span class="chip">Hiểu '+hi.length+'/10 câu</span></div><div class="big" style="margin-top:6px">Cấp đề xuất: HSK '+lvl+'</div><div class="note">Cấp này do công thức cố định tính từ 10 ô kết quả ở bảng trên — AI không tham gia quyết định.</div><div class="muted" style="margin-top:12px;font-weight:600">Nhận định do AI viết (chỉ mô tả, kèm câu dẫn chứng):</div><ul>'+list+'</ul>';}
+PERSONS.forEach(function(p,i){var b=document.createElement("button");b.className="p";b.textContent=p.name;b.dataset.id=p.id;b.onclick=function(){render(p);};document.getElementById("persona").appendChild(b);if(i===2)b.setAttribute("aria-pressed","true");});
+render(PERSONS[2]);
+</script>
+</body>
+</html>

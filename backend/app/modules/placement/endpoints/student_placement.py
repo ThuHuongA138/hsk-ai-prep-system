@@ -1,4 +1,4 @@
-"""Các điểm cuối HTTP (FastAPI Endpoints) cho Đánh giá trình độ đầu vào 8 câu của Học viên.
+"""Các điểm cuối HTTP (FastAPI Endpoints) cho Đánh giá trình độ đầu vào 10 câu của Học viên.
 
 - Vai trò: Nhận HTTP request từ Frontend, kiểm tra xác thực vai trò Học viên (`require_student`),
   validate dữ liệu đầu vào bằng Pydantic rồi ủy quyền cho `placement_service` và `placement_analyzer`.

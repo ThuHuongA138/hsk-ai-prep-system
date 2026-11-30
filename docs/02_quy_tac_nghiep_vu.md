@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Đánh giá trình độ đầu vào 8 câu (Thay thế khảo sát tự chọn)
+## 1. Đánh giá trình độ đầu vào 10 câu dạng hiểu (Thay thế khảo sát tự chọn)
 
 ### 1.1. Phân luồng vào đánh giá (Chỉ áp dụng vai trò `hoc_vien`, xét từ trên xuống)
 1. **Ưu tiên 1 — Đã có tiến độ học hợp lệ** *(đã từng nộp ít nhất 1 bài Ôn luyện `bai`/`cuoi_thua`, kiểm tra vượt `ap_dung_luc IS NOT NULL`, lượt Sổ tay hoặc bài Thi thử có ít nhất 1 câu `da_tra_loi`)*:
@@ -16,56 +16,84 @@
 3. **Ưu tiên 3 — Đang có phiên đánh giá làm dở (`dang_lam`), chưa có tiến độ học**:
    - Tiếp tục đúng phiên đang làm dở (F5 không đổi câu, không mất đáp án đã lưu).
 4. **Ưu tiên 4 — Chưa có phiên đánh giá và chưa có tiến độ học**:
-   - Đưa thẳng vào bài đánh giá đầu vào 8 câu (không qua trang khảo sát `/khao-sat` cũ).
+   - Đưa thẳng vào bài đánh giá đầu vào 10 câu (không qua trang khảo sát `/khao-sat` cũ).
 - *Giảng viên và Quản trị viên đăng nhập không bao giờ bị đưa vào đánh giá đầu vào (`AT32`).*
 
-### 1.2. Cấu trúc 8 câu & Quy tắc rẽ nhánh tất định
+### 1.2. Cấu trúc 10 câu & Quy tắc rẽ nhánh tất định
 
-| Vị trí câu | Kỹ năng (`ky_nang`) | Hình thức & Dạng câu (`dang`) | Cấp thăm dò mục tiêu (`cap_tham_do_id`) |
-|---|---|---|---|
-| **Câu 1** | `tu_vung` | Trắc nghiệm (`chon_mot`) | **HSK 2** |
-| **Câu 2** | `tu_vung` | Trắc nghiệm (`chon_mot`) | Cặp với câu 1 (xem quy tắc rẽ cặp) |
-| **Câu 3** | `doc` | Trắc nghiệm (`chon_mot`) | **HSK 2** |
-| **Câu 4** | `doc` | Trắc nghiệm (`chon_mot`) | Cặp với câu 3 (xem quy tắc rẽ cặp) |
-| **Câu 5** | `nghe` | Nghe chọn đáp án (`chon_mot` / `dung_sai`, có `tep_audio` riêng) | **HSK 2** |
-| **Câu 6** | `nghe` | Nghe chọn đáp án (`chon_mot` / `dung_sai`, có `tep_audio` riêng) | Cặp với câu 5 (xem quy tắc rẽ cặp) |
-| **Câu 7** | `viet` | Dịch câu Trung → Việt (`dich_cau`, tự nhập tiếng Việt) | Tính từ kết quả câu 1–4 |
-| **Câu 8** | `viet` | Sắp xếp từ thành câu (`sap_xep`, bấm mảnh) | Cùng cấp mục tiêu với câu 7 |
+**Nguyên tắc đo (chốt với chủ dự án):**
+- **Không dùng câu trắc nghiệm.** Chọn 1 trong 4 tạo sàn đoán mò 25% nên không đo được "hiểu", chỉ đo "nhận ra"; học viên yếu vẫn có thể đạt 3–4 câu ngẫu nhiên.
+- Mọi câu đều **bắt học viên tự tạo câu trả lời**: gõ nghĩa tiếng Việt của từ/câu (không cần gõ chữ Hán, nhờ vậy kỹ năng Nghe/Đọc không bị nhiễu bởi khả năng viết chữ Hán), hoặc sắp xếp từ thành câu.
+- Học viên gõ nghĩa bằng tiếng Việt nên mỗi câu đo **mức độ hiểu**, đúng với yêu cầu "người dùng biết đó là gì, mức độ hiểu, không phải mức độ chọn đúng sai".
 
-- **Quy tắc rẽ nhánh trong từng cặp `(1→2)`, `(3→4)`, `(5→6)`**:
-  - Câu đầu cặp thăm dò mục tiêu **HSK 2**.
-  - Nếu câu đầu cặp trả lời **Đúng**: câu kế có cấp thăm dò mục tiêu = **HSK 3**.
-  - Nếu câu đầu cặp **Sai** hoặc **Chủ động bỏ qua (`bo_qua`)**: câu kế có cấp thăm dò mục tiêu = **HSK 1**.
-  - Nếu câu đầu cặp gặp **Lỗi kỹ thuật (`loi_ky_thuat`)**: không rẽ sang nhánh sai; câu kế giữ nguyên cấp đang thăm dò (**HSK 2**).
-- **Quy tắc tính cấp thăm dò mục tiêu cho Câu 7–8 (chỉ phụ thuộc câu 1–4, độc lập với câu 5–6)**:
-  - Xét trên các câu có `trang_thai_thao_tac = 'da_tra_loi'` và kết quả **Đúng** trong câu 1–4 (dựa theo **cấp thực tế** `v_cau_hoi.cap_do_id` của câu đã làm):
+| Vị trí câu | Kỹ năng (`ky_nang`) | Dạng câu (`dang`) | Cách chấm | Cấp thăm dò mục tiêu (`cap_tham_do_id`) |
+|---|---|---|---|---|
+| **Câu 1** | `tu_vung` | `dien_chu` — gõ nghĩa tiếng Việt của từ | Máy (biến thể `chap_nhan`) | **HSK 2** |
+| **Câu 2** | `tu_vung` | `dien_chu` | Máy | Theo câu 1 |
+| **Câu 3** | `tu_vung` | `dien_chu` | Máy | Theo câu 2 |
+| **Câu 4** | `doc` | `dich_cau` — gõ nghĩa câu | 3 lớp | **HSK 2** |
+| **Câu 5** | `doc` | `dich_cau` | 3 lớp | Theo câu 4 |
+| **Câu 6** | `doc` | `dich_cau` | 3 lớp | Theo câu 5 |
+| **Câu 7** | `nghe` | `dich_cau` + `tep_audio` — nghe rồi gõ nghĩa | 3 lớp | **HSK 2** |
+| **Câu 8** | `nghe` | `dich_cau` + `tep_audio` | 3 lớp | Theo câu 7 |
+| **Câu 9** | `viet` | `dich_cau` — dịch câu Trung → Việt | 3 lớp | Tính từ 3 câu Từ vựng (đã chấm máy) |
+| **Câu 10** | `viet` | `sap_xep` — bấm mảnh ghép thành câu | Máy (nhiều trật tự đúng) | Cùng cấp với câu 9 |
+
+- **Quy tắc rẽ nhánh — câu sau bám cấp THỰC TẾ của câu liền trước** (áp dụng cho câu 2, 3, 5, 6, 8):
+  - Câu mở bậc thang (câu 1, 4, 7) thăm dò **HSK 2**.
+  - **Đúng** → câu kế lên **+1 cấp**; **Sai** hoặc **Chủ động bỏ qua (`bo_qua`)** → **−1 cấp**; luôn trong miền HSK 1..4.
+  - Gặp **Lỗi kỹ thuật (`loi_ky_thuat`)**: không rẽ sang nhánh sai, câu kế **giữ nguyên cấp** đang thăm dò.
+  - Nếu câu trước phải dùng **cấp dự phòng** (`AT47`), nhánh rẽ bám theo **cấp thực tế** của câu đó, không bám cấp dự định. Ví dụ câu dự phòng HSK 1 làm đúng thì câu kế ở HSK 2, không nhảy thẳng HSK 3.
+  - Vì sao 3 bậc thang liên tiếp: câu 1→2→3 và 4→5→6 cho phép leo tới HSK 4 chỉ trong 3 câu mỗi kỹ năng, đồng thời vẫn có 2 lần kiểm tra lại cùng một kỹ năng trước khi kết luận.
+- **Quy tắc tính cấp thăm dò mục tiêu cho Câu 9–10 (dựa trên 3 câu Từ vựng đã chấm máy xong)**:
+  - Chỉ xét 3 câu Từ vựng (câu 1–3) vì đây là các câu duy nhất đã có kết quả chấm tại thời điểm chọn câu 9; câu Đọc/Nghe còn chờ chấm 3 lớp. Xét các câu `da_tra_loi` và **Đúng** (theo **cấp thực tế** của câu đã làm):
     1. Có **≥ 2 câu** ở cấp `≥ HSK 3` làm đúng → **HSK 4**.
     2. Có **1 câu** ở cấp `≥ HSK 3` làm đúng → **HSK 3**.
     3. Không có câu `≥ HSK 3` đúng, nhưng có **≥ 1 câu HSK 2** làm đúng → **HSK 2**.
     4. Các trường hợp còn lại → **HSK 1**.
-  - Nếu trong câu 1–4 có câu `loi_ky_thuat` hoặc phải dùng cấp dự phòng làm không chạm tới HSK 3, vẫn tính theo công thức trên và ghi nhận vào `ket_qua_dau_vao.ghi_chu_gioi_han`.
+  - Câu 10 luôn **cùng cấp** với câu 9 để so sánh trực tiếp hai dạng Viết trên cùng độ khó.
+- **Ba lớp chấm câu tự luận `dich_cau` (câu 4–9), theo thứ tự rẻ → đắt:**
+  1. **Lớp 1 — biến thể đã duyệt**: so khớp với `cau_hoi_lua_chon.vai_tro = 'chap_nhan'` của câu (bỏ dấu câu, không phân biệt hoa thường, chấp nhận gõ thiếu dấu, phủ ≥ 80% token). Khớp thì **kết luận ngay**, không gọi AI → tốn 0 đồng, tất định.
+  2. **Lớp 2 — AI chấm nhị phân 2 lần độc lập**: mỗi lần AI chỉ trả `{"hieu": true|false}` sau khi so câu trả lời với **nghĩa chuẩn**, không chấm thang điểm, không biết cấp HSK của câu. `cau_hoi.tu_bat_buoc` chỉ được đưa vào làm **gợi ý tham khảo** (AI được phép diễn đạt bằng từ khác), tuyệt đối không bắt buộc đủ từng chữ — nếu không, câu diễn đạt lại đúng nghĩa sẽ bị chấm oan. Prompt có 4 ví dụ mẫu (2 đạt, 2 không đạt) để chặn cả hai kiểu sai: đòi đúng từng từ và chấm lỏng. Hai lần bất đồng thì gọi **lần 3** lấy đa số. Nhờ vậy AI không thể "chấm lỏng dần" hay tự quyết định trình độ.
+  3. **Lớp 3 — lưới từ khoá**: chỉ áp dụng với câu **có `tu_bat_buoc` do người soạn đề đặt**. AI nói "hiểu" nhưng câu trả lời **không trúng từ khoá cốt lõi nào** → hạ xuống "chưa hiểu" và gắn cờ `can_xem_lai` để Giảng viên rà lại. Câu chưa có từ khoá thì **không hạ điểm** (chỉ gắn cờ), vì danh sách suy từ nghĩa chuẩn không đủ tin cậy. AI hỏng/không có mạng → dùng luôn lưới từ khoá (đạt ≥ một nửa số từ khoá) để bài khảo sát vẫn chạy được.
+  - Câu 1–3 và câu 10 **chấm hoàn toàn bằng máy** — đây là 4 điểm neo tất định: nếu AI chấm lệch, so 4 câu neo này là phát hiện được ngay.
+- **Quy tắc xếp cấp đề xuất từ 10 câu (luật cố định, AI không tham gia):**
+  - **HSK 4** nếu hiểu **≥ 2 câu cấp HSK 4** và hiểu **≥ 3 câu từ HSK 3 trở lên**.
+  - **HSK 3** nếu hiểu **≥ 3 câu từ HSK 3 trở lên**.
+  - **HSK 2** nếu hiểu **≥ 3 câu từ HSK 2 trở lên**.
+  - Còn lại → **HSK 1**.
+  - "Hiểu" = `da_tra_loi` và chấm đúng; `bo_qua` không tính là hiểu; `loi_ky_thuat` bị loại hoàn toàn (lỗi hệ thống không phạt học viên).
+- **Nhãn độ chắc chắn** hiển thị kèm kết quả, lưu trong `ket_qua_dau_vao.ghi_chu_gioi_han`:
+  - Đếm số câu **đã trả lời** (`da_tra_loi`, đúng hay sai đều là bằng chứng về trình độ); `bo_qua` và `loi_ky_thuat` không tính. Không đếm số câu đúng, vì bậc thang lên/xuống xen kẽ khiến học viên HSK 1 không bao giờ đủ 7 câu đúng.
+  - **cao**: ≥ 7 câu đã trả lời và không lệch pha.
+  - **trung bình**: 4–6 câu đã trả lời.
+  - **thấp**: ≤ 3 câu đã trả lời, hoặc **lệch pha** (hiểu câu cấp 3–4 nhưng không hiểu câu HSK 2 nào).
 - **Quy tắc chọn cấp dự phòng khi thiếu học liệu (`AT47`)**:
   - Chỉ rút các câu `trang_thai = 'da_dang'`, `dung_dau_vao = 1`, `cau_cha_id IS NULL`, đúng `ky_nang` và đúng `dang` của vị trí câu, không trùng câu đã dùng trong phiên (`cau_tra_loi`).
   - Nếu thiếu câu ở cấp mục tiêu $L \in \{1,2,3,4\}$, thử lần lượt theo khoảng cách: $L-1$, $L+1$, $L-2$, $L+2$, $L-3$, $L+3$ (chỉ lấy trong miền `1..4`, ưu tiên cấp thấp hơn trước khi cùng khoảng cách).
   - Lưu `cap_tham_do_id = L` trên `cau_tra_loi`; cấp thực tế đọc từ `v_cau_hoi.cap_do_id`. Khi hai giá trị khác nhau, kết quả ghi rõ *"Chưa thăm dò được mức HSK L ở kỹ năng …"*.
-  - Nếu toàn bộ dải HSK 1–4 không còn câu phù hợp cho vị trí đó: dừng tạo/tiếp tục bài đánh giá, báo *"Ngân hàng chưa đủ học liệu đánh giá đầu vào"* và cho phép học viên vào thẳng lộ trình nền tảng mở sẵn (không tự đổi dạng câu, không xuất kết quả đánh giá đầy đủ).
+  - **Riêng câu 7–8 (Nghe)**: nếu chưa có câu `nghe/dich_cau` kèm tệp audio, hạ xuống câu `doc/dich_cau` cùng dạng (rồi tới `viet/dich_cau`) để **không chặn học viên giữa bài**. Câu dự phòng được tính đúng kỹ năng Đọc của nó; đề hiện hướng dẫn "gõ nghĩa câu" và không có thanh phát audio.
+  - Chỉ khi hết cả dạng dự phòng mới dừng bài, báo *"Ngân hàng chưa đủ học liệu đánh giá đầu vào"* và cho phép học viên vào thẳng lộ trình nền tảng mở sẵn (không tự đổi dạng câu, không xuất kết quả đánh giá đầy đủ).
 
 ### 1.3. Trải nghiệm làm bài, Xử lý lỗi audio & Nộp bài đầu vào
-- Mỗi màn 1 câu (`Câu x/8`), đã qua câu sau thì không quay lại sửa câu trước; không đếm ngược giờ, không có gợi ý, không có Hỏi Xiang.
-- **Lỗi phát âm thanh ở câu 5–6 (`AT06, AT33, AT44`)**:
+- Mỗi màn 1 câu (`Câu x/10`), đã qua câu sau thì không quay lại sửa câu trước; không đếm ngược giờ, không có gợi ý, không có Hỏi Xiang.
+- **Câu Nghe (7–8) chỉ phát audio**: backend không gửi chữ Hán và Pinyin của câu `nghe` có `tep_audio` (nếu gửi thì thành bài Đọc). Học liệu: 4 câu/cấp HSK 1–4 do `scripts/seed_khao_sat_10_cau.py --apply` tạo, audio đọc bằng giọng tiếng Trung của dự án (edge-tts) lưu ở `uploads/audio/khao_sat/`.
+- **Lỗi phát âm thanh ở câu 7–8 (`AT06, AT33, AT44`)**:
   - **Không có đổi câu.** Nút *"Báo lỗi âm thanh"* chỉ hiện khi thẻ audio báo lỗi tải/phát (sự kiện `onError`); audio phát bình thường thì không có nút.
   - Bấm nút (`POST /danh-gia-dau-vao/luot/{id}/bao-loi-am-thanh`, gửi `cau_hoi_id` của câu đang mở): câu đó ghi `trang_thai_thao_tac = 'loi_ky_thuat'`, **không chấm điểm, không tính là kiến thức yếu**, rồi sang câu tiếp theo. Không thay sang câu khác.
   - Chống lạm dụng để né câu khó: backend tự kiểm tra tệp âm thanh. Chỉ nhận khi tệp không có trên máy chủ hoặc rỗng; tệp vẫn bình thường thì từ chối, kể cả khi gọi API trực tiếp. Khi đó học viên trả lời hoặc bấm Bỏ qua.
   - Mỗi báo lỗi được nhận cũng ghi một `bao_loi` (`loai = 'noi_dung'`, "Âm thanh lỗi") để Giảng viên sửa tệp.
   - Bảng `lich_su_thay_cau` vẫn giữ trong CSDL (dữ liệu cũ) nhưng không còn được ghi.
 - **Điều kiện nộp bài đầu vào (`AT03, AT04, AT44`)**:
-  - Chỉ được nộp khi cả 8 vị trí đều có `trang_thai_thao_tac IN ('da_tra_loi', 'bo_qua', 'loi_ky_thuat')` (không còn câu `chua_thao_tac`).
+  - Chỉ được nộp khi cả 10 vị trí đều có `trang_thai_thao_tac IN ('da_tra_loi', 'bo_qua', 'loi_ky_thuat')` (không còn câu `chua_thao_tac`).
 - **Chấm điểm & Phân tích AI**:
-  - Câu 1–6 (trắc nghiệm) và Câu 8 (`sap_xep`, chấp nhận nhiều trật tự trong `phuong_an.vai_tro = 'dap_an_chap_nhan'`) do backend chấm ngay.
-  - Câu 7 (`dich_cau`) do AI chấm theo `tieu_chi_mo_ta`: trả `diem` (`0 .. diem_toi_da`), `nhan_xet`, `cau_sua`, `ly_do_sua`; câu được tính là **Đúng** khi `diem >= nguong_dat`.
+  - Câu 1–3 (`dien_chu`) và Câu 10 (`sap_xep`, chấp nhận nhiều trật tự trong `phuong_an.vai_tro = 'dap_an_chap_nhan'`) do **backend chấm ngay**, tất định, là 4 điểm neo kiểm tra AI.
+  - Câu 4–9 (`dich_cau`) chấm **3 lớp** như Mục 1.2. Kết quả lưu vào `ket_qua_cham`: `diem` chỉ nhận **0 hoặc `diem_toi_da`** (phép đo nhị phân "hiểu / chưa hiểu"), còn `nhan_xet` giải thích vì sao; `nguon` = `code` (khớp biến thể / lưới từ khoá) hoặc `ai`. Cờ `can_xem_lai` nằm trong `mo_hinh`/`ly_do_sua` để Giảng viên rà.
+  - Câu được tính là **Đúng** khi `diem >= nguong_dat`.
   - Trạng thái phân tích lưu tại `ket_qua_dau_vao.trang_thai_phan_tich` (`chua → dang → xong | loi`), có thời hạn xử lý (`60 giây` kể từ `bat_dau_phan_tich_luc`; quá hạn tự coi là `loi` để cho bấm **Thử lại** – `AT35`).
   - Không giữ giao dịch CSDL mở trong lúc gọi OpenAI; khóa chống gọi trùng theo `luot_lam_id`. Khi bấm **Thử lại**, câu 7 nếu đã có `ket_qua_cham.trang_thai = 'hoan_tat'` khớp `phien_ban_luu` thì dùng lại điểm, chỉ chạy lại bước còn thiếu (`AT36`).
-  - Backend kiểm tra JSON nhận định của AI: loại bỏ mọi nhận định sai định dạng hoặc dẫn `thu_tu_cau` không nằm trong `1..8` hoặc dẫn câu `loi_ky_thuat` làm lỗi kiến thức (`AT38, AT52`).
+  - Backend kiểm tra JSON nhận định của AI: loại bỏ mọi nhận định sai định dạng, dẫn `thu_tu_cau` không nằm trong `1..10`, dẫn câu `loi_ky_thuat` làm lỗi kiến thức (`AT38, AT52`), hoặc **mâu thuẫn với kết quả thật** của chính câu được viện dẫn (*điểm mạnh* nhưng không câu bằng chứng nào đúng; *điểm yếu* nhưng mọi câu bằng chứng đều đúng).
+  - **AI không được biết cấp đề xuất:** prompt phân tích tổng hợp không chứa cấp HSK, không chứa từ "đề xuất cấp"; cấm AI nhắc tới cấp. Cấp do `adaptive_rules.propose_starting_level_order()` tính hoàn toàn bằng luật cố định, nên AI không thể xác nhận lại định kiến của hệ thống.
 - **Hiển thị kết quả đầu vào (4 phần rõ ràng)**:
   1. Nhận định năng lực theo từng kỹ năng kèm liên kết tới câu bằng chứng (`AT37`).
   2. Điểm bắt đầu đề xuất (`cap_de_xuat_id`) — ghi rõ là *"bằng chứng ban đầu"*, không khẳng định đạt cấp. **Mở khóa theo trình độ đầu vào** (`path_view.py`): trình độ đầu vào HSK L mở HSK 1..L cho cả 4 kỹ năng, khớp thanh cấp trên Trang chủ (K3). Cấp kỹ năng nào học viên đã từng làm bài thì luôn giữ mở. Kỹ năng còn yếu mở tiếp bằng bài Bắt đầu cấp; thăng trình độ chung (Thi thử đạt chuẩn hoặc vượt cấp đủ 4 kỹ năng) mở trọn HSK 1..cấp mới cho cả 4 kỹ năng.

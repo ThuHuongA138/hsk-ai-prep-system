@@ -1,8 +1,8 @@
-"""Điều phối phiên Đánh giá trình độ đầu vào thích ứng 8 câu (Mục 1 nghiệp vụ bổ sung).
+"""Điều phối phiên Đánh giá trình độ đầu vào thích ứng 10 câu (Mục 1 nghiệp vụ bổ sung).
 
 - Vai trò:
   1) Kiểm tra cổng phân luồng Ưu tiên 1–4 khi Học viên vào hệ thống (`entry_gate`).
-  2) Mở hoặc khôi phục phiên 8 câu đang làm dở (`start_placement`, `get_session`).
+  2) Mở hoặc khôi phục phiên 10 câu đang làm dở (`start_placement`, `get_session`).
   3) Nhận câu trả lời / Bỏ qua từng câu, chấm ngay các câu khách quan, tính nhánh thích ứng cho câu kế tiếp (`submit_step`).
   4) Ghi nhận báo lỗi âm thanh thật (tệp không có trên máy chủ) thành `loi_ky_thuat`, không đổi câu (`report_broken_audio`).
   5) Lưu mục tiêu cấp HSK tùy chọn của học viên vào `nguoi_dung.ks_cap_muc_tieu_id` (`save_target_level`).
@@ -24,13 +24,13 @@ from app.modules.grading import (
     student_stem,
 )
 from app.storage.static_media import UPLOADS_DIR
+from app.modules.placement.services.short_answer_grading import grade_meaning, matches_variants
 from app.modules.placement.services.adaptive_rules import (
     SLOT_SPEC,
+    TOTAL_QUESTIONS,
     compute_slot_target_order,
     fallback_level_orders,
 )
-
-TOTAL_QUESTIONS = 8
 
 
 def _levels_by_order(db: Session) -> dict[int, dict]:
@@ -73,8 +73,8 @@ def has_learning_progress(db: Session, uid: int) -> bool:
 
 def entry_gate(db: Session, uid: int) -> dict:
     """Cổng bắt buộc 1 lần cho Học viên:
-    - Chưa hoàn tất bài Đánh giá đầu vào 8 câu + AI phân tích -> bắt buộc đưa vào bài đánh giá / màn phân tích.
-    - Đã hoàn tất phân tích ('xong') -> mở toàn bộ hệ thống theo cấp trình độ đã đánh giá, không làm lại bài 8 câu nữa.
+    - Chưa hoàn tất bài Đánh giá đầu vào 10 câu + AI phân tích -> bắt buộc đưa vào bài đánh giá / màn phân tích.
+    - Đã hoàn tất phân tích ('xong') -> mở toàn bộ hệ thống theo cấp trình độ đã đánh giá, không làm lại bài 10 câu nữa.
     """
     open_luot_id = db.execute(
         text("""
@@ -153,6 +153,21 @@ def _used_question_ids(db: Session, luot_id: int) -> set[int]:
     }
 
 
+def slot_pick_stages(spec: dict) -> list[tuple[str, bool]]:
+    """Thứ tự ưu tiên (kỹ năng, bắt buộc audio) khi rút câu cho một vị trí.
+
+    Vị trí Nghe cần tệp audio; nếu chưa có câu nghe hiểu kèm audio thì hạ xuống câu Đọc cùng dạng
+    (rồi tới Viết) để bài khảo sát không bị chặn giữa đường. Câu dự phòng được tính đúng kỹ năng
+    thực tế của nó, không gắn nhãn Nghe cho một câu không có âm thanh.
+    """
+    stages = [(spec["ky_nang"], bool(spec["require_audio"]))]
+    if spec["require_audio"]:
+        stages.append((spec["ky_nang"], False))
+        stages.append(("doc", False))
+        stages.append(("viet", False))
+    return stages
+
+
 def _pick_question_for_slot(
     db: Session,
     slot_pos: int,
@@ -167,32 +182,42 @@ def _pick_question_for_slot(
     """
     spec = SLOT_SPEC[slot_pos]
     dang_marks, dang_params = in_params("d", list(spec["dang"]))
-    audio_clause = "AND q.tep_audio IS NOT NULL" if spec["require_audio"] else ""
     max_order = max(levels_map) if levels_map else 4
-    target_cap = levels_map.get(target_order) or next(iter(levels_map.values()))
+    target_cap = levels_map.get(target_order)
 
-    for try_order in fallback_level_orders(target_order, max_order):
-        lv = levels_map.get(try_order)
-        if not lv:
-            continue
-        rows = db.execute(
-            text(f"""
-                SELECT q.id
-                FROM cau_hoi q
-                WHERE q.trang_thai = 'da_dang'
-                  AND q.dung_dau_vao = 1
-                  AND q.cau_cha_id IS NULL
-                  AND q.cap_do_id = :cap
-                  AND q.ky_nang = :kn
-                  AND q.dang IN ({dang_marks})
-                  {audio_clause}
-            """),
-            {"cap": lv["id"], "kn": spec["ky_nang"], **dang_params},
-        ).scalars().all()
-        candidates = [int(qid) for qid in rows if int(qid) not in used_ids]
-        if candidates:
-            picked = random.SystemRandom().choice(candidates)
-            return picked, int(target_cap["id"])
+    # Thứ tự ưu tiên khi rút câu: (kỹ năng, có bắt buộc audio).
+    # Vị trí Nghe (câu 7–8) cần tệp audio; nếu ngân hàng chưa có câu nghe hiểu kèm audio thì hạ cấp
+    # xuống câu Đọc cùng dạng để bài khảo sát KHÔNG bị chặn giữa đường. Học viên thấy đúng hướng dẫn
+    # tương ứng (không có thanh phát audio thì đề hiện "gõ nghĩa câu tiếng Trung"), và câu đó được
+    # tính vào kỹ năng Đọc — không gắn nhãn Nghe cho một câu không hề có âm thanh.
+    stages = slot_pick_stages(spec)
+
+    for ky_nang, need_audio in stages:
+        audio_clause = "AND q.tep_audio IS NOT NULL" if need_audio else ""
+        for try_order in fallback_level_orders(target_order, max_order):
+            lv = levels_map.get(try_order)
+            if not lv:
+                continue
+            rows = db.execute(
+                text(f"""
+                    SELECT q.id
+                    FROM cau_hoi q
+                    WHERE q.trang_thai = 'da_dang'
+                      AND q.dung_dau_vao = 1
+                      AND q.cau_cha_id IS NULL
+                      AND q.cap_do_id = :cap
+                      AND q.ky_nang = :kn
+                      AND q.dang IN ({dang_marks})
+                      {audio_clause}
+                """),
+                {"cap": lv["id"], "kn": ky_nang, **dang_params},
+            ).scalars().all()
+            candidates = [int(qid) for qid in rows if int(qid) not in used_ids]
+            if candidates:
+                picked = random.SystemRandom().choice(candidates)
+                # Ghi đúng cấp thăm dò L khi cấp đó đã xuất bản; nếu cấp L chưa có trong `cap_do` thì ghi cấp
+                # thực tế của câu vừa rút, tránh dán nhãn sai sang một cấp khác (làm lệch cả nhánh rẽ và ghi chú).
+                return picked, int((target_cap or lv)["id"])
 
     raise RuleError("Ngân hàng câu hỏi hiện chưa đủ học liệu cho bài đánh giá đầu vào. Bạn có thể vào học ngay từ HSK 1.")
 
@@ -200,8 +225,8 @@ def _pick_question_for_slot(
 def _prior_outcomes(db: Session, luot_id: int, levels_by_id: dict[int, dict]) -> dict[int, dict]:
     rows = db.execute(
         text("""
-            SELECT a.thu_tu, a.trang_thai_thao_tac, a.cap_tham_do_id, q.cap_do_id AS cap_thuc_te_id,
-                   q.dang, q.nguong_dat, v.diem
+            SELECT a.thu_tu, a.trang_thai_thao_tac, a.cap_tham_do_id, a.cau_hoi_id, a.van_ban,
+                   q.cap_do_id AS cap_thuc_te_id, q.dang, q.nguong_dat, v.diem
             FROM cau_tra_loi a
             JOIN cau_hoi q ON q.id = a.cau_hoi_id
             LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
@@ -211,9 +236,21 @@ def _prior_outcomes(db: Session, luot_id: int, levels_by_id: dict[int, dict]) ->
         {"l": luot_id},
     ).mappings().all()
     out: dict[int, dict] = {}
+    # Câu tự luận chỉ được chấm đầy đủ ở bước phân tích, nên tại thời điểm chọn câu kế tiếp chưa có điểm.
+    # Nhánh rẽ vẫn cần bằng chứng: chấm SƠ BỘ tất định (biến thể + từ khoá, không gọi AI) — chỉ dùng để chọn
+    # độ khó câu sau, không ghi vào CSDL và không thay đổi điểm hiển thị cho học viên.
+    question_cache: dict[int, tuple[dict, dict]] = {}
     for r in rows:
         pass_mark = float(r["nguong_dat"]) if r["dang"] in ("viet_mo", "dich_cau") and r["nguong_dat"] else 1.0
         dung = r["diem"] is not None and float(r["diem"]) >= pass_mark
+        if not dung and r["dang"] in ("viet_mo", "dich_cau") and (r["van_ban"] or "").strip():
+            qid = int(r["cau_hoi_id"])
+            if qid not in question_cache:
+                qs, os_ = load_questions_by_ids(db, [qid])
+                question_cache[qid] = (qs[qid], os_.get(qid, {}))
+            qq, oo = question_cache[qid]
+            bien_the = [str(o.get("noi_dung") or "") for o in oo.get("chap_nhan", [])]
+            dung = bool(grade_meaning(qq, bien_the, r["van_ban"], allow_ai=False)["hieu"])
         target_lv = levels_by_id.get(int(r["cap_tham_do_id"])) if r["cap_tham_do_id"] else None
         actual_lv = levels_by_id.get(int(r["cap_thuc_te_id"])) if r["cap_thuc_te_id"] else None
         out[int(r["thu_tu"])] = {
@@ -226,7 +263,7 @@ def _prior_outcomes(db: Session, luot_id: int, levels_by_id: dict[int, dict]) ->
 
 
 def start_placement(db: Session, uid: int) -> int:
-    """Mở phiên đánh giá đầu vào 8 câu duy nhất lần đầu hoặc trả lại phiên đang làm dở (F5 giữ nguyên câu).
+    """Mở phiên đánh giá đầu vào 10 câu duy nhất lần đầu hoặc trả lại phiên đang làm dở (F5 giữ nguyên câu).
     Nếu học viên đã hoàn thành bài đánh giá đầu vào 1 lần trước đó thì từ chối tạo lượt mới (tránh làm lại nhiều lần để mở tắt cấp cao)."""
     try:
         db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
@@ -240,7 +277,7 @@ def start_placement(db: Session, uid: int) -> int:
         ).scalar_one_or_none()
         if already_done:
             raise ConflictError(
-                "Bài Đánh giá trình độ đầu vào 8 câu chỉ làm 1 lần khi bắt đầu. Bạn hãy học theo lộ trình hoặc thi Vượt cấp để nâng trình độ."
+                "Bài Đánh giá trình độ đầu vào 10 câu chỉ làm 1 lần khi bắt đầu. Bạn hãy học theo lộ trình hoặc thi Vượt cấp để nâng trình độ."
             )
 
         open_id = db.execute(
@@ -303,6 +340,8 @@ def _shape_current_step(db: Session, row: dict) -> dict:
     q = questions[int(row["cau_hoi_id"])]
     levels_by_id = _levels_by_id(db)
     actual_lv = levels_by_id.get(int(q["cap_do_id"]))
+    # Câu Nghe (7–8) chỉ phát audio: hiện chữ Hán/Pinyin thì thành bài Đọc
+    listen_only = q["ky_nang"] == "nghe" and bool(q["tep_audio"])
     return {
         "thu_tu": int(row["thu_tu"]),
         "tong_so_cau": TOTAL_QUESTIONS,
@@ -311,9 +350,9 @@ def _shape_current_step(db: Session, row: dict) -> dict:
         "cau_hoi": {
             "id": q["id"],
             "dang": q["dang"],
-            "noi_dung": student_stem(q),
-            # Câu 7 (Dịch câu) ở nhánh HSK 3–4 không hiện Pinyin, giống quy tắc đề thi thử HSK 3–4
-            "pinyin": None if (q["dang"] == "dich_cau" and actual_lv and int(actual_lv["thu_tu"]) >= 3) else q["pinyin"],
+            "noi_dung": None if listen_only else student_stem(q),
+            # Câu Dịch câu (4–9) ở nhánh HSK 3–4 không hiện Pinyin, giống quy tắc đề thi thử HSK 3–4
+            "pinyin": None if listen_only or (q["dang"] == "dich_cau" and actual_lv and int(actual_lv["thu_tu"]) >= 3) else q["pinyin"],
             "tep_hinh": q["tep_hinh"],
             "tep_audio": q["tep_audio"],
             "mo_ta_hinh": q["mo_ta_hinh"],
@@ -325,7 +364,7 @@ def _shape_current_step(db: Session, row: dict) -> dict:
 
 
 def get_session(db: Session, luot_id: int, uid: int) -> dict:
-    """Lấy trạng thái hiện tại của phiên đánh giá đầu vào kèm lịch sử các bước trước để giữ vạch tiến độ 1..8 khi F5."""
+    """Lấy trạng thái hiện tại của phiên đánh giá đầu vào kèm lịch sử các bước trước để giữ vạch tiến độ 1..10 khi F5."""
     attempt = _lock_attempt(db, luot_id, uid, for_update=False)
     if attempt["trang_thai"] != "dang_lam":
         db.rollback()
@@ -368,7 +407,7 @@ def get_session(db: Session, luot_id: int, uid: int) -> dict:
 
 
 def _advance_or_finalize(db: Session, luot_id: int, cur_pos: int) -> bool:
-    """Sinh câu kế tiếp theo nhánh thích ứng nếu `cur_pos < 8`; nếu đã xong câu 8 thì đóng phiên và tạo `ket_qua_dau_vao`."""
+    """Sinh câu kế tiếp theo nhánh thích ứng nếu `cur_pos < TOTAL_QUESTIONS`; nếu đã xong câu 10 thì đóng phiên và tạo `ket_qua_dau_vao`."""
     if cur_pos < TOTAL_QUESTIONS:
         levels_map = _levels_by_order(db)
         levels_by_id = _levels_by_id(db)
@@ -479,10 +518,17 @@ def submit_step(db: Session, luot_id: int, uid: int, body) -> dict:
             },
         )
 
-        # Chấm ngay bằng code cho câu khách quan (câu 1–6 và câu 8); câu 7 bỏ qua cũng chấm 0 ngay
+        # Chấm ngay bằng code cho câu khách quan (câu 1–3 và câu 10); câu tự luận bỏ qua cũng chấm 0 ngay
         if q["dang"] in OBJECTIVE_TYPES:
             ans_dict = {"phuong_an_chon_id": option_id, "van_ban": van_ban}
             right = (not is_skipped) and bool(is_correct(q, ans_dict, options))
+            if not right and not is_skipped and q["dang"] == "dien_chu":
+                # Điểm neo Từ vựng: chấp nhận biến thể nghĩa đã duyệt và học viên gõ thiếu dấu
+                bien_the = [
+                    str(o.get("noi_dung") or "")
+                    for o in options.get(int(q["id"]), {}).get("chap_nhan", [])
+                ]
+                right = matches_variants(van_ban, bien_the)
             db.execute(
                 text("""
                     INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
@@ -580,7 +626,7 @@ def report_broken_audio(db: Session, luot_id: int, uid: int, cau_hoi_id: int) ->
 def defer_placement(db: Session, uid: int) -> None:
     """Bài đánh giá đầu vào là bước bắt buộc khi bắt đầu (câu chưa biết có nút Bỏ qua ngay trong bài)."""
     raise ConflictError(
-        "Vui lòng hoàn thành 8 câu đánh giá trình độ (câu không biết có thể bấm Bỏ qua hoặc gửi trống) để xác định cấp HSK mở khóa."
+        "Vui lòng hoàn thành 10 câu đánh giá trình độ (câu không biết có thể bấm Bỏ qua hoặc gửi trống) để xác định cấp HSK mở khóa."
     )
 
 

@@ -16,7 +16,12 @@ from sqlalchemy.orm import Session
 from app.integrations.ai import XIANG_JSON_SYSTEM_PROMPT, ai_ready, json_completion
 from app.modules.common.service_errors import ConflictError, NotFoundError
 from app.modules.grading import CHOICE_TYPES, correct_option_id, load_questions_by_ids, normalize_answer_text
-from app.modules.placement.services.adaptive_rules import propose_starting_level_order
+from app.modules.placement.services.adaptive_rules import (
+    TOTAL_QUESTIONS,
+    confidence_label,
+    propose_starting_level_order,
+)
+from app.modules.placement.services.short_answer_grading import grade_meaning
 from app.modules.practice.services import level_test_service, path_view
 
 ANALYSIS_TIMEOUT_SECONDS = 60
@@ -86,43 +91,39 @@ def _heuristic_translation_grade(q: dict, options: dict, student_text: str) -> t
 
 
 def _grade_translation_question(q: dict, options: dict, student_text: str) -> tuple[float, str, str, str, str, dict]:
-    """Trả `(diem, nhan_xet, cau_sua, ly_do_sua, nguon, rubric_meta)` cho câu 7 (`dich_cau`)."""
+    """Chấm một câu tự diễn đạt nghĩa bằng 3 lớp: biến thể đã duyệt -> AI 2 lần -> lưới từ khoá.
+
+    Đây là phép đo NHỊ PHÂN "hiểu / chưa hiểu" (để xếp cấp), không phải thang điểm 10 từng phần:
+    điểm chỉ nhận 0 hoặc điểm tối đa, còn nhận xét mới giải thích vì sao. Nhờ vậy cùng một câu trả lời
+    luôn cho cùng một kết luận, không phụ thuộc việc AI "chấm rộng tay" hôm nay hay không.
+    """
     max_score = float(q["diem_toi_da"] or 10.0)
     ref_vi = (q.get("dich_nghia") or "").strip()
-    rubric = (q.get("tieu_chi_mo_ta") or "Chấm theo mức độ truyền đạt đúng ý nghĩa câu tiếng Trung sang tiếng Việt.").strip()
+    variants = [
+        str(o.get("noi_dung") or "")
+        for o in options.get(int(q["id"]), {}).get("chap_nhan", [])
+    ]
+    kq = grade_meaning(q, variants, student_text)
+    hieu = bool(kq["hieu"])
 
-    if ai_ready():
-        prompt = (
-            f"Câu tiếng Trung: {q['noi_dung']}\n"
-            f"Pinyin: {q.get('pinyin') or ''}\n"
-            f"Nghĩa tham chiếu: {ref_vi}\n"
-            f"Tiêu chí chấm (thang 0..{max_score:g}, ngưỡng đạt {float(q['nguong_dat'] or 6):g}): {rubric}\n"
-            f"Bản dịch của học viên: {student_text}\n\n"
-            "Hãy đóng vai giám khảo HSK chuyên nghiệp (phong cách WriteMate AI): chấm sát nghĩa thực tế, "
-            "đánh giá 3 tiêu chí thành phần thang 0..10 (y_nghia, tu_vung, dien_dat) và gắn nhãn chẩn đoán ngắn (nhan_loi, tối đa 5 từ).\n"
-            'Chỉ trả JSON: {"diem": <so>, "y_nghia": <0..10>, "tu_vung": <0..10>, "dien_dat": <0..10>, '
-            '"nhan_loi": "...", "nhan_xet": "...", "cau_sua": "...", "ly_do_sua": "..."}'
-        )
-        data = json_completion(XIANG_JSON_SYSTEM_PROMPT, prompt)
-        if isinstance(data, dict) and isinstance(data.get("diem"), (int, float)):
-            score = max(0.0, min(max_score, round(float(data["diem"]), 2)))
-            norm10 = round((score / max(1.0, max_score)) * 10)
-            y_sc = max(0, min(10, int(round(float(data.get("y_nghia", norm10))))))
-            tv_sc = max(0, min(10, int(round(float(data.get("tu_vung", norm10))))))
-            dd_sc = max(0, min(10, int(round(float(data.get("dien_dat", norm10))))))
-            nhan_loi = str(data.get("nhan_loi") or ("Chuyển ngữ đạt chuẩn" if score >= float(q["nguong_dat"] or 6) else "Cần chỉnh diễn đạt dịch")).strip()[:80]
-            nhan_xet = str(data.get("nhan_xet") or "Đã chấm theo tiêu chí ý nghĩa.").strip()[:500]
-            cau_sua = str(data.get("cau_sua") or ref_vi or student_text).strip()[:500]
-            ly_do = str(data.get("ly_do_sua") or "").strip()[:500]
-            return score, nhan_xet, cau_sua, ly_do, "ai", {
-                "y_nghia": y_sc,
-                "tu_vung": tv_sc,
-                "dien_dat": dd_sc,
-                "nhan_loi": nhan_loi,
-            }
-
-    score, nhan_xet, cau_sua, ly_do, meta = _heuristic_translation_grade(q, options, student_text)
-    return score, nhan_xet, cau_sua, ly_do, "code", meta
+    if hieu:
+        nhan_xet = "Bạn hiểu đúng ý câu này."
+        if kq["nguon"] == "bien_the":
+            nhan_xet = "Bạn diễn đạt đúng nghĩa câu này."
+    else:
+        nhan_xet = "Chưa truyền đạt đúng ý của câu."
+    cau_sua = ref_vi or student_text
+    ly_do = "" if hieu else "So sánh với nghĩa chuẩn để thấy phần còn thiếu."
+    nguon = "ai" if kq["nguon"] == "ai" else "code"
+    meta = {
+        "y_nghia": 10 if hieu else 0,
+        "tu_vung": 10 if hieu else 0,
+        "dien_dat": 10 if hieu else 0,
+        "nhan_loi": "Hiểu đúng ý" if hieu else "Chưa hiểu ý",
+        "phuong_phap": kq["nguon"],
+        "can_xem_lai": bool(kq["can_xem_lai"]),
+    }
+    return max_score if hieu else 0.0, nhan_xet, cau_sua, ly_do, nguon, meta
 
 
 def _load_attempt_bundle(db: Session, luot_id: int, uid: int) -> tuple[dict, dict, list[dict], dict, dict, dict]:
@@ -189,7 +190,7 @@ def _load_attempt_bundle(db: Session, luot_id: int, uid: int) -> tuple[dict, dic
 
 
 def _build_deterministic_insights(ans_rows: list[dict], questions: dict, levels: dict, start_lv: dict) -> list[dict]:
-    """Sinh bộ nhận định sư phạm chuẩn xác kèm câu bằng chứng thật từ 8 câu làm bài (dự phòng hoặc bổ trợ AI)."""
+    """Sinh bộ nhận định sư phạm chuẩn xác kèm câu bằng chứng thật từ 10 câu làm bài (dự phòng hoặc bổ trợ AI)."""
     by_skill: dict[str, list[dict]] = {"tu_vung": [], "doc": [], "nghe": [], "viet": []}
     for a in ans_rows:
         q = questions[int(a["cau_hoi_id"])]
@@ -247,7 +248,7 @@ def _build_deterministic_insights(ans_rows: list[dict], questions: dict, levels:
         "ky_nang": None,
         "nhom_kien_thuc_id": None,
         "loai": "nhan_xet",
-        "noi_dung": f"Từ 8 câu thực tế, Xiang đề xuất bạn bắt đầu lộ trình ở {start_lv['ten']} để vừa sức và lấp chắc các điểm còn thiếu.",
+        "noi_dung": f"Từ 10 câu thực tế, Xiang đề xuất bạn bắt đầu lộ trình ở {start_lv['ten']} để vừa sức và lấp chắc các điểm còn thiếu.",
         "bang_chung": [int(a["thu_tu"]) for a in ans_rows if a["trang_thai_thao_tac"] != "loi_ky_thuat"][:3],
     })
     return insights
@@ -478,7 +479,7 @@ def analyze_single_submitted_step(db: Session, answer_id: int) -> dict:
         ai_note = None
         if ai_ready():
             prompt = (
-                f"Học viên đang làm khảo sát đánh giá năng lực HSK thực tế (Câu {pos}/8, kỹ năng {skill_label}, cấp {lv_name}{topic_clause}).\n"
+                f"Học viên đang làm khảo sát đánh giá năng lực HSK thực tế (Câu {pos}/{TOTAL_QUESTIONS}, kỹ năng {skill_label}, cấp {lv_name}{topic_clause}).\n"
                 f"Đề bài: {q.get('noi_dung') or q.get('loi_nghe') or ''}\n"
                 f"Pinyin: {q.get('pinyin') or ''}\n"
                 f"Nghĩa tiếng Việt: {q.get('dich_nghia') or ''}\n"
@@ -505,7 +506,7 @@ def analyze_single_submitted_step(db: Session, answer_id: int) -> dict:
         ai_note = None
         if ai_ready():
             prompt = (
-                f"Học viên vừa trả lời ĐÚNG Câu {pos}/8 khảo sát đánh giá HSK thực tế ({skill_label}, {lv_name}{topic_clause}).\n"
+                f"Học viên vừa trả lời ĐÚNG Câu {pos}/{TOTAL_QUESTIONS} khảo sát đánh giá HSK thực tế ({skill_label}, {lv_name}{topic_clause}).\n"
                 f"Đề bài: {q.get('noi_dung') or q.get('loi_nghe') or ''}\n"
                 f"Pinyin: {q.get('pinyin') or ''}\n"
                 f"Nghĩa: {q.get('dich_nghia') or ''}\n"
@@ -531,7 +532,7 @@ def analyze_single_submitted_step(db: Session, answer_id: int) -> dict:
         ai_note = None
         if ai_ready():
             prompt = (
-                f"Học viên vừa trả lời CHƯA ĐÚNG Câu {pos}/8 khảo sát đánh giá HSK ({skill_label}, {lv_name}{topic_clause}).\n"
+                f"Học viên vừa trả lời CHƯA ĐÚNG Câu {pos}/{TOTAL_QUESTIONS} khảo sát đánh giá HSK ({skill_label}, {lv_name}{topic_clause}).\n"
                 f"Đề bài: {q.get('noi_dung') or q.get('loi_nghe') or ''}\n"
                 f"Pinyin: {q.get('pinyin') or ''}\n"
                 f"Nghĩa tham chiếu nội bộ (KHÔNG tiết lộ thẳng ra câu trả lời): {q.get('dich_nghia') or ''}\n"
@@ -684,11 +685,13 @@ def _ask_ai_insights(ans_rows: list[dict], questions: dict, levels: dict, start_
         return None
 
     lines = [
-        f"Học viên vừa hoàn thành bài đánh giá đầu vào 8 câu HSK. Cấp bắt đầu đề xuất (do hệ thống tính): {start_lv['ten']}.",
+        "Học viên vừa hoàn thành bài đánh giá đầu vào 10 câu HSK, dạng tự diễn đạt nghĩa (không trắc nghiệm).",
         "RÀNG BUỘC BẮT BUỘC: Câu có trạng thái 'Không biết (Bỏ qua)' nghĩa là học viên hoàn toàn chưa biết kiến thức câu đó; câu có trả lời thì đánh giá mức độ hiểu.",
-        "Tóm tắt 8 câu:",
+        "KHÔNG được nhắc tới cấp HSK, không đề xuất cấp bắt đầu, không đoán trình độ: cấp do hệ thống tính riêng. Bạn chỉ nhận xét năng lực.",
+        "Tóm tắt 10 câu:",
     ]
     nhom_by_slot: dict[int, int | None] = {}
+    ket_qua_by_slot: dict[int, str] = {}
     for a in ans_rows:
         pos = int(a["thu_tu"])
         q = questions[int(a["cau_hoi_id"])]
@@ -704,6 +707,11 @@ def _ask_ai_insights(ans_rows: list[dict], questions: dict, levels: dict, start_
             else ("Trả lời Đúng (hiểu bài)" if dung else "Trả lời Sai (hiểu nhầm)")
         )
         topic = f", nhóm '{q['ten_nhom']}'" if q.get("ten_nhom") else ""
+        ket_qua_by_slot[pos] = (
+            "loi" if a["trang_thai_thao_tac"] == "loi_ky_thuat"
+            else "bo_qua" if a["trang_thai_thao_tac"] == "bo_qua"
+            else ("dung" if dung else "sai")
+        )
         lines.append(f"- Câu {pos}: kỹ năng {q['ky_nang']}, {lv_name}{topic}, kết quả: {state_str}.")
 
     lines.append(
@@ -732,6 +740,13 @@ def _ask_ai_insights(ans_rows: list[dict], questions: dict, levels: dict, start_
         ev_raw = item.get("bang_chung") if isinstance(item.get("bang_chung"), list) else []
         ev = sorted({int(x) for x in ev_raw if isinstance(x, int) and int(x) in valid_slots})
         if not ev:
+            continue
+        # Hậu kiểm ngữ nghĩa: nhận định phải khớp với kết quả thật của chính các câu nó viện dẫn
+        co_dung = any(ket_qua_by_slot.get(s) == "dung" for s in ev)
+        co_sai = any(ket_qua_by_slot.get(s) in ("sai", "bo_qua") for s in ev)
+        if loai == "diem_manh" and not co_dung:
+            continue
+        if loai == "diem_yeu" and not co_sai:
             continue
         first_nhom = next((nhom_by_slot.get(s) for s in ev if nhom_by_slot.get(s)), None)
         cleaned.append({
@@ -880,7 +895,7 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
         if tech_cnt:
             limit_notes.insert(0, f"Có {tech_cnt} câu gặp sự cố kỹ thuật âm thanh/hình ảnh (đã loại trừ khỏi đánh giá lỗi kiến thức).")
         if skipped_cnt >= 3:
-            limit_notes.insert(0, f"Bạn đã bỏ qua {skipped_cnt}/8 câu nên độ chính xác của đánh giá ban đầu có giới hạn.")
+            limit_notes.insert(0, f"Bạn đã bỏ qua {skipped_cnt}/10 câu nên độ chính xác của đánh giá ban đầu có giới hạn.")
 
         levels_by_order = {lv["thu_tu"]: lv for lv in levels.values()}
         proposed_order = propose_starting_level_order(outcomes_for_level)
@@ -917,7 +932,11 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
                     {"nx": note_txt, "kid": int(has_kqc)},
                 )
 
-        ghi_chu = " ".join(limit_notes)[:1000] if limit_notes else None
+        do_chac_chan = confidence_label(outcomes_for_level)
+        note_dau = f"Độ chắc chắn của kết quả khảo sát: {do_chac_chan}."
+        if do_chac_chan != "cao":
+            note_dau += " Bạn cứ học 3 bài đầu theo cấp đề xuất, hệ thống sẽ tự điều chỉnh nếu cần."
+        ghi_chu = " ".join([note_dau] + limit_notes)[:1000]
         db.execute(
             text("""
                 UPDATE ket_qua_dau_vao
@@ -1018,7 +1037,7 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
             db.commit()
             status = "loi"
 
-    # Phần chi tiết 8 câu kèm bộ chỉ số chẩn đoán WriteMate để hiển thị đồng nhất trên Báo cáo
+    # Phần chi tiết 10 câu kèm bộ chỉ số chẩn đoán WriteMate để hiển thị đồng nhất trên Báo cáo
     evidence_items = []
     skill_stats = {sk: {"ky_nang": sk, "ten_ky_nang": SKILL_VI[sk], "dung": 0, "tong": 0, "bo_qua": 0} for sk in ("tu_vung", "doc", "nghe", "viet")}
 
@@ -1176,7 +1195,7 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
         "phan_2_cap_de_xuat": {
             "cap_do": cap_de_xuat,
             "tuyen_bo": (
-                f"Hệ thống đã xếp bạn vào trình độ {cap_de_xuat['ten']} từ 8 câu thực tế. Mỗi kỹ năng mở tới mức bạn đã làm đúng "
+                f"Hệ thống đã xếp bạn vào trình độ {cap_de_xuat['ten']} từ 10 câu thực tế. Mỗi kỹ năng mở tới mức bạn đã làm đúng "
                 f"trong bài (tối đa {cap_de_xuat['ten']}); kỹ năng còn yếu mở tiếp bằng bài Bắt đầu cấp, các cấp cao hơn tạm khóa."
                 if cap_de_xuat
                 else "Kết quả đánh giá trình độ đầu vào của bạn."

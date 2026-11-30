@@ -37,7 +37,7 @@ def levels(db: Session) -> list[dict]:
 
 
 def assessed_level_order(db: Session, uid: int, lv: list[dict] | None = None) -> int:
-    """Thứ tự cấp HSK (1..4) từ bài Đánh giá trình độ đầu vào 8 câu của học viên (mặc định 1 nếu chưa đánh giá)."""
+    """Thứ tự cấp HSK (1..4) từ bài Đánh giá trình độ đầu vào 10 câu của học viên (mặc định 1 nếu chưa đánh giá)."""
     if not uid:
         return 1
     lv = lv if lv is not None else levels(db)
@@ -166,7 +166,7 @@ def _mock_exam_stats(db: Session, uid: int, lv: list[dict]) -> tuple[set[int], d
 
 def _compute_proficiency_state(db: Session, uid: int, lv: list[dict]) -> dict:
     """Tính toán tập trung Trình độ HSK chính thức của học viên (1..4):
-    - Khởi điểm từ cấp Đánh giá đầu vào 8 câu (`L0`).
+    - Khởi điểm từ cấp Đánh giá đầu vào 10 câu (`L0`).
     - Thăng từ cấp `L` lên `L+1` khi đạt 1 trong 2 cột mốc năng lực toàn diện:
         (1) Đạt chuẩn kỳ Thi thử HSK ở cấp `L` (`tong_diem >= diem_dat_thi`), HOẶC
         (2) Mở khóa vượt cấp đủ cả 4/4 kỹ năng (`nghe, doc, tu_vung, viet`) lên `L+1`.
@@ -192,6 +192,9 @@ def _compute_proficiency_state(db: Session, uid: int, lv: list[dict]) -> dict:
 
     cur_order = base_order
     sorted_orders = [int(l["thu_tu"]) for l in lv]
+    # CHỦ ĐÍCH THIẾT KẾ (không phải lỗi): điều kiện dùng `>=` vì đỗ Thi thử HSK L nghĩa là
+    # đã vượt qua cả các cấp thấp hơn (< L). Ví dụ đỗ HSK 3 => coi như đã qua HSK 1, HSK 2.
+    # Nhờ đó học viên đỗ cấp cao không bị kẹt phải làm lại "Bắt đầu cấp" từng cấp dưới.
     # Nếu học viên từng thi đỗ ở một cấp `e_ord >= cur_order`, nâng tới cấp kế sau `e_ord`
     for idx, ord_no in enumerate(sorted_orders):
         if ord_no < cur_order or idx + 1 >= len(sorted_orders):

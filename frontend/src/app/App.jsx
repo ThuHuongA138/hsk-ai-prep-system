@@ -195,7 +195,7 @@ export default function App() {
             {/* Lượt ôn Sổ tay: toàn màn hình */}
             <Route path="/so-tay/on/:luotId" element={<RequireRole allowed={[ROLE.HOC_VIEN]}><NotebookReviewPage /></RequireRole>} />
 
-            {/* Đánh giá trình độ đầu vào thích ứng 8 câu */}
+            {/* Đánh giá trình độ đầu vào thích ứng 10 câu */}
             <Route path="/danh-gia-dau-vao" element={<RequireRole allowed={[ROLE.HOC_VIEN]}><PlacementTestPage /></RequireRole>} />
             <Route path="/danh-gia-dau-vao/lam-bai/:luotId" element={<RequireRole allowed={[ROLE.HOC_VIEN]}><PlacementTestPage /></RequireRole>} />
             <Route path="/danh-gia-dau-vao/ket-qua/:luotId" element={<RequireRole allowed={[ROLE.HOC_VIEN]}><PlacementResultPage /></RequireRole>} />

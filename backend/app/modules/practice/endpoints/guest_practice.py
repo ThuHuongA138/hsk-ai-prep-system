@@ -1,8 +1,8 @@
-"""Khóa các đường dẫn học thử công khai cũ: bắt buộc Đăng nhập -> Đánh giá trình độ đầu vào 8 câu trước khi Ôn luyện."""
+"""Khóa các đường dẫn học thử công khai cũ: bắt buộc Đăng nhập -> Đánh giá trình độ đầu vào 10 câu trước khi Ôn luyện."""
 from fastapi import APIRouter, HTTPException, Path, status
 
 router = APIRouter(prefix="/cong-khai")
-_LOGIN_REQUIRED = "Vui lòng đăng nhập và hoàn thành Đánh giá trình độ đầu vào 8 câu để ôn luyện đúng trình độ."
+_LOGIN_REQUIRED = "Vui lòng đăng nhập và hoàn thành Đánh giá trình độ đầu vào 10 câu để ôn luyện đúng trình độ."
 
 
 @router.get("/on-luyen/tong-quan", include_in_schema=False)

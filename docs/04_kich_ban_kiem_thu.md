@@ -31,20 +31,20 @@
 
 ---
 
-## 3. Danh mục 53 Tiêu chí Nghiệm thu (`AT01` – `AT53`)
+## 3. Danh mục 56 Tiêu chí Nghiệm thu (`AT01` – `AT56`)
 
 *(Chỉ đánh dấu **Đã đạt** sau khi có kết quả chạy kiểm thử thực tế).*
 
 | Mã | Tình huống kiểm thử | Kết quả mong đợi |
 |---|---|---|
-| **AT01** | Học viên mới mở ứng dụng lần đầu | Vào thẳng bài đánh giá 8 câu đúng cấu trúc; không qua bước khảo sát tích chọn cũ. |
+| **AT01** | Học viên mới mở ứng dụng lần đầu | Vào thẳng bài đánh giá 10 câu đúng cấu trúc (3 Từ vựng · 3 Đọc · 2 Nghe · 2 Viết, không có câu trắc nghiệm); không qua bước khảo sát tích chọn cũ. |
 | **AT02** | Chọn "Không biết / Bỏ qua" trong đánh giá | Lưu `trang_thai_thao_tac = 'bo_qua'`; qua câu tiếp không cần đáp án giả. |
 | **AT03** | Còn câu `chua_thao_tac` | Phân biệt với `bo_qua`; chặn nộp phiên đánh giá. |
-| **AT04** | Cả 8 vị trí đều thuộc `da_tra_loi`, `bo_qua` hoặc `loi_ky_thuat` | Cho phép nộp bài đánh giá đầu vào. |
+| **AT04** | Cả 10 vị trí đều thuộc `da_tra_loi`, `bo_qua` hoặc `loi_ky_thuat` | Cho phép nộp bài đánh giá đầu vào. |
 | **AT05** | Tải lại trang (F5) khi đang đánh giá | Giữ nguyên câu hiện tại và các câu trả lời đã lưu; không đổi bộ câu. |
-| **AT06** | Không phát được audio câu 5 hoặc 6 | Hiện nút "Báo lỗi âm thanh"; bấm thì câu ghi `loi_ky_thuat`, không tính là `bo_qua` hay sai kiến thức. Không đổi câu. |
-| **AT07** | Câu dịch (câu 7) khác câu mẫu nhưng đúng ý chính | AI chấm theo `tieu_chi_mo_ta` và `nguong_dat`, không so khớp chuỗi cứng; lưu nhận xét & câu sửa. |
-| **AT08** | Câu sắp xếp từ (câu 8) có nhiều trật tự hợp lệ | Backend chấp nhận mọi trật tự nằm trong `dap_an_chap_nhan`. |
+| **AT06** | Không phát được audio câu 7 hoặc 8 | Hiện nút "Báo lỗi âm thanh"; bấm thì câu ghi `loi_ky_thuat`, không tính là `bo_qua` hay sai kiến thức. Không đổi câu. |
+| **AT07** | Câu tự luận (câu 4–9) khác câu mẫu nhưng đúng ý chính | Chấm 3 lớp: khớp biến thể đã duyệt thì kết luận ngay; không khớp thì AI chấm nhị phân 2 lần (bất đồng gọi lần 3); AI nói hiểu nhưng không trúng từ khoá nào thì hạ xuống chưa hiểu và gắn `can_xem_lai`. |
+| **AT08** | Câu sắp xếp từ (câu 10) có nhiều trật tự hợp lệ | Backend chấp nhận mọi trật tự nằm trong `dap_an_chap_nhan`. |
 | **AT09** | Vừa nộp bài đánh giá đầu vào | Màn hình "Xiang đang phân tích…" phản ánh đúng `ket_qua_dau_vao.trang_thai_phan_tich` từ backend. |
 | **AT10** | AI báo lỗi hoặc gửi 2 yêu cầu phân tích trùng lúc | Giữ nguyên bài làm, chặn chạy trùng, hiện nút Thử lại, không sinh điểm/nhận định giả. |
 | **AT11** | Bỏ qua nhiều câu trong bài đánh giá | Ghi rõ giới hạn dữ liệu trong kết quả, không khẳng định đạt cấp. |
@@ -82,11 +82,15 @@
 | **AT43** | Nhấn phím mũi tên ở biên giới hạn điều hướng phần thi | Không chuyển lùi/tiến sang phần thi bị khóa điều hướng. |
 | **AT44** | Báo lỗi âm thanh được nhận trong đánh giá đầu vào | Ghi `loi_ky_thuat`, vẫn nộp được kết quả giới hạn và nêu rõ kỹ năng Nghe chưa đánh giá đủ. |
 | **AT45** | Tự làm đúng (`muc_goi_y = 0`), chấm xong mới xem lời giải | Ghi `xem_loi_giai_luc` riêng; `muc_goi_y` giữ nguyên `0` và câu đó vẫn tính là tự làm đúng. |
-| **AT46** | Chạy tự động 4.096 tổ hợp câu 1–6 + quy tắc câu 7–8 | Mọi tổ hợp đều ra đúng cấp thăm dò của câu 2, 4, 6 và câu 7–8; câu 5–6 không ảnh hưởng cấp câu 7–8. |
+| **AT46** | Chạy tự động 4.096 tổ hợp câu 1–6 + suy tiếp câu 7–10 | Mọi tổ hợp đều ra đúng cấp thăm dò của câu 2, 4, 6 và câu 7–8; câu 5–6 không ảnh hưởng cấp câu 7–8. |
 | **AT47** | Ngân hàng thiếu câu ở cấp thăm dò mục tiêu | Chọn đúng thứ tự cấp dự phòng, lưu `cap_tham_do_id`, ghi chú mức chưa thăm dò; rỗng hẳn thì báo thiếu học liệu. |
 | **AT48** | Chạy kiểm thử tích hợp với bộ Học viên mẫu A–D | Đề xuất, lý do và câu bằng chứng khớp chính xác với dữ liệu riêng của từng học viên A, B, C, D. |
 | **AT49** | Đối chiếu số liệu trong câu lý do đề xuất | Mọi con số hiển thị đếm khớp 100% với truy vấn trực tiếp trên CSDL kiểm thử; thiếu số liệu thì ẩn câu đó. |
 | **AT50** | Điểm yếu lặp lại chưa đạt ngưỡng khắc phục | Tiếp tục ưu tiên đề xuất ôn tập cho nhóm lỗi đó kèm lý do điểm yếu còn tồn tại. |
 | **AT51** | Học viên A gọi API hồ sơ, đề xuất hoặc kết quả lượt làm của B | Backend trả lỗi không tìm thấy / từ chối truy cập, không rò rỉ dữ liệu. |
-| **AT52** | AI trả JSON sai định dạng hoặc dẫn câu ngoài phiên | Backend lọc bỏ phần không hợp lệ (cùng khóa ngoại kép `nhan_dinh_bang_chung` chặn ở tầng CSDL). |
+| **AT52** | AI trả JSON sai định dạng, dẫn câu ngoài `1..10` hoặc nhận định mâu thuẫn kết quả thật | Backend lọc bỏ phần không hợp lệ (cùng khóa ngoại kép `nhan_dinh_bang_chung` chặn ở tầng CSDL): "điểm mạnh" mà không câu bằng chứng nào đúng, "điểm yếu" mà mọi câu bằng chứng đều đúng. |
 | **AT53** | Bài ôn bị khóa hoặc ở trạng thái `nhap` / `da_an` | Không bao giờ xuất hiện trong kết quả đề xuất cho học viên. |
+| **AT54** | Ba lớp chấm câu tự luận và 4 điểm neo | Câu 1–3, 10 chấm máy tất định; câu trả lời khớp biến thể đã duyệt thì kết luận ngay, không gọi AI; AI không khả dụng thì lưới từ khoá vẫn cho kết quả, không chặn học viên. |
+| **AT55** | AI phân tích tổng hợp nhận định đầu vào | Prompt không chứa cấp đề xuất và cấm AI nhắc tới cấp; mọi nhận định viện dẫn câu ngoài `1..10`, câu `loi_ky_thuat`, hoặc mâu thuẫn kết quả thật của chính câu đó đều bị loại. |
+| **AT57** | Không chặn bài khi ngân hàng thiếu câu Nghe kèm audio | Nếu chưa có câu `nghe/dich_cau` có tệp audio, câu 7–8 tự hạ xuống câu `doc/dich_cau` cùng dạng thay vì báo lỗi giữa bài; câu dự phòng được tính đúng kỹ năng Đọc, đề hiện hướng dẫn "gõ nghĩa câu tiếng Trung" và không có thanh phát audio. Bài khảo sát luôn đủ 10 câu. |
+| **AT56** | Bảng xếp cấp từ kết quả 10 câu | Luật cố định: HSK 4 khi hiểu ≥ 2 câu HSK 4 và ≥ 3 câu từ HSK 3; HSK 3 khi hiểu ≥ 3 câu từ HSK 3; HSK 2 khi hiểu ≥ 3 câu từ HSK 2; còn lại HSK 1. Bỏ qua/lỗi kỹ thuật không tính là hiểu. Kèm nhãn độ chắc chắn `cao` / `trung bình` / `thấp`. |

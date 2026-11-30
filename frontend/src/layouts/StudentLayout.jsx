@@ -30,7 +30,7 @@ export default function StudentLayout() {
     return () => window.removeEventListener("xianglingo:stats", refresh);
   }, []);
 
-  // Kiểm tra bắt buộc đã hoàn thành Đánh giá đầu vào 8 câu + lấy Trình độ HSK, Năng lượng, KN hiện trên đầu trang
+  // Kiểm tra bắt buộc đã hoàn thành Đánh giá đầu vào 10 câu + lấy Trình độ HSK, Năng lượng, KN hiện trên đầu trang
   useEffect(() => {
     if (!token) return undefined;
     const controller = new AbortController();
@@ -39,7 +39,7 @@ export default function StudentLayout() {
     return () => controller.abort();
   }, [token, location.pathname, tick]);
 
-  // Chưa hoàn tất bài Đánh giá đầu vào 8 câu & AI phân tích -> đưa thẳng tới bước đánh giá trước khi vào học
+  // Chưa hoàn tất bài Đánh giá đầu vào 10 câu & AI phân tích -> đưa thẳng tới bước đánh giá trước khi vào học
   if (gate?.tu_dong_chuyen_huong) {
     return <Navigate to={gate.tu_dong_chuyen_huong} replace />;
   }

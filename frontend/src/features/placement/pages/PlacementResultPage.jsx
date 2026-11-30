@@ -1,5 +1,5 @@
 /**
- * Báo cáo Chẩn đoán Năng lực HSK 8 câu (phong cách WriteMate.io Assessment Report).
+ * Báo cáo Chẩn đoán Năng lực HSK 10 câu (phong cách WriteMate.io Assessment Report).
  * - Hiển thị Trình độ xếp lớp (HSK 1 – HSK 4), thanh 4 cấp mở khóa và chỉ số 4 kỹ năng.
  * - Hiển thị bộ thẻ Chẩn đoán AI đa tiêu chí cho từng câu 1..8 (có bộ lọc Tất cả / Điểm yếu / Đã vững).
  * - Kèm nhận định tổng hợp theo kỹ năng, bài ôn khởi đầu đề xuất và thiết lập mục tiêu cá nhân.

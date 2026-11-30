@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.modules.common.sql_helpers import in_params
 from app.modules.mock_tests.services.attempt_service import _close_expired_attempts
+from app.modules.placement.services.adaptive_rules import TOTAL_QUESTIONS
 from app.modules.practice.services import path_view
 from app.modules.practice.services.recommendation_rules import SKILL_VI, select_today_lesson
 
@@ -362,7 +363,7 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
                 "ty_le": indep_pct,
             })
 
-    # Nối trực tiếp các điểm yếu AI vừa phát hiện trong bài Khảo sát đánh giá 8 câu (nếu học viên chưa khắc phục xong)
+    # Nối trực tiếp các điểm yếu AI vừa phát hiện trong bài Khảo sát đánh giá 10 câu (nếu học viên chưa khắc phục xong)
     if placement_row:
         pl_rows = db.execute(
             text("""
@@ -401,7 +402,7 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
                 "nhom_kien_thuc_id": nid,
                 "ten_nhom": r["ten_nhom"] or SKILL_VI.get(kn, kn),
                 "loai": "khao_sat_dau_vao",
-                "mo_ta": f"Câu {r['thu_tu']}/8 khảo sát ({r['ten_cap'] or 'HSK'}) — {act_txt}",
+                "mo_ta": f"Câu {r['thu_tu']}/{TOTAL_QUESTIONS} khảo sát ({r['ten_cap'] or 'HSK'}) — {act_txt}",
                 "phan_tich_ai": r["nhan_xet"],
                 "muc_do": 2 if r["trang_thai_thao_tac"] == "bo_qua" else 3,
             })
@@ -452,7 +453,7 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
     enough_skills = {c["ky_nang"] for c in ky_nang_4_chieu if c["ty_le_vung"] is not None}
 
     today_lesson = select_today_lesson(profile_groups, effective_target_order, candidates, total_valid_answers)
-    # Nếu mới hoàn thành khảo sát 8 câu (select_today_lesson rơi vào Ưu tiên 5 chung) mà có bài khớp thẳng điểm yếu -> ưu tiên bài điểm yếu lên đầu!
+    # Nếu mới hoàn thành khảo sát 10 câu (select_today_lesson rơi vào Ưu tiên 5 chung) mà có bài khớp thẳng điểm yếu -> ưu tiên bài điểm yếu lên đầu!
     if prioritized_lessons and (today_lesson is None or today_lesson.get("uu_tien") == 5):
         top_w = prioritized_lessons[0]
         today_lesson = {
