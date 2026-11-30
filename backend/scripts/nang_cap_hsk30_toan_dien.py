@@ -1,4 +1,4 @@
-"""Nâng cấp toàn diện kho dữ liệu Hệ thống Luyện thi HSK lên chuẩn HSK 3.0 (áp dụng từ 2027) cho HSK 1–4.
+"""Nâng cấp toàn diện kho dữ liệu Hệ thống Luyện thi HSK lên chuẩn HSK 3.0 (thi chính thức từ 13/12/2026) cho HSK 1–4.
 
 Thực hiện trọn gói 4 hạng mục (an toàn khi chạy lại nhiều lần / idempotent, giữ nguyên 100% lịch sử lượt làm cũ):
 1. Cập nhật thang điểm cấp độ HSK 2 lên 300/180 (có phần Viết) và nạp mở rộng kho Từ điển lên ≥ 2.000 từ chuẩn HSK 3.0
@@ -10,7 +10,7 @@ Thực hiện trọn gói 4 hạng mục (an toàn khi chạy lại nhiều lầ
    - HSK 3: 30 Nghe + 30 Đọc + 10 Viết = 70 câu (85 phút, 300 điểm)
    - HSK 4: 32 Nghe + 32 Đọc + 6 Viết = 70 câu (85 phút, 300 điểm)
    Đồng thời tổng hợp song song băng Nghe MP3 liên tiếp khớp chính xác từng câu Nghe cho toàn bộ đề cập nhật.
-4. Xuất bản bộ Tài liệu PDF "Đề cương Cấu trúc đề & Từ vựng chuẩn HSK 3.0 (2027)" cho cả 4 cấp HSK 1–4 và gắn vào bài ôn.
+4. Xuất bản bộ Tài liệu PDF "Đề cương Cấu trúc đề & Từ vựng chuẩn HSK 3.0" cho cả 4 cấp HSK 1–4 và gắn vào bài ôn.
 """
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -52,11 +52,11 @@ from scripts._sim_exam_helper import (
     parse_dialogue,
     silence,
 )
-from scripts.seed_tai_lieu_bo_sung import StudyPdf
+from scripts.tai_lieu_pdf import StudyPdf
 
 BACKEND = Path(__file__).resolve().parents[1]
 DATA_DIR = BACKEND / "scripts" / "data"
-DOC_SOURCE = "Biên soạn theo Đề cương HSK 3.0 chính thức (CTI áp dụng toàn cầu từ 2027)"
+DOC_SOURCE = "Biên soạn theo Đề cương HSK 3.0 chính thức (CTI thi chính thức từ 13/12/2026)"
 
 
 def _place_mc(options: list[str], slot: int) -> list[dict]:
@@ -676,7 +676,7 @@ HSK30_SYLLABUS_DOCS = {
         "mo_ta": "Tổng quan khung 300 từ vựng, cấu trúc 40 câu (20 Nghe + 20 Đọc, 40 phút, thang 200 điểm) và chiến lược đạt điểm cao HSK 1 chuẩn 3.0.",
         "ky_nang": "doc",
         "bullets": [
-            ("1. Điểm mới cốt lõi của HSK 1 theo chuẩn HSK 3.0 (áp dụng từ 2027)", [
+            ("1. Điểm mới cốt lõi của HSK 1 theo chuẩn HSK 3.0 (thi chính thức từ 13/12/2026)", [
                 "Thuộc Bậc Sơ cấp (Cấp 1 trong khung 3 bậc – 9 cấp quốc tế của CTI).",
                 "Lượng từ vựng tích lũy tăng từ 150 từ (bản 2.0 cũ) lên 300 từ giao tiếp thiết yếu hằng ngày.",
                 "Bài thi gồm 2 kỹ năng Nghe hiểu (20 câu) và Đọc hiểu (20 câu) = tổng 40 câu trong 40 phút.",
@@ -753,7 +753,7 @@ def publish_hsk30_pdfs(db, uid: int, levels: dict[str, int]) -> None:
         if exists:
             continue
         pdf = StudyPdf(spec["ten"], spec["mo_ta"])
-        pdf.add_cover_banner(f"Đề cương Chính thức HSK 3.0 (2027) · Cấp HSK {cap}")
+        pdf.add_cover_banner(f"Đề cương HSK 3.0 · Cấp HSK {cap}")
         for heading, items in spec["bullets"]:
             pdf.section_heading(heading)
             pdf.bullet_list(items)

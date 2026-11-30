@@ -23,7 +23,7 @@ from app.database.session import SessionLocal  # noqa: E402
 from app.modules.materials.endpoints.lecturer_materials import MaterialIn  # noqa: E402
 from app.modules.materials.services import material_service  # noqa: E402
 from app.storage.private_files import delete_file, save_document  # noqa: E402
-from seed_tai_lieu_bo_sung import VOCAB_TIPS, WRITING_GUIDES, StudyPdf  # noqa: E402
+from tai_lieu_pdf import VOCAB_TIPS, WRITING_GUIDES, StudyPdf  # noqa: E402
 
 SOURCE = ("Nhóm Xianglingo biên soạn theo khung HSK 3.0 (GF0025-2021; CTI thi chính thức từ 13/12/2026); "
           "cấu trúc đề khớp đề thi thử trên Xianglingo")

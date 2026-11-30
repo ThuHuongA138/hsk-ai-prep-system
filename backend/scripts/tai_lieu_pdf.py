@@ -1,32 +1,10 @@
-"""Tạo và đăng bổ sung 6 tài liệu PDF chuẩn Unicode (Việt – Trung – Pinyin) cho kho Học liệu HSK 1–4:
+"""Khung PDF dùng chung cho học liệu (Việt – Trung – Pinyin) và nội dung ngữ pháp Viết HSK 1–2.
 
-1. Sổ tay Từ vựng & Ví dụ trọng tâm HSK 1 (cap=HSK1, ky_nang=tu_vung)
-2. Sổ tay Từ vựng & Ví dụ trọng tâm HSK 2 (cap=HSK2, ky_nang=tu_vung)
-3. Sổ tay Từ vựng & Ví dụ trọng tâm HSK 3 (cap=HSK3, ky_nang=tu_vung)
-4. Sổ tay Từ vựng & Ví dụ trọng tâm HSK 4 (cap=HSK4, ky_nang=tu_vung)
-5. Cẩm nang Ngữ pháp & Ghép câu Viết HSK 1 (cap=HSK1, ky_nang=viet)
-6. Cẩm nang Ngữ pháp & Ghép câu Viết HSK 2 (cap=HSK2, ky_nang=viet)
-
-Đồng thời gắn tai_lieu_id tương ứng (theo cấp + kỹ năng) vào các bài ôn luyện chưa gắn tài liệu tham khảo.
-An toàn khi chạy lại nhiều lần (idempotent).
+Chỉ chứa phần dựng PDF; việc tạo và đăng tài liệu HSK 3.0 nằm ở `chuyen_tai_lieu_hsk30.py`.
 """
 from pathlib import Path
-import sys
-import warnings
-
-warnings.filterwarnings("ignore")
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fpdf import FPDF
-from sqlalchemy import text
-
-from app.database.session import SessionLocal
-from app.modules.materials.endpoints.lecturer_materials import MaterialIn
-from app.modules.materials.services import material_service
-from app.storage.private_files import delete_file, save_document
-
-DATA_DIR = Path(__file__).resolve().parent / "data" / "cam_nang"
-SOURCE = "Nhóm Xianglingo biên soạn; bám sát khung từ vựng và cấu trúc đề chuẩn HSK 3.0 (CTI 2027)"
 
 WIN_FONTS = Path(r"C:\Windows\Fonts")
 FONT_VI = WIN_FONTS / "segoeui.ttf"
@@ -139,54 +117,6 @@ VOCAB_TIPS = {
 }
 
 
-def build_vocab_pdf(cap: int, words: list[dict], out_path: Path) -> bytes:
-    title = f"Sổ tay Từ vựng & Ví dụ trọng tâm HSK {cap}"
-    sub = f"Tổng hợp {len(words)} từ vựng cốt lõi kèm Pinyin, nghĩa tiếng Việt và câu ví dụ thực tế"
-    pdf = StudyPdf(title, sub)
-    pdf.add_cover_banner(f"Học liệu Từ vựng · Cấp HSK {cap}")
-
-    pdf.section_heading(f"1. Phương pháp học từ vựng HSK {cap} hiệu quả")
-    pdf.bullet_list(VOCAB_TIPS[cap])
-
-    pdf.section_heading(f"2. Bảng tra cứu {len(words)} từ vựng & câu ví dụ chuẩn HSK {cap}")
-    pdf.paragraph("Mỗi mục gồm: Chữ Hán — Phiên âm Pinyin — Nghĩa tiếng Việt cốt lõi và câu ví dụ đặt trong ngữ cảnh giao tiếp chuẩn.")
-
-    for idx, w in enumerate(words, start=1):
-        if pdf.get_y() > 256:
-            pdf.add_page()
-        y0 = pdf.get_y()
-        if idx % 2 == 0:
-            pdf.set_fill_color(248, 249, 251)
-            pdf.rect(14, y0, 182, 14.5 if w.get("vd_cau") else 8.5, style="F")
-
-        pdf.set_xy(16, y0 + 1)
-        pdf.set_font("ViFont", "B", 10.5)
-        pdf.set_text_color(165, 28, 28)
-        head = f"{idx}. {w['chu_han']}   [{w['pinyin']}]"
-        pdf.cell(68, 6, head)
-
-        pdf.set_font("ViFont", "B", 10)
-        pdf.set_text_color(28, 35, 43)
-        pdf.multi_cell(110, 6, w["nghia"])
-
-        if w.get("vd_cau"):
-            pdf.set_x(22)
-            pdf.set_font("ViFont", "", 9.2)
-            pdf.set_text_color(75, 85, 99)
-            ex_line = f"VD: {w['vd_cau']}"
-            if w.get("vd_pinyin"):
-                ex_line += f" ({w['vd_pinyin']})"
-            if w.get("vd_nghia"):
-                ex_line += f" — {w['vd_nghia']}"
-            pdf.multi_cell(172, 5.2, ex_line)
-        pdf.ln(1.2)
-
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    data = bytes(pdf.output())
-    out_path.write_bytes(data)
-    return data
-
-
 WRITING_GUIDES = {
     1: {
         "ten": "Cẩm nang Ngữ pháp & Ghép câu Viết HSK 1",
@@ -262,109 +192,3 @@ WRITING_GUIDES = {
         ],
     },
 }
-
-
-def build_writing_pdf(cap: int, out_path: Path) -> bytes:
-    cfg = WRITING_GUIDES[cap]
-    pdf = StudyPdf(cfg["ten"], cfg["mo_ta"])
-    pdf.add_cover_banner(f"Cẩm nang Kỹ năng Viết · Cấp HSK {cap}")
-    for sec_title, bullets in cfg["sections"]:
-        pdf.section_heading(sec_title)
-        pdf.bullet_list(bullets)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    data = bytes(pdf.output())
-    out_path.write_bytes(data)
-    return data
-
-
-def publish_doc(db, uid: int, cap_do_id: int, ky_nang: str, ten: str, mo_ta: str, pdf_bytes: bytes) -> int:
-    latest = db.execute(
-        text("SELECT id, trang_thai FROM tai_lieu WHERE ten = :t ORDER BY ma_goc_id DESC, phien_ban DESC LIMIT 1"),
-        {"t": ten},
-    ).mappings().first()
-    if latest and latest["trang_thai"] == "da_dang":
-        print(f"· Đã có tài liệu đang đăng: “{ten}” (#{latest['id']})")
-        return int(latest["id"])
-
-    relative = save_document(pdf_bytes, "pdf")
-    body = MaterialIn(
-        ten=ten,
-        mo_ta=mo_ta,
-        nguon=SOURCE,
-        cap_do_id=cap_do_id,
-        ky_nang=ky_nang,
-        duong_dan=relative,
-    )
-    try:
-        new_id = (
-            material_service.create_material(db, body, uid)
-            if latest is None
-            else material_service.update_material(db, int(latest["id"]), body, uid)
-        )
-    except Exception:
-        delete_file(relative)
-        raise
-    material_service.change_status(db, new_id, "dang")
-    print(f"→ Đã tạo & đăng tài liệu PDF: “{ten}” (#{new_id}, {len(pdf_bytes) // 1024} KB)")
-    return int(new_id)
-
-
-def main() -> int:
-    db = SessionLocal()
-    try:
-        uid = db.execute(
-            text("SELECT u.id FROM nguoi_dung u JOIN vai_tro v ON v.id = u.vai_tro_id WHERE v.ma = 'giang_vien' ORDER BY u.id DESC LIMIT 1")
-        ).scalar_one()
-        levels = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM cap_do")).all()}
-
-        # 1. Tạo & đăng 4 Sổ tay Từ vựng HSK 1–4 từ chính kho từ vựng thật trong CSDL
-        for cap in (1, 2, 3, 4):
-            level_id = levels[f"HSK{cap}"]
-            words = [
-                dict(r) for r in db.execute(
-                    text("""
-                        SELECT chu_han, pinyin, nghia, vd_cau, vd_pinyin, vd_nghia
-                        FROM tu_vung
-                        WHERE cap_do_id = :c AND trang_thai = 'xuat_ban'
-                        ORDER BY id
-                    """),
-                    {"c": level_id},
-                ).mappings().all()
-            ]
-            ten = f"Sổ tay Từ vựng & Ví dụ trọng tâm HSK {cap}"
-            mo_ta = (
-                f"Bảng tổng hợp {len(words)} từ vựng HSK {cap} cốt lõi kèm Pinyin, nghĩa tiếng Việt, "
-                f"câu ví dụ song ngữ và mẹo ghi nhớ nhanh."
-            )
-            pdf_bytes = build_vocab_pdf(cap, words, DATA_DIR / f"so_tay_tu_vung_hsk{cap}.pdf")
-            publish_doc(db, uid, level_id, "tu_vung", ten, mo_ta, pdf_bytes)
-
-        # 2. Tạo & đăng 2 Cẩm nang Ngữ pháp & Ghép câu Viết HSK 1–2
-        for cap in (1, 2):
-            level_id = levels[f"HSK{cap}"]
-            cfg = WRITING_GUIDES[cap]
-            pdf_bytes = build_writing_pdf(cap, DATA_DIR / cfg["tep"])
-            publish_doc(db, uid, level_id, "viet", cfg["ten"], cfg["mo_ta"], pdf_bytes)
-
-        # 3. Gắn tai_lieu_id tương ứng (cùng cấp + kỹ năng) cho các bài ôn đang trống tai_lieu_id
-        linked = db.execute(text("""
-            UPDATE bo_de b
-            JOIN bo_de thua ON thua.ma_goc_id = b.thua_id AND thua.loai = 'thua'
-            JOIN (
-                SELECT cap_do_id, ky_nang, MAX(id) AS tl_id
-                FROM tai_lieu
-                WHERE trang_thai = 'da_dang' AND cap_do_id IS NOT NULL AND ky_nang IS NOT NULL
-                GROUP BY cap_do_id, ky_nang
-            ) tl ON tl.cap_do_id = thua.cap_do_id AND tl.ky_nang = thua.ky_nang
-            SET b.tai_lieu_id = tl.tl_id
-            WHERE b.loai IN ('bai', 'cuoi_thua') AND b.tai_lieu_id IS NULL
-        """)).rowcount
-        db.commit()
-        print(f"HOÀN TẤT HỌC LIỆU PDF: Đã liên kết tài liệu tham khảo cho {linked} bài ôn luyện.")
-        return 0
-    finally:
-        db.close()
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
