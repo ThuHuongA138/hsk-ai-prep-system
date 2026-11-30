@@ -105,8 +105,14 @@
 @media (max-width: 560px) {
   .xg--tabs .xg-top { gap: 6px; padding: 8px 12px; min-width: 0; }
   .xg--tabs .xg-top__title { display: none; } /* tab đáy và tiêu đề lớn của trang đã cho biết vị trí */
-  .xg--tabs .xg-top .sp-stats { margin-left: auto; }
-  .xg--tabs .xg-top .sp-stats { min-width: 0; flex: 0 1 auto; gap: 5px; overflow-x: auto; scrollbar-width: none; }
-  .xg--tabs .xg-top .sp-stats::-webkit-scrollbar { display: none; }
-  .xg--tabs .xg-top .sp-stat { flex: 0 0 auto; padding: 0 9px !important; min-height: 34px !important; gap: 4px; }
+  /* Ô trình độ / chuỗi ngày / năng lượng / KN xuống hàng riêng, đủ nhãn chữ, không bị đẩy ra ngoài màn hình (K6f) */
+  .xg--tabs .xg-top { flex-wrap: wrap; row-gap: 8px; }
+  .xg--tabs .xg-top .sp-stats { order: 10; flex: 1 0 100%; min-width: 0; margin-left: 0; gap: 6px; flex-wrap: wrap; }
+  .xg--tabs .xg-top .sp-stat { flex: 0 0 auto; padding: 0 10px !important; min-height: 34px !important; gap: 4px; font-size: 14px; }
+  .xg--tabs .xg-top .sp-stat small { display: inline; }
+  .xg--tabs .xg-top .sp-stat--kn { display: inline-flex; }
+  .xg--tabs .xg-top .sp-stat--kn small { display: none; } /* bỏ danh hiệu cho vừa một hàng; "KN" vẫn hiện */
+  .xg--tabs .xg-top .sp-stat__mobile { display: inline; }
+  .xg--tabs .xg-top .dict-open { width: auto; padding: 0 12px; }
+  .xg--tabs .xg-top .dict-open span { display: inline; }
 }

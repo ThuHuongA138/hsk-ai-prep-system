@@ -43,6 +43,8 @@ export default function LessonPage() {
   const [exitOpen, setExitOpen] = useState(false);
   const [energyOpen, setEnergyOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [skipOpen, setSkipOpen] = useState(false);
+  const [skipNote, setSkipNote] = useState("");
 
   const load = useCallback(
     (signal) =>
@@ -86,6 +88,8 @@ export default function LessonPage() {
     }
     setBusy(true);
     setError("");
+    setSkipOpen(false);
+    setSkipNote("");
     setRevealAnswer(false);
     setWordFlipped(false);
     try {
@@ -104,6 +108,10 @@ export default function LessonPage() {
       window.dispatchEvent(new Event("xianglingo:stats"));
 
       if (skip) {
+        setSkipNote(
+          `Đã bỏ qua câu ${current.thu_tu}` +
+            (res.ket_qua?.nang_luong_tru ? ` · −1 năng lượng, còn ${res.nang_luong}/${res.nang_luong_toi_da ?? data.nang_luong_toi_da}` : "")
+        );
         setPick(null);
         setText("");
         setShown(null);
@@ -175,7 +183,7 @@ export default function LessonPage() {
 
   useEffect(() => {
     function onKey(e) {
-      if (!current || exitOpen || energyOpen || ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (!current || exitOpen || energyOpen || skipOpen || ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
       if (e.key === "Enter") {
         e.preventDefault();
         if (shown != null) next();
@@ -261,6 +269,28 @@ export default function LessonPage() {
           </div>
         </div>
       )}
+      {skipOpen && (
+        <div className="xt-dialog sl-dialog" role="dialog" aria-modal="true" aria-labelledby="sl-skip">
+          <div className="xt-dialog__box">
+            <h2 id="sl-skip">Bỏ qua câu này?</h2>
+            <p>
+              Câu bỏ qua tính là chưa đạt
+              {data?.tieu_hao
+                ? ` và bị trừ 1 năng lượng (đang ${data.nang_luong}/${data.nang_luong_toi_da})`
+                : " (ôn lại nên không trừ năng lượng)"}
+              . Câu không lưu vào Sổ tay và không xem được đáp án.
+            </p>
+            <div className="sl-dialog__acts">
+              <button type="button" className="xc-btn xc-btn--sm" onClick={() => setSkipOpen(false)} autoFocus>
+                Làm tiếp câu này
+              </button>
+              <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" disabled={busy} onClick={() => submit(true)}>
+                Bỏ qua
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {exitOpen && (
         <div className="xt-dialog sl-dialog" role="dialog" aria-modal="true" aria-labelledby="sl-exit">
           <div className="xt-dialog__box">
@@ -326,6 +356,18 @@ export default function LessonPage() {
             <b>Câu cần ôn (đã lưu vào Sổ tay)</b>
             <ul>
               {r.cau_can_on.map((c) => (
+                <li key={c.thu_tu}>
+                  <span>Câu {c.thu_tu}</span> {c.noi_dung}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {r.cau_bo_qua?.length > 0 && (
+          <div className="sl-review">
+            <b>Câu đã bỏ qua (tính chưa đạt, không lưu vào Sổ tay)</b>
+            <ul>
+              {r.cau_bo_qua.map((c) => (
                 <li key={c.thu_tu}>
                   <span>Câu {c.thu_tu}</span> {c.noi_dung}
                 </li>
@@ -533,7 +575,12 @@ export default function LessonPage() {
     <footer className="sl-foot">
       <div className="sl-foot__in">
         {error && <p role="alert">{error}</p>}
-        <button type="button" className="xc-btn xc-btn--plain" onClick={() => submit(true)} disabled={busy}>
+        {!error && skipNote && (
+          <p className="sl-fb__vi" role="status">
+            {skipNote}
+          </p>
+        )}
+        <button type="button" className="xc-btn xc-btn--plain" onClick={() => setSkipOpen(true)} disabled={busy}>
           Bỏ qua
         </button>
         <button type="button" className="xc-btn" onClick={() => submit(false)} disabled={busy || !hasAnswer}>

@@ -45,6 +45,7 @@ def payload(item: dict, level: int) -> QuestionIn:
         "dang": "chon_mot", "cap_do_id": level, "ky_nang": "nghe", "dung_on_luyen": True, "dung_thi_thu": False,
         "tep_audio": audio_path(item), "noi_dung": item["noi_dung"], "loi_nghe": item["loi_nghe"],
         "giai_thich": item["giai_thich"], "phuong_an": item["phuong_an"],
+        "pinyin": item.get("pinyin"), "dich_nghia": item.get("dich_nghia"),
     }
     question = QuestionIn(**body)
     validate_question(question)

@@ -147,8 +147,36 @@ def _answers(db: Session, luot_id: int) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+# Từ hỏi trong đề tiếng Trung -> gợi ý bám đúng điều đề hỏi (thứ tự: cụm dài trước cụm ngắn)
+_QUESTION_WORD_HINTS = (
+    (("怎么样",), "Đề hỏi về tính chất, tình trạng (怎么样): chú ý tính từ đứng sau 很 / 不."),
+    (("几点", "什么时候", "星期", "几月", "几号", "哪天", "哪年"), "Đề hỏi về thời gian: chú ý giờ, ngày, thứ (点、号、星期、今天、明天…)."),
+    (("哪国",), "Đề hỏi về quốc tịch: chú ý tên nước đi trước 人 (中国人、美国人…)."),
+    (("哪儿", "哪里", "在哪"), "Đề hỏi về địa điểm: chú ý từ chỉ nơi chốn sau 在 / 去 (学校、商店、家、上面、下面…)."),
+    (("怎么",), "Đề hỏi về cách thức: chú ý động từ hoặc phương tiện đi sau 坐 / 开…"),
+    (("名字",), "Đề hỏi về tên: chú ý tên riêng đứng sau 叫 hoặc 是."),
+    (("谁", "什么人"), "Đề hỏi về người: chú ý tên người, quan hệ hoặc nghề nghiệp (朋友、老师、医生、学生…)."),
+    (("几", "多少"), "Đề hỏi về số lượng: chú ý con số và lượng từ đi kèm (个、口、岁、块、本…)."),
+    (("什么",), "Đề hỏi về sự vật / việc làm: chú ý danh từ hoặc động từ đứng sau động từ chính trong câu trả lời."),
+    (("吗",), "Đề hỏi có / không: chú ý từ khẳng định hoặc phủ định (是/不是、会/不会、有/没有、不)."),
+)
+
+
+def _question_hint(q: dict) -> str | None:
+    """Gợi ý dựng từ chính câu hỏi khi người soạn chưa viết gợi ý: nói đề đang hỏi gì, không lộ đáp án."""
+    stem = (q.get("noi_dung") or "").replace(" ", "")
+    if not stem:
+        return None
+    who = "người nam" if "男的" in stem else ("người nữ" if "女的" in stem else None)
+    for words, hint in _QUESTION_WORD_HINTS:
+        if any(w in stem for w in words):
+            return f"{hint} Nghe kỹ câu trả lời của {who}." if who and q.get("ky_nang") == "nghe" else hint
+    return None
+
+
 def _hint_texts(q: dict, skill: str) -> tuple[str, str]:
-    h1 = (q.get("goi_y") or "").strip() or _FALLBACK_HINT_1.get(skill, "Đọc kỹ yêu cầu câu hỏi và đối chiếu từng từ khóa.")
+    h1 = ((q.get("goi_y") or "").strip() or (_question_hint(q) if skill in ("nghe", "doc") else None)
+          or _FALLBACK_HINT_1.get(skill, "Đọc kỹ yêu cầu câu hỏi và đối chiếu từng từ khóa."))
     h2 = (q.get("goi_y_2") or "").strip() or _FALLBACK_HINT_2.get(q["dang"], "Loại trừ các phương án sai ngữ cảnh hoặc sai loại từ trước khi chọn.")
     return h1, h2
 
@@ -327,6 +355,8 @@ def _summary(db: Session, attempt: dict, lesson_row: dict, answers: list[dict], 
         and a.get("trang_thai_thao_tac") != "bo_qua"
         and not (a["diem"] is None and questions[a["cau_hoi_id"]]["dang"] in ("viet_mo", "dich_cau"))  # đang chờ chấm
     ]
+    skipped = [{"thu_tu": a["thu_tu"], "noi_dung": questions[a["cau_hoi_id"]]["noi_dung"]}
+               for a in answers if a.get("trang_thai_thao_tac") == "bo_qua"]
     pending = sum(1 for a in answers if a["diem"] is None and a.get("trang_thai_thao_tac") == "da_tra_loi"
                   and questions[a["cau_hoi_id"]]["dang"] in ("viet_mo", "dich_cau"))
     return {
@@ -337,6 +367,7 @@ def _summary(db: Session, attempt: dict, lesson_row: dict, answers: list[dict], 
         "nang_luong_thuong": nl_thuong,
         "ly_do_kn": reason if kn else None,
         "cau_can_on": wrong,
+        "cau_bo_qua": skipped,
         "so_cau_cho_cham": pending,
     }
 

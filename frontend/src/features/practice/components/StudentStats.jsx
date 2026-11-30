@@ -137,6 +137,7 @@ export default function StudentStats({ stats, compact = false }) {
         <b>
           {stats.nang_luong}/{stats.nang_luong_toi_da}
         </b>
+        <small className="sp-stat__mobile">năng lượng</small>
         {stats.nang_luong === 0 && <small>· Hồi ngay</small>}
       </button>
 

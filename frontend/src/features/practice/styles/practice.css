@@ -5,6 +5,7 @@
 .sp-stat { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-sm);
   font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sp-stat small { font-size: 12px; font-weight: 700; opacity: .85; }
+.sp-stat .sp-stat__mobile { display: none; } /* nhãn chỉ hiện trên điện thoại (studentShell.css) */
 .sp-stat--energy { color: var(--good); }
 .sp-stat--kn { color: var(--exam); }
 .sp-stat--fire { color: #8F4A0E; }
