@@ -86,6 +86,7 @@ export default function NotebookReviewPage() {
               nang_luong_hoi: res.nang_luong_hoi || 0,
               het_luot_hoi_hom_nay: Boolean(res.het_luot_hoi_hom_nay),
               gioi_han_hoi_ngay: res.gioi_han_hoi_ngay,
+              ly_do_khong_hoi: res.ly_do_khong_hoi || null,
             }
           : d.ket_qua,
       }));
@@ -208,8 +209,12 @@ export default function NotebookReviewPage() {
   if (finished) {
     const right = items.filter((i) => i.ket_qua.dung).length;
     const firm = items.filter((i) => i.ket_qua.dung && i.ket_qua.trang_thai_moi === "da_cung_co").length;
+    // KN củng cố chỉ cộng lần đầu mỗi câu: chỉ báo số KN máy chủ thật sự cộng trong lượt này
+    const kn = items.filter((i) => i.ket_qua.kn_cung_co).length;
     const pct = items.length ? Math.round((100 * right) / items.length) : 0;
     const recovered = data.ket_qua?.nang_luong_hoi || 0;
+    const noEnergyReason = data.ket_qua?.ly_do_khong_hoi
+      || (pct >= 80 && data.ket_qua?.het_luot_hoi_hom_nay ? "het_luot" : null);
     return shell(
       <div className="sl-done is-pass">
         <span className="sl-seal hz" aria-hidden="true">
@@ -221,13 +226,22 @@ export default function NotebookReviewPage() {
           <b>
             {right}/{items.length}
           </b>{" "}
-          câu đúng ({pct}%){firm ? ` · ${firm} câu đã củng cố (+${firm} KN)` : ""}
+          câu đúng ({pct}%){firm ? ` · ${firm} câu đã củng cố${kn ? ` (+${kn} KN)` : ""}` : ""}
         </p>
         {recovered > 0 ? (
           <p className="sl-gain">🌱 +{recovered} năng lượng hồi phục (đạt từ 80% câu đúng)!</p>
-        ) : pct >= 80 && data.ket_qua?.het_luot_hoi_hom_nay ? (
+        ) : noEnergyReason === "het_luot" ? (
           <p className="sl-note" style={{ fontWeight: 700 }}>
             Hôm nay bạn đã dùng hết {data.ket_qua.gioi_han_hoi_ngay || 3} lượt hồi năng lượng từ Sổ tay. Ngày mai quay lại nhé!
+          </p>
+        ) : noEnergyReason === "day" ? (
+          <p className="sl-note" style={{ fontWeight: 700 }}>
+            Bình năng lượng của bạn đang đầy nên lượt này không cần hồi thêm.
+          </p>
+        ) : noEnergyReason === "tro_giup" ? (
+          <p className="sl-note" style={{ color: "var(--coral-ink)", fontWeight: 700 }}>
+            Chưa hồi năng lượng: có câu bạn đã xem lời giải hoặc hỏi Xiang trước đó trong hôm nay nên chưa tính là tự làm đúng.
+            Cần từ 80% câu tự làm đúng.
           </p>
         ) : pct < 80 ? (
           <p className="sl-note" style={{ color: "var(--coral-ink)", fontWeight: 700 }}>

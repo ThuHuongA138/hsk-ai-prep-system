@@ -212,7 +212,7 @@ def _answers(db: Session, luot_id: int) -> list[dict]:
         WHERE a.luot_lam_id = :l ORDER BY a.thu_tu"""), {"l": luot_id}).mappings().all()]
 
 
-def _feedback(q: dict, options: dict, a: dict, state: str | None = None) -> dict:
+def _feedback(q: dict, options: dict, a: dict, state: str | None = None, kn: bool = False) -> dict:
     is_skipped = a.get("trang_thai_thao_tac") == "bo_qua" or (a["phuong_an_chon_id"] is None and not a["van_ban"])
     if is_skipped:
         return {
@@ -225,6 +225,7 @@ def _feedback(q: dict, options: dict, a: dict, state: str | None = None) -> dict
             "loi_nghe": None,
             "goi_mo": None,
             "trang_thai_moi": state,
+            "kn_cung_co": False,
         }
     return {
         "dung": a["diem"] is not None and float(a["diem"]) >= 1,
@@ -236,6 +237,7 @@ def _feedback(q: dict, options: dict, a: dict, state: str | None = None) -> dict
         "loi_nghe": q["loi_nghe"],
         "goi_mo": q.get("goi_y") or "Kiểm tra lại nghĩa từ khóa và ngữ cảnh câu trước khi đối chiếu đáp án.",
         "trang_thai_moi": state,
+        "kn_cung_co": kn,  # lượt này có thật sự được +1 KN củng cố cho câu này không
     }
 
 
@@ -248,6 +250,9 @@ def get_review(db: Session, luot_id: int, uid: int) -> dict:
     states = {int(r[0]): r[1] for r in db.execute(
         text(f"SELECT cau_hoi_goc_id, trang_thai FROM so_tay WHERE nguoi_dung_id = :u AND cau_hoi_goc_id IN ({marks})"),
         {**params, "u": uid}).all()}
+    kn_roots = {int(r[0]) for r in db.execute(
+        text("SELECT cau_hoi_goc_id FROM nhat_ky_thuong WHERE nguoi_dung_id = :u AND luot_lam_id = :l AND ly_do = 'kn_cung_co'"),
+        {"u": uid, "l": luot_id}).all()}
     items = []
     for a in answers:
         q = questions[a["cau_hoi_id"]]
@@ -263,7 +268,7 @@ def get_review(db: Session, luot_id: int, uid: int) -> dict:
                                     "tep_audio": parent["tep_audio"]},
             "phuong_an": _options_of(q, options, a["seed_xao"]),
             "tra_loi": {"phuong_an_chon_id": a["phuong_an_chon_id"], "van_ban": a["van_ban"]} if confirmed else None,
-            "ket_qua": _feedback(q, options, a, states.get(q["ma_goc_id"])) if confirmed else None,
+            "ket_qua": _feedback(q, options, a, states.get(q["ma_goc_id"]), q["ma_goc_id"] in kn_roots) if confirmed else None,
         })
     done = all(i["ket_qua"] for i in items)
     result = None
@@ -284,6 +289,13 @@ def get_review(db: Session, luot_id: int, uid: int) -> dict:
             "du_chuan_hoi": bool(tong and (so_dung / tong) >= RECOVERY_MIN_RATIO),
             "nang_luong_hoi": got_e,
             "cung_co": sum(1 for i in items if i["ket_qua"]["trang_thai_moi"] == "da_cung_co" and i["ket_qua"]["dung"]),
+            "kn_cung_co": sum(1 for i in items if i["ket_qua"]["kn_cung_co"]),
+            # Tải lại trang kết quả vẫn giải thích được vì sao đúng đủ 80% mà không hồi năng lượng (có câu được trợ giúp)
+            "ly_do_khong_hoi": (
+                "tro_giup"
+                if not got_e and tong and so_dung / tong >= RECOVERY_MIN_RATIO > self_correct_count(db, uid, luot_id) / tong
+                else None
+            ),
         }
     return {"id": luot_id, "trang_thai": attempt["trang_thai"], "cau_hoi": items, "ket_qua": result,
             "nhiem_vu": missions.list_missions(db, uid)}
@@ -338,9 +350,11 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
                                VALUES (:u, :g, :t, {due}, NOW())
                                ON DUPLICATE KEY UPDATE trang_thai = :t, han_on = {due}, cap_nhat_luc = NOW()"""),
                        {"u": uid, "g": root, "t": state})
+        kn_granted = False
         if state == "da_cung_co" and correct and due == "NULL":
-            db.execute(text("""INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, luot_lam_id, ly_do, so_luong, cau_hoi_goc_id)
-                               VALUES (:u, :l, 'kn_cung_co', 1, :g)"""), {"u": uid, "l": luot_id, "g": root})
+            # KN củng cố chỉ cộng LẦN ĐẦU mỗi câu (khóa duy nhất người dùng × câu gốc): củng cố lại lần 2 không cộng nữa
+            kn_granted = bool(db.execute(text("""INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, luot_lam_id, ly_do, so_luong, cau_hoi_goc_id)
+                               VALUES (:u, :l, 'kn_cung_co', 1, :g)"""), {"u": uid, "l": luot_id, "g": root}).rowcount)
         new_pbl = int(answer.get("phien_ban_luu") or 0) + 1
         db.execute(text("""UPDATE cau_tra_loi
                            SET phuong_an_chon_id = :o, van_ban = :v, trang_thai_thao_tac = :tt,
@@ -355,11 +369,15 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
         finished = all(a["xac_nhan_luc"] is not None for a in answers)
         energy_recovered = 0
         daily_limit_reached = False
+        no_energy_reason = None  # 'tro_giup' | 'day' | 'het_luot' khi đủ câu đúng mà vẫn không được hồi
         if finished:
             db.execute(text("UPDATE luot_lam SET trang_thai = 'da_nop', nop_luc = NOW(), ly_do_nop = 'nop_tay' WHERE id = :id"),
                        {"id": luot_id})
             total_q = len(answers)
             clean_right = self_correct_count(db, uid, luot_id)
+            raw_right = sum(1 for a in answers if a.get("diem") is not None and float(a["diem"]) >= 1)
+            if total_q > 0 and (clean_right / total_q) < RECOVERY_MIN_RATIO <= (raw_right / total_q):
+                no_energy_reason = "tro_giup"  # đúng đủ 80% nhưng có câu đã xem lời giải / hỏi Xiang trong ngày
             if total_q > 0 and (clean_right / total_q) >= RECOVERY_MIN_RATIO:
                 db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
                 cur_e, max_e = path_view.sync_user_energy(db, uid, auto_commit=False)
@@ -374,9 +392,14 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
                     if ins_e.rowcount:
                         db.execute(text("UPDATE nguoi_dung SET nang_luong = nang_luong + 1 WHERE id = :u"), {"u": uid})
                         energy_recovered = 1
+                elif cur_e >= max_e:
+                    no_energy_reason = "day"
+                else:
+                    no_energy_reason = "het_luot"
         db.commit()
-        return {"ket_qua": _feedback(q, options, answer, state), "ket_thuc": finished, "nang_luong_hoi": energy_recovered,
-                "het_luot_hoi_hom_nay": daily_limit_reached, "gioi_han_hoi_ngay": RECOVERY_DAILY_LIMIT}
+        return {"ket_qua": _feedback(q, options, answer, state, kn_granted), "ket_thuc": finished, "nang_luong_hoi": energy_recovered,
+                "het_luot_hoi_hom_nay": daily_limit_reached, "gioi_han_hoi_ngay": RECOVERY_DAILY_LIMIT,
+                "ly_do_khong_hoi": no_energy_reason}
     except Exception:
         db.rollback()
         raise

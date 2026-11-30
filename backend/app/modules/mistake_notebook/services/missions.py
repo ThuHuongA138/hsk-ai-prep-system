@@ -36,6 +36,9 @@ def _progress(db: Session, uid: int) -> dict:
     thi_thu = db.execute(text("""
         SELECT COUNT(*) FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
         WHERE l.nguoi_dung_id = :u AND l.trang_thai = 'da_nop' AND l.nop_luc >= CURDATE() AND b.loai = 'de_thi'
+          -- Lượt bị thu vì rời màn hình 3 lần ('vi_pham') không tính: cờ vi phạm do trình duyệt gửi lên,
+          -- làm 1 câu rồi chuyển tab 3 lần là "xong" nhiệm vụ mà không thi thật
+          AND l.ly_do_nop IN ('nop_tay', 'het_gio')
           AND EXISTS(SELECT 1 FROM cau_tra_loi a WHERE a.luot_lam_id = l.id
                      AND (a.phuong_an_chon_id IS NOT NULL OR a.van_ban IS NOT NULL))"""), p).scalar_one()
     return {"nv_so_tay": int(so_tay), "nv_on_luyen": int(on_luyen), "nv_thi_thu": int(thi_thu)}
