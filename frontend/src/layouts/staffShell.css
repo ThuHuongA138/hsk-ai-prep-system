@@ -10,6 +10,7 @@
   --exam: #3B5794; --exam-sh: #283F6E; --on-exam: #FFFFFF; --exam-soft: #DDE3EE;
   --coral-btn: #BC5139; --coral-btn-sh: #8E3A27; --on-coral: #FFFFFF; --amber: #D9952B; --violet: #7B4FC9;
   --scene: #33414E; --scene-2: #3C4B59; --scene-line: rgba(230,234,238,.10); --scene-ink: #F1F3F5; --scene-ink-2: #B9C8D8;
+  --grad: linear-gradient(120deg,#2CD3C9 0%,#8BE6C9 32%,#FFD99B 66%,#FF8A72 100%);
   --shadow: 0 1px 3px rgba(52,44,34,.07), 0 14px 30px -16px rgba(52,44,34,.24);
   --shadow-sm: 0 1px 2px rgba(52,44,34,.06), 0 4px 14px -6px rgba(52,44,34,.14);
   --f-display: "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
@@ -76,7 +77,7 @@
 .xg-menu-btn { display: none !important; }
 .xg-avatar { width: 42px; height: 42px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   font-family: var(--f-display); font-weight: 800; font-size: 18px; color: #14243D; background: linear-gradient(135deg, #8BE6C9, #FFD99B); }
-.xg-content { width: 100%; max-width: 1480px; margin: 0 auto; padding: 28px clamp(24px, 4.2vw, 64px) 52px; }
+.xg-content { width: 100%; max-width: 1480px; margin: 0 auto; padding: 36px clamp(24px, 4.2vw, 64px) 64px; }
 .xg-scrim { display: none; }
 
 /* Thanh nhắc xác minh trong khung */

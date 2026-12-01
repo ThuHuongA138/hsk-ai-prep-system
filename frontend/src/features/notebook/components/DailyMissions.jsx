@@ -54,7 +54,7 @@ export default function DailyMissions({ compact = false, reloadKey = 0, onClaime
         {data?.nhiem_vu && <span className="nb-energy"><Icon name="sprout" size={16} />{data.nang_luong}/{data.nang_luong_toi_da}</span>}
       </div>
       <p className="xc-muted" style={{ margin: "-2px 0 8px", fontSize: "13px", lineHeight: 1.45 }}>
-        Hoàn thành nhiệm vụ bên dưới rồi bấm <b>Nhận +1</b>, hoặc <b>Ôn Sổ tay đạt từ 80% câu đúng</b> để hồi ngay <b>+1 🌱</b> khi bình chưa đầy (tối đa 3 lần mỗi ngày).
+        Hoàn thành nhiệm vụ bên dưới rồi bấm <b>Nhận +1</b>, hoặc <b>Ôn Sổ tay đạt từ 80% câu đúng</b> để hồi ngay <b>+1</b> khi bình chưa đầy (tối đa 3 lần mỗi ngày).
       </p>
       {error && <p className="xc-muted">Không tải được nhiệm vụ.</p>}
       <ul>
@@ -64,7 +64,7 @@ export default function DailyMissions({ compact = false, reloadKey = 0, onClaime
             <li key={m.ma} className={m.da_nhan ? "is-claimed" : m.xong ? "is-ready" : ""}>
               <span className="nb-mi" aria-hidden="true"><Icon name={ICON[m.ma]} size={18} /></span>
               <span className="nb-mt">
-                <b>{m.ten} <small style={{ fontWeight: 700, color: "var(--teal, #2A958E)" }}>(+1 🌱)</small></b>
+                <b>{m.ten} <small style={{ fontWeight: 700, color: "var(--teal, #2A958E)" }}>(+1)</small></b>
                 <span className="nb-bar" role="progressbar" aria-valuemin={0} aria-valuemax={m.can} aria-valuenow={m.da_lam}
                   aria-label={m.ten}><i style={{ width: `${(100 * m.da_lam) / m.can}%` }} /></span>
                 <small>{m.da_lam}/{m.can}{m.ghi_chu ? ` · ${m.ghi_chu}` : ""}</small>

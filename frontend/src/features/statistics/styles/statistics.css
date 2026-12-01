@@ -48,7 +48,7 @@
 
 /* Thanh ngang */
 .st-meter { height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-.st-meter span { display: block; height: 100%; border-radius: 999px; background: var(--teal); }
+.st-meter span { display: block; height: 100%; border-radius: 999px; background: var(--grad); }
 .st-bars, .st-types { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .st-bars li { display: flex; flex-direction: column; gap: 6px; }
 .st-bars__row { display: flex; justify-content: space-between; font-weight: 800; color: var(--ink); }

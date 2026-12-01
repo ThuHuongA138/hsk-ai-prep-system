@@ -12,8 +12,7 @@ HSK_AI/
 │   ├── 01_muc_tieu_pham_vi.md              # Phạm vi HSK 1–4, phân quyền 3 vai trò, ranh giới Backend – AI
 │   ├── 02_quy_tac_nghiep_vu.md             # Quy tắc nghiệp vụ cốt lõi và luồng xử lý chi tiết
 │   ├── 03_thiet_ke_csdl.md                 # Sơ đồ CSDL, từ điển dữ liệu 24 bảng + 4 View, chuẩn hóa 3NF
-│   ├── 04_kich_ban_kiem_thu.md             # Kịch bản kiểm thử chấp nhận (AT01–AT48)
-│   └── 05_ban_do_luong_code_bao_ve_lvtn.md # Bản đồ kiến trúc & luồng xử lý mã nguồn phục vụ bảo vệ LVTN
+│   └── 04_kich_ban_kiem_thu.md             # Kịch bản kiểm thử chấp nhận (AT01–AT48)
 ├── xianglingo_schema.sql                   # Lược đồ MySQL 8.4 đầy đủ (24 bảng + 4 View + dữ liệu danh mục gốc)
 ├── backend/                                # Máy chủ API (Python, FastAPI, SQLAlchemy Core, PyMySQL)
 │   ├── app/

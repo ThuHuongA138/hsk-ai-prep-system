@@ -113,7 +113,7 @@ export default function StudentHomePage() {
               Còn khoảng {Math.max(1, Math.ceil(openExam.con_lai_giay / 60))} phút làm bài trong phòng thi.
             </p>
           </div>
-          <Link className="xc-btn xc-btn--coral xc-btn--sm" to={`/thi-thu/lam-bai/${openExam.luot_id}`}>
+          <Link className="xc-btn xc-btn--sm" to={`/thi-thu/lam-bai/${openExam.luot_id}`}>
             Quay lại phòng thi <Icon name="arrow" />
           </Link>
         </div>
@@ -151,7 +151,7 @@ export default function StudentHomePage() {
                     <div key={lv.id} role="listitem" className={`sd-lv-step${cls}`}>
                       <b>{lv.ten}</b>
                       <small>
-                        {isCurrent ? "★ Trình độ hiện tại" : isReached ? "✓ Đã đạt" : "🔒 Chưa đạt"}
+                        {isCurrent ? "Đang học" : isReached ? "Đã mở" : "Chưa mở"} · đạt {lv.diem_dat_thi}đ
                       </small>
                     </div>
                   );
@@ -159,38 +159,10 @@ export default function StudentHomePage() {
               </div>
             )}
 
-            {/* KHUNG QUY TẮC & TIẾN ĐỘ THĂNG LÊN CẤP HSK TIẾP THEO (GHI RÕ CHỮ CHO NGƯỜI HỌC) */}
             {trinhDo?.cap_tiep_theo && (
-              <div className="sd-levelup-box">
-                <div className="sd-levelup-box__body">
-                  <span className="sd-levelup-box__kicker">
-                    Làm thế nào để nâng từ Trình độ {trinhDo.ten} lên Trình độ {trinhDo.cap_tiep_theo}?
-                  </span>
-                  <div className="sd-levelup-box__ways">
-                    <span>
-                      <b>Cách 1 — Thi thử đạt chuẩn {trinhDo.ten}:</b> Làm bài trong mục Thi thử và đạt từ{" "}
-                      <b>
-                        {trinhDo.diem_dat_thi} trên {trinhDo.diem_toi_da_thi} điểm trở lên
-                      </b>
-                      {trinhDo.diem_thi_cao_nhat != null
-                        ? ` (điểm thi cao nhất hiện tại của bạn: ${Math.round(trinhDo.diem_thi_cao_nhat)}/${trinhDo.diem_toi_da_thi} điểm).`
-                        : " (bạn chưa làm bài thi thử nào ở cấp này)."}
-                    </span>
-                    <span>
-                      <b>Cách 2 — Hoàn thành vượt cấp trên Lộ trình ôn:</b> Thi vượt cấp mở khóa đủ cả{" "}
-                      <b>{trinhDo.tong_ky_nang} kỹ năng (Nghe, Đọc, Từ vựng, Viết)</b> lên {trinhDo.cap_tiep_theo} (hiện
-                      tại bạn đã mở{" "}
-                      <b>
-                        {trinhDo.so_ky_nang_vuot_cap ?? 0} trên {trinhDo.tong_ky_nang ?? 4} kỹ năng
-                      </b>
-                      ).
-                    </span>
-                  </div>
-                </div>
-                <Link className="sd-levelup-box__cta" to="/hoc-vien/thi-thu">
-                  Vào phòng Thi thử
-                </Link>
-              </div>
+              <Link className="sh-link sd-hero__levelup" to="/hoc-vien/on-luyen">
+                Cách lên trình độ {trinhDo.cap_tiep_theo} →
+              </Link>
             )}
 
             {loading && <p className="sd-hero__sub">Đang tổng hợp chẩn đoán AI và lộ trình ưu tiên của bạn…</p>}
@@ -210,7 +182,7 @@ export default function StudentHomePage() {
                 <div className="sd-focus-card__acts">
                   <button
                     type="button"
-                    className="xc-btn xc-btn--coral xc-btn--sm"
+                    className="xc-btn xc-btn--sm"
                     disabled={busyLessonId != null}
                     onClick={() => openLessonByItem(todayLesson)}
                   >
@@ -225,7 +197,7 @@ export default function StudentHomePage() {
               </div>
             ) : !loading ? (
               <div>
-                <Link className="xc-btn xc-btn--coral xc-btn--sm" to="/hoc-vien/on-luyen">
+                <Link className="xc-btn xc-btn--sm" to="/hoc-vien/on-luyen">
                   Mở bản đồ ôn luyện <Icon name="arrow" />
                 </Link>
               </div>
@@ -241,7 +213,7 @@ export default function StudentHomePage() {
                   <Link
                     key={sk.ky_nang}
                     to={`/hoc-vien/on-luyen/${skillSlug(sk.ky_nang)}`}
-                    className={`sd-skill-card${isWeak ? " is-weak" : ""}`}
+                    className={`sd-skill-card${isWeak ? " sd-skill-card--weak" : ""}`}
                   >
                     <div className="sd-skill-card__top">
                       <strong>{sk.ten_ky_nang}</strong>
@@ -252,11 +224,7 @@ export default function StudentHomePage() {
                     <div className="sd-skill-card__bar" aria-hidden="true">
                       <i style={{ width: `${sk.ty_le_vung != null ? Math.max(8, sk.ty_le_vung) : 0}%` }} />
                     </div>
-                    <small>
-                      {sk.trang_thai_nhan}
-                      {sk.so_cau_da_lam > 0 && ` · tự làm đúng ${sk.so_cau_dung}/${sk.so_cau_da_lam} câu`}
-                      {sk.so_cau_nho_ho_tro > 0 && `, ${sk.so_cau_nho_ho_tro} câu nhờ hỗ trợ`}
-                    </small>
+                    <small>{sk.trang_thai_nhan}</small>
                   </Link>
                 );
               })}
@@ -275,7 +243,7 @@ export default function StudentHomePage() {
                   <Link
                     className="sh-link"
                     to={`/danh-gia-dau-vao/ket-qua/${placement.luot_id}`}
-                    style={{ fontSize: "13px" }}
+                    style={{ fontSize: "12px" }}
                   >
                     Biên bản đánh giá gốc →
                   </Link>
@@ -283,15 +251,14 @@ export default function StudentHomePage() {
               </div>
 
               {aiInsights.length > 0 && (
-                <p style={{ fontSize: "13px", color: "var(--ink-3)", margin: "0 0 6px" }}>
+                <p className="sd-note">
                   Nhận định từ bài đánh giá đầu vào
-                  {placement?.ngay_phan_tich ? ` ngày ${placement.ngay_phan_tich}` : ""}. Kỹ năng đã đủ dữ liệu luyện
-                  tập sẽ dùng kết quả luyện tập thay cho nhận định này.
+                  {placement?.ngay_phan_tich ? ` ngày ${placement.ngay_phan_tich}` : ""}.
                 </p>
               )}
               {aiInsights.length > 0 && (
                 <ul className="plm-insights">
-                  {aiInsights.slice(0, 3).map((ins) => (
+                  {aiInsights.slice(0, 2).map((ins) => (
                     <li key={ins.thu_tu} className={`plm-insight plm-insight--${ins.loai}`}>
                       <b>
                         {ins.ten_ky_nang}
@@ -353,9 +320,7 @@ export default function StudentHomePage() {
 
               {strengths.length > 0 && (
                 <div>
-                  <small className="xc-muted" style={{ display: "block", fontWeight: 700, marginBottom: "8px" }}>
-                    Chủ điểm bạn đã nắm vững:
-                  </small>
+                  <p className="sd-note"><b>Chủ điểm bạn đã nắm vững:</b></p>
                   <div className="sd-strength-chips">
                     {strengths.map((s, idx) => (
                       <Link
@@ -419,7 +384,7 @@ export default function StudentHomePage() {
             <p>
               Đề thi được hệ thống rút ngẫu nhiên bảo mật theo trình độ {trinhDo?.ten || "HSK"} (không biết trước đề), bấm giờ chuẩn và chấm giải thích chi tiết sau khi nộp.
             </p>
-            <Link className="xc-btn xc-btn--exam xc-btn--sm" to="/hoc-vien/thi-thu">
+            <Link className="xc-btn xc-btn--sm" to="/hoc-vien/thi-thu">
               Vào phòng thi thử <Icon name="arrow" />
             </Link>
           </div>

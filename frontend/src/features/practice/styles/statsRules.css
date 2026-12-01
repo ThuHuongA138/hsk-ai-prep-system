@@ -11,6 +11,7 @@
 .sr-x:hover { filter: brightness(.92); }
 .sr-body { flex: 1; min-height: 0; padding: 14px 20px; overflow-y: auto; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
 .sr-body ul { margin: 0 0 14px; padding-left: 20px; }
+.sr-body b { font-weight: 600; color: var(--ink); }
 .sr-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line-2); }
 
 .sr-now { margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; background: var(--teal-soft); color: var(--teal-ink); }
@@ -22,7 +23,7 @@
 .sr-table th, .sr-table td { padding: 8px 10px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; }
 .sr-table th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--ink-3, var(--ink-2)); }
 .sr-table th:last-child, .sr-kn { width: 64px; text-align: right; }
-.sr-kn { font-weight: 800; color: var(--teal-ink); white-space: nowrap; }
+.sr-kn { font-weight: 700; color: var(--teal-ink); white-space: nowrap; }
 .sr-note { margin: 8px 0 0; font-size: 13.5px; }
 .sr-ranks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .sr-ranks li { display: flex; flex-direction: column; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 13px; }

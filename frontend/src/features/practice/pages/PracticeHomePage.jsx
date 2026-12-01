@@ -8,22 +8,13 @@ import { getPracticeOverview } from "../api/practiceApi.js";
 import "../styles/practice.css";
 import { PRACTICE_SKILLS, SKILL_HZ, skillApi } from "../utils/skills.js";
 
-const DEFAULT_TIERS = [
-  { cap: "HSK 1", thu_tu: 1, tran: 5 },
-  { cap: "HSK 2", thu_tu: 2, tran: 6 },
-  { cap: "HSK 3", thu_tu: 3, tran: 8 },
-  { cap: "HSK 4", thu_tu: 4, tran: 10 },
-];
-
-// Lộ trình Ôn luyện 4 kỹ năng: 4 thẻ kỹ năng trực quan ở trung tâm + 2 thẻ tóm tắt tiến trình thăng cấp & bình năng lượng gọn đẹp
+// Lộ trình Ôn luyện 4 kỹ năng: 4 thẻ kỹ năng + 1 thẻ mục tiêu lên cấp
 export default function PracticeHomePage() {
   const { token } = useAuth();
   const { data, error, loading } = useRequest((signal) => getPracticeOverview(token, signal), [token]);
 
   const trinhDo = data?.trinh_do;
   const currentLevel = trinhDo?.ten || "HSK 1";
-  const curOrder = trinhDo?.thu_tu || 1;
-  const tiers = data?.bang_tran_nang_luong || DEFAULT_TIERS;
 
   const examMax = trinhDo?.diem_toi_da_thi || 200;
   const examPass = trinhDo?.diem_dat_thi || 120;
@@ -39,8 +30,7 @@ export default function PracticeHomePage() {
         <span className="xc-eyebrow">Lộ trình cá nhân hóa</span>
         <h1>Lộ trình ôn luyện 4 kỹ năng</h1>
         <p>
-          Trình độ chính thức: <b>{currentLevel}</b> · Mỗi kỹ năng mở tới mức đã chứng minh trong bài đánh giá (tối đa{" "}
-          <b>{currentLevel}</b>); kỹ năng còn khóa cấp nào thì làm bài Bắt đầu cấp để mở.
+          Trình độ chính thức: <b>{currentLevel}</b>
         </p>
       </header>
 
@@ -101,8 +91,8 @@ export default function PracticeHomePage() {
             })}
           </ul>
 
-          {/* 2. HAI THẺ TÓM TẮT TRỰC QUAN: ĐIỀU KIỆN THĂNG CẤP & BÌNH NĂNG LƯỢNG / KN */}
-          <div className={`sp-meta-grid${trinhDo?.cap_tiep_theo ? "" : " is-single"}`}>
+          {/* 2. THẺ MỤC TIÊU TIẾP THEO: HAI CÁCH LÊN CẤP */}
+          <div className="sp-meta-grid is-single">
             {trinhDo?.cap_tiep_theo && (
               <article className="sp-meta-card">
                 <div className="sp-meta-card__top">
@@ -114,12 +104,10 @@ export default function PracticeHomePage() {
                   </div>
                   {trinhDo.tran_nang_luong_tiep && (
                     <span className="sp-pill sp-pill--teal">
-                      Mở bình {trinhDo.tran_nang_luong_tiep}/{trinhDo.tran_nang_luong_tiep} 🌱
+                      Mở bình {trinhDo.tran_nang_luong_tiep}/{trinhDo.tran_nang_luong_tiep}
                     </span>
                   )}
                 </div>
-
-                <p className="sp-meta-card__sub">Đạt 1 trong 2 cột mốc dưới đây để mở khóa toàn diện {trinhDo.cap_tiep_theo}:</p>
 
                 <div className="sp-ways">
                   <div className="sp-way">
@@ -154,56 +142,6 @@ export default function PracticeHomePage() {
                 </div>
               </article>
             )}
-
-            <article className="sp-meta-card">
-              <div className="sp-meta-card__top">
-                <div>
-                  <span className="xc-eyebrow" style={{ color: "var(--coral-ink)" }}>
-                    Cơ chế Năng lượng & KN
-                  </span>
-                  <h2>Bình năng lượng theo trình độ</h2>
-                </div>
-                <span className="sp-pill sp-pill--good">
-                  Hiện có {data.nang_luong}/{data.nang_luong_toi_da} 🌱
-                </span>
-              </div>
-
-              <div className="sp-tiers" aria-label="Trần năng lượng theo cấp HSK">
-                {tiers.map((t) => {
-                  const isCurrent = t.thu_tu === curOrder;
-                  const isUnlocked = t.thu_tu <= curOrder;
-                  return (
-                    <div key={t.cap} className={`sp-tier${isCurrent ? " is-current" : isUnlocked ? " is-open" : ""}`}>
-                      <small>{t.cap}</small>
-                      <b>{t.tran} 🌱</b>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="sp-rewards">
-                <div className="sp-reward">
-                  <span>Bài thường (5/5)</span>
-                  <b>+10 KN</b>
-                </div>
-                <div className="sp-reward">
-                  <span>Cuối thửa (10/10)</span>
-                  <b>+20 KN · +1 🌱</b>
-                </div>
-                <div className="sp-reward">
-                  <span>Vượt thửa / Mở cấp</span>
-                  <b>+20 KN</b>
-                </div>
-                <div className="sp-reward">
-                  <span>Ôn Sổ tay (≥ 80%)</span>
-                  <b>+1 🌱 / lượt (tối đa 3/ngày)</b>
-                </div>
-              </div>
-
-              <p className="sp-meta-card__note">
-                Sang ngày mới tự hồi đầy bình · Ôn bài Đã xong, Sổ tay & Thi thử hoàn toàn miễn phí năng lượng.
-              </p>
-            </article>
           </div>
         </>
       )}

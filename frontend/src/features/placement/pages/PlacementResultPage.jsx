@@ -225,7 +225,7 @@ export default function PlacementResultPage() {
             {skillStats.map((sk) => (
               <div
                 key={sk.ky_nang}
-                className={`sd-skill-card${sk.phan_tram < 50 ? " is-weak" : ""}`}
+                className={`sd-skill-card${sk.phan_tram < 50 ? " sd-skill-card--weak" : ""}`}
               >
                 <div className="sd-skill-card__top">
                   <strong>{sk.ten_ky_nang}</strong>

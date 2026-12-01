@@ -229,7 +229,7 @@ export default function NotebookReviewPage() {
           câu đúng ({pct}%){firm ? ` · ${firm} câu đã củng cố${kn ? ` (+${kn} KN)` : ""}` : ""}
         </p>
         {recovered > 0 ? (
-          <p className="sl-gain">🌱 +{recovered} năng lượng hồi phục (đạt từ 80% câu đúng)!</p>
+          <p className="sl-gain">+{recovered} năng lượng hồi phục (đạt từ 80% câu đúng)!</p>
         ) : noEnergyReason === "het_luot" ? (
           <p className="sl-note" style={{ fontWeight: 700 }}>
             Hôm nay bạn đã dùng hết {data.ket_qua.gioi_han_hoi_ngay || 3} lượt hồi năng lượng từ Sổ tay. Ngày mai quay lại nhé!
@@ -245,7 +245,7 @@ export default function NotebookReviewPage() {
           </p>
         ) : pct < 80 ? (
           <p className="sl-note" style={{ color: "var(--coral-ink)", fontWeight: 700 }}>
-            Đạt từ 80% câu đúng trong một lượt ôn Sổ tay sẽ tự hồi ngay +1 🌱 khi bình năng lượng chưa đầy (tối đa 3 lần mỗi ngày).
+            Đạt từ 80% câu đúng trong một lượt ôn Sổ tay sẽ tự hồi ngay +1 khi bình năng lượng chưa đầy (tối đa 3 lần mỗi ngày).
           </p>
         ) : null}
         <p className="sl-note">Câu sai giữ ở trạng thái Cần ôn; câu đúng lần đầu được hẹn ôn lại ngày mai.</p>

@@ -9,7 +9,6 @@ from app.modules.ai_tutor.services.conversation_store import last_student_messag
 from app.modules.ai_tutor.services import stateless_tutor
 from app.modules.common.schemas import ChatTurnIn as XiangMessage, CheckAnswerIn as CheckIn
 from app.modules.common.service_errors import run_service
-from app.modules.placement.services.placement_service import ensure_entry_gate
 from app.modules.practice.services import competency_service, lesson_service, level_test_service, path_view, skip_service
 from app.security.require_placed_student import require_placed_student
 from app.security.require_student import require_student

@@ -340,7 +340,7 @@ export default function LessonPage() {
         {r.dat && data.muc_dich !== "on_lai" && (
           <p className="sl-gain">
             {r.kn_nhan ? `+${r.kn_nhan} KN` : "Bài này đã nhận KN trước đó"}
-            {r.nang_luong_thuong ? ` · +${r.nang_luong_thuong} 🌱 Năng lượng` : ""} ·{" "}
+            {r.nang_luong_thuong ? ` · +${r.nang_luong_thuong} Năng lượng` : ""} ·{" "}
             {data.bai.loai === "cuoi_thua" ? "Đã thu hoạch thửa, mở thửa kế" : "Đã mở ô kế"}
           </p>
         )}

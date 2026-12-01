@@ -3,9 +3,9 @@
 .tl-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px 20px;
-  border-radius: 22px;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
@@ -177,22 +177,21 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
 }
 
 .tl-card {
   --c: var(--teal);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px 22px 18px;
-  border-radius: 24px;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 12px;
   background: var(--surface);
-  border: 1.5px solid var(--line);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line);
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease;
 }
 
 .tl-card:hover {
@@ -494,7 +493,7 @@
   gap: 6px;
   height: 100%;
   padding: 16px 18px;
-  border-radius: 20px;
+  border-radius: 12px;
   border: 1.5px dashed var(--line-2, var(--line));
   background: var(--surface);
   color: var(--ink);

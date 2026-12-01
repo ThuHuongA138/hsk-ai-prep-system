@@ -80,6 +80,10 @@ html.motion-ok .xl .xiang-main{animation: 4.8s ease-in-out 0s infinite normal no
 .xl .f5 .in{transform: rotate(10deg);}
 .xl .f6{left: 8%; bottom: 6%;}
 .xl .f6 .in{transform: rotate(-8deg);}
+.xl .h-art .fl > .in{display: inline-block;}
+html.motion-ok .xl .h-art .fl > .in{animation: 5.6s ease-in-out 0s infinite normal none running bob;}
+html.motion-ok .xl .h-art .f2 > .in, html.motion-ok .xl .h-art .f5 > .in, html.motion-ok .xl .h-art .f7 > .in{animation-delay: -2.4s;}
+html.motion-ok .xl .h-art .f3 > .in, html.motion-ok .xl .h-art .f6 > .in{animation-delay: -1.2s;}
 .xl .f7{left: 40%; top: 0px;}
 .xl .dot{position: absolute; width: 12px; height: 12px; border-radius: 50%; opacity: 0.8;}
 .xl .bubble-w{display: inline-block; background: var(--paper); border-radius: 18px 18px 18px 6px; padding: 10px 16px; font-size: 22px; box-shadow: var(--shadow); color: var(--ink);}

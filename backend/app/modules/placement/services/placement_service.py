@@ -71,27 +71,6 @@ def has_learning_progress(db: Session, uid: int) -> bool:
     return row is not None
 
 
-def ensure_entry_gate(db: Session, uid: int) -> None:
-    """Chặn ở tầng API: học viên mới chưa nộp bài Đánh giá đầu vào 10 câu thì không được bắt đầu bài học/thi.
-
-    Đây là lớp chặn thật (menu chỉ là lớp giao diện). Học viên cũ đã có tiến độ học thật vẫn đi tiếp
-    bình thường, không bị ép làm lại khảo sát (mục 1.1 tài liệu quy tắc nghiệp vụ).
-    """
-    da_lam = db.execute(
-        text("""
-            SELECT 1 FROM luot_lam
-            WHERE nguoi_dung_id = :u AND loai_boc_cau = 'danh_gia_dau_vao' AND trang_thai = 'da_nop'
-            LIMIT 1
-        """),
-        {"u": uid},
-    ).first()
-    if da_lam is None and not has_learning_progress(db, uid):
-        raise ConflictError(
-            "Bạn cần hoàn thành bài Đánh giá trình độ đầu vào 10 câu trước khi bắt đầu bài học. "
-            "Hãy mở mục Đánh giá đầu vào để làm bài."
-        )
-
-
 def entry_gate(db: Session, uid: int) -> dict:
     """Cổng bắt buộc 1 lần cho Học viên:
     - Chưa hoàn tất bài Đánh giá đầu vào 10 câu + AI phân tích -> bắt buộc đưa vào bài đánh giá / màn phân tích.

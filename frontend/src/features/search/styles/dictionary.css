@@ -63,7 +63,7 @@ html[data-theme="dark"] .dict-root {
 .dict-exam:hover, .dict-exam:focus-visible { border-color: var(--d-teal); outline: none; }
 
 /* Nút mở trên thanh đầu trang (kế thừa màu của khung đang chứa) */
-.dict-open { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 12px;
+.dict-open { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 12px; white-space: nowrap;
   border: 1px solid var(--line-2, #BDB6AB); background: var(--surface, #F3F1EC); color: var(--ink, #1D2731); font: inherit;
   font-size: 14px; font-weight: 700; cursor: pointer; }
 .dict-open:hover, .dict-open:focus-visible { border-color: var(--teal, #2A958E); outline: none; }

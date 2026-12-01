@@ -59,13 +59,13 @@ export default function NotebookPage() {
             <span><b>{d?.cho_on_lai ?? "–"}</b>Chờ ôn lại</span>
             <span><b>{d?.da_cung_co ?? "–"}</b>Đã củng cố</span>
           </div>
-          <button type="button" className="xc-btn xc-btn--coral" disabled={busy || !pending} onClick={review}>
+          <button type="button" className="xc-btn" disabled={busy || !pending} onClick={review}>
             <Icon name="replay" /> {pending ? `Ôn ngay (tối đa ${Math.min(5, pending)} câu)` : "Chưa có câu cần ôn"}
           </button>
           <p className="nb-hint">Đúng lần đầu → Chờ ôn lại (hẹn hôm sau). Đúng khi đến hạn → Đã củng cố, +1 KN. Sai → Cần ôn.</p>
           {data?.hoi_nang_luong && (
             <p className="nb-hint">
-              Hồi năng lượng hôm nay: <b>{data.hoi_nang_luong.da_dung}/{data.hoi_nang_luong.toi_da}</b> lượt (ôn đạt từ 80% được +1 🌱).
+              Hồi năng lượng hôm nay: <b>{data.hoi_nang_luong.da_dung}/{data.hoi_nang_luong.toi_da}</b> lượt (ôn đạt từ 80% được +1).
             </p>
           )}
           {error && <p role="alert">{error}</p>}
