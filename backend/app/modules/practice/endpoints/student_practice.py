@@ -125,25 +125,21 @@ def abandon_skip(luot_id: int = Path(..., ge=1), db: Session = Depends(get_db), 
     run_service(lambda: skip_service.abandon_skip(db, luot_id, student["ma_nguoi_dung"]), _ATTEMPT_404)
 
 
-STUDENT_DAILY_ASK = 60
-
-
 @router.post("/vuot/luot/{luot_id}/hoi-xiang")
 def ask_skip(body: SkipAskIn, luot_id: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_student)):
     uid = student["ma_nguoi_dung"]
     context = run_service(lambda: skip_service.skip_context(db, luot_id, uid, body.cau_hoi_id), _ATTEMPT_404)
     db.close()  # trả kết nối CSDL trước khi chờ AI
     try:
-        reply = stateless_tutor.ask(f"hv:{uid}", context, [m.model_dump() for m in body.tin_nhan],
-                                    daily=STUDENT_DAILY_ASK, out_msg="Bạn đã dùng hết lượt hỏi Xiang hôm nay, mai hỏi tiếp nhé.")
+        reply = stateless_tutor.ask(f"hv:{uid}", context, [m.model_dump() for m in body.tin_nhan])
     except ValueError as error:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(error))
-    except stateless_tutor.GuestLimit as error:
+    except stateless_tutor.QuotaLimitError as error:
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=error.message,
                             headers={"Retry-After": str(error.retry_after)})
-    except stateless_tutor.GuestAiOff:
+    except stateless_tutor.AiNotConfiguredError:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Xiang chưa được cấu hình")
-    except stateless_tutor.GuestAiError:
+    except stateless_tutor.AiProviderError:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Xiang đang bận, thử lại sau nhé")
     save_exchange(db, luot_id, body.cau_hoi_id, last_student_message([m.model_dump() for m in body.tin_nhan]), reply)
     return {"tra_loi": reply}

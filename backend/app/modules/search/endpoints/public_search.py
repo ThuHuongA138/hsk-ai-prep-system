@@ -8,7 +8,7 @@ from app.modules.search.services import pronounce_service, search_service
 router = APIRouter(prefix="/tim-kiem")
 
 
-# Công khai (Khách và người đã đăng nhập): từ vựng đã xuất bản + đề thi thử đã đăng (mục 3.2)
+# Công khai (Khách và người đã đăng nhập): chỉ tra từ vựng đã xuất bản (không lộ đề thi thử — AT17, AT42)
 @router.get("")
 def search(q: str = Query("", max_length=100), db: Session = Depends(get_db)):
     return search_service.search(db, q)

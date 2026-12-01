@@ -66,13 +66,14 @@ def ask(body: AskIn, luot_id: int = Path(..., ge=1), db: Session = Depends(get_d
     context = run_service(lambda: svc.review_context(db, luot_id, uid, body.cau_hoi_id), _LUOT_404)
     db.close()
     try:
-        reply = stateless_tutor.ask(f"hv:{uid}", context, [m.model_dump() for m in body.tin_nhan],
-                                    daily=60, out_msg="Bạn đã dùng hết lượt hỏi Xiang hôm nay, mai hỏi tiếp nhé.")
+        reply = stateless_tutor.ask(f"hv:{uid}", context, [m.model_dump() for m in body.tin_nhan])
     except ValueError as error:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(error))
-    except stateless_tutor.GuestLimit as error:
+    except stateless_tutor.QuotaLimitError as error:
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=error.message, headers={"Retry-After": str(error.retry_after)})
-    except (stateless_tutor.GuestAiOff, stateless_tutor.GuestAiError):
+    except stateless_tutor.AiNotConfiguredError:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Xiang chưa được cấu hình")
+    except stateless_tutor.AiProviderError:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Xiang đang bận, thử lại sau nhé")
     save_exchange(db, luot_id, body.cau_hoi_id, last_student_message([m.model_dump() for m in body.tin_nhan]), reply)
     return {"tra_loi": reply}

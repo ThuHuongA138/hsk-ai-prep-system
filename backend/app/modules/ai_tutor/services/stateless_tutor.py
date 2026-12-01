@@ -15,7 +15,8 @@ from app.integrations.ai import (
     chat_completion,
 )
 
-GUEST_DAILY = 10
+DEFAULT_DAILY_LIMIT = 60
+DEFAULT_LIMIT_MSG = "Bạn đã dùng hết lượt hỏi Xiang hôm nay, mai hỏi tiếp nhé."
 MIN_GAP_SECONDS = 2
 MAX_TURNS = 10
 MAX_CHARS = 500
@@ -57,7 +58,7 @@ def _release(actor_key: str) -> None:
         _busy.discard(actor_key)
 
 
-def remaining_quota(actor_key: str, daily: int = GUEST_DAILY) -> int:
+def remaining_quota(actor_key: str, daily: int = DEFAULT_DAILY_LIMIT) -> int:
     with _lock:
         day, count, _ = _usage.get(actor_key, [date.today(), 0, 0.0])
         return daily - (count if day == date.today() else 0)
@@ -67,10 +68,10 @@ def ask_stateless_xiang(
     actor_key: str,
     context: str,
     history: list[dict],
-    daily: int = GUEST_DAILY,
+    daily: int = DEFAULT_DAILY_LIMIT,
     out_msg: str | None = None,
 ) -> str:
-    """actor_key: IP của Khách hoặc 'hv:<id>' của Học viên."""
+    """actor_key: định danh học viên theo dạng 'hv:<id>'."""
     if not ai_ready():
         raise AiNotConfiguredError()
     turns = [m for m in history if m.get("noi_dung", "").strip()][-MAX_TURNS:]
@@ -80,17 +81,12 @@ def ask_stateless_xiang(
         {"role": "user" if m["vai"] == "hoc_vien" else "assistant", "content": m["noi_dung"].strip()[:MAX_CHARS]}
         for m in turns
     ]
-    limit_msg = out_msg or "Bạn đã dùng hết lượt hỏi Xiang hôm nay. Đăng nhập để hỏi thêm."
-    _acquire(actor_key, daily, limit_msg)
+    _acquire(actor_key, daily, out_msg or DEFAULT_LIMIT_MSG)
     try:
         return chat_completion(f"{XIANG_POST_CHECK_SYSTEM_PROMPT}\n\nNGỮ CẢNH CÂU HỎI:\n{context}", messages)
     finally:
         _release(actor_key)
 
 
-# Bí danh tương thích để dễ gọi ngắn gọn
-GuestLimit = QuotaLimitError
-GuestAiOff = AiNotConfiguredError
-GuestAiError = AiProviderError
 ask = ask_stateless_xiang
 remaining = remaining_quota

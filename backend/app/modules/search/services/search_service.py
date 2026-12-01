@@ -16,12 +16,11 @@ from sqlalchemy.orm import Session
 
 MAX_QUERY = 40
 MAX_WORDS = 20
-MAX_EXAMS = 5
 CACHE_SECONDS = 60
 _CJK = re.compile(r"[㐀-鿿]")
 _SPLIT = re.compile(r"[,;/()（）、，；]+")
 _lock = threading.Lock()
-_cache = {"at": 0.0, "words": [], "exams": []}
+_cache = {"at": 0.0, "words": []}
 
 
 def fold(value: str | None) -> str:
@@ -67,7 +66,7 @@ def _load(db: Session) -> dict:
         w["_py"] = compact(fold(w["pinyin"]))
     # Bảo mật đề Thi thử (AT17, AT42): tuyệt đối không nạp hay trả danh sách đề thi trong ô tìm kiếm
     with _lock:
-        _cache.update({"at": time.monotonic(), "words": words, "exams": []})
+        _cache.update({"at": time.monotonic(), "words": words})
         return _cache
 
 
@@ -166,9 +165,4 @@ def search(db: Session, keyword: str) -> dict:
         "cap": w["cap"], "cap_do_id": w["cap_do_id"], "vd_cau": w["vd_cau"], "vd_pinyin": w["vd_pinyin"],
         "vd_nghia": w["vd_nghia"], "vd_audio": w["vd_audio"],
     } for s, w in scored[:MAX_WORDS]]
-    exams = []
-    if not cjk and len(qc) >= 2:
-        hits = [e for e in data["exams"] if qc in e["_key"]]
-        hits.sort(key=lambda e: (e["thu_tu"], e["ten"]))
-        exams = [{"ma_goc_id": e["ma_goc_id"], "ten": e["ten"], "cap": e["cap"]} for e in hits[:MAX_EXAMS]]
-    return {"tu_khoa": raw, "tu_vung": words, "de_thi": exams, "gan_dung": near}
+    return {"tu_khoa": raw, "tu_vung": words, "de_thi": [], "gan_dung": near}

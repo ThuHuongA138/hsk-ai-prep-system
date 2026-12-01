@@ -1,10 +1,4 @@
-class NotFoundError(Exception):
-    pass
+"""Tái xuất lớp lỗi dùng chung từ tầng common (giữ tương thích cho các module hiện có)."""
+from app.modules.common.service_errors import ConflictError, NotFoundError
 
-
-class ConflictError(Exception):
-    """Thao tác không hợp lệ với trạng thái hiện tại (trả 409 kèm thông báo)."""
-
-    def __init__(self, message: str):
-        super().__init__(message)
-        self.message = message
+__all__ = ["ConflictError", "NotFoundError"]

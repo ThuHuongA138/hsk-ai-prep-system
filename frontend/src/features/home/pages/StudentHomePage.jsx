@@ -7,7 +7,7 @@
  * - Có nút tra cứu gọn "Biên bản đánh giá gốc" bên trong thẻ Hồ sơ AI (phục vụ kiểm chứng mà không làm rối giao diện).
  */
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import xiangFace from "../../../assets/images/xiang/home/xiang_face.webp";
 import { useRequest } from "../../../shared/api/useRequest.js";
@@ -16,7 +16,6 @@ import { useAuth } from "../../auth/context/AuthContext.jsx";
 import "../../exam_catalog/styles/catalog.css";
 import { startNotebookReview } from "../../notebook/api/notebookApi.js";
 import DailyMissions from "../../notebook/components/DailyMissions.jsx";
-import { getPlacementGate } from "../../placement/api/placementApi.js";
 import { getPersonalDashboard, startLesson } from "../../practice/api/practiceApi.js";
 import { skillSlug } from "../../practice/utils/skills.js";
 import "../styles/studentDashboard.css";
@@ -31,7 +30,7 @@ const WEAK_TYPE_LABEL = {
 
 const SKILL_VI = { tu_vung: "Từ vựng", nghe: "Nghe", doc: "Đọc", viet: "Viết" };
 
-// Cấp đã mở theo từng kỹ năng: kỹ năng yếu trong bài đầu vào có thể mở thấp hơn trình độ chung
+// Cấp đã mở theo từng kỹ năng: có thể lệch nhau khi học viên vượt trước từng kỹ năng bằng Bắt đầu cấp / Vượt chặng
 function unlockSummary(trinhDo) {
   if (!trinhDo) return "";
   const bySkill = trinhDo.mo_theo_ky_nang || {};
@@ -39,7 +38,7 @@ function unlockSummary(trinhDo) {
   const uneven = lists.length > 0 && new Set(lists).size > 1;
   if (uneven) {
     const parts = Object.entries(SKILL_VI).map(([k, vi]) => `${vi}: ${(bySkill[k] || []).at(-1) || "HSK 1"}`);
-    return `Đã mở tới ${parts.join(" · ")}. Kỹ năng còn yếu mở dần bằng bài Bắt đầu cấp để bạn lấp chắc nền tảng trước.`;
+    return `Đã mở tới ${parts.join(" · ")}.`;
   }
   return trinhDo.cac_cap_dang_khoa?.length > 0
     ? `Hệ thống đã mở khóa ${trinhDo.cac_cap_da_mo.join(", ")} ở cả 4 kỹ năng và tạm khóa ${trinhDo.cac_cap_dang_khoa.join(", ")} để bạn lấp chắc các lỗ hổng nền tảng trước khi nâng cấp.`
@@ -49,15 +48,10 @@ function unlockSummary(trinhDo) {
 export default function StudentHomePage() {
   const { user, token } = useAuth();
   const navigate = useNavigate();
-  const { data: gate } = useRequest((signal) => getPlacementGate(token, signal), [token]);
   const { data: dash, error, loading } = useRequest((signal) => getPersonalDashboard(token, signal), [token]);
   const [busyLessonId, setBusyLessonId] = useState(null);
   const [busyReview, setBusyReview] = useState(false);
   const [actionErr, setActionErr] = useState("");
-
-  if (gate?.tu_dong_chuyen_huong) {
-    return <Navigate to={gate.tu_dong_chuyen_huong} replace />;
-  }
 
   async function openLessonByItem(item) {
     if (!item || busyLessonId != null) return;

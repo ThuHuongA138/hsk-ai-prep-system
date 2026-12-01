@@ -1,10 +1,5 @@
 """Kiểm tra nội dung câu hỏi theo dạng trước khi lưu."""
-
-
-class QuestionRuleError(Exception):
-    def __init__(self, message: str):
-        super().__init__(message)
-        self.message = message
+from app.modules.common.service_errors import RuleError as QuestionRuleError
 
 
 DANG_LABELS = {

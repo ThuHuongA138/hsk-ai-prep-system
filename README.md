@@ -41,7 +41,7 @@ HSK_AI/
 │   │       ├── content_reports/            # Học viên báo lỗi câu hỏi & Giảng viên xử lý
 │   │       ├── lecturer_dashboard/         # Tổng quan số liệu nội dung cho Giảng viên
 │   │       ├── search/                     # Từ điển tra nhanh từ vựng HSK
-│   │       ├── placement/                  # Bài đánh giá đầu vào thích ứng 8 câu (HSK 1–4) & phân tích năng lực 4 phần
+│   │       ├── placement/                  # Bài đánh giá đầu vào thích ứng 10 câu tự luận (HSK 1–4) & phân tích năng lực 4 phần
 │   │       └── admin/                      # Quản trị tài khoản, phân quyền vai trò và nhật ký hệ thống
 │   ├── scripts/                            # Script nâng cấp CSDL và nạp dữ liệu mẫu (seed)
 │   ├── tests/                              # Kiểm thử tự động (unit/ và integration/)
