@@ -5,7 +5,7 @@ import { useRequest } from "../../../shared/api/useRequest.js";
 import Icon from "../../../shared/components/Icon.jsx";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import DailyMissions from "../../notebook/components/DailyMissions.jsx";
-import "../../exam_catalog/styles/catalog.css";
+import "../../../shared/styles/catalog.css";
 import { getSkillPath, startLesson, startLevelTest, startSkip } from "../api/practiceApi.js";
 import LevelTestCard from "../components/LevelTestCard.jsx";
 import PathMap from "../components/PathMap.jsx";

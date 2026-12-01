@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useRequest } from "../../../shared/api/useRequest.js";
 import Icon from "../../../shared/components/Icon.jsx";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
-import "../../exam_catalog/styles/catalog.css";
+import "../../../shared/styles/catalog.css";
 import { getPracticeOverview } from "../api/practiceApi.js";
 import "../styles/practice.css";
 import { PRACTICE_SKILLS, SKILL_HZ, skillApi } from "../utils/skills.js";

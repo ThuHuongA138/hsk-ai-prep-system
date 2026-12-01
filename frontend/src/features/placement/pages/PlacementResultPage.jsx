@@ -16,7 +16,7 @@ import { LATIN, SKILL } from "../../../shared/components/LessonParts.jsx";
 import "../../../shared/styles/aiDiagnostic.css";
 import { useTheme } from "../../../shared/hooks/useTheme.js";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
-import "../../exam_catalog/styles/catalog.css";
+import "../../../shared/styles/catalog.css";
 import "../../home/styles/studentDashboard.css";
 import { startLesson } from "../../practice/api/practiceApi.js";
 import { analyzePlacement, getPlacementResult, savePlacementGoal } from "../api/placementApi.js";

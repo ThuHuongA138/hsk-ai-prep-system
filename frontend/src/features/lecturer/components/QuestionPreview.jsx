@@ -24,7 +24,7 @@ function Options({ options, correctIndex }) {
 }
 
 // Hiển thị một câu (hoặc câu con) kèm đáp án để Giảng viên soát lại
-export function AnswerLine({ q }) {
+function AnswerLine({ q }) {
   if (q.dang === "chon_bo_chung") {
     return <p className="lv-preview__answer">Đáp án: {q.dap_an_thu_tu ? optionLetter(q.dap_an_thu_tu - 1) : "—"}</p>;
   }

@@ -12,7 +12,7 @@ import { mediaUrl } from "../../../shared/utils/format.js";
 import XiangChat from "../../ai_tutor/components/XiangChat.jsx";
 import "../../ai_tutor/styles/xiangChat.css";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
-import "../../exam_catalog/styles/catalog.css";
+import "../../../shared/styles/catalog.css";
 import "../../mock_test/styles/mockTest.css";
 import { abandonSkip, askSkipXiang, getSkip, saveSkipAnswer, startLevelTest, startSkip, submitSkip } from "../api/practiceApi.js";
 import "../styles/practice.css";

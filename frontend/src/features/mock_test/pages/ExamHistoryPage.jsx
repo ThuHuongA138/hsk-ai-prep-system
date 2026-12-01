@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import { useRequest } from "../../../shared/api/useRequest.js";
-import "../../exam_catalog/styles/catalog.css";
+import "../../../shared/styles/catalog.css";
 import { formatDateTime } from "../../../shared/utils/format.js";
 import { getHistory } from "../api/mockTestApi.js";
 import "../styles/examFlags.css";

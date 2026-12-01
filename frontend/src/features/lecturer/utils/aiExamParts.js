@@ -22,7 +22,7 @@ export function mediaSlots(muc) {
 
 export const slotId = (path) => path.join(".");
 
-export function getAt(obj, path) {
+function getAt(obj, path) {
   return path.reduce((o, k) => (o == null ? o : o[k]), obj);
 }
 

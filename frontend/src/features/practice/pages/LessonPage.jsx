@@ -14,7 +14,7 @@ import { useAuth } from "../../auth/context/AuthContext.jsx";
 import DailyMissions from "../../notebook/components/DailyMissions.jsx";
 import ReportQuestionButton from "../../reports/components/ReportQuestionButton.jsx";
 import { pronounceUrl } from "../../search/api/searchApi.js";
-import "../../exam_catalog/styles/catalog.css";
+import "../../../shared/styles/catalog.css";
 import "../../mock_test/styles/mockTest.css";
 import {
   abandonAttempt,

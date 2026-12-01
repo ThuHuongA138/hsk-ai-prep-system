@@ -11,20 +11,6 @@ from app.modules.grading import (
 )
 
 
-def published_version(db: Session, ma_goc_id: int) -> dict | None:
-    row = db.execute(
-        text("""
-            SELECT b.id, b.ma_goc_id, b.ten, g.ma_de, b.nguon, b.thoi_luong_phut, b.tep_audio_chung, b.cap_do_id,
-                   cd.ten AS ten_cap_do, cd.diem_toi_da_thi, cd.diem_dat_thi
-            FROM bo_de b JOIN bo_de g ON g.id = b.ma_goc_id JOIN cap_do cd ON cd.id = b.cap_do_id
-            WHERE b.ma_goc_id = :g AND b.loai = 'de_thi' AND b.trang_thai = 'da_dang' AND cd.trang_thai = 'da_dang'
-            ORDER BY b.phien_ban DESC LIMIT 1
-        """),
-        {"g": ma_goc_id},
-    ).mappings().first()
-    return dict(row) if row else None
-
-
 def exam_version(db: Session, bo_de_id: int) -> dict:
     row = db.execute(
         text("""

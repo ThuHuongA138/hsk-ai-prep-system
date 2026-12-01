@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Icon from "../../../shared/components/Icon.jsx";
 import { useRequest } from "../../../shared/api/useRequest.js";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
-import "../../exam_catalog/styles/catalog.css";
+import "../../../shared/styles/catalog.css";
 import { fetchMaterialUrl, listExternal, listMaterials } from "../api/materialsApi.js";
 import "../styles/materials.css";
 

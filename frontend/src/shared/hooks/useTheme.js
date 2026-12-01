@@ -12,10 +12,6 @@ export function applyTheme() {
   document.documentElement.dataset.theme = "light";
 }
 
-export function setTheme() {
-  applyTheme();
-}
-
 export function useTheme() {
   return ["light", () => {}];
 }

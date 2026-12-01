@@ -154,10 +154,6 @@ def item_quality(db: Session, cap_do_id: int | None, ky_nang: str | None, only_f
     return {"muc": items, "toi_thieu_luot": MIN_ANSWERS}
 
 
-def count_flagged(db: Session) -> int:
-    return sum(1 for i in item_quality(db, None, None, True)["muc"] if i["muc_do"] >= 2)
-
-
 # ---------------------------------------------------------------- kiểm tra trùng lặp
 
 def _normalize(value: str | None) -> str:
