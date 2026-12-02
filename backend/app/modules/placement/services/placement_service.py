@@ -650,6 +650,62 @@ def defer_placement(db: Session, uid: int) -> None:
     )
 
 
+def choose_beginner_track(db: Session, uid: int) -> dict:
+    """Phân luồng nhanh cho người mới hoàn toàn ('Tôi chưa học tiếng Trung bao giờ'):
+    - Không chạm dữ liệu nếu học viên cũ đã có tiến độ hoặc đã hoàn tất đánh giá đầu vào.
+    - Ngược lại ghi nhận hoàn tất cổng đầu vào ở cấp HSK 1 và dẫn thẳng tới 'Bắt đầu từ số 0'."""
+    gate = entry_gate(db, uid)
+    lv_by_order = _levels_by_order(db)
+    hsk1 = lv_by_order.get(1) or (next(iter(lv_by_order.values())) if lv_by_order else None)
+    if hsk1 is None:
+        raise RuleError("Hệ thống chưa có cấp độ HSK 1 đang xuất bản")
+    hsk1_id = int(hsk1["id"])
+
+    if gate["da_co_tien_do"]:
+        return {
+            "da_hoan_tat": True,
+            "cap_de_xuat_id": (gate.get("ket_qua_gan_nhat") or {}).get("cap_de_xuat_id") or hsk1_id,
+            "chuyen_huong": "/hoc-vien/hoc-bai/nhap-mon",
+        }
+
+    try:
+        db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
+        # Đóng mọi lượt đánh giá đang làm dở (nếu có) trước khi chốt nhánh nhập môn
+        db.execute(
+            text("""UPDATE luot_lam SET trang_thai = 'da_bo'
+                    WHERE nguoi_dung_id = :u AND loai_boc_cau = 'danh_gia_dau_vao' AND trang_thai = 'dang_lam'"""),
+            {"u": uid},
+        )
+        luot_id = int(
+            db.execute(
+                text("""INSERT INTO luot_lam (nguoi_dung_id, loai_boc_cau, trang_thai, vi_tri_hien_tai, nop_luc, ly_do_nop)
+                        VALUES (:u, 'danh_gia_dau_vao', 'da_nop', 1, NOW(), 'nop_tay')"""),
+                {"u": uid},
+            ).lastrowid
+        )
+        db.execute(
+            text("""INSERT INTO ket_qua_dau_vao
+                    (luot_lam_id, trang_thai_phan_tich, bat_dau_phan_tich_luc, hoan_tat_phan_tich_luc,
+                     cap_de_xuat_id, ghi_chu_gioi_han)
+                    VALUES (:l, 'xong', NOW(), NOW(), :c, :g)"""),
+            {
+                "l": luot_id,
+                "c": hsk1_id,
+                "g": "Học viên chọn lộ trình Bắt đầu từ số 0 (chưa từng học tiếng Trung). Mở sẵn Nhập môn & HSK 1.",
+            },
+        )
+        db.commit()
+        return {
+            "da_hoan_tat": True,
+            "luot_id": luot_id,
+            "cap_de_xuat_id": hsk1_id,
+            "chuyen_huong": "/hoc-vien/hoc-bai/nhap-mon",
+        }
+    except Exception:
+        db.rollback()
+        raise
+
+
 def save_target_level(db: Session, uid: int, cap_do_id: int | None, phut_moi_ngay: int | None = None) -> dict:
     """Lưu cấp HSK mục tiêu tùy chọn của học viên vào `nguoi_dung.ks_cap_muc_tieu_id`."""
     try:

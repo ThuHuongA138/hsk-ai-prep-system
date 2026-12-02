@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import xiangFace from "../../../assets/images/xiang/home/xiang_face.webp";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import { askXiang } from "../api/askXiang.js";
-import "../styles/XiangChat.css";
+import "../styles/xiangChat.css";
 
 const SUGGESTIONS_WRONG = [
   "Vì sao câu này mình làm sai?",

@@ -70,6 +70,7 @@ def ask_stateless_xiang(
     history: list[dict],
     daily: int = DEFAULT_DAILY_LIMIT,
     out_msg: str | None = None,
+    system_prompt: str | None = None,
 ) -> str:
     """actor_key: định danh học viên theo dạng 'hv:<id>'."""
     if not ai_ready():
@@ -83,7 +84,9 @@ def ask_stateless_xiang(
     ]
     _acquire(actor_key, daily, out_msg or DEFAULT_LIMIT_MSG)
     try:
-        return chat_completion(f"{XIANG_POST_CHECK_SYSTEM_PROMPT}\n\nNGỮ CẢNH CÂU HỎI:\n{context}", messages)
+        base_prompt = system_prompt or XIANG_POST_CHECK_SYSTEM_PROMPT
+        full_prompt = f"{base_prompt}\n\nNGỮ CẢNH HIỆN TẠI:\n{context}" if context else base_prompt
+        return chat_completion(full_prompt, messages)
     finally:
         _release(actor_key)
 

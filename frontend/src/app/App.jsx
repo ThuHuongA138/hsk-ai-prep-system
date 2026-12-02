@@ -33,6 +33,9 @@ const LessonPage = lazy(() => import("../features/practice/pages/LessonPage.jsx"
 const PracticeHomePage = lazy(() => import("../features/practice/pages/PracticeHomePage.jsx"));
 const PracticeMapPage = lazy(() => import("../features/practice/pages/PracticeMapPage.jsx"));
 const SkipTestPage = lazy(() => import("../features/practice/pages/SkipTestPage.jsx"));
+const StudyHomePage = lazy(() => import("../features/practice/pages/StudyHomePage.jsx"));
+const StudyLevelPage = lazy(() => import("../features/practice/pages/StudyLevelPage.jsx"));
+const StudyLessonPage = lazy(() => import("../features/practice/pages/StudyLessonPage.jsx"));
 
 const NotebookPage = lazy(() => import("../features/notebook/pages/NotebookPage.jsx"));
 const NotebookReviewPage = lazy(() => import("../features/notebook/pages/NotebookReviewPage.jsx"));
@@ -225,6 +228,11 @@ export default function App() {
               <Route index element={<StudentHomePage />} />
               <Route path="thi-thu" element={<MockTestLobbyPage />} />
               <Route path="thi-thu/*" element={<Navigate to="/hoc-vien/thi-thu" replace />} />
+              <Route path="hoc-bai" element={<StudyHomePage />} />
+              <Route path="hoc-bai/nhap-mon" element={<StudyLevelPage mode="nhap_mon" />} />
+              <Route path="hoc-bai/cap/:capId" element={<StudyLevelPage mode="hsk" />} />
+              <Route path="hoc-bai/nhap-mon/:baiSo" element={<StudyLessonPage mode="nhap_mon" />} />
+              <Route path="hoc-bai/cap/:capId/:baiSo" element={<StudyLessonPage mode="hsk" />} />
               <Route path="on-luyen" element={<PracticeHomePage />} />
               <Route path="on-luyen/:kyNang" element={<PracticeMapPage />} />
               <Route path="so-tay-cau-sai" element={<NotebookPage />} />

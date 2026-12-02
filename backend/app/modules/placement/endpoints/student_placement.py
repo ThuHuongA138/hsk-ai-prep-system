@@ -56,6 +56,11 @@ def defer(db: Session = Depends(get_db), student: dict = Depends(require_student
     return {"da_luu": True}
 
 
+@router.post("/bat-dau-tu-so-0")
+def choose_beginner(db: Session = Depends(get_db), student: dict = Depends(require_student)):
+    return run_service(lambda: placement_service.choose_beginner_track(db, student["ma_nguoi_dung"]))
+
+
 @router.get("/luot/{luot_id}")
 def get_attempt(luot_id: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_student)):
     return run_service(lambda: placement_service.get_session(db, luot_id, student["ma_nguoi_dung"]), _NOT_FOUND)

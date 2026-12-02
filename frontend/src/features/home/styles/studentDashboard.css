@@ -1,51 +1,51 @@
 /* ==========================================================================
-   Bảng điều khiển Cá nhân hóa Học viên & Báo cáo Năng lực AI (WriteMate Style)
+   Trang chủ Học viên — Top-Navbar Study Studio (có trọng tâm thị giác rõ nét)
+   Thang chữ chuẩn: 12 / 14 / 16 / 20 / 28 / 36 px
    ========================================================================== */
 
+/* Thanh nhắc ca thi đang mở (gọn tinh tế, không chiếm spotlight của Hero) */
 .sd-alert-exam {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 20px;
-  margin-bottom: 18px;
-  border-radius: 12px;
+  padding: 12px 18px;
+  border-radius: var(--r-md, 14px);
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--coral);
+  border: 1px solid color-mix(in srgb, var(--coral) 40%, var(--line));
+  border-left: 4px solid var(--coral);
 }
+.sd-alert-exam__info {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.sd-alert-exam__info .ico { color: var(--coral-ink); }
+.sd-alert-exam__info b { color: var(--coral-ink); }
 
-/* Khối Hero Trình độ HSK + Thanh 4 cấp mở khóa + Bài ưu tiên hôm nay */
+/* ---------- KHỐI 1: HERO XANH NGỌC SÂU (TRỌNG TÂM THỊ GIÁC SỐ 1) ---------- */
 .sd-hero {
   position: relative;
-  padding: 30px 32px;
-  border-radius: 16px;
-  color: var(--on-btn);
-  background: radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--on-btn) 18%, transparent), transparent 70%),
-    linear-gradient(135deg, var(--btn), var(--btn-sh));
-  box-shadow: var(--shadow);
+  padding: 28px 32px;
+  border-radius: 22px;
+  color: #FFFFFF;
+  background:
+    radial-gradient(45% 95% at 96% 12%, rgba(139, 230, 201, 0.22), transparent 72%),
+    linear-gradient(135deg, #167A74 0%, #0E5652 100%);
+  box-shadow: 0 2px 6px rgba(14, 86, 82, 0.14), 0 18px 38px -18px rgba(14, 86, 82, 0.42);
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  animation: sd-rise 0.5s ease both;
+  gap: 20px;
 }
 
-@keyframes sd-rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sd-hero, .sd-skill-card { animation: none; }
-}
-
-.sd-hero__head {
+.sd-hero__top {
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
 }
 
 .sd-hero__intro {
@@ -53,274 +53,257 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
 .sd-hero__eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  opacity: 0.85;
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .xc .sd-hero h1 {
-  color: var(--on-btn);
-  font-size: clamp(24px, 2.6vw, 30px);
-  line-height: 1.25;
+  color: #FFFFFF;
+  font-size: 28px;
+  line-height: 1.2;
+  text-wrap: balance;
 }
-
-.sd-hero__levelup {
-  align-self: flex-start;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--on-btn);
-  text-decoration: none;
-}
-
-.sd-hero__levelup:hover {
-  text-decoration: underline;
-}
-
-.sd-hero__sub {
-  color: color-mix(in srgb, var(--on-btn) 88%, transparent);
-  font-size: 16px;
-  line-height: 1.6;
+@media (min-width: 900px) {
+  .xc .sd-hero h1 { font-size: 32px; }
 }
 
 .sd-hero__masc {
-  width: 84px;
-  height: 84px;
+  width: 82px;
+  height: 82px;
   object-fit: contain;
-  flex-shrink: 0;
-  filter: none;
+  flex: none;
+  filter: drop-shadow(0 8px 16px rgba(7, 40, 38, 0.28));
 }
 
-@media (max-width: 640px) {
-  .sd-hero {
-    padding: 22px 20px;
-  }
-  .sd-hero__masc {
-    display: none;
-  }
-}
-
-/* Thanh lộ trình 4 cấp HSK (Mở khóa 1..L, Khóa > L) */
-.sd-level-track {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-@media (max-width: 620px) {
-  .sd-level-track {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.sd-lv-step {
-  min-height: 64px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 11px 13px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--on-btn) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--on-btn) 22%, transparent);
-}
-
-.sd-lv-step b {
+.sd-hero__loading {
   font-size: 14px;
-  color: var(--on-btn);
+  color: rgba(255, 255, 255, 0.82);
 }
 
-.sd-lv-step small {
+/* Dải 4 mốc cấp HSK tối giản 1 dòng */
+.sd-level-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.sd-lv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+}
+.sd-lv-pill b { font-weight: 800; color: inherit; }
+.sd-lv-pill small { font-size: 12px; color: rgba(255, 255, 255, 0.82); }
+
+.sd-lv-pill.is-current {
+  background: #FAF9F6;
+  border-color: #FAF9F6;
+  color: #0E5652;
+  box-shadow: 0 2px 8px rgba(7, 40, 38, 0.18);
+}
+.sd-lv-pill.is-current small { color: #176A65; font-weight: 700; }
+.sd-lv-pill.is-locked { opacity: 0.72; }
+
+.sd-hero__link {
+  margin-left: 4px;
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: 14px;
   font-weight: 700;
-  color: color-mix(in srgb, var(--on-btn) 80%, transparent);
+  text-decoration: none;
+  text-underline-offset: 3px;
 }
+.sd-hero__link:hover { text-decoration: underline; }
 
-.sd-lv-step.is-current {
-  background: var(--surface);
-  border-color: var(--surface);
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--btn-sh) 45%, transparent);
-}
-
-.sd-lv-step.is-unlocked {
-  background: color-mix(in srgb, var(--on-btn) 22%, transparent);
-  border-color: color-mix(in srgb, var(--on-btn) 40%, transparent);
-}
-
-.sd-lv-step.is-current b,
-.sd-lv-step.is-current small {
-  color: var(--teal-ink);
-}
-
-.sd-lv-step.is-locked {
-  opacity: 0.62;
-}
-
-/* Thẻ Bài học Trọng tâm số 1 hôm nay nằm trong Hero */
-.sd-focus-card {
+/* Dải bài ưu tiên hôm nay — ngăn nhẹ ngay dưới, 1 nút CTA trắng nổi bật duy nhất */
+.sd-focus {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 18px 20px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--on-btn) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--on-btn) 22%, transparent);
+  gap: 16px 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-.sd-focus-card__info {
-  flex: 1 1 300px;
+.sd-focus__info {
+  flex: 1 1 360px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.sd-focus-card__badge {
+.sd-focus__badge {
   align-self: flex-start;
-  padding: 3px 9px;
+  padding: 2px 10px;
   border-radius: 999px;
-  background: var(--coral-soft);
-  color: var(--coral-ink);
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFE7C2;
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-.sd-focus-card__title {
+.sd-focus__title {
   font-size: 16px;
   font-weight: 800;
-  color: var(--on-btn);
+  color: #FFFFFF;
+  line-height: 1.35;
 }
 
-.sd-focus-card__desc {
+.sd-focus__desc {
   font-size: 14px;
-  color: color-mix(in srgb, var(--on-btn) 85%, transparent);
+  color: rgba(255, 255, 255, 0.84);
+  line-height: 1.5;
 }
 
-.sd-focus-card__acts {
-  display: flex;
-  flex-wrap: wrap;
+.xc .sd-cta {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 14px;
+  background: #FAF9F6;
+  color: #0E5652 !important;
+  font: 800 16px var(--f-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(7, 40, 38, 0.32);
+  transition: transform 150ms var(--ease), box-shadow 150ms var(--ease), background 150ms var(--ease);
+}
+.xc .sd-cta:hover:not(:disabled) {
+  background: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(7, 40, 38, 0.36);
+}
+.xc .sd-cta:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(7, 40, 38, 0.32);
+}
+.xc .sd-cta:disabled { opacity: 0.65; cursor: not-allowed; }
+
+@media (max-width: 640px) {
+  .sd-hero { padding: 22px 20px; }
+  .sd-hero__masc { display: none; }
 }
 
-.xc .sd-hero .sh-link {
-  color: var(--on-btn);
-}
-
-/* Nút trong Hero là nền sáng trên nền teal, để nút không chìm vào nền */
-.xc .sd-hero .xc-btn {
-  --b: var(--surface);
-  --bs: var(--surface-3);
-  --bt: var(--teal-ink);
-}
-
-/* Lưới 4 Kỹ năng HSK */
+/* ---------- KHỐI 2: DẢI 4 KỸ NĂNG HSK KÈM CHỮ HÁN ---------- */
 .sd-skill-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
-
-@media (min-width: 720px) {
-  .sd-skill-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+@media (min-width: 820px) {
+  .sd-skill-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .xc .sd-skill-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 20px;
-  border-radius: 12px;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--r-lg, 20px);
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  animation: sd-rise 0.5s ease both;
+  box-shadow: var(--shadow-sm);
   color: var(--ink);
   text-decoration: none;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  transition: transform 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease);
 }
-
 .xc .sd-skill-card:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--teal) 55%, var(--line));
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--c, var(--teal)) 60%, var(--line));
+  box-shadow: var(--shadow-hover);
 }
 
-.sd-skill-card__top {
+.sd-skill-card__head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
 }
 
-.sd-skill-card__top strong {
-  font-size: 16px;
+.sd-skill-card__hz {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--c, var(--teal)) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--c, var(--teal)) 24%, transparent);
+  color: var(--c, var(--teal));
+  font-size: 20px;
   font-weight: 700;
-  color: var(--ink);
+  line-height: 1;
 }
+
+.sd-skill-card__meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sd-skill-card__meta strong { font-size: 16px; color: var(--ink); line-height: 1.2; }
+.sd-skill-card__meta small { font-size: 12px; font-weight: 600; color: var(--ink-3); }
 
 .sd-skill-card__pct {
-  font: 800 28px/1 var(--f-body);
+  font: 800 20px/1 var(--f-display);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .sd-skill-card__bar {
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
-  background: var(--surface-2);
+  background: var(--surface-3);
   overflow: hidden;
 }
-
 .sd-skill-card__bar > i {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--grad);
+  background: var(--c, var(--teal));
 }
 
-.sd-skill-card small {
-  font-size: 14px;
-  color: var(--ink-3);
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.sd-skill-card--weak {
-  border-color: color-mix(in srgb, var(--coral) 45%, var(--line));
-  background: color-mix(in srgb, var(--coral) 9%, var(--surface));
-}
-
-.sd-skill-card--weak .sd-skill-card__bar > i {
-  background: var(--coral);
-}
-
+.sd-skill-card--weak .sd-skill-card__bar > i { background: var(--coral); }
 .sd-skill-card--weak .sd-skill-card__pct { color: var(--coral-ink); }
-.sd-skill-card--weak small { color: var(--coral-ink); font-weight: 600; }
+.sd-skill-card--weak .sd-skill-card__meta small { color: var(--coral-ink); font-weight: 700; }
 
-/* Danh sách Thẻ Điểm yếu Chẩn đoán bởi AI (WriteMate Diagnostic Spotlight) */
+/* ---------- KHỐI 3A: ĐIỂM CẦN BÙ ƯU TIÊN ---------- */
 .sd-section-card {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 28px;
-  border-radius: 12px;
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: var(--r-lg, 20px);
   background: var(--surface);
   border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
 }
 
 .sd-section-head {
@@ -330,16 +313,42 @@
   justify-content: space-between;
   gap: 10px;
 }
-
 .sd-section-head__title {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   color: var(--teal-ink);
 }
+.sd-section-head__title h2 { font-size: 20px; }
 
-.sd-section-head__title h2 {
-  font-size: 20px;
+.sd-insights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 680px) {
+  .sd-insights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sd-insights:has(> :only-child) { grid-template-columns: 1fr; }
+}
+
+.sd-insight {
+  padding: 12px 14px;
+  border-radius: var(--r-md, 14px);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.sd-insight b { display: block; font-size: 14px; color: var(--ink); margin-bottom: 3px; }
+.sd-insight__body {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .sd-weak-list {
@@ -356,10 +365,10 @@
   flex-direction: column;
   gap: 10px;
   padding: 16px 18px;
-  border-radius: 18px;
-  background: var(--bg);
+  border-radius: var(--r-md, 14px);
+  background: var(--surface-2);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--coral);
+  border-left: 3px solid var(--coral);
 }
 
 .sd-weak-card__head {
@@ -369,23 +378,13 @@
   justify-content: space-between;
   gap: 8px;
 }
-
-.sd-weak-card__topic {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.sd-weak-card__topic strong {
-  font-size: 16px;
-  color: var(--ink);
-}
+.sd-weak-card__topic { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sd-weak-card__topic strong { font-size: 16px; color: var(--ink); }
 
 .sd-weak-card__source {
   font-size: 12px;
   font-weight: 700;
-  padding: 3px 9px;
+  padding: 2px 10px;
   border-radius: 999px;
   background: var(--coral-soft);
   color: var(--coral-ink);
@@ -393,8 +392,12 @@
 
 .sd-weak-card__ai {
   font-size: 14px;
-  line-height: 1.56;
+  line-height: 1.55;
   color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .sd-remedy {
@@ -406,39 +409,24 @@
   padding-top: 10px;
   border-top: 1px dashed var(--line-2);
 }
-
-.sd-remedy__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
+.sd-remedy__meta { display: flex; flex-direction: column; gap: 2px; }
 .sd-remedy__meta small {
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--teal-ink);
 }
+.sd-remedy__meta b { font-size: 14px; color: var(--ink); }
 
-.sd-remedy__meta b {
-  font-size: 14px;
-  color: var(--ink);
-}
-
-/* Khối Điểm mạnh đã làm chủ */
-.sd-strength-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
+.sd-strengths { display: flex; flex-direction: column; gap: 8px; }
+.sd-strength-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .xc .sd-strength-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
-  border-radius: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
   background: var(--good-soft);
   color: var(--good);
   font-size: 12px;
@@ -446,66 +434,104 @@
   text-decoration: none;
 }
 
-/* Bộ lọc câu trên Báo cáo Đánh giá 10 câu */
+/* ---------- KHỐI 3B: LỐI TẮT LUYỆN NHANH (GỌN 1 THẺ, KHÔNG ĐÁNH NHAU MÀU NÚT) ---------- */
+.sd-shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: var(--r-lg, 20px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.sd-shortcuts__title { font-size: 16px; font-weight: 800; margin: 0 0 2px; }
+
+.xc .sd-shortcut-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--r-md, 14px);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 150ms var(--ease), border-color 150ms var(--ease), background 150ms var(--ease);
+}
+.xc .sd-shortcut-row:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--teal);
+  background: var(--surface);
+}
+.sd-shortcut-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sd-shortcut-ico--coral { background: var(--coral-soft); color: var(--coral-ink); }
+.sd-shortcut-ico--exam { background: var(--exam-soft); color: var(--exam); }
+.sd-shortcut-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sd-shortcut-body b { font-size: 14px; color: var(--ink); }
+.sd-shortcut-body small { font-size: 12px; color: var(--ink-2); }
+.sd-shortcut-go { color: var(--ink-3); flex: none; transition: transform 150ms var(--ease), color 150ms var(--ease); }
+.xc .sd-shortcut-row:hover .sd-shortcut-go { color: var(--teal-ink); transform: translateX(3px); }
+
+/* ---------- Báo cáo Đánh giá đầu vào ---------- */
 .sd-filter-tabs {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 4px;
-  border-radius: 12px;
+  padding: 5px;
+  border-radius: 14px;
   background: var(--surface-2);
+  border: 1px solid var(--line);
 }
-
 .sd-filter-tab {
-  padding: 6px 12px;
+  padding: 6px 14px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: transparent;
   color: var(--ink-2);
-  font: 700 13px var(--f-body);
+  font: 700 14px var(--f-body);
   cursor: pointer;
 }
-
-.sd-filter-tab.is-active {
-  background: var(--surface);
-  color: var(--teal-ink);
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.08));
-}
+.sd-filter-tab.is-active { background: var(--surface); color: var(--teal-ink); box-shadow: var(--shadow-sm); }
 
 .sd-report-qcard {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 18px;
-  border-radius: 20px;
-  background: var(--bg);
+  padding: 18px 20px;
+  border-radius: var(--r-lg, 20px);
+  background: var(--surface);
   border: 1px solid var(--line);
 }
-
 .sd-report-qcard.is-focus {
   border-color: var(--teal);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 22%, transparent);
 }
-
 .sd-report-qcard__stem {
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: var(--surface);
+  padding: 14px 16px;
+  border-radius: var(--r-md, 14px);
+  background: var(--surface-2);
   border: 1px solid var(--line);
   font-size: 20px;
 }
-/* Dòng ghi chú ngắn, không in đậm, không chiếm chỗ */
+
 .sd-note {
   font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--ink-3);
   margin: 0;
-}
-
-/* Đoạn phân tích AI chỉ giữ 2 dòng để màn không nặng chữ */
-.sd-weak-card__ai,
-.plm-insight p {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }

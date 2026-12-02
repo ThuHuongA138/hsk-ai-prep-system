@@ -1,70 +1,177 @@
-/* Khu Học viên theo bản mô phỏng Xianglingo (khung .xg--student) */
+/* Khu Học viên — Thanh bên liền cột + Nội dung Warm Tactile Study Studio */
 
-.xg--student .xg-content { max-width: 1480px; }
-.xg--student .xg-nav a { min-height: 48px; }
+.xg--student .xg-content { max-width: 1240px; }
+.xg--student .xg-nav a { min-height: 44px; }
 
-/* Thanh tab đáy trên điện thoại: 4 mục chính + Thêm (mở menu đầy đủ) */
+/* Thanh tab đáy trên điện thoại: 5 mục chính + Thêm */
 .xg-tabs { display: none; }
 @media (max-width: 960px) {
   .xg--tabs .xg-menu-btn { display: none !important; }
   .xg--tabs .xg-top__title { margin-right: auto; }
-  .xg--tabs .xg-avatar { margin-left: 0; }
-  .xg--tabs .xg-content { padding-bottom: 104px; }
-  .xg .xg-tabs { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--side); border-top: 1px solid var(--line); }
-  .xg .xg-tabs a, .xg .xg-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 0;
-    border: 0; border-radius: 14px; background: none; color: var(--ink-2); text-decoration: none; font: 700 12px var(--f-body); cursor: pointer; }
+  .xg--tabs .xg-user-chip { margin-left: 0; }
+  .xg--tabs .xg-top__in { flex-wrap: wrap; row-gap: 8px; }
+  .xg--tabs .sp-stats { order: 9; width: 100%; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .xg--tabs .xg-content { padding: 16px 14px calc(92px + env(safe-area-inset-bottom)); }
+  .xg .xg-tabs {
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 20px -12px rgba(29, 39, 49, 0.16);
+  }
+  .xg .xg-tabs a,
+  .xg .xg-tabs button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-md);
+    background: none;
+    color: var(--ink-2);
+    text-decoration: none;
+    font: 700 12px var(--f-body);
+    cursor: pointer;
+    transition: background 150ms var(--ease), color 150ms var(--ease);
+  }
   .xg .xg-tabs .is-active { color: var(--teal-ink); background: var(--teal-soft); }
 }
 
-/* Trang chưa làm (Cá nhân, Đang phát triển…) dùng card/card-grid chung */
-.xg--student .xg-content > section:not(.xc) { display: flex; flex-direction: column; gap: 14px; }
-.xg--student .xg-content > section:not(.xc) h1 { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 800; }
-.xg--student .xg-content > section:not(.xc) .muted, .xg--student .xg-content > section:not(.xc) p[role="status"] { color: var(--ink-2); margin: 0; }
-.xg--student .card { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; height: 100%; min-height: 96px; padding: 20px 52px 20px 22px;
-  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; transition: transform .15s, border-color .15s; }
-.xg--student a.card::after { content: "→"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 20px; color: var(--teal-ink); }
-.xg--student a.card:hover { transform: translateY(-3px); }
-.xg--student .card__title { font-family: var(--f-display); font-size: 22px; font-weight: 800; margin: 0; }
-.xg--student .card .muted { font-size: 14.5px; color: var(--ink-2); }
-.xg--student .xg-content > section:not(.xc) > button { align-self: flex-start; min-height: 46px; padding: 0 22px; border-radius: 14px; border: 0;
-  background: var(--surface); color: var(--ink); font: 800 15px var(--f-body); cursor: pointer; box-shadow: 0 4px 0 var(--line-2), inset 0 0 0 2px var(--line-2); }
+/* ---------- Bố cục Trang chủ Học viên (2 cột cân đối tầng dưới) ---------- */
+.sh-lower {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+@media (min-width: 980px) {
+  .sh-lower { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+.sh-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
-/* ---------- Trang chủ Học viên ---------- */
-.sh-dash { display: grid; gap: 30px; grid-template-columns: 1fr; align-items: start; }
-@media (min-width: 1100px) { .sh-dash { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
-.sh-col { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+.xc .sh-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--teal-ink);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.xc .sh-link:hover { text-decoration: underline; }
 
-
-.sh-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
-.sh-panel > p { font-size: 15px; color: var(--ink-2); }
-.sh-panel__head { display: flex; align-items: center; gap: 10px; color: var(--teal-ink); }
-.sh-panel__head--bad { color: var(--bad); }
-.sh-panel__head h2 { font-size: 20px; }
-.xc .sh-link { color: var(--teal-ink); font-weight: 700; font-size: 14px; text-underline-offset: 3px; }
-.sh-score { flex: 0 0 auto; font-family: var(--f-display); font-weight: 800; font-size: 20px; color: var(--coral-ink); font-variant-numeric: tabular-nums; }
-.sh-score small { font-size: 13px; color: var(--ink-3); }
+.sh-score {
+  flex: 0 0 auto;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--coral-ink);
+  font-variant-numeric: tabular-nums;
+}
+.sh-score small { font-size: 12px; color: var(--ink-3); }
 .sh-score.is-pass { color: var(--good); }
-
 .sh-pghead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
-.sh-hlist .sh-score { font-size: 22px; }
+.sh-hlist .sh-score { font-size: 20px; }
+
+/* Trang phụ dùng card chung */
+.xg--student .xg-content > section:not(.xc) { display: flex; flex-direction: column; gap: 16px; }
+.xg--student .xg-content > section:not(.xc) h1 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 800; }
+.xg--student .xg-content > section:not(.xc) .muted,
+.xg--student .xg-content > section:not(.xc) p[role="status"] { color: var(--ink-2); margin: 0; font-size: 14px; }
+.xg--student .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  min-height: 92px;
+  padding: 20px 52px 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.xg--student a.card::after {
+  content: "→";
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--teal-ink);
+  transition: transform 150ms var(--ease);
+}
+.xg--student a.card:hover { transform: translateY(-2px); border-color: var(--teal); box-shadow: var(--shadow-hover); }
+.xg--student a.card:hover::after { transform: translate(3px, -50%); }
+.xg--student .card__title { font-family: var(--f-display); font-size: 20px; font-weight: 800; margin: 0; }
+.xg--student .card .muted { font-size: 14px; color: var(--ink-2); }
 
 @media (max-width: 640px) {
   .xc-exam { flex-wrap: wrap; }
 }
 
-/* Điện thoại nhỏ: thanh trên không được rộng hơn màn hình (tránh trình duyệt thu nhỏ cả trang) */
+/* Điện thoại nhỏ: thanh trên 2 hàng cân đối, tab đáy 6 cột không xuống dòng */
 @media (max-width: 560px) {
-  .xg--tabs .xg-top { gap: 6px; padding: 8px 12px; min-width: 0; }
-  .xg--tabs .xg-top__title { display: none; } /* tab đáy và tiêu đề lớn của trang đã cho biết vị trí */
-  /* Ô trình độ / chuỗi ngày / năng lượng / KN xuống hàng riêng, đủ nhãn chữ, không bị đẩy ra ngoài màn hình (K6f) */
-  .xg--tabs .xg-top { flex-wrap: wrap; row-gap: 8px; }
-  .xg--tabs .xg-top .sp-stats { order: 10; flex: 1 0 100%; min-width: 0; margin-left: 0; gap: 6px; flex-wrap: wrap; }
-  .xg--tabs .xg-top .sp-stat { flex: 0 0 auto; padding: 0 10px !important; min-height: 34px !important; gap: 4px; font-size: 14px; }
-  .xg--tabs .xg-top .sp-stat small { display: inline; }
+  .xg--tabs .xg-content { padding: 12px 12px calc(92px + env(safe-area-inset-bottom)); }
+  .xg .xg-tabs a,
+  .xg .xg-tabs button {
+    min-width: 0;
+    padding: 4px 1px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+  .xg--tabs .xg-top__in { gap: 8px; padding: 8px 12px; min-width: 0; flex-wrap: wrap; row-gap: 8px; }
+  .xg--tabs .xg-top__title {
+    display: block;
+    font-size: 16px;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .xg--tabs .xg-top__spacer { display: none; }
+  .xg--tabs .xg-top .sp-stats {
+    order: 10;
+    flex: 1 0 100%;
+    min-width: 0;
+    margin-left: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+  }
+  .xg--tabs .xg-top .sp-stat {
+    min-width: 0;
+    width: 100%;
+    justify-content: center;
+    padding: 0 4px;
+    min-height: 32px;
+    gap: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .xg--tabs .xg-top .sp-stat b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .xg--tabs .xg-top .sp-stat small,
+  .xg--tabs .xg-top .sp-stat__mobile { display: none; }
   .xg--tabs .xg-top .sp-stat--kn { display: inline-flex; }
-  .xg--tabs .xg-top .sp-stat--kn small { display: none; } /* bỏ danh hiệu cho vừa một hàng; "KN" vẫn hiện */
-  .xg--tabs .xg-top .sp-stat__mobile { display: inline; }
-  .xg--tabs .xg-top .dict-open { width: auto; padding: 0 12px; }
+  .xg--tabs .xg-top .dict-open { width: auto; height: 36px; padding: 0 10px; font-size: 14px; }
   .xg--tabs .xg-top .dict-open span { display: inline; }
 }

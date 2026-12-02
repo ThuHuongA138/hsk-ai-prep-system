@@ -25,6 +25,7 @@ import "../../mock_test/styles/mockTest.css";
 import "../../practice/styles/practice.css";
 import {
   analyzePlacement,
+  chooseBeginnerTrack,
   getPlacementGate,
   getPlacementSession,
   reportBrokenAudio,
@@ -52,6 +53,7 @@ export default function PlacementTestPage() {
 
   const [luotId, setLuotId] = useState(paramLuotId ? Number(paramLuotId) : null);
   const [step, setStep] = useState(null);
+  const [showWelcome, setShowWelcome] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [analyzingFinal, setAnalyzingFinal] = useState(false);
@@ -120,7 +122,7 @@ export default function PlacementTestPage() {
 
         const gate = await getPlacementGate(token, controller.signal);
         if (!active) return;
-        if (gate.da_danh_gia_xong) {
+        if (gate.da_danh_gia_xong || gate.da_co_tien_do) {
           navigate("/hoc-vien", { replace: true });
           return;
         }
@@ -137,10 +139,8 @@ export default function PlacementTestPage() {
           return;
         }
 
-        const created = await startPlacement(token);
-        if (!active) return;
-        setLuotId(created.luot_id);
-        navigate(`/danh-gia-dau-vao/lam-bai/${created.luot_id}`, { replace: true });
+        // Chưa bắt đầu phiên đánh giá -> hiện màn hình chào hỏi phân luồng người dùng
+        setShowWelcome(true);
       } catch (err) {
         if (active && err?.name !== "AbortError") {
           setError(err?.message || "Không mở được bài đánh giá trình độ");
@@ -229,6 +229,96 @@ export default function PlacementTestPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [step, busy, analyzingFinal]);
+
+  async function handleChooseBeginner() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await chooseBeginnerTrack(token);
+      window.dispatchEvent(new Event("xianglingo:stats"));
+      navigate(res.chuyen_huong || "/hoc-vien/hoc-bai?nhap-mon=1", { replace: true });
+    } catch (err) {
+      setError(err?.message || "Chưa thiết lập được lộ trình nhập môn, bạn thử lại nhé.");
+      setBusy(false);
+    }
+  }
+
+  async function handleStartTest() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const created = await startPlacement(token);
+      setShowWelcome(false);
+      setLuotId(created.luot_id);
+      navigate(`/danh-gia-dau-vao/lam-bai/${created.luot_id}`, { replace: true });
+    } catch (err) {
+      setError(err?.message || "Không mở được bài đánh giá trình độ.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // MÀN HÌNH CHÀO HỎI PHÂN LUỒNG NGƯỜI DÙNG LẦN ĐẦU
+  if (showWelcome && !luotId) {
+    return (
+      <div className="xg xc sl" data-theme={theme}>
+        <div className="cb-assess-wrap">
+          <section className="plm-welcome" aria-labelledby="plm-welcome-title">
+            <div className="plm-welcome__head">
+              <img src={xiangFace} alt="" />
+              <div>
+                <span className="plm-welcome__eyebrow">Chào mừng đến với Xianglingo</span>
+                <h1 id="plm-welcome-title">Bạn đã học tiếng Trung chưa?</h1>
+              </div>
+            </div>
+            <p className="plm-welcome__sub">
+              Chọn đúng xuất phát điểm để hệ thống mở ngay bài học vừa sức, không cần làm khảo sát nếu bạn mới bắt đầu.
+            </p>
+            {error && <p className="plm-welcome__err" role="alert">{error}</p>}
+            <div className="plm-welcome__grid">
+              <button
+                type="button"
+                className="plm-choice plm-choice--primary"
+                disabled={busy}
+                onClick={handleChooseBeginner}
+              >
+                <span className="plm-choice__ico" aria-hidden="true">
+                  <Icon name="sprout" size={24} />
+                </span>
+                <strong className="plm-choice__title">Tôi chưa học tiếng Trung bao giờ</strong>
+                <span className="plm-choice__desc">
+                  Vào thẳng phần Bắt đầu từ số 0 (pinyin, 4 thanh điệu, biến điệu, đọc gợi nhớ) và mở sẵn HSK 1, không tốn năng lượng.
+                </span>
+                <span className="plm-choice__cta">
+                  Bắt đầu từ số 0 <Icon name="arrow" size={16} />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="plm-choice"
+                disabled={busy}
+                onClick={handleStartTest}
+              >
+                <span className="plm-choice__ico" aria-hidden="true">
+                  <Icon name="layers" size={24} />
+                </span>
+                <strong className="plm-choice__title">Tôi đã học rồi, kiểm tra trình độ</strong>
+                <span className="plm-choice__desc">
+                  Làm nhanh 10 câu tự luận để đo trình độ HSK 1–4 và tự động mở cấp phù hợp cùng các cấp thấp hơn.
+                </span>
+                <span className="plm-choice__cta">
+                  Làm bài kiểm tra 10 câu <Icon name="arrow" size={16} />
+                </span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
 
   // MÀN HÌNH AI XOAY PHÂN TÍCH TỔNG HỢP SAU KHI XONG CÂU 10/10
   if (analyzingFinal) {

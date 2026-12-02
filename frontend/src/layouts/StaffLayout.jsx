@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import xiangFace from "../assets/images/xiang/home/xiang_face.webp";
@@ -38,42 +38,52 @@ export default function StaffLayout({ roleLabel, menu, badges = {}, tabs = false
   return (
     <div className={`xg${tabs ? " xg--tabs" : ""}${variant ? ` xg--${variant}` : ""}`} data-theme={theme}>
       <aside className={`xg-side${navOpen ? " is-open" : ""}`} aria-label={`Menu ${roleLabel}`}>
-        <Link to="/" className="xg-brand" aria-label="Xianglingo – Trang chủ">
+        <Link to={homePath} className="xg-brand" aria-label="Xianglingo – Trang chủ">
           <span className="xg-brand__face"><img src={xiangFace} alt="" /></span>
           <span>Xiang<b>lingo</b></span>
         </Link>
         <span className="xg-role">{roleLabel}</span>
         <nav className="xg-nav">
-          {menu.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? "is-active" : undefined)}>
-              <Icon name={item.icon} />
-              <span>{item.label}</span>
-              {item.badge && badges[item.badge] > 0 && <span className="xg-badge" aria-label={`${badges[item.badge]} việc chờ`}>{badges[item.badge]}</span>}
-            </NavLink>
-          ))}
+          {menu.map((item, idx) => {
+            const showGroup = item.group && (idx === 0 || menu[idx - 1].group !== item.group);
+            return (
+              <Fragment key={item.to}>
+                {showGroup && <span className="xg-nav__label">{item.group}</span>}
+                <NavLink to={item.to} end={item.end} className={({ isActive }) => (isActive ? "is-active" : undefined)}>
+                  <Icon name={item.icon} />
+                  <span>{item.label}</span>
+                  {item.badge && badges[item.badge] > 0 && <span className="xg-badge" aria-label={`${badges[item.badge]} việc chờ`}>{badges[item.badge]}</span>}
+                </NavLink>
+              </Fragment>
+            );
+          })}
         </nav>
-        <button type="button" className="xg-logout" onClick={handleLogout}>
-          <Icon name="logout" />
-          <span>Đăng xuất</span>
-        </button>
+        <div className="xg-side__foot">
+          <button type="button" className="xg-logout" onClick={handleLogout}>
+            <Icon name="logout" />
+            <span>Đăng xuất</span>
+          </button>
+        </div>
       </aside>
       {navOpen && <button type="button" className="xg-scrim" aria-label="Đóng menu" onClick={() => setNavOpen(false)} />}
 
       <div className="xg-main">
         <header className="xg-top">
-          <button type="button" className="xg-icon-btn xg-menu-btn" aria-label="Mở menu" aria-expanded={navOpen} onClick={() => setNavOpen(true)}>
-            <Icon name="menu" />
-          </button>
-          {location.pathname !== homePath && (
-            <BackButton home={homePath} to={isTopMenu ? homePath : parentPath} className="xg-icon-btn" />
-          )}
-          <span className="xg-top__title">{current?.label ?? roleLabel}</span>
-          <span className="xg-top__spacer" />
-          {topExtra}
-          <span className="xg-user-chip" title={user?.ho_ten || ""}>
-            <span className="xg-top__user">{user?.ho_ten}</span>
-            <span className="xg-avatar" aria-hidden="true">{initial}</span>
-          </span>
+          <div className="xg-top__in">
+            <button type="button" className="xg-icon-btn xg-menu-btn" aria-label="Mở menu" aria-expanded={navOpen} onClick={() => setNavOpen(true)}>
+              <Icon name="menu" />
+            </button>
+            {location.pathname !== homePath && (
+              <BackButton home={homePath} to={isTopMenu ? homePath : parentPath} className="xg-icon-btn" />
+            )}
+            <span className="xg-top__title">{current?.label ?? roleLabel}</span>
+            <span className="xg-top__spacer" />
+            {topExtra}
+            <span className="xg-user-chip" title={user?.ho_ten || ""}>
+              <span className="xg-top__user">{user?.ho_ten}</span>
+              <span className="xg-avatar" aria-hidden="true">{initial}</span>
+            </span>
+          </div>
         </header>
         <VerifyEmailBanner />
         <main className="xg-content">

@@ -27,7 +27,10 @@ import {
 import "../styles/practice.css";
 import { skillSlug } from "../utils/skills.js";
 
+let lessonAudio = null;
+
 export default function LessonPage() {
+  useEffect(() => () => lessonAudio?.pause(), []);
   const { luotId } = useParams();
   const { token } = useAuth();
   const navigate = useNavigate();
@@ -227,18 +230,25 @@ export default function LessonPage() {
             </span>
           )}
           {data && (
-            <button
-              type="button"
-              className="sp-stat sp-stat--energy"
-              onClick={() => setEnergyOpen(true)}
-              style={{ cursor: "pointer", font: "inherit" }}
-              title="Bấm để mở Nhiệm vụ hồi năng lượng"
-            >
-              <Icon name="sprout" size={18} />
-              <b>
-                {data.nang_luong}/{data.nang_luong_toi_da}
-              </b>
-            </button>
+            data.bai?.mien_nang_luong ? (
+              <span className="sp-stat sp-stat--energy" title="HSK 1 học và luyện thoải mái, không trừ năng lượng">
+                <Icon name="sprout" size={18} />
+                <b>Miễn năng lượng</b>
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="sp-stat sp-stat--energy"
+                onClick={() => setEnergyOpen(true)}
+                style={{ cursor: "pointer", font: "inherit" }}
+                title="Bấm để mở Nhiệm vụ hồi năng lượng"
+              >
+                <Icon name="sprout" size={18} />
+                <b>
+                  {data.nang_luong}/{data.nang_luong_toi_da}
+                </b>
+              </button>
+            )
           )}
         </header>
         <main className="sl-main">{body}</main>
@@ -444,7 +454,9 @@ export default function LessonPage() {
     if (e) e.stopPropagation();
     if (!zhText) return;
     try {
-      new Audio(pronounceUrl(zhText)).play().catch(() => {});
+      lessonAudio?.pause();
+      lessonAudio = new Audio(pronounceUrl(zhText));
+      lessonAudio.play().catch(() => {});
     } catch {
       /* trình duyệt chặn tự phát */
     }

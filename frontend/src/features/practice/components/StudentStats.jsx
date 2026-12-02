@@ -82,16 +82,6 @@ export default function StudentStats({ stats, compact = false }) {
 
   if (stats?.nang_luong == null) return null;
 
-  const pillBtnStyle = {
-    background: "var(--surface)",
-    border: "1px solid var(--line-2)",
-    borderRadius: 999,
-    padding: "0 12px",
-    minHeight: 38,
-    color: "inherit",
-    cursor: "pointer",
-  };
-
   return (
     <span className={`sp-stats${compact ? " sp-stats--compact" : ""}`}>
       {levelName && (
@@ -100,12 +90,6 @@ export default function StudentStats({ stats, compact = false }) {
           className="sp-stat sp-stat--level"
           onClick={() => setModalKind("hsk")}
           title={trinhDo?.cap_tiep_theo ? `Trình độ hiện tại · Bấm để xem cách lên ${trinhDo.cap_tiep_theo}` : "Xem thông tin trình độ HSK"}
-          style={{
-            ...pillBtnStyle,
-            background: "var(--teal-soft)",
-            border: "1px solid color-mix(in srgb, var(--teal) 38%, transparent)",
-            color: "var(--teal-ink)",
-          }}
         >
           <Icon name="layers" size={16} />
           <b>{levelName}</b>
@@ -117,10 +101,9 @@ export default function StudentStats({ stats, compact = false }) {
           type="button"
           className="sp-stat sp-stat--fire"
           onClick={() => setModalKind("kn")}
-          style={pillBtnStyle}
           title="Chuỗi ngày học liên tiếp · Bấm để xem quy tắc"
         >
-          <Icon name="flame" size={17} />
+          <Icon name="flame" size={16} />
           <b>{stats.chuoi_ngay ?? 0}</b>
           <small>ngày</small>
         </button>
@@ -130,10 +113,9 @@ export default function StudentStats({ stats, compact = false }) {
         type="button"
         className="sp-stat sp-stat--energy"
         onClick={() => setModalKind("energy")}
-        style={pillBtnStyle}
         title="Bấm để mở Nhiệm vụ & quy tắc hồi năng lượng"
       >
-        <Icon name="sprout" size={17} />
+        <Icon name="sprout" size={16} />
         <b>
           {stats.nang_luong}/{stats.nang_luong_toi_da}
         </b>
@@ -146,10 +128,9 @@ export default function StudentStats({ stats, compact = false }) {
           type="button"
           className="sp-stat sp-stat--kn"
           onClick={() => setModalKind("kn")}
-          style={pillBtnStyle}
           title="Điểm kinh nghiệm & Danh hiệu · Bấm để xem cách tính"
         >
-          <Icon name="bolt" size={17} />
+          <Icon name="bolt" size={16} />
           <b>{stats.kn} KN</b>
           <small>· {rank ? rank.ten : "Sơ học"}</small>
         </button>
@@ -193,15 +174,15 @@ export default function StudentStats({ stats, compact = false }) {
         >
             {trinhDo.cap_tiep_theo ? (
               <>
-                <p style={{ margin: "0 0 10px", fontSize: 14.5, color: "var(--ink-2)", lineHeight: 1.55 }}>
+                <p className="sr-p">
                   Hiện tại bạn được học và ôn lại toàn bộ các bài từ <b>HSK 1 đến {levelName}</b>. Các cấp cao hơn đang
                   tạm khóa để bạn nắm vững kiến thức nền tảng.
                 </p>
-                <p style={{ margin: "0 0 8px", fontSize: 14.5, fontWeight: 600, color: "var(--ink)" }}>
+                <p className="sr-p sr-p--lead">
                   Để chính thức nâng trình độ tài khoản lên {trinhDo.cap_tiep_theo}, bạn chỉ cần đạt 1 trong 2 điều kiện
                   sau:
                 </p>
-                <ul style={{ marginBottom: 14 }}>
+                <ul className="sr-list">
                   <li>
                     <b>Cách 1 — Thi thử đạt chuẩn {levelName}:</b> Vào mục <b>Thi thử</b> làm đề bấm giờ và đạt từ{" "}
                     <b>
@@ -221,14 +202,14 @@ export default function StudentStats({ stats, compact = false }) {
                     .
                   </li>
                 </ul>
-                <p style={{ margin: "0 0 16px", fontSize: 13.8, color: "var(--teal-ink)", fontWeight: 600 }}>
+                <p className="sr-p sr-p--accent">
                   Ngay khi hoàn thành 1 trong 2 cách trên, tài khoản sẽ tự động nâng lên Trình độ{" "}
                   {trinhDo.cap_tiep_theo}, mở khóa toàn bộ bài học {trinhDo.cap_tiep_theo} và nâng đề Thi thử lên{" "}
                   {trinhDo.cap_tiep_theo}.
                 </p>
               </>
             ) : (
-              <p style={{ margin: "0 0 16px", fontSize: 14.5, color: "var(--ink-2)", lineHeight: 1.55 }}>
+              <p className="sr-p">
                 Chúc mừng bạn! Bạn đã đạt cấp độ cao nhất trên hệ thống (<b>{levelName}</b>) và mở khóa toàn bộ bài học
                 từ HSK 1 đến HSK 4 ở cả 4 kỹ năng.
               </p>
@@ -249,15 +230,15 @@ export default function StudentStats({ stats, compact = false }) {
           }
         >
           {stats.nang_luong === 0 && (
-            <div className="sr-now" style={{ marginBottom: "12px", borderColor: "var(--coral, #D95F43)" }}>
+            <div className="sr-now sr-now--warn">
               <b>Bạn đã hết năng lượng (0/{stats.nang_luong_toi_da})!</b>
-              <p style={{ margin: "4px 0 0", fontSize: "14px" }}>
+              <p className="sr-now__sub">
                 Hãy vào <b>Sổ tay câu sai</b> làm đúng từ <b>80%</b> để hồi ngay <b>+1</b> (tối đa 3 lần mỗi ngày), hoặc làm <b>Nhiệm vụ ngày</b> bên dưới.
               </p>
             </div>
           )}
           <DailyMissions onNavigate={() => setModalKind(null)} />
-          <h3 className="sr-h" style={{ marginTop: "14px" }}>Bình Năng lượng mở rộng theo Trình độ HSK</h3>
+          <h3 className="sr-h">Bình Năng lượng mở rộng theo Trình độ HSK</h3>
           <ul className="sr-list">
             <li>
               <b>Trần năng lượng theo cấp HSK:</b> <b>HSK 1: 5/5</b> · <b>HSK 2: 6/6</b> · <b>HSK 3: 8/8</b> · <b>HSK 4: 10/10</b> (tự mở rộng ngay khi bạn thăng cấp và tự hồi đầy vào đầu mỗi ngày mới).

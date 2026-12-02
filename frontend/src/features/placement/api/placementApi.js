@@ -14,6 +14,9 @@ export const startPlacement = (token) =>
 export const deferPlacement = (token) =>
   http.post("/api/danh-gia-dau-vao/de-sau", undefined, { token });
 
+export const chooseBeginnerTrack = (token) =>
+  http.post("/api/danh-gia-dau-vao/bat-dau-tu-so-0", undefined, { token });
+
 export const getPlacementSession = (token, luotId, signal) =>
   http.get(`/api/danh-gia-dau-vao/luot/${luotId}`, { token, signal });
 

@@ -48,7 +48,9 @@ export default function GoogleSignInButton({ onCredential, disabled = false }) {
           });
           initializedClientId = clientId;
         }
-        const width = Math.max(200, Math.min(400, Math.round(containerRef.current.offsetWidth || 400)));
+        const maxViewport = typeof window !== "undefined" ? Math.max(200, window.innerWidth - 72) : 400;
+        const measured = containerRef.current.offsetWidth || maxViewport;
+        const width = Math.max(200, Math.min(400, maxViewport, Math.round(measured)));
         containerRef.current.innerHTML = "";
         window.google.accounts.id.renderButton(containerRef.current, {
           type: "standard",

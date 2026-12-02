@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 SKILLS = ("nghe", "doc", "tu_vung", "viet")
 START_ORDER = {"nghe": 1, "doc": 1, "tu_vung": 1, "viet": 1}
 LESSON_SIZE = {"bai": 5, "cuoi_thua": 10}
+STUDY_WORDS_PER_LESSON = 8
 ENERGY_BY_ORDER = {1: 5, 2: 6, 3: 8, 4: 10}
 ENERGY_TIERS = [
     {"cap": "HSK 1", "thu_tu": 1, "tran": 5},
@@ -164,12 +165,54 @@ def _mock_exam_stats(db: Session, uid: int, lv: list[dict]) -> tuple[set[int], d
     return passed_orders, best_by_order
 
 
+def study_level_progress(db: Session, uid: int, lv: list[dict]) -> tuple[set[int], dict[int, dict]]:
+    """Tiến độ hoàn thành trang Học bài theo từng cấp (nhóm từ vựng xuất bản theo từng bài 8 từ).
+    Trả về `(tập_thứ_tự_cấp_hoàn_thành_100%, chi_tiết_tiến_độ_theo_thứ_tự_cấp)`."""
+    if not lv:
+        return set(), {}
+    order_by_id = {int(l["id"]): int(l["thu_tu"]) for l in lv}
+    word_counts = {
+        int(r["cap_do_id"]): int(r["so_tu"])
+        for r in db.execute(
+            text("SELECT cap_do_id, COUNT(*) AS so_tu FROM tu_vung WHERE trang_thai = 'xuat_ban' GROUP BY cap_do_id")
+        ).mappings().all()
+    }
+    done_by_cap: dict[int, set[int]] = {}
+    if uid:
+        for r in db.execute(
+            text("""SELECT cap_do_id, vi_tri_hien_tai FROM luot_lam
+                    WHERE nguoi_dung_id = :u AND loai_boc_cau = 'on_ho_tro'
+                      AND ky_nang = 'tu_vung' AND trang_thai = 'da_nop' AND cap_do_id IS NOT NULL"""),
+            {"u": uid},
+        ).mappings().all():
+            cid = int(r["cap_do_id"])
+            pos = int(r["vi_tri_hien_tai"] or 0)
+            if pos >= 1:
+                done_by_cap.setdefault(cid, set()).add(pos)
+
+    completed_orders: set[int] = set()
+    progress_by_order: dict[int, dict] = {}
+    for l in lv:
+        cid = int(l["id"])
+        ord_no = order_by_id[cid]
+        so_tu = word_counts.get(cid, 0)
+        tong_bai = (so_tu + STUDY_WORDS_PER_LESSON - 1) // STUDY_WORDS_PER_LESSON if so_tu > 0 else 0
+        valid_done = {p for p in done_by_cap.get(cid, set()) if 1 <= p <= tong_bai}
+        da_hoc = len(valid_done)
+        pct = round(100 * da_hoc / tong_bai) if tong_bai > 0 else 0
+        progress_by_order[ord_no] = {"da_hoc": da_hoc, "tong_bai": tong_bai, "phan_tram": pct, "so_tu": so_tu}
+        if tong_bai > 0 and da_hoc >= tong_bai:
+            completed_orders.add(ord_no)
+    return completed_orders, progress_by_order
+
+
 def _compute_proficiency_state(db: Session, uid: int, lv: list[dict]) -> dict:
     """Tính toán tập trung Trình độ HSK chính thức của học viên (1..4):
     - Khởi điểm từ cấp Đánh giá đầu vào 10 câu (`L0`).
-    - Thăng từ cấp `L` lên `L+1` khi đạt 1 trong 2 cột mốc năng lực toàn diện:
+    - Thăng từ cấp `L` lên `L+1` khi đạt 1 trong 3 cột mốc:
         (1) Đạt chuẩn kỳ Thi thử HSK ở cấp `L` (`tong_diem >= diem_dat_thi`), HOẶC
-        (2) Mở khóa vượt cấp đủ cả 4/4 kỹ năng (`nghe, doc, tu_vung, viet`) lên `L+1`.
+        (2) Mở khóa vượt cấp đủ cả 4/4 kỹ năng (`nghe, doc, tu_vung, viet`) lên `L+1`, HOẶC
+        (3) Hoàn thành 100% bài học ở cấp `L` trên trang Học bài.
     """
     base_order = assessed_level_order(db, uid, lv)
     raw_skill_orders: dict[str, set[int]] = {}
@@ -189,6 +232,7 @@ def _compute_proficiency_state(db: Session, uid: int, lv: list[dict]) -> dict:
         raw_skill_orders[skill] = s_orders
 
     passed_exam_orders, best_exam_by_order = _mock_exam_stats(db, uid, lv)
+    study_completed_orders, study_progress_by_order = study_level_progress(db, uid, lv)
 
     cur_order = base_order
     sorted_orders = [int(l["thu_tu"]) for l in lv]
@@ -202,7 +246,8 @@ def _compute_proficiency_state(db: Session, uid: int, lv: list[dict]) -> dict:
         next_ord = sorted_orders[idx + 1]
         exam_passed = any(p >= ord_no for p in passed_exam_orders)
         all_skills_unlocked = all(next_ord in raw_skill_orders[sk] for sk in SKILLS)
-        if exam_passed or all_skills_unlocked:
+        study_finished = ord_no in study_completed_orders
+        if exam_passed or all_skills_unlocked or study_finished:
             cur_order = next_ord
             for sk in SKILLS:  # Thăng trình độ chung: mở trọn HSK 1..cấp mới cho mọi kỹ năng
                 raw_skill_orders[sk] |= {o for o in sorted_orders if o <= next_ord}
@@ -214,6 +259,7 @@ def _compute_proficiency_state(db: Session, uid: int, lv: list[dict]) -> dict:
         "skill_orders": raw_skill_orders,
         "passed_exam_orders": passed_exam_orders,
         "best_exam_by_order": best_exam_by_order,
+        "study_progress_by_order": study_progress_by_order,
     }
 
 
@@ -265,8 +311,10 @@ def current_proficiency(db: Session, uid: int, lv: list[dict] | None = None) -> 
             for sk in SKILLS
         },
         "tong_ky_nang": len(SKILLS),
+        "tien_do_hoc_bai": state.get("study_progress_by_order", {}).get(cur_ord, {"da_hoc": 0, "tong_bai": 0, "phan_tram": 0, "so_tu": 0}),
         "quy_tac_thang_cap": (
-            f"Thi thử đạt chuẩn ≥ {diem_dat}/{diem_toi_da} điểm (hoặc vượt cấp đủ {len(SKILLS)}/{len(SKILLS)} kỹ năng trên lộ trình) để chính thức thăng lên {next_lv['ten']}."
+            f"Hoàn thành 100% bài học ở {chosen['ten']}, hoặc thi thử đạt ≥ {diem_dat}/{diem_toi_da} điểm, "
+            f"hoặc vượt cấp đủ {len(SKILLS)}/{len(SKILLS)} kỹ năng để mở khóa {next_lv['ten']}."
             if next_lv
             else "Bạn đã mở khóa trọn vẹn cấp độ cao nhất trên hệ thống (HSK 4)."
         ),

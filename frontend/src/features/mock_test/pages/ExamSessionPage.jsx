@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useNavigationType, useParams } from "react-router-dom";
 
+import Icon from "../../../shared/components/Icon.jsx";
 import { mediaUrl } from "../../../shared/utils/format.js";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import { advanceExamSection, getAttempt, saveAnswer, submitAttempt } from "../api/mockTestApi.js";
@@ -848,7 +849,8 @@ export default function ExamSessionPage() {
                     className={`ibt-example-toggle${showExample ? " is-open" : ""}`}
                     onClick={() => setShowExample((v) => !v)}
                   >
-                    {showExample ? "Ẩn câu mẫu (例如) ▴" : "📖 Xem câu mẫu (例如) ▾"}
+                    <Icon name="book" size={15} />
+                    <span>{showExample ? "Ẩn câu mẫu (例如)" : "Xem câu mẫu (例如)"}</span>
                   </button>
                 )}
                 <span className="ibt-ws-secstat">
@@ -893,7 +895,21 @@ export default function ExamSessionPage() {
             )}
 
             {activeBlock && (
-              <div className="ibt-ws-question-card">
+              <div className={`ibt-ws-question-card${activeBlock.block.group ? " is-group" : " is-single"}`}>
+                <div className="ibt-ws-qcard-head">
+                  <span className="ibt-ws-qcard-no">
+                    {activeBlock.questionNumbers.length > 1
+                      ? `第 ${activeBlock.questionNumbers[0]}–${activeBlock.questionNumbers[activeBlock.questionNumbers.length - 1]} 题`
+                      : `第 ${activeBlock.questionNumbers[0]} 题`}
+                  </span>
+                  <span className="ibt-ws-qcard-guide">
+                    {activeBlock.ky_nang === "nghe"
+                      ? "Nghe băng đang phát và chọn đáp án đúng"
+                      : activeBlock.ky_nang === "viet"
+                        ? "Hoàn thành câu trả lời bằng tiếng Trung"
+                        : "Đọc kỹ đề bài và chọn đáp án đúng"}
+                  </span>
+                </div>
                 {activeBlock.block.group ? (
                   <GroupBlock
                     key={`g-${activeBlock.block.group}`}

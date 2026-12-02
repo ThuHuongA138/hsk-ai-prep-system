@@ -7,11 +7,13 @@
   min-height: 40px;
   padding: 0 14px 0 6px;
   border-radius: 999px;
-  border: 2px solid var(--teal);
+  border: 1.5px solid var(--teal);
   background: var(--surface);
   color: var(--teal-ink);
-  font: 800 14px var(--f-body, inherit);
+  font: 700 14px var(--f-body, inherit);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--teal) 45%, var(--line));
   cursor: pointer;
+  transition: transform 150ms var(--ease, ease), background 150ms ease;
 }
 .xx-open img {
   width: 28px;
@@ -21,17 +23,19 @@
 }
 .xx-open:hover {
   background: var(--teal-soft);
+  transform: translateY(-1px);
 }
 
 .xx {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 16px;
-  border-radius: 20px;
+  padding: 18px;
+  border-radius: var(--r-lg, 20px);
   background: var(--surface);
-  border: 2px solid color-mix(in srgb, var(--teal) 45%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--teal) 38%, var(--line));
+  box-shadow: var(--shadow-sm);
   text-align: left;
   color: var(--ink);
 }

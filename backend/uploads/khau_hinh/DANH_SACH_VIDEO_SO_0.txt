@@ -1,0 +1,47 @@
+DANH SÁCH 28 FILE VIDEO KHẨU HÌNH CHO PHẦN "BẮT ĐẦU TỪ SỐ 0"
+============================================================
+Thư mục đặt file: D:\HSK_AI\backend\uploads\khau_hinh\
+Định dạng hỗ trợ: .mp4 (khuyên dùng H.264, 480p, 2–3 giây, không tiếng) hoặc .webm
+Hệ thống tự động nhận và hiển thị lặp ở Bước 4 ngay khi bạn thả file đúng tên vào thư mục này (không cần sửa code hay CSDL).
+
+-- BÀI 1: Làm quen Pinyin (8 từ) --
+ba4.mp4          (爸 · bà)
+ma1.mp4          (妈 · mā)
+da4.mp4          (大 · dà)
+ta1.mp4          (他 · tā)
+ge1.mp4          (哥 · gē)
+he1.mp4          (喝 · hē)
+qu4.mp4          (去 · qù)
+xie4.mp4         (谢 · xiè)
+
+-- BÀI 2: 4 Thanh điệu (6 từ) --
+ma1.mp4          (妈 · mā — dùng chung với Bài 1)
+ma2.mp4          (麻 · má)
+ma3.mp4          (马 · mǎ)
+ma4.mp4          (骂 · mà)
+ma.mp4           (吗 · ma — thanh nhẹ)
+hao3.mp4         (好 · hǎo)
+
+-- BÀI 3: Quy tắc Biến điệu (6 từ) --
+ni3_hao3.mp4     (你好 · nǐ hǎo)
+hen3_hao3.mp4    (很好 · hěn hǎo)
+bu4_dui4.mp4     (不对 · bù duì)
+bu4_ke4_qi.mp4   (不客气 · bù kèqi)
+yi1_xia4.mp4     (一下 · yīxià)
+yi1_dian3.mp4    (一点 · yīdiǎn)
+
+-- BÀI 4: Câu giao tiếp đầu tiên (8 câu) --
+wo3_zou3_a.mp4           (我走啊 · wǒ zǒu a)
+man4_zou3.mp4            (慢走 · màn zǒu)
+zai4_jian4.mp4           (再见 · zàijiàn)
+qing3_deng3_yi1_xia4.mp4 (请等一下 · qǐng děng yīxià)
+bie2_ke4_qi.mp4          (别客气 · bié kèqi)
+dui4_bu_qi3.mp4          (对不起 · duìbuqǐ)
+mei2_guan1_xi.mp4        (没关系 · méi guānxi)
+xie4_xie_ni3.mp4         (谢谢你 · xièxie nǐ)
+
+-- CHO HSK 1 (giai đoạn 2) --
+Đặt tên theo 1 trong 3 cách đều tự nhận:
+  1) tu_{id}.mp4         (theo cột id trong bảng tu_vung, vd: tu_15.mp4)
+  2) {pinyin_so}.mp4     (vd: ni3_hao3.mp4, xie4_xie.mp4)
+  3) {chu_han}.mp4       (vd: 你好.mp4, 谢谢.mp4)

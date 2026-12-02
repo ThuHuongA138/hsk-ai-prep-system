@@ -4,8 +4,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 20px;
-  border-radius: 12px;
+  padding: 20px 22px;
+  border-radius: var(--r-lg, 20px);
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
@@ -122,7 +122,7 @@
 }
 
 .tl-filter-label {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -130,32 +130,36 @@
 }
 
 .tl-chips {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
 }
 
 .tl-chips button {
   min-height: 34px;
   padding: 0 14px;
-  border-radius: 999px;
-  border: 1.5px solid var(--line);
-  background: var(--bg);
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--ink-2);
-  font: 700 13.5px var(--f-body);
+  font: 700 14px var(--f-body);
   cursor: pointer;
-  transition: border-color 0.14s, background 0.14s, color 0.14s;
+  transition: background 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
 }
 
 .tl-chips button:hover {
-  border-color: var(--teal);
   color: var(--ink);
 }
 
 .tl-chips button.is-on {
-  background: var(--teal-soft);
-  border-color: var(--teal);
+  background: var(--surface);
+  border-color: var(--line);
   color: var(--teal-ink);
+  box-shadow: var(--shadow-sm);
 }
 
 .tl-empty {
@@ -164,21 +168,21 @@
   align-items: center;
   gap: 12px;
   padding: 36px 20px;
-  border-radius: 22px;
+  border-radius: var(--r-lg, 20px);
   background: var(--surface);
   border: 1px dashed var(--line-2);
   text-align: center;
   color: var(--ink-2);
 }
 
-/* Lưới thẻ rộng rãi: tối đa 3 cột trên màn hình lớn để tiêu đề và mô tả thoáng, không bị bó hẹp */
+/* Lưới thẻ rộng rãi, đồng đều mép */
 .tl-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 24px;
+  gap: 20px;
 }
 
 .tl-card {
@@ -186,24 +190,25 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px;
-  border-radius: 12px;
+  padding: 20px 22px;
+  border-radius: var(--r-lg, 20px);
   background: var(--surface);
   border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  transition: transform 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease);
 }
 
 .tl-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--c);
-  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--c) 65%, var(--line));
+  box-shadow: var(--shadow-hover);
 }
 
-.tl-card.sk-nghe { --c: #13908A; }
-.tl-card.sk-doc { --c: #3B5794; }
-.tl-card.sk-viet { --c: #C4552F; }
-.tl-card.sk-tu-vung { --c: #7B4FC9; }
+.tl-card.sk-nghe { --c: #18807A; }
+.tl-card.sk-doc { --c: #325092; }
+.tl-card.sk-viet { --c: #C4533A; }
+.tl-card.sk-tu-vung { --c: #C47B1A; }
 
 .tl-card__top {
   display: flex;
@@ -217,12 +222,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
-  background: var(--c);
-  color: #fff;
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 62%, #000);
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-md, 14px);
+  background: color-mix(in srgb, var(--c) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--c) 24%, transparent);
+  color: var(--c);
 }
 
 .tl-ico .hz {
@@ -232,8 +237,8 @@
 }
 
 .tl-ico svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -251,10 +256,10 @@
 .tl-badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 11px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 
@@ -267,11 +272,11 @@
 .tl-badge--nghe { background: var(--teal-soft); color: var(--teal-ink); }
 .tl-badge--doc { background: var(--exam-soft); color: var(--exam); }
 .tl-badge--viet { background: var(--coral-soft); color: var(--coral-ink); }
-.tl-badge--tu_vung { background: color-mix(in srgb, #7B4FC9 14%, var(--surface)); color: #6B3FB8; }
-.xg[data-theme="dark"] .tl-badge--tu_vung { color: #C6B1FF; }
+.tl-badge--tu_vung { background: var(--amber-soft); color: var(--warn); }
+.xg[data-theme="dark"] .tl-badge--tu_vung { color: var(--amber); }
 
 .tl-card__title {
-  font-size: 18.5px;
+  font-size: 16px;
   line-height: 1.35;
   margin: 2px 0 0;
   color: var(--ink);
@@ -284,8 +289,8 @@
 .tl-card__desc {
   margin: 0;
   color: var(--ink-2);
-  font-size: 14.5px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.55;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -295,7 +300,7 @@
 .tl-card__source {
   margin: 0;
   color: var(--ink-3);
-  font-size: 12.5px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -319,7 +324,7 @@
   border-radius: 10px;
   background: var(--surface-2);
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }

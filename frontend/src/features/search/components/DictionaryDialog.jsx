@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { mediaUrl } from "../../../shared/utils/format.js";
-import { pronounceUrl, searchAll } from "../api/searchApi.js";
+import { pronounceUrl, searchAll, translateSentence } from "../api/searchApi.js";
 import "../styles/dictionary.css";
 
 let activeAudio = null;
@@ -49,6 +49,10 @@ function WordCard({ w, near }) {
         {near && <span className="dict-tag dict-tag--near">Gần đúng</span>}
       </header>
       <p className="dict-mean">{w.nghia}</p>
+      {w.am_boi && <p className="dict-amboi">Đọc gợi nhớ: <b>{w.am_boi}</b></p>}
+      {w.bien_dieu?.length > 0 && (
+        <p className="dict-sandhi">{w.bien_dieu[0]}</p>
+      )}
       {w.vd_cau && (
         <div className="dict-ex">
           <p className="dict-ex__label">Ví dụ:</p>
@@ -59,7 +63,74 @@ function WordCard({ w, near }) {
             </button>
           </p>
           {w.vd_pinyin && <p className="dict-ex__py">{w.vd_pinyin}</p>}
+          {w.vd_am_boi && <p className="dict-amboi">Đọc gợi nhớ: {w.vd_am_boi}</p>}
           {w.vd_nghia && <p className="dict-ex__vi">{w.vd_nghia}</p>}
+        </div>
+      )}
+    </article>
+  );
+}
+
+function SentenceCard({ item }) {
+  return (
+    <article className="dict-card dict-card--sent">
+      <header className="dict-card__head">
+        <span className="dict-sent-zh" lang="zh">{item.cau_tieng_trung || item.van_ban_goc}</span>
+        {item.cau_tieng_trung && (
+          <button
+            type="button"
+            className="dict-icon"
+            onClick={() => playChineseAudio(item.cau_tieng_trung)}
+            aria-label="Nghe cả câu"
+            title="Nghe phát âm cả câu"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /></svg>
+          </button>
+        )}
+        <span className="dict-tag">Dịch nguyên câu</span>
+      </header>
+      {item.pinyin && <p className="dict-py">{item.pinyin}</p>}
+      {item.am_boi && <p className="dict-amboi">Đọc gợi nhớ: <b>{item.am_boi}</b></p>}
+      {item.bien_dieu?.map((note) => (
+        <p key={note} className="dict-sandhi">{note}</p>
+      ))}
+      {item.nghia_tieng_viet && <p className="dict-mean">{item.nghia_tieng_viet}</p>}
+
+      {item.tu_tach?.length > 0 && (
+        <div className="dict-ex">
+          <p className="dict-ex__label">Tách từng từ trong câu:</p>
+          <ul className="dict-tokens">
+            {item.tu_tach.map((t, idx) => (
+              <li key={`${t.chu_han}-${idx}`} className="dict-token">
+                <div className="dict-token__top">
+                  <b lang="zh">{t.chu_han}</b>
+                  {t.pinyin && <span>{t.pinyin}</span>}
+                  {t.chu_han && (
+                    <button
+                      type="button"
+                      className="dict-icon dict-icon--sm"
+                      aria-label={`Nghe ${t.chu_han}`}
+                      onClick={() => playChineseAudio(t.chu_han)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 9a4 4 0 0 1 0 6" /></svg>
+                    </button>
+                  )}
+                </div>
+                <span className="dict-token__mean">{t.nghia}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {item.ngu_phap?.length > 0 && (
+        <div className="dict-ex">
+          <p className="dict-ex__label">Ngữ pháp chính:</p>
+          <ul className="dict-grammar">
+            {item.ngu_phap.map((g) => (
+              <li key={g}>{g}</li>
+            ))}
+          </ul>
         </div>
       )}
     </article>
@@ -69,6 +140,7 @@ function WordCard({ w, near }) {
 export default function DictionaryDialog({ onClose }) {
   const [q, setQ] = useState("");
   const [state, setState] = useState({ loading: false, data: null, error: "" });
+  const [sentState, setSentState] = useState({ loading: false, data: null, error: "" });
   const input = useRef(null);
 
   useEffect(() => {
@@ -83,26 +155,41 @@ export default function DictionaryDialog({ onClose }) {
         activeAudio.pause();
         activeAudio = null;
       }
+      window.speechSynthesis?.cancel();
       document.body.style.overflow = prev;
     };
   }, [onClose]);
 
-  // Gõ tới đâu tìm tới đó: chờ 250 ms sau lần gõ cuối, hủy yêu cầu cũ
+  // Gõ tới đâu tìm từ đơn tới đó: chờ 250 ms sau lần gõ cuối, hủy yêu cầu cũ
   useEffect(() => {
     const keyword = q.trim();
+    setSentState({ loading: false, data: null, error: "" });
     if (!keyword) { setState({ loading: false, data: null, error: "" }); return undefined; }
     const controller = new AbortController();
     const timer = setTimeout(() => {
       setState((s) => ({ ...s, loading: true, error: "" }));
-      searchAll(keyword, controller.signal)
+      searchAll(keyword.slice(0, 40), controller.signal)
         .then((data) => setState({ loading: false, data, error: "" }))
         .catch((err) => err?.name !== "AbortError" && setState({ loading: false, data: null, error: err?.message || "Không tìm được, thử lại sau" }));
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [q]);
 
+  async function handleTranslateSentence() {
+    const raw = q.trim();
+    if (!raw || sentState.loading) return;
+    setSentState({ loading: true, data: null, error: "" });
+    try {
+      const res = await translateSentence(raw);
+      setSentState({ loading: false, data: res, error: "" });
+    } catch (err) {
+      setSentState({ loading: false, data: null, error: err?.message || "Chưa dịch được câu này, bạn thử lại nhé." });
+    }
+  }
+
   const { loading, data, error } = state;
   const empty = data && !data.tu_vung.length;
+  const canTranslate = q.trim().length >= 2;
 
   return createPortal(
     <div className="dict-root" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -112,21 +199,51 @@ export default function DictionaryDialog({ onClose }) {
           <span className="dict-title__ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M12 6.5C10.5 5.3 8.2 4.8 5 5v13c3.2-.2 5.5.3 7 1.5 1.5-1.2 3.8-1.7 7-1.5V5c-3.2-.2-5.5.3-7 1.5z" /><path d="M12 6.5v13" /></svg>
           </span>
-          Tra cứu từ điển
+          Tra cứu từ điển & Dịch câu
         </h2>
-        <p className="dict-sub">Có thể tra theo Hán tự, pinyin hoặc định nghĩa</p>
+        <p className="dict-sub">Tra nhanh từ đơn (Hán tự, pinyin, nghĩa) hoặc dán cả câu tiếng Trung để dịch, tách từ và giải thích ngữ pháp</p>
         <div className="dict-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} maxLength={40}
-            placeholder="Nhập từ cần tra…" aria-label="Từ khóa tra từ" />
+          <input
+            ref={input}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && canTranslate && handleTranslateSentence()}
+            maxLength={240}
+            placeholder="Nhập từ hoặc dán cả câu tiếng Trung…"
+            aria-label="Từ khóa tra từ hoặc câu cần dịch"
+          />
           {q && <button type="button" className="dict-clear" onClick={() => { setQ(""); input.current?.focus(); }} aria-label="Xóa từ khóa">×</button>}
         </div>
 
-        <div className="dict-results" aria-live="polite" aria-busy={loading}>
-          {!q.trim() && <p className="dict-hint">Tra nhanh chữ Hán, pinyin hoặc nghĩa tiếng Việt trong từ vựng HSK 1–4.</p>}
-          {loading && !data && <p className="dict-hint">Đang tìm…</p>}
+        {canTranslate && (
+          <div className="dict-sent-bar">
+            <button
+              type="button"
+              className="dict-sent-btn"
+              disabled={sentState.loading}
+              onClick={handleTranslateSentence}
+            >
+              {sentState.loading ? "Đang dịch & phân tích câu…" : "Dịch nguyên câu · Tách từ · Ngữ pháp"}
+            </button>
+          </div>
+        )}
+
+        <div className="dict-results" aria-live="polite" aria-busy={loading || sentState.loading}>
+          {!q.trim() && (
+            <p className="dict-hint">
+              Tra nhanh chữ Hán, pinyin hoặc nghĩa tiếng Việt trong từ vựng HSK 1–4; hoặc dán cả câu tiếng Trung rồi nhấn Enter để dịch nguyên câu.
+            </p>
+          )}
+          {sentState.error && <p className="dict-hint dict-hint--err" role="alert">{sentState.error}</p>}
+          {sentState.data && <SentenceCard item={sentState.data} />}
+          {loading && !data && !sentState.data && <p className="dict-hint">Đang tìm…</p>}
           {error && <p className="dict-hint dict-hint--err" role="alert">{error}</p>}
-          {empty && <p className="dict-hint">Chưa có “{data.tu_khoa}” trong từ vựng HSK của Xianglingo.</p>}
+          {empty && !sentState.data && (
+            <p className="dict-hint">
+              Chưa có “{data.tu_khoa}” trong từ đơn HSK. Bấm nút <b>Dịch nguyên câu</b> phía trên để dịch & phân tích câu này.
+            </p>
+          )}
           {data?.tu_vung.map((w) => <WordCard key={w.id} w={w} near={data.gan_dung} />)}
         </div>
       </section>

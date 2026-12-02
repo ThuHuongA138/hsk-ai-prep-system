@@ -50,7 +50,12 @@ export default function StudentLayout() {
       menu={STUDENT_MENU}
       tabs
       variant="student"
-      topExtra={<><DictionaryButton /><StudentStats stats={stats} /></>}
+      topExtra={
+        <>
+          <DictionaryButton />
+          <StudentStats stats={stats} />
+        </>
+      }
     />
   );
 }

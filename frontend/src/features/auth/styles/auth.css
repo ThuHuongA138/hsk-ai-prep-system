@@ -250,19 +250,19 @@ html[data-theme="dark"] .xa :root:not([data-theme="light"]) .node2.done.big .top
   box-shadow: 0 40px 80px -40px rgba(44,211,201,.5), 0 30px 60px -30px rgba(0,0,0,.35); }
 html.motion-ok .xa .au { animation: 6s linear 0s infinite normal none running spinang; }
 .xa .au-art { position: relative; top: auto; min-height: 600px; max-height: none; border-radius: 32px 0 0 32px; }
-.xa .au-main { padding: 40px 44px; background: var(--surface); border-radius: 0 32px 32px 0; }
-.xa .au-card { max-width: 400px; }
+.xa .au-main { min-width: 0; padding: 40px 44px; background: var(--surface); border-radius: 0 32px 32px 0; }
+.xa .au-card { min-width: 0; max-width: 400px; }
 .xa .au-card .lead { margin-bottom: 20px; }
 .xa .au-card .input input { background: var(--bg); }
-.xa .gwrap { display: block; min-height: 44px; }
-.xa .gbtn-slot { width: 100%; display: flex; justify-content: center; }
-.xa .gwrap iframe { color-scheme: normal; }
+.xa .gwrap { display: block; min-height: 44px; max-width: 100%; overflow: hidden; }
+.xa .gbtn-slot { width: 100%; max-width: 100%; overflow: hidden; display: flex; justify-content: center; }
+.xa .gwrap iframe { color-scheme: normal; max-width: 100% !important; }
 .xa .or { margin: 18px 0; }
 @media (max-width: 920px) {
-  .xa { align-items: flex-start; padding-top: 24px; }
-  .xa .au { grid-template-columns: 1fr; max-width: 520px; }
+  .xa { align-items: flex-start; padding: 24px 14px 48px; }
+  .xa .au { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
   .xa .au-art { height: 200px; min-height: 0; border-radius: 32px 32px 0 0; }
-  .xa .au-main { border-radius: 0 0 32px 32px; padding: 26px 20px 30px; }
+  .xa .au-main { border-radius: 0 0 32px 32px; padding: 24px 16px 28px; }
 }
 
 /* ---------- Thẻ nhỏ canh giữa: Quên mật khẩu, Đặt lại mật khẩu, Xác minh email ---------- */

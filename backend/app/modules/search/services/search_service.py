@@ -14,7 +14,11 @@ import unicodedata
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.integrations.ai import XIANG_JSON_SYSTEM_PROMPT, ai_ready, json_completion
+from app.modules.practice.services.pinyin_guide import analyze_pinyin
+
 MAX_QUERY = 40
+MAX_SENTENCE = 300
 MAX_WORDS = 20
 CACHE_SECONDS = 60
 _CJK = re.compile(r"[㐀-鿿]")
@@ -160,9 +164,163 @@ def search(db: Session, keyword: str) -> dict:
         scored = [(s, w) for w in data["words"] if (s := _near_word(w, q, qc))]
         near = bool(scored)
     scored.sort(key=lambda x: (-x[0], x[1]["cap_thu_tu"], len(x[1]["chu_han"]), x[1]["id"]))
-    words = [{
-        "id": w["id"], "chu_han": w["chu_han"], "pinyin": w["pinyin"], "nghia": w["nghia"],
-        "cap": w["cap"], "cap_do_id": w["cap_do_id"], "vd_cau": w["vd_cau"], "vd_pinyin": w["vd_pinyin"],
-        "vd_nghia": w["vd_nghia"], "vd_audio": w["vd_audio"],
-    } for s, w in scored[:MAX_WORDS]]
+    words = []
+    for s, w in scored[:MAX_WORDS]:
+        py = analyze_pinyin(w["pinyin"])
+        vd_py = analyze_pinyin(w["vd_pinyin"]) if w["vd_pinyin"] else None
+        words.append({
+            "id": w["id"], "chu_han": w["chu_han"], "pinyin": w["pinyin"], "am_boi": py["am_boi"],
+            "bien_dieu": py["bien_dieu"], "nghia": w["nghia"], "cap": w["cap"], "cap_do_id": w["cap_do_id"],
+            "vd_cau": w["vd_cau"], "vd_pinyin": w["vd_pinyin"],
+            "vd_am_boi": vd_py["am_boi"] if vd_py else "",
+            "vd_nghia": w["vd_nghia"], "vd_audio": w["vd_audio"],
+        })
     return {"tu_khoa": raw, "tu_vung": words, "de_thi": [], "gan_dung": near}
+
+
+def _segment_with_vocab(text_zh: str, vocab_map: dict[str, dict]) -> list[dict]:
+    """Tách từ tất định theo khớp dài nhất từ bảng từ vựng đã xuất bản (dự phòng khi chưa bật AI)."""
+    max_len = min(8, max((len(k) for k in vocab_map), default=1))
+    tokens: list[dict] = []
+    i, n = 0, len(text_zh)
+    while i < n:
+        ch = text_zh[i]
+        if not _CJK.match(ch):
+            i += 1
+            continue
+        matched = None
+        for length in range(min(max_len, n - i), 0, -1):
+            sub = text_zh[i:i + length]
+            if sub in vocab_map:
+                matched = vocab_map[sub]
+                i += length
+                break
+        if matched:
+            py = analyze_pinyin(matched["pinyin"])
+            tokens.append({
+                "chu_han": matched["chu_han"],
+                "pinyin": matched["pinyin"],
+                "am_boi": py["am_boi"],
+                "nghia": matched["nghia"],
+                "tu_loai": matched.get("cap") or "",
+            })
+        else:
+            tokens.append({"chu_han": ch, "pinyin": "", "am_boi": "", "nghia": "(chưa có trong từ điển HSK)", "tu_loai": ""})
+            i += 1
+    return tokens
+
+
+def translate_sentence(db: Session, raw_text: str) -> dict:
+    """Dịch nguyên câu/đoạn tiếng Trung (hoặc câu tiếng Việt sang tiếng Trung), tách từng từ
+    kèm pinyin, âm đọc gợi nhớ tiếng Việt, giải thích biến điệu và ngữ pháp chính."""
+    cleaned = re.sub(r"\s+", " ", (raw_text or "").strip())[:MAX_SENTENCE]
+    if not cleaned:
+        return {
+            "van_ban_goc": "",
+            "cau_tieng_trung": "",
+            "pinyin": "",
+            "pinyin_doc": "",
+            "am_boi": "",
+            "bien_dieu": [],
+            "nghia_tieng_viet": "",
+            "tu_tach": [],
+            "ngu_phap": [],
+            "nguon": "rong",
+        }
+
+    data = _load(db)
+    db.rollback()
+    vocab_map = {w["chu_han"]: w for w in data["words"]}
+    has_cjk = bool(_CJK.search(cleaned))
+
+    if ai_ready():
+        prompt = (
+            f"Văn bản người học nhập: {cleaned}\n\n"
+            "Hãy dịch và phân tích ngắn gọn, dễ hiểu cho người Việt học tiếng Trung HSK 1–4:\n"
+            "- Nếu là tiếng Trung: giữ nguyên câu tiếng Trung, viết đầy đủ Pinyin có dấu thanh, dịch nghĩa tiếng Việt tự nhiên.\n"
+            "- Nếu là tiếng Việt hoặc Pinyin: dịch sang câu tiếng Trung tự nhiên, kèm Pinyin có dấu thanh và nghĩa tiếng Việt.\n"
+            "- Tách từng từ quan trọng trong câu (chu_han, pinyin, nghia, tu_loai).\n"
+            "- Nêu 1–3 điểm ngữ pháp chính dễ hiểu.\n"
+            'Chỉ trả JSON đúng mẫu: '
+            '{"cau_tieng_trung": "...", "pinyin": "...", "nghia_tieng_viet": "...", '
+            '"tu_tach": [{"chu_han": "...", "pinyin": "...", "nghia": "...", "tu_loai": "..."}], '
+            '"ngu_phap": ["..."]}'
+        )
+        raw_ai = json_completion(XIANG_JSON_SYSTEM_PROMPT, prompt)
+        if isinstance(raw_ai, dict) and (raw_ai.get("cau_tieng_trung") or raw_ai.get("nghia_tieng_viet")):
+            zh = str(raw_ai.get("cau_tieng_trung") or (cleaned if has_cjk else "")).strip()
+            py_raw = str(raw_ai.get("pinyin") or "").strip()
+            py_info = analyze_pinyin(py_raw)
+            words_out = []
+            for item in raw_ai.get("tu_tach") or []:
+                if not isinstance(item, dict):
+                    continue
+                ch = str(item.get("chu_han") or "").strip()
+                p = str(item.get("pinyin") or "").strip()
+                ng = str(item.get("nghia") or "").strip()
+                if not ch and not ng:
+                    continue
+                p_info = analyze_pinyin(p)
+                words_out.append({
+                    "chu_han": ch,
+                    "pinyin": p,
+                    "am_boi": p_info["am_boi"],
+                    "nghia": ng,
+                    "tu_loai": str(item.get("tu_loai") or "").strip(),
+                })
+            grammar = [str(g).strip() for g in (raw_ai.get("ngu_phap") or []) if str(g).strip()][:5]
+            return {
+                "van_ban_goc": cleaned,
+                "cau_tieng_trung": zh,
+                "pinyin": py_raw,
+                "pinyin_doc": py_info["pinyin_doc"],
+                "am_boi": py_info["am_boi"],
+                "bien_dieu": py_info["bien_dieu"],
+                "nghia_tieng_viet": str(raw_ai.get("nghia_tieng_viet") or "").strip(),
+                "tu_tach": words_out,
+                "ngu_phap": grammar,
+                "nguon": "ai",
+            }
+
+    # Dự phòng tất định khi AI chưa cấu hình: tách từ dựa trên từ điển HSK đã xuất bản
+    if has_cjk:
+        tokens = _segment_with_vocab(cleaned, vocab_map)
+        py_joined = " ".join(t["pinyin"] for t in tokens if t["pinyin"])
+        py_info = analyze_pinyin(py_joined)
+        meaning_parts = [t["nghia"].split(";")[0].split(",")[0].strip() for t in tokens if t["pinyin"]]
+        grammar_notes = [
+            "Đang phân tích nhanh theo từ điển HSK (khi bật AI sẽ dịch mượt và giải thích ngữ pháp chi tiết hơn)."
+        ]
+        if "吗" in cleaned:
+            grammar_notes.append("Trợ từ nghi vấn «吗» (ma) đặt cuối câu để tạo câu hỏi Có/Không.")
+        if "不" in cleaned or "没" in cleaned:
+            grammar_notes.append("Câu có từ phủ định «不 / 没» đứng trước động từ hoặc tính từ.")
+        if "了" in cleaned:
+            grammar_notes.append("Trợ từ «了» (le) biểu thị hành động đã hoàn thành hoặc sự thay đổi trạng thái.")
+        if "的" in cleaned:
+            grammar_notes.append("Trợ từ kết cấu «的» (de) nối định ngữ đứng trước với danh từ chính đứng sau.")
+        return {
+            "van_ban_goc": cleaned,
+            "cau_tieng_trung": cleaned,
+            "pinyin": py_joined,
+            "pinyin_doc": py_info["pinyin_doc"],
+            "am_boi": py_info["am_boi"],
+            "bien_dieu": py_info["bien_dieu"],
+            "nghia_tieng_viet": " · ".join(meaning_parts) if meaning_parts else "Chưa đủ từ vựng HSK để ghép nghĩa câu này.",
+            "tu_tach": tokens,
+            "ngu_phap": grammar_notes,
+            "nguon": "tu_dien",
+        }
+
+    return {
+        "van_ban_goc": cleaned,
+        "cau_tieng_trung": "",
+        "pinyin": "",
+        "pinyin_doc": "",
+        "am_boi": "",
+        "bien_dieu": [],
+        "nghia_tieng_viet": "Hãy nhập câu bằng chữ Hán hoặc bật cấu hình AI để dịch câu tiếng Việt sang tiếng Trung.",
+        "tu_tach": [],
+        "ngu_phap": [],
+        "nguon": "tu_dien",
+    }

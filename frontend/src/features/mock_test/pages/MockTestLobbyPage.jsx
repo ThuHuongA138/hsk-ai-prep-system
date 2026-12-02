@@ -149,28 +149,16 @@ export default function MockTestLobbyPage() {
               </dl>
 
               {data.ten_cap_tiep_theo ? (
-                <div
-                  style={{
-                    padding: "13px 15px",
-                    borderRadius: 15,
-                    background: "var(--teal-soft)",
-                    border: "1px solid color-mix(in srgb, var(--teal) 38%, transparent)",
-                    color: "var(--ink)",
-                    fontSize: 13.8,
-                    lineHeight: 1.5,
-                  }}
-                >
-                  <strong style={{ display: "block", color: "var(--teal-ink)", marginBottom: 4 }}>
+                <div className="ibt-upgrade-note">
+                  <strong>
                     Quy định nâng trình độ từ {data.ten_trinh_do_hien_tai} lên {data.ten_cap_tiep_theo}
                   </strong>
                   <span>
-                    Nếu kết quả bài thi thử này đạt từ{" "}
+                    Đạt từ{" "}
                     <b>
-                      {data.diem_dat_thi} trên {data.diem_toi_da_thi} điểm trở lên
-                    </b>
-                    , tài khoản của bạn sẽ được <b>chính thức nâng lên Trình độ {data.ten_cap_tiep_theo}</b> (tự động mở
-                    khóa toàn bộ lộ trình ôn luyện {data.ten_cap_tiep_theo} ở cả 4 kỹ năng và nâng đề thi thử lần sau
-                    sang {data.ten_cap_tiep_theo}).
+                      {data.diem_dat_thi}/{data.diem_toi_da_thi} điểm
+                    </b>{" "}
+                    sẽ tự động nâng tài khoản lên <b>{data.ten_cap_tiep_theo}</b> và mở khóa toàn bộ lộ trình mới.
                   </span>
                 </div>
               ) : null}

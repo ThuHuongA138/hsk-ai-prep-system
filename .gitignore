@@ -32,3 +32,7 @@ frontend/frontend_dump.txt
 .codegraph/
 *.sql
 !xianglingo_schema.sql
+
+# Tai lieu ca nhan / ban xuat Word tam
+_tai_lieu_hoc_rieng/
+docs/*.docx
