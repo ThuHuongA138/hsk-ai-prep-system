@@ -1,29 +1,22 @@
-"""Chấm câu Dịch (câu 7), phân tích năng lực đầu vào bằng AI và dựng màn hình kết quả 4 phần.
-
-- Vai trò:
-  1) Chấm câu 7 (`dich_cau`) theo tiêu chí chấm; tái sử dụng điểm đã chấm nếu `phien_ban_luu` không đổi (AT36).
-  2) Gọi AI tổng hợp nhận định điểm mạnh/điểm yếu kèm câu bằng chứng (1..8), không giữ giao dịch CSDL mở lúc chờ AI.
-  3) Hậu kiểm chặt đầu ra AI: loại bỏ câu bằng chứng ngoài 1..8 hoặc gán nhầm câu 'loi_ky_thuat' làm lỗi kiến thức (AT38, AT52).
-  4) Chọn bài ôn cụ thể đang mở lưu vào `goi_y_lo_trinh` và trả về kết quả tách bạch 4 phần (AT09, AT35, AT37).
-- Bảng CSDL tác động: `ket_qua_cham`, `ket_qua_dau_vao`, `nhan_dinh_dau_vao`, `nhan_dinh_bang_chung`, `goi_y_lo_trinh`.
-"""
+"""Chấm theo đáp án duyệt và phân tích kết quả khảo sát đầu vào (11 câu + Adaptive Retest)."""
 import re
-import unicodedata
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.integrations.ai import XIANG_JSON_SYSTEM_PROMPT, ai_ready, json_completion
 from app.modules.common.service_errors import ConflictError, NotFoundError
-from app.modules.grading import CHOICE_TYPES, correct_option_id, load_questions_by_ids, normalize_answer_text
+from app.modules.grading import CHOICE_TYPES, correct_option_id, load_questions_by_ids
 from app.modules.placement.services.adaptive_rules import (
+    INTRO_REQUIRED_PLACEMENT_NOTE,
+    QUOTA_BY_LEVEL,
+    SKIP_PLACEMENT_NOTE,
     TOTAL_QUESTIONS,
-    propose_starting_level_order,
-    skill_reached_levels,
-    weak_skills_by_level,
+    evaluate_placement_level,
 )
-from app.modules.placement.services.short_answer_grading import grade_meaning
-from app.modules.practice.services import level_test_service, path_view
+from app.modules.placement.services.short_answer_grading import matches_variants
+from app.modules.practice.services import path_view
+from app.modules.practice.services.recommendation_rules import match_placement_review_lessons
 
 ANALYSIS_TIMEOUT_SECONDS = 60
 SKILL_VI = {"tu_vung": "Từ vựng", "doc": "Đọc hiểu", "nghe": "Nghe hiểu", "viet": "Viết & Dịch câu"}
@@ -31,12 +24,12 @@ SKILL_VI = {"tu_vung": "Từ vựng", "doc": "Đọc hiểu", "nghe": "Nghe hi�
 def _claim_analysis(db: Session, luot_id: int) -> bool:
     """Giành quyền phân tích bằng CSDL (không bằng RAM): chỉ 1 yêu cầu chuyển được sang 'dang'.
 
-    Khóa trong RAM mất khi khởi động lại và không dùng chung giữa nhiều tiến trình, khiến cùng một bài bị chấm AI 2 lần.
+    Khóa trong RAM mất khi khởi động lại và không dùng chung giữa nhiều tiến trình.
     Lượt 'dang' quá ANALYSIS_TIMEOUT_SECONDS coi như kẹt (tiến trình cũ đã chết) nên được giành lại.
     """
     claimed = db.execute(
         text("""
-            UPDATE ket_qua_dau_vao
+            UPDATE ket_qua_xep_cap_dau_vao
             SET trang_thai_phan_tich = 'dang', bat_dau_phan_tich_luc = NOW()
             WHERE luot_lam_id = :l AND trang_thai_phan_tich <> 'xong'
               AND (trang_thai_phan_tich <> 'dang' OR bat_dau_phan_tich_luc IS NULL
@@ -44,90 +37,17 @@ def _claim_analysis(db: Session, luot_id: int) -> bool:
         """),
         {"l": luot_id, "lim": ANALYSIS_TIMEOUT_SECONDS},
     ).rowcount
-    db.commit()  # Kết thúc giao dịch ghi trạng thái trước khi gọi mạng tới AI!
+    db.commit()
     return bool(claimed)
 
 
-def _fold_vi(value: str | None) -> str:
-    val = unicodedata.normalize("NFKD", (value or "").lower().replace("đ", "d"))
-    val = "".join(c for c in val if not unicodedata.combining(c))
-    return " ".join(val.split())
-
-
-def _heuristic_translation_grade(q: dict, options: dict, student_text: str) -> tuple[float, str, str, str, dict]:
-    """Chấm dự phòng câu Dịch theo từ khóa nghĩa cốt lõi kèm 3 tiêu chí kiểu WriteMate khi chưa cấu hình khóa AI."""
-    max_score = float(q["diem_toi_da"] or 10.0)
-    ref_vi = (q.get("dich_nghia") or "").strip()
-    accepted = [o["noi_dung"] for o in options[q["id"]]["chap_nhan"] if o.get("noi_dung")]
-    given_norm = normalize_answer_text(student_text)
-    given_fold = _fold_vi(student_text)
-
-    if any(given_norm == normalize_answer_text(a) for a in ([ref_vi] + accepted) if a):
-        return (
-            max_score,
-            "Bản dịch truyền tải chính xác, tự nhiên và đầy đủ toàn bộ ý của câu tiếng Trung gốc.",
-            ref_vi or student_text,
-            "Giữ tốt cấu trúc chủ - vị và ngữ cảnh giao tiếp.",
-            {"y_nghia": 10, "tu_vung": 10, "dien_dat": 10, "nhan_loi": "Chuyển ngữ chuẩn xác"},
-        )
-
-    tokens = [w for w in _fold_vi(ref_vi).split() if len(w) >= 2]
-    matched = sum(1 for w in set(tokens) if w in given_fold) if tokens else 0
-    ratio = matched / max(1, len(set(tokens))) if tokens else 0.0
-    score = round(max_score * min(1.0, ratio * 1.15), 1)
-    passed = score >= float(q["nguong_dat"] or 6.0)
-    y_score = min(10, max(1, round(ratio * 10)))
-    tv_score = min(10, max(1, round(ratio * 10.5)))
-    dd_score = min(10, max(2, round((score / max(1.0, max_score)) * 10)))
-    comment = (
-        "Bạn nắm được ý chính của câu gốc, chỉ cần trau chuốt thêm vài từ chi tiết để câu dịch tự nhiên hơn."
-        if passed
-        else "Bản dịch mới chạm được một phần ý hoặc còn thiếu thành phần quan trọng (chủ ngữ, thời gian hoặc động từ chính)."
-    )
-    reason = f"Đối chiếu với nghĩa chuẩn: “{ref_vi}”." if ref_vi else "Cần dịch đủ chủ ngữ, thời gian và động từ chính."
-    tag = "Đạt ý chính câu dịch" if passed else ("Dịch thiếu ý cốt lõi" if ratio >= 0.25 else "Lệch nghĩa câu gốc")
-    return score, comment, ref_vi or student_text, reason, {
-        "y_nghia": y_score,
-        "tu_vung": tv_score,
-        "dien_dat": dd_score,
-        "nhan_loi": tag,
-    }
-
-
-def _grade_translation_question(q: dict, options: dict, student_text: str) -> tuple[float, str, str, str, str, dict]:
-    """Chấm một câu tự diễn đạt nghĩa bằng 3 lớp: biến thể đã duyệt -> AI 2 lần -> lưới từ khoá.
-
-    Đây là phép đo NHỊ PHÂN "hiểu / chưa hiểu" (để xếp cấp), không phải thang điểm 10 từng phần:
-    điểm chỉ nhận 0 hoặc điểm tối đa, còn nhận xét mới giải thích vì sao. Nhờ vậy cùng một câu trả lời
-    luôn cho cùng một kết luận, không phụ thuộc việc AI "chấm rộng tay" hôm nay hay không.
-    """
-    max_score = float(q["diem_toi_da"] or 10.0)
-    ref_vi = (q.get("dich_nghia") or "").strip()
-    variants = [
-        str(o.get("noi_dung") or "")
-        for o in options.get(int(q["id"]), {}).get("chap_nhan", [])
-    ]
-    kq = grade_meaning(q, variants, student_text)
-    hieu = bool(kq["hieu"])
-
-    if hieu:
-        nhan_xet = "Bạn hiểu đúng ý câu này."
-        if kq["nguon"] == "bien_the":
-            nhan_xet = "Bạn diễn đạt đúng nghĩa câu này."
-    else:
-        nhan_xet = "Chưa truyền đạt đúng ý của câu."
-    cau_sua = ref_vi or student_text
-    ly_do = "" if hieu else "So sánh với nghĩa chuẩn để thấy phần còn thiếu."
-    nguon = "ai" if kq["nguon"] == "ai" else "code"
-    meta = {
-        "y_nghia": 10 if hieu else 0,
-        "tu_vung": 10 if hieu else 0,
-        "dien_dat": 10 if hieu else 0,
-        "nhan_loi": "Hiểu đúng ý" if hieu else "Chưa hiểu ý",
-        "phuong_phap": kq["nguon"],
-        "can_xem_lai": bool(kq["can_xem_lai"]),
-    }
-    return max_score if hieu else 0.0, nhan_xet, cau_sua, ly_do, nguon, meta
+def _grade_legacy_open_answer(q: dict, options: dict, student_text: str) -> tuple[float, str, str]:
+    """Chấm câu mở của lượt cũ bằng đáp án đã lưu cùng câu hỏi."""
+    reference = q.get("dich_nghia") or ""
+    variants = [reference, *(o["noi_dung"] for o in options[q["id"]]["chap_nhan"])]
+    if matches_variants(student_text, variants):
+        return float(q["diem_toi_da"] or 10.0), "Khớp đáp án được chấp nhận.", reference
+    return 0.0, "Câu trả lời chưa khớp đáp án được chấp nhận.", reference
 
 
 def _load_attempt_bundle(db: Session, luot_id: int, uid: int) -> tuple[dict, dict, list[dict], dict, dict, dict]:
@@ -145,21 +65,21 @@ def _load_attempt_bundle(db: Session, luot_id: int, uid: int) -> tuple[dict, dic
         raise ConflictError("Bài đánh giá chưa nộp xong")
 
     kqdv = db.execute(
-        text("SELECT * FROM ket_qua_dau_vao WHERE luot_lam_id = :l"),
+        text("SELECT * FROM ket_qua_xep_cap_dau_vao WHERE luot_lam_id = :l"),
         {"l": luot_id},
     ).mappings().first()
     if kqdv is None:
-        db.execute(text("INSERT IGNORE INTO ket_qua_dau_vao (luot_lam_id, trang_thai_phan_tich) VALUES (:l, 'chua')"), {"l": luot_id})
+        db.execute(text("INSERT IGNORE INTO ket_qua_xep_cap_dau_vao (luot_lam_id, trang_thai_phan_tich) VALUES (:l, 'chua')"), {"l": luot_id})
         db.commit()
-        kqdv = db.execute(text("SELECT * FROM ket_qua_dau_vao WHERE luot_lam_id = :l"), {"l": luot_id}).mappings().one()
+        kqdv = db.execute(text("SELECT * FROM ket_qua_xep_cap_dau_vao WHERE luot_lam_id = :l"), {"l": luot_id}).mappings().one()
 
     ans_rows = [
         dict(r)
         for r in db.execute(
             text("""
-                SELECT a.id, a.cau_hoi_id, a.thu_tu, a.cap_tham_do_id, a.trang_thai_thao_tac,
+                SELECT a.id, a.cau_hoi_id, a.thu_tu, a.trang_thai_thao_tac,
                        a.phuong_an_chon_id, a.van_ban, a.thoi_gian_lam_giay, a.phien_ban_luu,
-                       v.diem, v.phien_ban_luu AS cham_phien_ban_luu, v.nhan_xet, v.cau_sua, v.ly_do_sua
+                       v.diem, v.nguon AS nguon_cham, v.phien_ban_luu AS cham_phien_ban_luu, v.nhan_xet, v.cau_sua, v.ly_do_sua
                 FROM cau_tra_loi a
                 LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
                 WHERE a.luot_lam_id = :l
@@ -174,9 +94,9 @@ def _load_attempt_bundle(db: Session, luot_id: int, uid: int) -> tuple[dict, dic
         int(r["id"]): dict(r)
         for r in db.execute(
             text("""
-                SELECT q.id, q.nhom_kien_thuc_id, n.ten AS ten_nhom
+                SELECT q.id, q.nhom_kien_thuc_id, q.tieu_chi_mo_ta, n.ten AS ten_nhom
                 FROM cau_hoi q
-                LEFT JOIN nhom_kien_thuc n ON n.id = q.nhom_kien_thuc_id
+                LEFT JOIN chu_diem_kien_thuc n ON n.id = q.nhom_kien_thuc_id
                 WHERE q.id IN (SELECT cau_hoi_id FROM cau_tra_loi WHERE luot_lam_id = :l)
             """),
             {"l": luot_id},
@@ -193,42 +113,7 @@ def _load_attempt_bundle(db: Session, luot_id: int, uid: int) -> tuple[dict, dic
     return dict(attempt), dict(kqdv), ans_rows, questions, options, levels
 
 
-def _ensure_weak_skill_insights(
-    insights: list[dict], outcomes: list[dict], start_lv: dict, levels_by_order: dict[int, dict]
-) -> list[dict]:
-    """Kỹ năng đạt cấp thấp hơn cấp được xếp (luật `weak_skills_by_level`) luôn có nhận định 'diem_yeu'.
-
-    AI và bản dự phòng hay ghi các kỹ năng lẫn đúng/sai là 'nhan_xet', khiến bài nên học không ưu tiên
-    kỹ năng yếu. Kỹ năng đã có nhận định thì đổi nhãn sang 'diem_yeu' (giữ lời AI), chưa có thì thêm câu máy viết.
-    """
-    for kn in weak_skills_by_level(outcomes, int(start_lv["thu_tu"])):
-        evidence = [o["thu_tu"] for o in outcomes if o["ky_nang"] == kn and o["trang_thai_thao_tac"] != "loi_ky_thuat"]
-        reached = max(
-            (o["cap_thuc_te_thu_tu"] for o in outcomes
-             if o["ky_nang"] == kn and o["trang_thai_thao_tac"] == "da_tra_loi" and o["dung"]),
-            default=0,
-        )
-        reached_txt = f"mới làm đúng tới {levels_by_order[reached]['ten']}" if reached in levels_by_order else "chưa làm đúng câu nào"
-        machine_txt = f"{SKILL_VI.get(kn, kn)} {reached_txt}, thấp hơn trình độ {start_lv['ten']} của bạn nên cần ưu tiên củng cố."
-        existing = next((ins for ins in insights if ins.get("ky_nang") == kn), None)
-        if existing:
-            # Lời AI đang KHEN kỹ năng này thì không giữ dưới nhãn điểm yếu (tự mâu thuẫn) -> dùng câu máy viết
-            if existing.get("loai") == "diem_manh":
-                existing["noi_dung"] = machine_txt
-            existing["loai"] = "diem_yeu"
-            existing["bang_chung"] = sorted(set(existing.get("bang_chung") or []) | set(evidence))
-            continue
-        insights.insert(0, {
-            "ky_nang": kn,
-            "nhom_kien_thuc_id": None,
-            "loai": "diem_yeu",
-            "noi_dung": machine_txt,
-            "bang_chung": evidence,
-        })
-    return insights
-
-
-def _build_deterministic_insights(ans_rows: list[dict], questions: dict, levels: dict, start_lv: dict) -> list[dict]:
+def _build_deterministic_insights(ans_rows: list[dict], questions: dict, levels: dict) -> list[dict]:
     """Sinh bộ nhận định sư phạm chuẩn xác kèm câu bằng chứng thật từ 10 câu làm bài (dự phòng hoặc bổ trợ AI)."""
     by_skill: dict[str, list[dict]] = {"tu_vung": [], "doc": [], "nghe": [], "viet": []}
     for a in ans_rows:
@@ -258,6 +143,7 @@ def _build_deterministic_insights(ans_rows: list[dict], questions: dict, levels:
             insights.append({
                 "ky_nang": skill,
                 "nhom_kien_thuc_id": right[-1]["nhom_id"],
+                "ten_nhom": right[-1]["ten_nhom"],
                 "loai": "diem_manh",
                 "noi_dung": f"Ở kỹ năng {skill_name}, bạn xử lý vững các câu thăm dò ({caps}).",
                 "bang_chung": [x["thu_tu"] for x in right],
@@ -268,6 +154,7 @@ def _build_deterministic_insights(ans_rows: list[dict], questions: dict, levels:
             insights.append({
                 "ky_nang": skill,
                 "nhom_kien_thuc_id": weak["nhom_id"],
+                "ten_nhom": weak["ten_nhom"],
                 "loai": "nhan_xet",
                 "noi_dung": f"{skill_name}: bạn nắm được phần cơ bản nhưng còn lúng túng ở mức {weak['cap_ten']}{topic}.",
                 "bang_chung": [x["thu_tu"] for x in valid],
@@ -278,18 +165,12 @@ def _build_deterministic_insights(ans_rows: list[dict], questions: dict, levels:
             insights.append({
                 "ky_nang": skill,
                 "nhom_kien_thuc_id": weak["nhom_id"],
+                "ten_nhom": weak["ten_nhom"],
                 "loai": "diem_yeu",
                 "noi_dung": f"{skill_name} là phần cần ưu tiên củng cố trước{topic}.",
                 "bang_chung": [x["thu_tu"] for x in wrong_or_skip],
             })
 
-    insights.append({
-        "ky_nang": None,
-        "nhom_kien_thuc_id": None,
-        "loai": "nhan_xet",
-        "noi_dung": f"Từ 10 câu thực tế, Xiang đề xuất bạn bắt đầu lộ trình ở {start_lv['ten']} để vừa sức và lấp chắc các điểm còn thiếu.",
-        "bang_chung": [int(a["thu_tu"]) for a in ans_rows if a["trang_thai_thao_tac"] != "loi_ky_thuat"][:3],
-    })
     return insights
 
 
@@ -425,13 +306,8 @@ def _build_per_question_comprehension(
     options: dict,
     levels: dict,
 ) -> dict[int, str]:
-    """Sinh phân tích độ hiểu cho từng câu 1..8:
-    - Ràng buộc cứng: câu `bo_qua` (hoặc gửi trống) luôn được kết luận là 'Chưa biết', không phán đoán sai.
-    - Câu có trả lời (`da_tra_loi`): nếu AI khả dụng sẽ phân tích sâu độ hiểu (đúng ở đâu / hiểu nhầm ở đâu),
-      nếu AI tắt thì dùng bộ phân tích sư phạm tất định đối chiếu đáp án chọn và đáp án chuẩn.
-    """
+    """Giải thích từng câu dựa trên câu trả lời, trạng thái và đáp án đã lưu."""
     deterministic: dict[int, str] = {}
-    answered_for_ai: list[dict] = []
 
     for a in ans_rows:
         pos = int(a["thu_tu"])
@@ -471,193 +347,78 @@ def _build_per_question_comprehension(
                 f"Điều này cho thấy bạn còn nhầm lẫn ở điểm kiến thức{topic}. {explain}".strip()
             )
 
-        if q["dang"] not in ("viet_mo", "dich_cau"):
-            answered_for_ai.append({
-                "pos": pos,
-                "skill": skill_label,
-                "level": lv_name,
-                "topic": q.get("ten_nhom") or "",
-                "stem": q.get("noi_dung") or q.get("loi_nghe") or "",
-                "meaning": q.get("dich_nghia") or "",
-                "chosen": chosen_text or "",
-                "right": right_text or "",
-                "correct": dung,
-            })
-
-    if ai_ready() and answered_for_ai:
-        prompt_lines = [
-            "Hãy phân tích ngắn gọn ĐỘ HIỂU (1–2 câu tiếng Việt, xưng 'Xiang' - 'bạn') cho từng câu mà học viên CÓ ĐƯA ĐÁP ÁN dưới đây:",
-            "- Nếu Đúng: nêu rõ học viên hiểu chắc từ vựng/ngữ pháp/ý nghe-đọc nào.",
-            "- Nếu Sai: đối chiếu đáp án học viên chọn với đáp án đúng để chỉ rõ điểm hiểu nhầm và cách hiểu đúng.",
-            "Danh sách câu đã trả lời:",
-        ]
-        for item in answered_for_ai:
-            st = "Đúng" if item["correct"] else "Sai"
-            prompt_lines.append(
-                f"- Câu {item['pos']} ({item['skill']} {item['level']}, nhóm '{item['topic']}'): Đề='{item['stem']}' ({item['meaning']}) | "
-                f"Học viên trả lời='{item['chosen']}' | Đáp án đúng='{item['right']}' | Kết quả={st}"
-            )
-        prompt_lines.append('Chỉ trả JSON mảng: [{"thu_tu": 1, "phan_tich": "..."}]')
-        raw = json_completion(XIANG_JSON_SYSTEM_PROMPT, "\n".join(prompt_lines))
-        if isinstance(raw, list):
-            valid_answered_pos = {x["pos"] for x in answered_for_ai}
-            for row in raw:
-                if isinstance(row, dict) and isinstance(row.get("thu_tu"), int) and row["thu_tu"] in valid_answered_pos:
-                    txt = str(row.get("phan_tich") or "").strip()
-                    if txt:
-                        deterministic[row["thu_tu"]] = txt[:500]
-
     return deterministic
 
 
-def _ask_ai_insights(ans_rows: list[dict], questions: dict, levels: dict, start_lv: dict) -> list[dict] | None:
-    """Gọi AI phân tích tổng hợp và hậu kiểm nghiêm ngặt danh sách câu bằng chứng (AT38, AT52)."""
-    if not ai_ready():
-        return None
-    tech_error_slots = {int(a["thu_tu"]) for a in ans_rows if a["trang_thai_thao_tac"] == "loi_ky_thuat"}
-    valid_slots = {int(a["thu_tu"]) for a in ans_rows} - tech_error_slots
-    if not valid_slots:
-        return None
+def _ask_ai_placement_analysis(
+    ans_rows: list[dict],
+    questions: dict,
+    options: dict,
+    levels: dict,
+    eval_res: dict,
+    start_lv: dict,
+) -> dict[int, str]:
+    """Lấy nhận xét của AI cho các câu sai hoặc bỏ qua trong cấp được xếp."""
+    if not ans_rows or not ai_ready():
+        return {}
+
+    skill_vi = {"nghe": "Nghe", "doc": "Đọc", "tu_vung": "Từ vựng", "viet": "Viết"}
+    locked_txt = ", ".join(skill_vi.get(s, s) for s in eval_res.get("ky_nang_khoa_vuot", [])) or "Không có"
+    open_txt = ", ".join(skill_vi.get(s, s) for s in eval_res.get("ky_nang_mo_vuot", [])) or "Không có"
+    retest_rows = [r for r in eval_res.get("retest_da_lam", []) if r["cap_thu_tu"] <= start_lv["thu_tu"]]
+    retest_txt = (
+        "; ".join(
+            f"Retest HSK {r['cap_thu_tu']}: {r['dung']}/{r['tong']} ({'Đạt' if r['dat'] else 'Chưa đạt'})"
+            for r in retest_rows
+        )
+        if retest_rows
+        else "Không có"
+    )
 
     lines = [
-        "Học viên vừa hoàn thành bài đánh giá đầu vào 10 câu HSK, dạng tự diễn đạt nghĩa (không trắc nghiệm).",
-        "RÀNG BUỘC BẮT BUỘC: Câu có trạng thái 'Không biết (Bỏ qua)' nghĩa là học viên hoàn toàn chưa biết kiến thức câu đó; câu có trả lời thì đánh giá mức độ hiểu.",
-        "KHÔNG được nhắc tới cấp HSK, không đề xuất cấp bắt đầu, không đoán trình độ: cấp do hệ thống tính riêng. Bạn chỉ nhận xét năng lực.",
-        "Tóm tắt 10 câu:",
+        f"Hệ thống đã xếp học viên vào lộ trình {start_lv['ten']}.",
+        f"Kiểm tra xác nhận nền (Retest): {retest_txt}.",
+        f"Kỹ năng MỞ nút Vượt chủ đề 10/10 tại {start_lv['ten']}: {open_txt}.",
+        f"Kỹ năng KHÓA nút Vượt chủ đề 10/10 tại {start_lv['ten']}: {locked_txt}.",
+        f"Chỉ nhận xét câu và kỹ năng trong {start_lv['ten']}. Không nêu tổng điểm hoặc điểm trên thang 29.",
     ]
-    nhom_by_slot: dict[int, int | None] = {}
-    ket_qua_by_slot: dict[int, str] = {}
+    wrong_positions = set()
     for a in ans_rows:
-        pos = int(a["thu_tu"])
         q = questions[int(a["cau_hoi_id"])]
-        nhom_by_slot[pos] = q.get("nhom_kien_thuc_id")
-        lv_name = levels.get(int(q["cap_do_id"]), {}).get("ten", "HSK")
+        if levels.get(q["cap_do_id"], {}).get("thu_tu") != start_lv["thu_tu"]:
+            continue
+        if start_lv["thu_tu"] == 1 and q["ky_nang"] == "viet":
+            continue
+        chosen_text, right_text = _answer_display_pair(a, q, options)
         pass_mark = float(q["nguong_dat"] or 6.0) if q["dang"] in ("viet_mo", "dich_cau") else 1.0
         dung = a["diem"] is not None and float(a["diem"]) >= pass_mark
-        state_str = (
-            "Lỗi kỹ thuật (không tính lỗi kiến thức)"
-            if a["trang_thai_thao_tac"] == "loi_ky_thuat"
-            else "Không biết (Bỏ qua / để trống)"
-            if a["trang_thai_thao_tac"] == "bo_qua"
-            else ("Trả lời Đúng (hiểu bài)" if dung else "Trả lời Sai (hiểu nhầm)")
+        tt = a["trang_thai_thao_tac"]
+        if tt == "bo_qua" or (tt == "da_tra_loi" and not dung):
+            wrong_positions.add(int(a["thu_tu"]))
+        status_txt = "Lỗi kỹ thuật" if tt == "loi_ky_thuat" else ("Bỏ qua" if tt == "bo_qua" else ("Đúng" if dung else "Sai"))
+        lines.append(
+            f"- Câu {a['thu_tu']} ({SKILL_VI.get(q['ky_nang'], q['ky_nang'])} · {q['dang']}): "
+            f"{status_txt} | Đề: {q.get('noi_dung') or '(Nghe)'} | Trả lời: {chosen_text or 'trống'} | Chuẩn: {right_text or ''}"
         )
-        topic = f", nhóm '{q['ten_nhom']}'" if q.get("ten_nhom") else ""
-        ket_qua_by_slot[pos] = (
-            "loi" if a["trang_thai_thao_tac"] == "loi_ky_thuat"
-            else "bo_qua" if a["trang_thai_thao_tac"] == "bo_qua"
-            else ("dung" if dung else "sai")
-        )
-        lines.append(f"- Câu {pos}: kỹ năng {q['ky_nang']}, {lv_name}{topic}, kết quả: {state_str}.")
 
-    lines.append(
-        "Hãy viết 3 đến 5 nhận định ngắn gọn bằng tiếng Việt dễ hiểu cho học viên (xưng 'Xiang' - 'bạn'). "
-        "KHÔNG kết luận câu Lỗi kỹ thuật là yếu kiến thức. "
-        'Chỉ trả JSON mảng: [{"ky_nang": "tu_vung|doc|nghe|viet|null", "loai": "diem_manh|diem_yeu|nhan_xet", '
-        '"noi_dung": "...", "bang_chung": [1, 2]}]'
-    )
+    lines += [
+        "Hãy viết bằng tiếng Việt tự nhiên, xưng 'bạn', chỉ trả JSON hợp lệ:",
+        '{"giai_thich_cau": {"<so_thu_tu_cau_sai_hoac_bo_qua>": "1 câu giải thích ngắn vì sao sai và mẹo nhớ"}}',
+    ]
     raw = json_completion(XIANG_JSON_SYSTEM_PROMPT, "\n".join(lines))
-    if not isinstance(raw, list):
-        return None
-
-    cleaned: list[dict] = []
-    for item in raw[:6]:
-        if not isinstance(item, dict):
-            continue
-        kn = item.get("ky_nang")
-        if kn not in ("tu_vung", "doc", "nghe", "viet", None):
-            kn = None
-        loai = item.get("loai")
-        if loai not in ("diem_manh", "diem_yeu", "nhan_xet"):
-            continue
-        noi_dung = str(item.get("noi_dung") or "").strip()
-        if not noi_dung:
-            continue
-        ev_raw = item.get("bang_chung") if isinstance(item.get("bang_chung"), list) else []
-        ev = sorted({int(x) for x in ev_raw if isinstance(x, int) and int(x) in valid_slots})
-        if not ev:
-            continue
-        # Hậu kiểm ngữ nghĩa: nhận định phải khớp với kết quả thật của chính các câu nó viện dẫn
-        co_dung = any(ket_qua_by_slot.get(s) == "dung" for s in ev)
-        co_sai = any(ket_qua_by_slot.get(s) in ("sai", "bo_qua") for s in ev)
-        if loai == "diem_manh" and not co_dung:
-            continue
-        if loai == "diem_yeu" and not co_sai:
-            continue
-        first_nhom = next((nhom_by_slot.get(s) for s in ev if nhom_by_slot.get(s)), None)
-        cleaned.append({
-            "ky_nang": kn,
-            "nhom_kien_thuc_id": first_nhom,
-            "loai": loai,
-            "noi_dung": noi_dung[:600],
-            "bang_chung": ev,
-        })
-    return cleaned or None
-
-
-def _pick_recommended_lessons(
-    db: Session,
-    uid: int,
-    start_lv: dict,
-    weak_skills: list[str],
-    weak_nhom_ids: list[int],
-    max_order_by_skill: dict[str, int] | None = None,
-) -> list[dict]:
-    """Chọn tối đa 3 bài Ôn luyện cụ thể đang mở và đã đăng để lưu vào `goi_y_lo_trinh`.
-
-    `max_order_by_skill`: trần cấp riêng cho kỹ năng yếu (cấp kỹ năng đó làm đúng được, tối thiểu 1),
-    để học viên sai cả câu Nghe HSK 1 không bị giao bài Nghe HSK 4 chỉ vì cấp chung là HSK 4.
-    """
-    lv_all = path_view.levels(db)
-    order_skills = weak_skills + [s for s in ("tu_vung", "nghe", "doc", "viet") if s not in weak_skills]
-    picks: list[dict] = []
-
-    for skill in order_skills:
-        if len(picks) >= 3:
-            break
-        opened = path_view.opened_levels(db, uid, skill, lv_all)
-        # Ưu tiên cấp đề xuất nếu đã mở, nếu chưa mở thì lấy cấp mở cao nhất <= cấp đề xuất để học ngay được
-        cap_limit = (max_order_by_skill or {}).get(skill, start_lv["thu_tu"])
-        open_candidates = [
-            lv for lv in lv_all
-            if lv["thu_tu"] <= cap_limit and path_view.level_open(lv, skill, opened)
-        ]
-        if not open_candidates:
-            open_candidates = [lv for lv in lv_all if path_view.level_open(lv, skill, opened)]
-        if not open_candidates:
-            continue
-        chosen_lv = open_candidates[-1]
-        lands = path_view.build_map(db, uid, chosen_lv["id"], skill)
-        open_slots = [
-            {**slot, "ten_thua": land["ten"]}
-            for land in lands
-            for slot in land["o"]
-            if slot.get("ma_goc_id") and slot["loai"] == "bai" and slot["trang_thai"] in ("dang_lam", "chua_dat", "chua_hoc")
-        ]
-        if not open_slots:
-            continue
-        chosen_slot = open_slots[0]
-        bo_de_id = db.execute(
-            text("SELECT id FROM bo_de WHERE ma_goc_id = :g AND trang_thai = 'da_dang' ORDER BY phien_ban DESC LIMIT 1"),
-            {"g": chosen_slot["ma_goc_id"]},
-        ).scalar_one_or_none()
-        if not bo_de_id:
-            continue
-        reason = (
-            f"Ưu tiên củng cố {SKILL_VI[skill]} tại {chosen_lv['ten']} ({chosen_slot['ten_thua']} · {chosen_slot['ten']})."
-            if skill in weak_skills
-            else f"Bài mở đầu phù hợp cho kỹ năng {SKILL_VI[skill]} tại {chosen_lv['ten']}."
-        )
-        picks.append({
-            "ky_nang": skill,
-            "nhom_kien_thuc_id": weak_nhom_ids[0] if weak_nhom_ids and skill in weak_skills else None,
-            "bo_de_id": int(bo_de_id),
-            "ly_do": reason,
-        })
-    return picks
+    if not isinstance(raw, dict):
+        return {}
+    q_notes: dict[int, str] = {}
+    raw_q = raw.get("giai_thich_cau")
+    if isinstance(raw_q, dict):
+        for k, v in raw_q.items():
+            if str(k).isdigit() and int(k) in wrong_positions and isinstance(v, str) and v.strip():
+                q_notes[int(k)] = v.strip()[:360]
+    return q_notes
 
 
 def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
-    """Chấm các câu tự luận 4–9 (nếu chưa có kết quả khớp `phien_ban_luu`) và phân tích năng lực đầu vào."""
+    """Chấm các câu mở của lượt cũ và tổng hợp kết quả khảo sát."""
     attempt, kqdv, ans_rows, questions, options, levels = _load_attempt_bundle(db, luot_id, uid)
     if kqdv["trang_thai_phan_tich"] == "xong":
         db.rollback()
@@ -668,28 +429,29 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
 
     try:
 
-        # Bước 1: Chấm các câu tự luận 4–9 (`dich_cau`) nếu chưa có điểm hoàn tất khớp `phien_ban_luu` (AT36)
+        # Đề mới đã chấm khi gửi từng câu. Chỉ cần xử lý câu mở của lượt cũ.
         for a in ans_rows:
             q = questions[int(a["cau_hoi_id"])]
             if q["dang"] not in ("viet_mo", "dich_cau"):
                 continue
             if a["trang_thai_thao_tac"] != "da_tra_loi" or not a["van_ban"]:
                 continue
-            if a["diem"] is not None and a["cham_phien_ban_luu"] == a["phien_ban_luu"]:
+            if a["diem"] is not None and a["cham_phien_ban_luu"] == a["phien_ban_luu"] and a["nguon_cham"] != "ai":
                 continue  # Dùng lại điểm đã chấm cho cùng phiên bản câu trả lời!
 
-            score, nhan_xet, cau_sua, ly_do, nguon, _ = _grade_translation_grade_safe(q, options, a["van_ban"])
+            score, nhan_xet, cau_sua = _grade_legacy_open_answer(q, options, a["van_ban"])
+            ly_do = "" if score else "Đối chiếu đáp án được chấp nhận."
             next_lan = int(db.execute(
-                text("SELECT COALESCE(MAX(lan), 0) + 1 FROM ket_qua_cham WHERE cau_tra_loi_id = :id"),
+                text("SELECT COALESCE(MAX(lan), 0) + 1 FROM ket_qua_cham_cau_tra_loi WHERE cau_tra_loi_id = :id"),
                 {"id": a["id"]},
             ).scalar_one())
             db.execute(
                 text("""
-                    INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, nhan_xet, cau_sua, ly_do_sua)
-                    VALUES (:id, :lan, :ng, 'hoan_tat', :pbl, :d, :nx, :cs, :ld)
+                    INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, nhan_xet, cau_sua, ly_do_sua)
+                    VALUES (:id, :lan, 'code', 'hoan_tat', :pbl, :d, :nx, :cs, :ld)
                 """),
                 {
-                    "id": a["id"], "lan": next_lan, "ng": nguon,
+                    "id": a["id"], "lan": next_lan,
                     "pbl": int(a["phien_ban_luu"]), "d": score,
                     "nx": nhan_xet, "cs": cau_sua, "ld": ly_do,
                 },
@@ -703,19 +465,13 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
         # Bước 2: Tính cấp bắt đầu đề xuất + ghi chú giới hạn dữ liệu (nếu có bỏ qua / lỗi kỹ thuật / cấp dự phòng)
         outcomes_for_level = []
         limit_notes: list[str] = []
-        skipped_cnt = 0
         tech_cnt = 0
         for a in ans_rows:
             q = questions[int(a["cau_hoi_id"])]
             pass_mark = float(q["nguong_dat"] or 6.0) if q["dang"] in ("viet_mo", "dich_cau") else 1.0
             dung = a["diem"] is not None and float(a["diem"]) >= pass_mark
             actual_lv = levels.get(int(q["cap_do_id"]), {"thu_tu": 1, "ten": "HSK 1"})
-            target_lv = levels.get(int(a["cap_tham_do_id"])) if a["cap_tham_do_id"] else actual_lv
-            if target_lv and target_lv["id"] != actual_lv["id"]:
-                limit_notes.append(f"Câu {a['thu_tu']} dùng câu dự phòng {actual_lv['ten']} thay cho {target_lv['ten']}.")
-            if a["trang_thai_thao_tac"] == "bo_qua":
-                skipped_cnt += 1
-            elif a["trang_thai_thao_tac"] == "loi_ky_thuat":
+            if a["trang_thai_thao_tac"] == "loi_ky_thuat":
                 tech_cnt += 1
             outcomes_for_level.append({
                 "ky_nang": q["ky_nang"],
@@ -727,26 +483,30 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
 
         if tech_cnt:
             limit_notes.insert(0, f"Có {tech_cnt} câu gặp sự cố kỹ thuật âm thanh/hình ảnh (đã loại trừ khỏi đánh giá lỗi kiến thức).")
-        if skipped_cnt >= 3:
-            limit_notes.insert(0, f"Bạn đã bỏ qua {skipped_cnt}/10 câu nên độ chính xác của đánh giá ban đầu có giới hạn.")
-
         levels_by_order = {lv["thu_tu"]: lv for lv in levels.values()}
-        proposed_order = propose_starting_level_order(outcomes_for_level)
+        eval_res = evaluate_placement_level(outcomes_for_level, skipped_survey=len(outcomes_for_level) == 0)
+        proposed_order = int(eval_res["cap_de_xuat_thu_tu"])
         start_lv = levels_by_order.get(proposed_order) or next(iter(levels.values()))
 
-        db.rollback()  # Đảm bảo không giữ giao dịch trước khi gọi AI phân tích tổng hợp
         missing_per_q = [
             a for a in ans_rows
-            if not (a.get("nhan_xet") or "").strip() or a.get("nhan_xet") == "Bạn đã bỏ qua câu dịch này."
+            if not (a.get("nhan_xet") or "").strip()
+            or a.get("nhan_xet") in ("Bạn đã bỏ qua câu dịch này.", "Bạn đã bỏ qua câu này.")
         ]
         per_question_notes = (
             _build_per_question_comprehension(missing_per_q, questions, options, levels) if missing_per_q else {}
         )
-        insights = _ask_ai_insights(ans_rows, questions, levels, start_lv) or _build_deterministic_insights(
-            ans_rows, questions, levels, start_lv
-        )
 
-        # Bước 3: Bổ sung phân tích từng câu (nếu còn thiếu), lưu cấp xếp lớp 1..L và nhận định trong một giao dịch
+        # Gọi AI ngoài giao dịch đọc để giải thích từng câu sai.
+        db.rollback()
+        ai_q_notes = _ask_ai_placement_analysis(
+            ans_rows, questions, options, levels, eval_res, start_lv
+        )
+        for pos, ai_note in ai_q_notes.items():
+            if ai_note:
+                per_question_notes[pos] = ai_note
+
+        # Lưu nhận xét từng câu và cấp xếp lớp trong một giao dịch.
         for a in missing_per_q:
             pos = int(a["thu_tu"])
             note_txt = per_question_notes.get(pos)
@@ -756,20 +516,19 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
             if q["dang"] in ("viet_mo", "dich_cau") and a["trang_thai_thao_tac"] == "da_tra_loi":
                 continue
             has_kqc = db.execute(
-                text("SELECT id FROM ket_qua_cham WHERE cau_tra_loi_id = :id ORDER BY lan DESC LIMIT 1"),
+                text("SELECT id FROM ket_qua_cham_cau_tra_loi WHERE cau_tra_loi_id = :id ORDER BY lan DESC LIMIT 1"),
                 {"id": a["id"]},
             ).scalar_one_or_none()
             if has_kqc:
                 db.execute(
-                    text("UPDATE ket_qua_cham SET nhan_xet = :nx WHERE id = :kid"),
+                    text("UPDATE ket_qua_cham_cau_tra_loi SET nhan_xet = :nx WHERE id = :kid"),
                     {"nx": note_txt, "kid": int(has_kqc)},
                 )
 
-        insights = _ensure_weak_skill_insights(insights, outcomes_for_level, start_lv, levels_by_order)
         ghi_chu = " ".join(limit_notes)[:1000]
         db.execute(
             text("""
-                UPDATE ket_qua_dau_vao
+                UPDATE ket_qua_xep_cap_dau_vao
                 SET trang_thai_phan_tich = 'xong',
                     hoan_tat_phan_tich_luc = NOW(),
                     cap_de_xuat_id = :cap,
@@ -779,76 +538,18 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
             {"cap": start_lv["id"], "gc": ghi_chu, "l": luot_id},
         )
 
-        weak_skills = [ins["ky_nang"] for ins in insights if ins["loai"] == "diem_yeu" and ins["ky_nang"]]
-        weak_nhoms = [ins["nhom_kien_thuc_id"] for ins in insights if ins["loai"] == "diem_yeu" and ins["nhom_kien_thuc_id"]]
-        reached = skill_reached_levels(outcomes_for_level)
-        weak_caps = {kn: max(1, reached.get(kn, 1)) for kn in weak_skills}
-        rec_lessons = _pick_recommended_lessons(db, uid, start_lv, weak_skills, weak_nhoms, weak_caps)
-
-        db.execute(text("DELETE FROM nhan_dinh_bang_chung WHERE luot_lam_id = :l"), {"l": luot_id})
-        db.execute(text("DELETE FROM nhan_dinh_dau_vao WHERE luot_lam_id = :l"), {"l": luot_id})
-        db.execute(text("DELETE FROM goi_y_lo_trinh WHERE luot_lam_id = :l"), {"l": luot_id})
-
-        for idx, ins in enumerate(insights, start=1):
-            db.execute(
-                text("""
-                    INSERT INTO nhan_dinh_dau_vao (luot_lam_id, thu_tu, ky_nang, nhom_kien_thuc_id, loai, noi_dung)
-                    VALUES (:l, :t, :kn, :nhom, :loai, :nd)
-                """),
-                {
-                    "l": luot_id,
-                    "t": idx,
-                    "kn": ins["ky_nang"],
-                    "nhom": ins["nhom_kien_thuc_id"],
-                    "loai": ins["loai"],
-                    "nd": ins["noi_dung"],
-                },
-            )
-            for slot_no in ins["bang_chung"]:
-                db.execute(
-                    text("""
-                        INSERT IGNORE INTO nhan_dinh_bang_chung (luot_lam_id, thu_tu_nhan_dinh, thu_tu_cau)
-                        VALUES (:l, :tn, :tc)
-                    """),
-                    {"l": luot_id, "tn": idx, "tc": slot_no},
-                )
-
-        for idx, rec in enumerate(rec_lessons, start=1):
-            db.execute(
-                text("""
-                    INSERT INTO goi_y_lo_trinh (luot_lam_id, thu_tu, ky_nang, nhom_kien_thuc_id, ly_do, bo_de_id)
-                    VALUES (:l, :t, :kn, :nhom, :ld, :bd)
-                """),
-                {
-                    "l": luot_id,
-                    "t": idx,
-                    "kn": rec["ky_nang"],
-                    "nhom": rec["nhom_kien_thuc_id"],
-                    "ld": rec["ly_do"],
-                    "bd": rec["bo_de_id"],
-                },
-            )
-
         db.execute(text("UPDATE luot_lam SET goi_y_luc = NOW() WHERE id = :l"), {"l": luot_id})
         db.commit()
     except Exception:
         db.rollback()
         db.execute(
-            text("UPDATE ket_qua_dau_vao SET trang_thai_phan_tich = 'loi' WHERE luot_lam_id = :l"),
+            text("UPDATE ket_qua_xep_cap_dau_vao SET trang_thai_phan_tich = 'loi' WHERE luot_lam_id = :l"),
             {"l": luot_id},
         )
         db.commit()
         raise
 
     return get_placement_result(db, luot_id, uid)
-
-
-def _grade_translation_grade_safe(q: dict, options: dict, student_text: str) -> tuple[float, str, str, str, str, dict]:
-    try:
-        return _grade_translation_question(q, options, student_text)
-    except Exception:
-        score, nx, cs, ld, meta = _heuristic_translation_grade(q, options, student_text)
-        return score, nx, cs, ld, "code", meta
 
 
 def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
@@ -863,22 +564,32 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
             {"t": kqdv["bat_dau_phan_tich_luc"], "lim": ANALYSIS_TIMEOUT_SECONDS},
         ).scalar_one()
         if expired:
-            db.execute(text("UPDATE ket_qua_dau_vao SET trang_thai_phan_tich = 'loi' WHERE luot_lam_id = :l"), {"l": luot_id})
+            db.execute(text("UPDATE ket_qua_xep_cap_dau_vao SET trang_thai_phan_tich = 'loi' WHERE luot_lam_id = :l"), {"l": luot_id})
             db.commit()
             status = "loi"
 
-    # Phần chi tiết 10 câu kèm bộ chỉ số chẩn đoán WriteMate để hiển thị đồng nhất trên Báo cáo
+    # Phần chi tiết 10 câu kèm thống kê số câu đúng theo từng cấp HSK 1–4 và lý do xếp cấp
     evidence_items = []
+    outcomes_for_level = []
     skill_stats = {sk: {"ky_nang": sk, "ten_ky_nang": SKILL_VI[sk], "dung": 0, "tong": 0, "bo_qua": 0} for sk in ("tu_vung", "doc", "nghe", "viet")}
 
     for a in ans_rows:
         q = questions[int(a["cau_hoi_id"])]
-        lv_name = levels.get(int(q["cap_do_id"]), {}).get("ten", "HSK")
+        lv_obj = levels.get(int(q["cap_do_id"]), {"thu_tu": 1, "ten": "HSK 1"})
+        lv_name = lv_obj.get("ten", "HSK")
         max_sc = float(q["diem_toi_da"]) if q["diem_toi_da"] is not None else (10.0 if q["dang"] in ("viet_mo", "dich_cau") else 1.0)
         pass_mark = float(q["nguong_dat"] or 6.0) if q["dang"] in ("viet_mo", "dich_cau") else 1.0
         diem_val = float(a["diem"]) if a["diem"] is not None else None
         dung = diem_val is not None and diem_val >= pass_mark
         chosen_text, right_text = _answer_display_pair(a, q, options)
+        nguon_cham = a.get("nguon_cham") or "code"
+        outcomes_for_level.append({
+            "ky_nang": q["ky_nang"],
+            "thu_tu": int(a["thu_tu"]),
+            "trang_thai_thao_tac": a["trang_thai_thao_tac"],
+            "dung": dung,
+            "cap_thuc_te_thu_tu": int(lv_obj.get("thu_tu") or 1),
+        })
         diag = _build_diagnostic_rubric(
             q,
             lv_name,
@@ -898,12 +609,19 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
 
         evidence_items.append({
             "thu_tu": int(a["thu_tu"]),
+            "cau_hoi_id": int(a["cau_hoi_id"]),
+            "la_retest": int(a["thu_tu"]) > TOTAL_QUESTIONS,
             "ky_nang": q["ky_nang"],
             "ten_ky_nang": SKILL_VI.get(q["ky_nang"], q["ky_nang"]),
             "dang": q["dang"],
             "cap": lv_name,
+            "cap_thu_tu": int(lv_obj.get("thu_tu") or 1),
             "nhom_kien_thuc": q.get("ten_nhom"),
+            "nhom_kien_thuc_id": q.get("nhom_kien_thuc_id"),
+            "tu_vung_id": q.get("tu_vung_id"),
+            "tu_bat_buoc": q.get("tu_bat_buoc"),
             "noi_dung": q["noi_dung"],
+            "cau_hoi_ngan": q.get("goi_y") if q["dang"] == "dien_chu" else None,
             "pinyin": q["pinyin"],
             "loi_nghe": q["loi_nghe"],
             "dich_nghia": q["dich_nghia"],
@@ -911,6 +629,7 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
             "tra_loi": chosen_text,
             "dap_an_dung": right_text,
             "dung": None if a["trang_thai_thao_tac"] == "loi_ky_thuat" else dung,
+            "nguon_cham": nguon_cham,
             "diem": diem_val,
             "diem_toi_da": max_sc,
             "thoi_gian_lam_giay": a["thoi_gian_lam_giay"],
@@ -922,6 +641,28 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
             **diag,
         })
 
+    is_beginner_track = len(evidence_items) == 0
+    eval_res = evaluate_placement_level(outcomes_for_level, skipped_survey=is_beginner_track)
+    levels_by_order = {int(lv["thu_tu"]): lv for lv in levels.values()}
+    thong_ke_theo_cap = []
+    for ord_no in (1, 2, 3, 4):
+        lv_meta = levels_by_order.get(ord_no, {"id": ord_no, "ma": f"HSK{ord_no}", "ten": f"HSK {ord_no}", "thu_tu": ord_no})
+        d_cnt = int(eval_res["dung_theo_cap"][ord_no])
+        t_cnt = int(eval_res["tong_theo_cap"][ord_no])
+        sk_cnt = int(eval_res["bo_qua_theo_cap"][ord_no])
+        thong_ke_theo_cap.append({
+            "cap_do_id": lv_meta["id"],
+            "ma": lv_meta["ma"],
+            "ten_cap": lv_meta["ten"],
+            "thu_tu": ord_no,
+            "dung": d_cnt,
+            "tong": t_cnt,
+            "bo_qua": sk_cnt,
+            "phan_tram": round(100 * d_cnt / t_cnt) if t_cnt > 0 else 0,
+            "dat_nguong": bool(eval_res["dat_theo_cap"][ord_no]),
+            "nguong_can": eval_res["nguong_theo_cap"][ord_no],
+        })
+
     ky_nang_thong_ke = [
         {
             **v,
@@ -930,73 +671,31 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
         for v in skill_stats.values()
     ]
 
-    # Phần 1: Nhận định năng lực kèm liên kết câu bằng chứng
-    nd_rows = db.execute(
-        text("""
-            SELECT nd.thu_tu, nd.ky_nang, nd.nhom_kien_thuc_id, n.ten AS ten_nhom, nd.loai, nd.noi_dung
-            FROM nhan_dinh_dau_vao nd
-            LEFT JOIN nhom_kien_thuc n ON n.id = nd.nhom_kien_thuc_id
-            WHERE nd.luot_lam_id = :l
-            ORDER BY nd.thu_tu
-        """),
-        {"l": luot_id},
-    ).mappings().all()
-    bc_rows = db.execute(
-        text("SELECT thu_tu_nhan_dinh, thu_tu_cau FROM nhan_dinh_bang_chung WHERE luot_lam_id = :l ORDER BY thu_tu_cau"),
-        {"l": luot_id},
-    ).all()
-    bc_map: dict[int, list[int]] = {}
-    for tn, tc in bc_rows:
-        bc_map.setdefault(int(tn), []).append(int(tc))
-
+    # Kết quả chi tiết theo cấp đã xếp, kể cả dữ liệu cũ có nhận định lưu từ nhiều cấp.
+    lv_list = path_view.levels(db)
+    cap_de_xuat = levels.get(int(kqdv["cap_de_xuat_id"] or 0))
+    if cap_de_xuat is None and status == "xong":
+        cap_de_xuat = next((level for level in lv_list if level["thu_tu"] == 1), None)
+    cap_order = int(cap_de_xuat["thu_tu"]) if cap_de_xuat else 1
+    review_items = [c for c in evidence_items if c["cap_thu_tu"] == cap_order
+                    and path_view.START_ORDER.get(c["ky_nang"], cap_order + 1) <= cap_order
+                    and c["trang_thai_thao_tac"] != "loi_ky_thuat"]
+    main_review_items = [c for c in review_items if not c["la_retest"]]
+    all_correct_at_level = len(main_review_items) == QUOTA_BY_LEVEL.get(cap_order) and all(c["dung"] for c in main_review_items)
+    review_positions = {c["thu_tu"] for c in review_items}
+    scoped_answers = [a for a in ans_rows if int(a["thu_tu"]) in review_positions]
     nhan_dinh = [
-        {
-            "thu_tu": int(r["thu_tu"]),
-            "ky_nang": r["ky_nang"],
-            "ten_nhom": r["ten_nhom"],
-            "loai": r["loai"],
-            "noi_dung": r["noi_dung"],
-            "bang_chung": bc_map.get(int(r["thu_tu"]), []),
-        }
-        for r in nd_rows
+        {**ins, "thu_tu": i}
+        for i, ins in enumerate(_build_deterministic_insights(scoped_answers, questions, levels), start=1)
     ]
 
-    # Phần 2: Cấp bắt đầu đề xuất + nút kiểm tra mở cấp nếu cấp đó ở kỹ năng tương ứng đang khóa
-    cap_de_xuat = levels.get(int(kqdv["cap_de_xuat_id"])) if kqdv["cap_de_xuat_id"] else None
-    lv_list = path_view.levels(db)
-    unlock_actions = []
-    if cap_de_xuat:
-        for skill in ("tu_vung", "nghe", "doc", "viet"):
-            sk_lvs = path_view.skill_levels(db, skill)
-            if not any(l["id"] == cap_de_xuat["id"] for l in sk_lvs):
-                continue
-            opened = path_view.opened_levels(db, uid, skill, sk_lvs)
-            if not path_view.level_open(cap_de_xuat, skill, opened):
-                info = level_test_service.start_info(db, uid, skill, cap_de_xuat, sk_lvs)
-                unlock_actions.append({
-                    "ky_nang": skill,
-                    "ten_ky_nang": SKILL_VI[skill],
-                    "cap_do_id": cap_de_xuat["id"],
-                    "ten_cap": cap_de_xuat["ten"],
-                    "duoc_lam_bat_dau_cap": info["duoc_lam"],
-                    "ly_do_chua_mo_kiem_tra": info["ly_do"],
-                })
+    # Phần 3: Bài ôn đang mở ở cấp được xếp, cùng nhóm với câu cần xem lại.
+    bai_de_xuat = []
+    if status == "xong" and cap_de_xuat and any(c["dung"] is False and c["nhom_kien_thuc_id"] for c in review_items):
+        from app.modules.practice.services.competency_service import _collect_open_candidate_lessons
 
-    # Phần 3: Bài ôn cụ thể được đề xuất từ `goi_y_lo_trinh`
-    rec_rows = db.execute(
-        text("""
-            SELECT g.thu_tu, g.ky_nang, g.ly_do, b.ma_goc_id, b.ten AS ten_bai,
-                   t.ten AS ten_thua, cd.ten AS ten_cap
-            FROM goi_y_lo_trinh g
-            JOIN bo_de b ON b.id = g.bo_de_id
-            LEFT JOIN bo_de t ON t.ma_goc_id = b.thua_id AND t.trang_thai = 'da_dang'
-            LEFT JOIN cap_do cd ON cd.id = t.cap_do_id
-            WHERE g.luot_lam_id = :l
-            ORDER BY g.thu_tu
-        """),
-        {"l": luot_id},
-    ).mappings().all()
-    bai_de_xuat = [dict(r) for r in rec_rows]
+        candidates = _collect_open_candidate_lessons(db, uid, lv_list)
+        bai_de_xuat = match_placement_review_lessons(review_items, candidates, cap_de_xuat["id"])
 
     # Phần 4: Danh sách cấp hiện đã mở theo từng kỹ năng + mục tiêu HSK của học viên
     cap_da_mo = []
@@ -1007,7 +706,7 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
         cap_da_mo.append({"ky_nang": skill, "ten_ky_nang": SKILL_VI[skill], "cac_cap_da_mo": open_names})
 
     user_goal = db.execute(
-        text("SELECT ks_cap_muc_tieu_id, ks_phut_moi_ngay FROM nguoi_dung WHERE id = :u"),
+        text("SELECT ks_cap_muc_tieu_id FROM nguoi_dung WHERE id = :u"),
         {"u": uid},
     ).mappings().one()
     db.rollback()
@@ -1015,33 +714,57 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
     right_count = sum(1 for c in evidence_items if c["dung"] is True)
     valid_count = sum(1 for c in evidence_items if c["trang_thai_thao_tac"] != "loi_ky_thuat")
 
+    recorded_note = kqdv["ghi_chu_gioi_han"] or ""
+    is_skipped_survey = is_beginner_track and SKIP_PLACEMENT_NOTE in recorded_note
+    cap_name = cap_de_xuat["ten"] if cap_de_xuat else "HSK 1"
+    ly_do_xep_cap = f"Bạn được xếp vào lộ trình {cap_name}."
+    if review_items:
+        correct_at_level = sum(c["dung"] is True for c in review_items)
+        ly_do_xep_cap += f" Trong các câu ở cấp này, bạn làm đúng {correct_at_level}/{len(review_items)} câu."
+    elif is_skipped_survey:
+        ly_do_xep_cap = "Bạn chọn bỏ qua khảo sát và bắt đầu Ôn luyện từ HSK 1."
+    elif not is_beginner_track:
+        ly_do_xep_cap += " Chưa có câu hợp lệ ở cấp này để nhận xét."
     return {
         "luot_id": luot_id,
         "nop_luc": attempt["nop_luc"],
         "trang_thai_phan_tich": status,
-        # Biên bản cũ (trước khi bỏ nhãn độ chắc chắn) còn lưu câu này trong CSDL -> lọc khi hiển thị
         "ghi_chu_gioi_han": re.sub(
-            r"Độ chắc chắn của kết quả khảo sát:[^.]*\.( Bạn cứ học 3 bài đầu[^.]*\.)?\s*", "", kqdv["ghi_chu_gioi_han"] or ""
+            r"Độ chắc chắn của kết quả khảo sát:[^.]*\.( Bạn cứ học 3 bài đầu[^.]*\.)?\s*"
+            r"|Bạn đã bỏ qua \d+/\d+ câu nên độ chính xác của đánh giá ban đầu có giới hạn\.\s*", "",
+            recorded_note.removeprefix(INTRO_REQUIRED_PLACEMENT_NOTE).removeprefix(SKIP_PLACEMENT_NOTE)
         ).strip() or None,
-        "tong_quan_diem": {"so_cau_dung": right_count, "so_cau_hop_le": valid_count, "tong_so_cau": len(evidence_items)},
+        "bo_qua_khao_sat": is_skipped_survey,
+        "bo_qua_cap_cao": any(c["cap_thu_tu"] > cap_order and c["trang_thai_thao_tac"] == "bo_qua" for c in evidence_items),
+        "dat_het_cau_trong_cap": all_correct_at_level,
+        "tong_quan_diem": {
+            "so_cau_dung": right_count,
+            "so_cau_hop_le": valid_count,
+            "tong_so_cau": len(evidence_items),
+            "tong_diem": eval_res.get("tong_diem", 0),
+            "diem_toi_da": eval_res.get("diem_toi_da", 29),
+        },
+        "retest_da_lam": eval_res.get("retest_da_lam", []),
+        "ky_nang_khoa_vuot": eval_res.get("ky_nang_khoa_vuot", []),
+        "ky_nang_mo_vuot": eval_res.get("ky_nang_mo_vuot", []),
+        "ai_giai_thich": ly_do_xep_cap,
+        "thong_ke_theo_cap": [] if is_beginner_track else thong_ke_theo_cap,
+        "ly_do_xep_cap": ly_do_xep_cap,
         "phan_1_nhan_dinh": nhan_dinh,
         "phan_2_cap_de_xuat": {
             "cap_do": cap_de_xuat,
-            "tuyen_bo": (
-                f"Hệ thống đã xếp bạn vào trình độ {cap_de_xuat['ten']} từ 10 câu thực tế và mở HSK 1 – {cap_de_xuat['ten']} "
-                f"cho cả 4 kỹ năng. Kỹ năng còn yếu được ưu tiên bài ôn ở đúng cấp bạn đã làm được."
-                if cap_de_xuat
-                else "Kết quả đánh giá trình độ đầu vào của bạn."
-            ),
-            "kiem_tra_mo_cap": unlock_actions,
+            "ly_do_xep_cap": ly_do_xep_cap,
+            "tuyen_bo": ly_do_xep_cap,
+            "kiem_tra_mo_cap": [],
         },
         "phan_3_bai_nen_hoc": bai_de_xuat,
         "phan_4_cap_da_mo": cap_da_mo,
         "muc_tieu_hien_tai": {
             "cap_muc_tieu_id": user_goal["ks_cap_muc_tieu_id"],
-            "phut_moi_ngay": user_goal["ks_phut_moi_ngay"],
             "danh_sach_cap": lv_list,
         },
-        "ky_nang_thong_ke": ky_nang_thong_ke,
+        "ky_nang_thong_ke": [] if is_beginner_track else ky_nang_thong_ke,
+        "chi_tiet_11_cau": evidence_items,
+        "chi_tiet_10_cau": evidence_items,
         "chi_tiet_8_cau": evidence_items,
     }

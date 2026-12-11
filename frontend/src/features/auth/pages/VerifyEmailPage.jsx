@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { verifyEmail } from "../api/verifyEmail.js";
 import AuthCard, { Notice } from "../components/AuthCard.jsx";
@@ -11,6 +11,13 @@ export default function VerifyEmailPage({ token, onDone }) {
   const [message, setMessage] = useState("");
   const [errorCode, setErrorCode] = useState(null);
   const verifyingRef = useRef(false);
+
+  useEffect(() => {
+    verifyingRef.current = false;
+    setStatus(token ? "ready" : "missing");
+    setMessage("");
+    setErrorCode(null);
+  }, [token]);
 
   async function handleVerify() {
     if (verifyingRef.current || !token) return;
@@ -34,10 +41,10 @@ export default function VerifyEmailPage({ token, onDone }) {
   }
 
   const resendHint = (
-    <p className="ac-alt" style={{ marginBottom: 16 }}>
+    <p className="ac-alt ac-hint-gap">
       {user
-        ? "Bấm “Gửi thư xác minh” trên thanh nhắc ở đầu trang để nhận liên kết mới."
-        : "Hãy đăng nhập, rồi bấm “Gửi thư xác minh” trên thanh nhắc ở đầu trang để nhận liên kết mới."}
+        ? "Bấm “Gửi lại liên kết xác minh” trên thanh nhắc ở đầu trang để nhận liên kết mới."
+        : "Quay lại trang đăng nhập, nhập email và mật khẩu để gửi lại liên kết xác minh mới."}
     </p>
   );
 
@@ -68,7 +75,7 @@ export default function VerifyEmailPage({ token, onDone }) {
         </>
       )}
 
-      <button className={`btn block${status === "success" ? "" : " plain"}`} type="button" onClick={onDone} style={{ marginTop: 14 }}>
+      <button className={`btn block ac-done-btn${status === "success" ? "" : " plain"}`} type="button" onClick={onDone}>
         {user ? "Tiếp tục học" : "Đến trang đăng nhập"}
       </button>
     </AuthCard>

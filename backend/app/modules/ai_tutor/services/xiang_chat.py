@@ -74,7 +74,7 @@ def _clean_history(history: list[dict]) -> list[dict]:
     return messages
 
 # Chỉ mở Hỏi Xiang khi câu Ôn luyện đã bấm Kiểm tra hoặc bài Thi thử đã nộp (build_context kiểm tra);
-# trả lời xong thì lưu cặp tin nhắn vào hội thoại của câu trả lời (hoi_thoai + tin_nhan).
+# trả lời xong thì lưu cặp tin nhắn gắn với câu trả lời (tin_nhan).
 def ask_xiang(db: Session, uid: int, luot_id: int, cau_hoi_id: int, history: list[dict]) -> str:
     if not ai_ready():
         raise AiNotConfigured()

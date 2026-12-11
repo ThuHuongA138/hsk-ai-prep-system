@@ -16,43 +16,66 @@ export default function ScoreChart({ attempts, max, pass }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const n = attempts.length;
+  useEffect(() => {
+    if (hover == null) return undefined;
+    const onOutside = (e) => {
+      if (box.current && !box.current.contains(e.target)) setHover(null);
+    };
+    window.addEventListener("pointerdown", onOutside);
+    return () => window.removeEventListener("pointerdown", onOutside);
+  }, [hover]);
+
+  const list = attempts || [];
+  const n = list.length;
+  if (!n) return null;
+
+  const safeMax = Math.max(1, Number(max) || 100);
+  const safePass = Math.max(0, Math.min(safeMax, Number(pass) || 0));
   const x = (i) => (n === 1 ? L + (W - L - R) / 2 : L + (i * (W - L - R)) / (n - 1));
-  const y = (v) => T + (1 - v / max) * (H - T - B);
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * max));
+  const y = (v) => T + (1 - Math.max(0, Math.min(safeMax, Number(v) || 0)) / safeMax) * (H - T - B);
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * safeMax));
   const step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 48)))); // nhãn trục x thưa khi nhiều lượt
-  const path = attempts.map((a, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(a.tong_diem).toFixed(1)}`).join(" ");
-  const cur = hover != null ? attempts[hover] : null;
+  const path = list.map((a, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(a.tong_diem).toFixed(1)}`).join(" ");
+  const cur = hover != null ? list[hover] : null;
   const slot = n === 1 ? W - L - R : (W - L - R) / (n - 1);
+  const flipLeft = cur ? x(hover) > W / 2 : false;
+  const tipTop = cur ? Math.max(42, Math.min(H - 52, y(cur.tong_diem))) : 0;
 
   return (
     <div className="st-chart" ref={box} onMouseLeave={() => setHover(null)}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Điểm ${n} lượt gần nhất, mốc đạt ${pass} trên ${max}`}>
-        {ticks.map((t) => (
-          <g key={t}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Điểm ${n} lượt gần nhất, mốc đạt ${safePass} trên ${safeMax}`}>
+        {ticks.map((t, i) => (
+          <g key={i}>
             <line className="st-grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} />
             <text className="st-axis" x={L - 8} y={y(t) + 4} textAnchor="end">{t}</text>
           </g>
         ))}
-        <line className="st-pass" x1={L} x2={W - R} y1={y(pass)} y2={y(pass)} />
-        <text className="st-pass-label" x={W - R} y={y(pass) - 6} textAnchor="end">Mốc đạt {pass}</text>
-        {attempts.map((_, i) => (i % step === 0 || i === n - 1) && (
+        <line className="st-pass" x1={L} x2={W - R} y1={y(safePass)} y2={y(safePass)} />
+        <text className="st-pass-label" x={W - R} y={y(safePass) - 6} textAnchor="end">Mốc đạt {safePass}</text>
+        {list.map((_, i) => (i % step === 0 || i === n - 1) && (
           <text key={i} className="st-axis" x={x(i)} y={H - 8} textAnchor="middle">{i + 1}</text>
         ))}
         {cur && <line className="st-cross" x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} />}
         {n > 1 && <path className="st-line" d={path} />}
-        {attempts.map((a, i) => (
+        {list.map((a, i) => (
           <circle key={a.id} className={`st-dot${a.dat ? " is-pass" : ""}${hover === i ? " is-on" : ""}`} cx={x(i)} cy={y(a.tong_diem)} r={hover === i ? 6 : 4.5} />
         ))}
-        {attempts.map((a, i) => (
-          <rect key={`h${a.id}`} className="st-hit" x={x(i) - slot / 2} y={T} width={slot} height={H - T - B}
-            tabIndex={0} aria-label={`Lượt ${i + 1}: ${a.tong_diem.toFixed(0)} điểm, ${a.dat ? "đạt" : "chưa đạt"}`}
-            onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onTouchStart={() => setHover(i)} onBlur={() => setHover(null)} />
-        ))}
+        {list.map((a, i) => {
+          const leftBound = i === 0 ? L : x(i) - slot / 2;
+          const rightBound = i === n - 1 ? W - R : x(i) + slot / 2;
+          const rectW = Math.max(1, rightBound - leftBound);
+          return (
+            <rect key={`h${a.id}`} className="st-hit" x={leftBound} y={T} width={rectW} height={H - T - B}
+              tabIndex={0} aria-label={`Lượt ${i + 1}: ${a.tong_diem.toFixed(0)} điểm, ${a.dat ? "đạt" : "chưa đạt"}`}
+              onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)}
+              onTouchStart={(e) => { e.stopPropagation(); setHover((prev) => (prev === i ? null : i)); }}
+              onBlur={() => setHover(null)} />
+          );
+        })}
       </svg>
       {cur && (
-        <div className={`st-tip${hover > n / 2 ? " is-left" : ""}`} style={{ left: x(hover), top: y(cur.tong_diem) }}>
-          <strong>Lượt {hover + 1} · {cur.tong_diem.toFixed(0)}/{max}</strong>
+        <div className={`st-tip${flipLeft ? " is-left" : ""}`} style={{ left: x(hover), top: tipTop }}>
+          <strong>Lượt {hover + 1} · {cur.tong_diem.toFixed(0)}/{safeMax}</strong>
           <span>{cur.ten_de}</span>
           <span>{formatDateTime(cur.nop_luc)} · {cur.dat ? "Đạt" : "Chưa đạt"}</span>
         </div>

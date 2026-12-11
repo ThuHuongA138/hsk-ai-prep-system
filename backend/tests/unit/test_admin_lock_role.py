@@ -29,7 +29,7 @@ class _Db:
         self.sql.append(sql)
         if sql.startswith("SELECT id, vai_tro_id"):
             return _Res({"id": 9, "vai_tro_id": self.role, "trang_thai": "hoat_dong"})
-        if "UPDATE bao_loi SET nguoi_xu_ly_id" in sql:
+        if "UPDATE bao_loi_va_phuc_khao SET nguoi_xu_ly_id" in sql:
             return _Res(rowcount=2)
         return _Res(rowcount=0)
 
@@ -56,7 +56,7 @@ class AdminLockRoleTest(unittest.TestCase):
     def test_locking_lecturer_releases_claimed_reports(self):
         db = _Db(role=3)
         msg = svc.set_locked(db, 1, 9, True, "Vi phạm quy định")
-        self.assertTrue(any("UPDATE bao_loi SET nguoi_xu_ly_id = NULL" in s for s in db.sql))
+        self.assertTrue(any("UPDATE bao_loi_va_phuc_khao SET nguoi_xu_ly_id = NULL" in s for s in db.sql))
         self.assertIn("trả lại 2", msg)
 
     def test_lecturer_to_student_releases_but_student_to_lecturer_does_not(self):
@@ -64,7 +64,7 @@ class AdminLockRoleTest(unittest.TestCase):
         self.assertIn("trả lại", svc.set_role(db, 1, 9, 1, "Thôi giảng dạy"))
         db2 = _Db(role=1)
         svc.set_role(db2, 1, 9, 3, "Tuyển làm giảng viên")
-        self.assertFalse(any("UPDATE bao_loi" in s for s in db2.sql))
+        self.assertFalse(any("UPDATE bao_loi_va_phuc_khao" in s for s in db2.sql))
 
 
 if __name__ == "__main__":

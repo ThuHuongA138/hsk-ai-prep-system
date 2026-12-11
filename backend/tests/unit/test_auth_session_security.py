@@ -18,16 +18,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.core.config import JWT_ALGORITHM, JWT_SECRET_KEY
 from app.modules.account_profile.services import profile_service
-from app.modules.auth.services import login_throttle
+from app.modules.auth.services import authenticate_user as auth_svc, login_throttle, resend_verification as resend_svc
 from app.security import current_user
 from app.security.password_hasher import hash_password
+from app.security.roles import Role
 from app.security.token_issuer import create_access_token
 from app.security.token_verifier import verify_access_token
 
 
-def _user(pv: int, trang_thai: int = 1) -> dict:
-    return {"ma_nguoi_dung": 7, "ho_ten": "Hoc vien", "email": "hv@example.com", "vai_tro": 1,
-            "trang_thai": trang_thai, "email_da_xac_minh": 1, "phien_ban_phien": pv}
+def _user(pv: int, trang_thai: int = 1, email_da_xac_minh: int = 1, vai_tro: int = 1) -> dict:
+    return {"ma_nguoi_dung": 7, "ho_ten": "Hoc vien", "email": "hv@example.com", "vai_tro": vai_tro,
+            "trang_thai": trang_thai, "email_da_xac_minh": email_da_xac_minh, "phien_ban_phien": pv}
 
 
 def _bearer(token: str) -> HTTPAuthorizationCredentials:
@@ -122,6 +123,66 @@ class ChangePasswordTest(unittest.TestCase):
         db = _FakeDb(hash_password("MatKhauCu@123"))
         with self.assertRaises(profile_service.RuleError):
             profile_service.change_password(db, 7, "MatKhauCu@123", "MatKhauCu@123")
+
+
+class EmailVerificationGateTest(unittest.TestCase):
+    def _auth_row(self, verified: bool, role: int = int(Role.HOC_VIEN)) -> dict:
+        return {
+            "ma_nguoi_dung": 7,
+            "ho_ten": "Hoc vien",
+            "email": "hv@example.com",
+            "vai_tro": role,
+            "trang_thai": 1,
+            "email_da_xac_minh": int(verified),
+            "email_xac_minh_luc": "2026-12-07" if verified else None,
+            "mat_khau_bam": hash_password("MatKhau@123"),
+        }
+
+    def test_unverified_student_with_right_password_raises_email_not_verified(self):
+        with mock.patch.object(auth_svc, "find_user_by_email", return_value=self._auth_row(verified=False)):
+            with self.assertRaises(auth_svc.EmailNotVerifiedError):
+                auth_svc.authenticate_user(None, "hv@example.com", "MatKhau@123")
+
+    def test_unverified_student_with_wrong_password_still_raises_invalid_credentials(self):
+        with mock.patch.object(auth_svc, "find_user_by_email", return_value=self._auth_row(verified=False)):
+            with self.assertRaises(auth_svc.InvalidCredentialsError):
+                auth_svc.authenticate_user(None, "hv@example.com", "SaiMatKhau@123")
+
+    def test_unverified_lecturer_can_still_authenticate_and_keep_session(self):
+        row = self._auth_row(verified=False, role=int(Role.GIANG_VIEN))
+        with mock.patch.object(auth_svc, "find_user_by_email", return_value=row):
+            user = auth_svc.authenticate_user(None, "hv@example.com", "MatKhau@123")
+        self.assertEqual(user["vai_tro"], int(Role.GIANG_VIEN))
+        with mock.patch.object(current_user, "find_user_by_id",
+                               return_value=_user(pv=1, email_da_xac_minh=0, vai_tro=int(Role.GIANG_VIEN))):
+            me = current_user.get_current_user(_bearer(create_access_token(7, 1)), db=None)
+        self.assertEqual(me["vai_tro"], int(Role.GIANG_VIEN))
+
+    def test_current_user_blocks_unverified_student_token(self):
+        with mock.patch.object(current_user, "find_user_by_id", return_value=_user(pv=1, email_da_xac_minh=0)):
+            with self.assertRaises(HTTPException) as ctx:
+                current_user.get_current_user(_bearer(create_access_token(7, 1)), db=None)
+        self.assertEqual(ctx.exception.status_code, 403)
+        self.assertEqual(ctx.exception.detail["ma_loi"], "EMAIL_CHUA_XAC_MINH")
+
+    def test_resend_verification_by_email_issues_token_only_when_unverified(self):
+        db = _FakeDb("")
+        with mock.patch.object(resend_svc, "check_and_record_request"), \
+                mock.patch.object(resend_svc, "find_user_by_email", return_value=self._auth_row(verified=False)), \
+                mock.patch.object(resend_svc, "issue_account_token") as issue_tok:
+            out = resend_svc.resend_verification(db, "HV@example.com", "1.2.3.4")
+        self.assertIsNotNone(out["gui_email"])
+        self.assertEqual(out["gui_email"]["email"], "hv@example.com")
+        issue_tok.assert_called_once()
+        self.assertTrue(db.committed)
+
+        db2 = _FakeDb("")
+        with mock.patch.object(resend_svc, "check_and_record_request"), \
+                mock.patch.object(resend_svc, "find_user_by_email", return_value=self._auth_row(verified=True)), \
+                mock.patch.object(resend_svc, "issue_account_token") as issue_tok2:
+            out2 = resend_svc.resend_verification(db2, "HV@example.com", "1.2.3.4")
+        self.assertIsNone(out2["gui_email"])
+        issue_tok2.assert_not_called()
 
 
 if __name__ == "__main__":

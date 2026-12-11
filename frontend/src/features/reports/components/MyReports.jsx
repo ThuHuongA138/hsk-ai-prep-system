@@ -20,12 +20,33 @@ function status(r) {
 export default function MyReports() {
   const { token } = useAuth();
   const [items, setItems] = useState(null);
+  const [error, setError] = useState("");
+  const [tick, setTick] = useState(0);
+
   useEffect(() => {
     const c = new AbortController();
-    listMyReports(token, c.signal).then((d) => setItems(d.muc || [])).catch(() => setItems([]));
+    setError("");
+    listMyReports(token, c.signal)
+      .then((d) => !c.signal.aborted && setItems(d.muc || []))
+      .catch((err) => {
+        if (!c.signal.aborted && err?.name !== "AbortError") {
+          setError(err?.message || "Không tải được danh sách báo lỗi đã gửi");
+        }
+      });
     return () => c.abort();
-  }, [token]);
+  }, [token, tick]);
 
+  if (error) {
+    return (
+      <div className="pf-card rq-mine">
+        <h2>Báo lỗi và phúc khảo đã gửi</h2>
+        <p role="alert">{error}</p>
+        <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" onClick={() => setTick((k) => k + 1)}>
+          Thử tải lại
+        </button>
+      </div>
+    );
+  }
   if (!items || items.length === 0) return null;
   return (
     <div className="pf-card rq-mine">

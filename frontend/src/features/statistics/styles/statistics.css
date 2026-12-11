@@ -11,7 +11,7 @@
 }
 .st-sub { color: var(--ink-2); font-size: 14px; margin-top: 4px !important; }
 
-/* Thanh tab chọn cấp dạng khay nổi trắng (đồng bộ Bản đồ thửa) */
+/* Thanh tab chọn cấp dạng khay nổi trắng (đồng bộ Bản đồ chủ đề) */
 .st-tabs {
   display: inline-flex;
   align-self: flex-start;
@@ -87,7 +87,7 @@
   flex-direction: column;
   gap: 2px;
   width: max-content;
-  max-width: 240px;
+  max-width: min(220px, calc(100% - 24px));
   padding: 8px 12px;
   border-radius: 12px;
   background: var(--ink);
@@ -105,7 +105,8 @@
 
 .st-table { margin-top: 14px; }
 .st-table summary { cursor: pointer; color: var(--teal-ink); font-weight: 700; font-size: 14px; }
-.st-table table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 14px; }
+.st-table__wrap { margin-top: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.st-table table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 14px; }
 .st-table th, .st-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; color: var(--ink); }
 .st-table th { color: var(--ink-3); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
 .st-table a { color: var(--teal-ink); font-weight: 700; }
@@ -115,7 +116,8 @@
 .st-meter span { display: block; height: 100%; border-radius: 999px; background: var(--teal); }
 .st-bars, .st-types { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .st-bars li { display: flex; flex-direction: column; gap: 6px; }
-.st-bars__row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; color: var(--ink); }
+.st-bars__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 14px; font-weight: 800; color: var(--ink); }
+.st-bars__name { min-width: 0; overflow-wrap: anywhere; }
 .st-bars__val { font-family: var(--f-display); font-variant-numeric: tabular-nums; }
 .st-bars small { color: var(--ink-2); font-size: 12px; }
 .st-delta { font-weight: 800; margin-left: 4px; color: var(--ink-3); }
@@ -136,8 +138,8 @@
 .st-types__main small { color: var(--ink-2); font-size: 12px; }
 .st-types li.is-weak .st-meter span { background: var(--coral); }
 .st-types__pct { font: 800 16px var(--f-display); color: var(--ink); min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
-.st-ok { color: var(--good); font-weight: 800; font-size: 14px; min-width: 96px; text-align: center; }
-.st-types .xc-btn { min-height: 38px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+.st-ok { display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: var(--good); font-weight: 800; font-size: 14px; min-width: 96px; }
+.st-types .xc-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
 
 @media (max-width: 900px) {
   .st-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }

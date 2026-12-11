@@ -9,8 +9,16 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.modules.grading import load_set_items as load_items
-from app.modules.mock_tests.services.attempt_service import _answers, score_attempt
+from app.modules.mock_tests.services.attempt_service import (
+    _answers,
+    _exam_lock_reason,
+    _resolve_current_proficiency_level,
+    _valid_exams_for_level,
+    score_attempt,
+)
+from app.modules.mock_tests.services.readiness import SOURCE as PREP_SOURCE
 from app.modules.mock_tests.services.roadmap_service import DANG_VI, SKILL_VI, WEAK_BELOW, group_scores
+from app.modules.practice.services import path_view
 
 MAX_ATTEMPTS = 60  # lượt gần nhất được tính (đủ cho biểu đồ, tránh trang chậm)
 
@@ -19,10 +27,11 @@ def student_stats(db: Session, uid: int) -> dict:
     rows = db.execute(
         text("""SELECT l.id, l.bo_de_id, l.nguoi_dung_id, l.nop_luc, b.ten AS ten_de, b.ma_goc_id,
                        cd.id AS cap_do_id, cd.ma AS cap_ma, cd.ten AS cap_ten, cd.thu_tu AS cap_thu_tu
-                FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id JOIN cap_do cd ON cd.id = b.cap_do_id
+                FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id JOIN cap_do cd ON cd.id = b.cap_do_id
                 WHERE l.nguoi_dung_id = :u AND b.loai = 'de_thi' AND l.trang_thai = 'da_nop'
+                  AND COALESCE(b.nguon,'') <> :prep_source
                 ORDER BY l.nop_luc DESC, l.id DESC LIMIT :n"""),
-        {"u": uid, "n": MAX_ATTEMPTS},
+        {"u": uid, "n": MAX_ATTEMPTS, "prep_source": PREP_SOURCE},
     ).mappings().all()
     levels: dict[int, dict] = {}
     pending = 0
@@ -49,6 +58,16 @@ def student_stats(db: Session, uid: int) -> dict:
             agg["tong"] += g["tong"]
             agg["dung"] += g["dung"]
             agg["phan_ten"] = sorted(set(agg["phan_ten"]) | set(g["phan_ten"]))
+    exam_status = None
+    if not levels and not pending:
+        published_levels = path_view.levels(db)
+        exam_status = "chua_co_de"
+        if published_levels:
+            current_level = _resolve_current_proficiency_level(db, uid, published_levels)
+            if _exam_lock_reason(db, uid, current_level):
+                exam_status = "khoa_on_luyen"
+            elif _valid_exams_for_level(db, int(current_level["id"])):
+                exam_status = "san_sang"
     db.rollback()
 
     out = []
@@ -73,4 +92,4 @@ def student_stats(db: Session, uid: int) -> dict:
             "diem_gan_nhat": scores[-1], "diem_cao_nhat": max(scores), "diem_trung_binh": round(sum(scores) / len(scores), 2),
             "luot": lv["luot"], "ky_nang": skills, "dang_cau": groups,
         })
-    return {"cap": out, "cap_gan_nhat": latest, "so_luot_cho_cham": pending}
+    return {"cap": out, "cap_gan_nhat": latest, "so_luot_cho_cham": pending, "trang_thai_thi_thu": exam_status}

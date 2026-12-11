@@ -11,7 +11,7 @@ def _record_initial_energy(db: Session, ma_nguoi_dung: int) -> None:
     # Biến động khởi tạo +5 năng lượng; cùng transaction với việc tạo tài khoản (service commit)
     db.execute(
         text("""
-            INSERT INTO nhat_ky_thuong (nguoi_dung_id, ly_do, so_luong)
+            INSERT INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, ly_do, so_luong)
             VALUES (:id, 'khoi_tao', :so_luong)
         """),
         {"id": ma_nguoi_dung, "so_luong": INITIAL_ENERGY},

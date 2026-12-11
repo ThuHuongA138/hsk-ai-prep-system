@@ -91,7 +91,7 @@ def _ai(action):
 
 @group_router.get("")
 def get_knowledge_groups(db: Session = Depends(get_db), _lecturer: dict = Depends(require_lecturer)):
-    rows = db.execute(text("SELECT id, ma, ten FROM nhom_kien_thuc WHERE trang_thai = 'hoat_dong' ORDER BY ten")).mappings().all()
+    rows = db.execute(text("SELECT id, ma, ten FROM chu_diem_kien_thuc WHERE trang_thai = 'hoat_dong' ORDER BY ten")).mappings().all()
     return {"items": [dict(r) for r in rows]}
 
 

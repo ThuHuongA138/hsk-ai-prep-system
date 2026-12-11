@@ -1,6 +1,6 @@
 {
  "phien_ban": "1.0",
- "ten": "Bộ luyện nghe HSK 2 3 4 theo thửa",
+ "ten": "Bộ luyện nghe HSK 2 3 4 theo chủ đề",
  "tong_so_cau": 45,
  "co_audio": false,
  "phan_cap": "de_xuat_chua_tham_dinh",
@@ -31,12 +31,12 @@
    "ngay_truy_cap": "2026-11-20"
   }
  ],
- "thua": [
+ "chu_de": [
   {
-   "ma_thua": "H2_NGHE_T01",
+   "ma_chu_de": "H2_NGHE_T01",
    "cap_hsk": 2,
    "thu_tu": 1,
-   "ten_thua": "Sinh hoạt và thời gian",
+   "ten_chu_de": "Sinh hoạt và thời gian",
    "muc_tieu": "Nhận biết giờ giấc, hoạt động, người thực hiện và thay đổi kế hoạch",
    "ky_nang": "nghe",
    "bai_luyen": [
@@ -220,10 +220,10 @@
    ]
   },
   {
-   "ma_thua": "H2_NGHE_T02",
+   "ma_chu_de": "H2_NGHE_T02",
    "cap_hsk": 2,
    "thu_tu": 2,
-   "ten_thua": "Mua sắm và ăn uống",
+   "ten_chu_de": "Mua sắm và ăn uống",
    "muc_tieu": "Nghe giá tiền, số lượng, lựa chọn đồ ăn và đặc điểm đồ vật",
    "ky_nang": "nghe",
    "bai_luyen": [
@@ -407,10 +407,10 @@
    ]
   },
   {
-   "ma_thua": "H2_NGHE_T03",
+   "ma_chu_de": "H2_NGHE_T03",
    "cap_hsk": 2,
    "thu_tu": 3,
-   "ten_thua": "Đi lại và gặp gỡ",
+   "ten_chu_de": "Đi lại và gặp gỡ",
    "muc_tieu": "Nghe địa điểm, phương tiện, khoảng thời gian và điểm hẹn",
    "ky_nang": "nghe",
    "bai_luyen": [
@@ -594,10 +594,10 @@
    ]
   },
   {
-   "ma_thua": "H3_NGHE_T01",
+   "ma_chu_de": "H3_NGHE_T01",
    "cap_hsk": 3,
    "thu_tu": 1,
-   "ten_thua": "Học tập và sắp xếp công việc",
+   "ten_chu_de": "Học tập và sắp xếp công việc",
    "muc_tieu": "Phân biệt nguyên nhân, trình tự và thời hạn qua hội thoại",
    "ky_nang": "nghe",
    "bai_luyen": [
@@ -781,10 +781,10 @@
    ]
   },
   {
-   "ma_thua": "H3_NGHE_T02",
+   "ma_chu_de": "H3_NGHE_T02",
    "cap_hsk": 3,
    "thu_tu": 2,
-   "ten_thua": "Sức khỏe và sinh hoạt",
+   "ten_chu_de": "Sức khỏe và sinh hoạt",
    "muc_tieu": "Hiểu lời khuyên, nguyên nhân và thay đổi trong thói quen",
    "ky_nang": "nghe",
    "bai_luyen": [
@@ -968,10 +968,10 @@
    ]
   },
   {
-   "ma_thua": "H3_NGHE_T03",
+   "ma_chu_de": "H3_NGHE_T03",
    "cap_hsk": 3,
    "thu_tu": 3,
-   "ten_thua": "Du lịch và dịch vụ",
+   "ten_chu_de": "Du lịch và dịch vụ",
    "muc_tieu": "Nghe thông tin đặt chỗ, hướng dẫn đường đi và xử lý thay đổi",
    "ky_nang": "nghe",
    "bai_luyen": [
@@ -1155,10 +1155,10 @@
    ]
   },
   {
-   "ma_thua": "H4_NGHE_T01",
+   "ma_chu_de": "H4_NGHE_T01",
    "cap_hsk": 4,
    "thu_tu": 1,
-   "ten_thua": "Công việc và phối hợp",
+   "ten_chu_de": "Công việc và phối hợp",
    "muc_tieu": "Suy luận mục đích, ưu tiên và thông tin đã thay đổi",
    "ky_nang": "nghe",
    "bai_luyen": [
@@ -1372,10 +1372,10 @@
    ]
   },
   {
-   "ma_thua": "H4_NGHE_T02",
+   "ma_chu_de": "H4_NGHE_T02",
    "cap_hsk": 4,
    "thu_tu": 2,
-   "ten_thua": "Lựa chọn và lập kế hoạch",
+   "ten_chu_de": "Lựa chọn và lập kế hoạch",
    "muc_tieu": "Phân biệt ý định ban đầu với quyết định cuối và nguyên nhân",
    "ky_nang": "nghe",
    "bai_luyen": [
@@ -1589,10 +1589,10 @@
    ]
   },
   {
-   "ma_thua": "H4_NGHE_T03",
+   "ma_chu_de": "H4_NGHE_T03",
    "cap_hsk": 4,
    "thu_tu": 3,
-   "ten_thua": "Quan điểm và cách giải quyết vấn đề",
+   "ten_chu_de": "Quan điểm và cách giải quyết vấn đề",
    "muc_tieu": "Hiểu thông điệp, thái độ và quan hệ nguyên nhân kết quả",
    "ky_nang": "nghe",
    "bai_luyen": [

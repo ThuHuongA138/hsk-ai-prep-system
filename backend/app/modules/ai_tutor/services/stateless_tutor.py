@@ -9,7 +9,6 @@ from datetime import date
 
 from app.integrations.ai import (
     AiNotConfiguredError,
-    AiProviderError,
     XIANG_POST_CHECK_SYSTEM_PROMPT,
     ai_ready,
     chat_completion,

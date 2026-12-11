@@ -1,11 +1,11 @@
 """Sổ tay câu sai & lượt ôn Sổ tay (mục 5.3).
 
-- Chỉ câu thuộc bài Ôn luyện/cuối thửa (câu đề Thi thử, kể cả câu hình và câu nghe, không vào); câu sai Thi thử xem lại trong Lịch sử thi.
+- Chỉ câu thuộc bài Ôn luyện/cuối chủ đề (câu đề Thi thử, kể cả câu hình và câu nghe, không vào); câu sai Thi thử xem lại trong Lịch sử thi.
 - Danh sách: nội dung, pinyin/nghĩa, kỹ năng, đáp án, số lần sai, ngày cần ôn, nguồn gần nhất (suy ra từ lượt làm, không lưu thêm).
-- Lượt ôn tối đa 10 câu: ưu tiên câu đến hạn, rồi câu sai nhiều/cũ; vẫn ôn sớm được; không cần năng lượng; dùng bản mới nhất đã đăng.
+- Lượt ôn tối đa 5 câu: ưu tiên câu mới cùng nhóm hay sai, sau đó dùng câu Sổ tay; không cần năng lượng.
 - Trạng thái: Cần ôn →(đúng)→ Chờ ôn lại (hẹn hôm sau) →(đúng khi đến hạn)→ Đã củng cố (+1 KN lần đầu).
   Sai ở bất kỳ trạng thái nào → Cần ôn. Ôn sớm đúng không nâng Chờ ôn lại lên Đã củng cố.
-- Câu đã trả lời trong lượt ôn được đếm cho nhiệm vụ "Ôn 5 câu trong Sổ tay".
+- Câu đã trả lời trong lượt ôn được đếm cho nhiệm vụ "Ôn 5 câu củng cố điểm yếu".
 """
 import random
 
@@ -26,23 +26,24 @@ from app.modules.grading import (
 from app.modules.mistake_notebook.services import missions
 from app.modules.practice.services import path_view
 
-REVIEW_SIZE = 5  # khớp chỉ tiêu nhiệm vụ "Ôn 5 câu trong Sổ tay"
+REVIEW_SIZE = 5
 RECOVERY_MIN_RATIO = 0.8
 RECOVERY_DAILY_LIMIT = 3  # Tối đa số lần hồi +1 năng lượng từ Sổ tay mỗi ngày (chống ôn lặp để cày năng lượng)
 GRADABLE = "('chon_mot', 'dung_sai', 'chon_bo_chung', 'sap_xep', 'dien_chu')"
-SOURCE_SQL = """(SELECT COALESCE(b.ten, CASE l.loai_boc_cau WHEN 'vuot_thua' THEN 'Kiểm tra vượt thửa' WHEN 'so_tay' THEN 'Ôn Sổ tay'
+SOURCE_SQL = """(SELECT COALESCE(b.ten, CASE l.loai_boc_cau WHEN 'vuot_chu_de' THEN 'Kiểm tra vượt chủ đề' WHEN 'so_tay' THEN 'Ôn Sổ tay câu sai'
+                                       WHEN 'on_ho_tro' THEN 'Ôn củng cố điểm yếu'
                                        ELSE 'Bài kiểm tra' END)
                  FROM cau_tra_loi a JOIN cau_hoi x ON x.id = a.cau_hoi_id JOIN luot_lam l ON l.id = a.luot_lam_id
-                 JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id LEFT JOIN bo_de b ON b.id = l.bo_de_id
+                 JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id LEFT JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
                  WHERE l.nguoi_dung_id = s.nguoi_dung_id AND x.ma_goc_id = s.cau_hoi_goc_id AND v.diem < 1
                  ORDER BY a.id DESC LIMIT 1)"""
 WRONG_SQL = """(SELECT COUNT(DISTINCT a.luot_lam_id) FROM cau_tra_loi a JOIN cau_hoi x ON x.id = a.cau_hoi_id
                  JOIN luot_lam l ON l.id = a.luot_lam_id JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
                  WHERE l.nguoi_dung_id = s.nguoi_dung_id AND x.ma_goc_id = s.cau_hoi_goc_id AND v.diem < 1)"""
-# Sổ tay chỉ gồm câu nằm trong bài Ôn luyện/cuối thửa (câu đề Thi thử dùng chung âm thanh/hình nên xem lại ở Lịch sử thi)
+# Sổ tay chỉ gồm câu nằm trong bài Ôn luyện/cuối chủ đề (câu đề Thi thử dùng chung âm thanh/hình nên xem lại ở Lịch sử thi)
 # và chấm tự động được (dòng Viết/Dịch cũ còn trong CSDL không ôn được nên ẩn, không đếm là "Cần ôn"/"đến hạn")
-PRACTICE_ONLY = f"""EXISTS(SELECT 1 FROM bo_de_cau_hoi i JOIN bo_de b ON b.id = i.bo_de_id JOIN cau_hoi v ON v.id = i.cau_hoi_id
-                          WHERE v.ma_goc_id = s.cau_hoi_goc_id AND b.loai IN ('bai', 'cuoi_thua') AND v.dang IN {GRADABLE})"""
+PRACTICE_ONLY = f"""EXISTS(SELECT 1 FROM noi_dung_luyen_thi_cau_hoi i JOIN noi_dung_luyen_thi b ON b.id = i.bo_de_id JOIN cau_hoi v ON v.id = i.cau_hoi_id
+                          WHERE v.ma_goc_id = s.cau_hoi_goc_id AND b.loai IN ('bai', 'cuoi_chu_de') AND v.dang IN {GRADABLE})"""
 def _assisted_sql(root: str, before: str) -> str:
     """Câu gốc đã được hỗ trợ trong ngày trước thời điểm `before`: xem lời giải hoặc Xiang trả lời (mục 2.1, kiểu Khan Academy).
     Hỗ trợ SAU khi đã tự trả lời không làm mất "tự làm đúng"."""
@@ -52,14 +53,14 @@ def _assisted_sql(root: str, before: str) -> str:
             JOIN luot_lam lx ON lx.id = x.luot_lam_id
             WHERE lx.nguoi_dung_id = :u AND c.ma_goc_id = {root}
               AND ((x.xem_loi_giai_luc >= CURDATE() AND x.xem_loi_giai_luc < {before})
-                   OR EXISTS(SELECT 1 FROM hoi_thoai h JOIN tin_nhan t ON t.hoi_thoai_id = h.id
-                             WHERE h.cau_tra_loi_id = x.id AND t.vai = 'xiang' AND t.trang_thai = 'xong'
+                   OR EXISTS(SELECT 1 FROM tin_nhan_hoi_xiang t
+                             WHERE t.cau_tra_loi_id = x.id AND t.vai = 'xiang'
                                AND t.tao_luc >= CURDATE() AND t.tao_luc < {before})))"""
 
 
 # Câu đưa được vào lượt ôn (start_review) và cũng là chỉ tiêu nhiệm vụ "Ôn N câu" (missions)
 REVIEWABLE_FROM = f"""
-            FROM so_tay s
+            FROM so_tay_cau_sai s
             JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = s.cau_hoi_goc_id AND x.trang_thai = 'da_dang'
                                       ORDER BY x.phien_ban DESC LIMIT 1)
             WHERE s.nguoi_dung_id = :u AND s.trang_thai IN ('can_on', 'cho_on_lai') AND p.dang IN {GRADABLE}
@@ -80,7 +81,87 @@ def self_correct_count(db: Session, uid: int, luot_id: int) -> int:
 
 
 def reviewable_count(db: Session, uid: int) -> int:
-    return int(db.execute(text(f"SELECT COUNT(*) {REVIEWABLE_FROM}"), {"u": uid}).scalar_one())
+    notebook_count = int(db.execute(text(f"SELECT COUNT(*) {REVIEWABLE_FROM}"), {"u": uid}).scalar_one())
+    return notebook_count + len(_supplemental_review_questions(db, uid))
+
+
+WEAK_GROUPS_SQL = f"""
+    SELECT COALESCE(p.cap_do_id, cha.cap_do_id) AS cap_do_id, COALESCE(p.ky_nang, cha.ky_nang) AS ky_nang,
+           p.nhom_kien_thuc_id, SUM(GREATEST(1, {WRONG_SQL})) AS so_lan_sai
+    FROM so_tay_cau_sai s
+    JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = s.cau_hoi_goc_id
+                              AND x.trang_thai = 'da_dang' ORDER BY x.phien_ban DESC LIMIT 1)
+    LEFT JOIN cau_hoi cha ON cha.id = p.cau_cha_id
+    WHERE s.nguoi_dung_id = :u AND s.trang_thai IN ('can_on', 'cho_on_lai')
+      AND p.nhom_kien_thuc_id IS NOT NULL AND {PRACTICE_ONLY}
+    GROUP BY COALESCE(p.cap_do_id, cha.cap_do_id), COALESCE(p.ky_nang, cha.ky_nang), p.nhom_kien_thuc_id
+"""
+
+
+def _supplemental_review_questions(db: Session, uid: int) -> list[int]:
+    return list(db.execute(text(f"""
+        WITH diem_yeu AS ({WEAK_GROUPS_SQL}), kho AS (
+            SELECT DISTINCT p.id, p.ma_goc_id, t.cap_do_id, t.ky_nang, p.nhom_kien_thuc_id
+            {path_view.SUPPLEMENTAL_QUESTIONS_FROM}
+        )
+        SELECT k.id FROM kho k JOIN diem_yeu d
+          ON d.cap_do_id = k.cap_do_id AND d.ky_nang = k.ky_nang AND d.nhom_kien_thuc_id = k.nhom_kien_thuc_id
+        WHERE NOT EXISTS(SELECT 1 FROM so_tay_cau_sai s WHERE s.nguoi_dung_id = :u AND s.cau_hoi_goc_id = k.ma_goc_id)
+          AND NOT EXISTS (
+              SELECT 1 FROM cau_tra_loi a JOIN luot_lam l ON l.id = a.luot_lam_id JOIN cau_hoi q ON q.id = a.cau_hoi_id
+              WHERE l.nguoi_dung_id = :u AND q.ma_goc_id = k.ma_goc_id
+                AND NOT (COALESCE(l.loai_boc_cau, '') = 'so_tay' AND l.trang_thai = 'dang_lam'
+                         AND l.bat_dau_luc >= CURDATE() AND a.xac_nhan_luc IS NULL)
+          )
+        ORDER BY d.so_lan_sai DESC, k.id
+        LIMIT {REVIEW_SIZE}"""), {"u": uid}).scalars().all())
+
+
+def _recovery_questions(db: Session, uid: int) -> tuple[list[int], int | None, str | None]:
+    current_level = path_view.current_proficiency(db, uid)
+    rows = db.execute(text(f"""
+        WITH kho AS (
+            SELECT DISTINCT p.id, p.ma_goc_id, p.nhom_kien_thuc_id, t.cap_do_id, t.ky_nang, 1 AS bo_tro
+            {path_view.SUPPLEMENTAL_QUESTIONS_FROM}
+            UNION ALL
+            SELECT DISTINCT p.id, p.ma_goc_id, p.nhom_kien_thuc_id, t.cap_do_id, t.ky_nang, 0 AS bo_tro
+            FROM noi_dung_luyen_thi t
+            JOIN noi_dung_luyen_thi b ON b.chu_de_id = t.ma_goc_id AND b.trang_thai = 'da_dang' AND b.loai IN ('bai', 'cuoi_chu_de')
+            JOIN noi_dung_luyen_thi_cau_hoi i ON i.bo_de_id = b.id AND NOT i.la_cau_vi_du
+            JOIN cau_hoi q ON q.id = i.cau_hoi_id
+            JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = q.ma_goc_id AND x.trang_thai = 'da_dang'
+                                      ORDER BY x.phien_ban DESC LIMIT 1)
+            WHERE t.loai = 'chu_de' AND t.loai_chu_de = 'chinh' AND t.trang_thai = 'da_dang' AND p.dang IN {GRADABLE}
+        ), diem_yeu AS ({WEAK_GROUPS_SQL}), da_gap AS (
+            SELECT q.ma_goc_id, MAX(l.bat_dau_luc) AS lan_cuoi
+            FROM luot_lam l JOIN cau_tra_loi a ON a.luot_lam_id = l.id JOIN cau_hoi q ON q.id = a.cau_hoi_id
+            WHERE l.nguoi_dung_id = :u
+            GROUP BY q.ma_goc_id
+        ), xep_hang AS (
+            SELECT k.id, k.cap_do_id, k.ky_nang, c.thu_tu, k.bo_tro, d.so_lan_sai, g.lan_cuoi,
+                   ROW_NUMBER() OVER (PARTITION BY k.cap_do_id, k.ky_nang
+                       ORDER BY (g.lan_cuoi IS NULL AND k.bo_tro = 1 AND d.so_lan_sai IS NOT NULL) DESC,
+                                (g.lan_cuoi IS NULL) DESC, k.bo_tro DESC, d.so_lan_sai DESC, g.lan_cuoi, k.id) AS hang,
+                   COUNT(*) OVER (PARTITION BY k.cap_do_id, k.ky_nang) AS so_cau
+            FROM kho k JOIN cap_do c ON c.id = k.cap_do_id
+            LEFT JOIN diem_yeu d ON d.cap_do_id = k.cap_do_id AND d.ky_nang = k.ky_nang
+                                AND d.nhom_kien_thuc_id = k.nhom_kien_thuc_id
+            LEFT JOIN da_gap g ON g.ma_goc_id = k.ma_goc_id
+            WHERE c.trang_thai = 'da_dang' AND c.thu_tu <= :cap AND (c.thu_tu >= 2 OR k.ky_nang <> 'viet')
+              AND NOT {_assisted_sql('k.ma_goc_id', 'NOW()')}
+        ), pham_vi AS (
+            SELECT cap_do_id, ky_nang FROM xep_hang WHERE hang = 1 AND so_cau >= {REVIEW_SIZE}
+            ORDER BY (lan_cuoi IS NULL AND bo_tro = 1 AND so_lan_sai IS NOT NULL) DESC,
+                     thu_tu DESC, (lan_cuoi IS NULL AND bo_tro = 1) DESC, so_lan_sai DESC, cap_do_id, ky_nang
+            LIMIT 1
+        )
+        SELECT x.id, x.cap_do_id, x.ky_nang FROM xep_hang x JOIN pham_vi p
+          ON x.cap_do_id = p.cap_do_id AND x.ky_nang = p.ky_nang
+        WHERE x.hang <= {REVIEW_SIZE} ORDER BY x.hang
+        """), {"u": uid, "cap": current_level["thu_tu"] if current_level else 1}).all()
+    if not rows:
+        return [], None, None
+    return [int(row.id) for row in rows], int(rows[0].cap_do_id), rows[0].ky_nang
 
 
 # bản đang đăng của câu gốc (nếu có), không thì bản gốc
@@ -99,9 +180,9 @@ def _answer_text(q: dict, options: dict) -> str | None:
 
 def list_notebook(db: Session, uid: int, trang_thai: str | None) -> dict:
     counts = {r[0]: int(r[1]) for r in db.execute(text(f"""
-        SELECT s.trang_thai, COUNT(*) FROM so_tay s WHERE s.nguoi_dung_id = :u AND s.trang_thai <> 'da_loai' AND {PRACTICE_ONLY}
+        SELECT s.trang_thai, COUNT(*) FROM so_tay_cau_sai s WHERE s.nguoi_dung_id = :u AND s.trang_thai <> 'da_loai' AND {PRACTICE_ONLY}
         GROUP BY s.trang_thai"""), {"u": uid}).all()}
-    due = int(db.execute(text(f"""SELECT COUNT(*) FROM so_tay s WHERE s.nguoi_dung_id = :u AND s.trang_thai IN ('can_on', 'cho_on_lai')
+    due = int(db.execute(text(f"""SELECT COUNT(*) FROM so_tay_cau_sai s WHERE s.nguoi_dung_id = :u AND s.trang_thai IN ('can_on', 'cho_on_lai')
                                   AND (s.han_on IS NULL OR s.han_on <= CURDATE()) AND {PRACTICE_ONLY}"""), {"u": uid}).scalar_one())
     where, params = ["s.nguoi_dung_id = :u", "s.trang_thai <> 'da_loai'", PRACTICE_ONLY], {"u": uid}
     if trang_thai:
@@ -110,7 +191,7 @@ def list_notebook(db: Session, uid: int, trang_thai: str | None) -> dict:
     rows = db.execute(text(f"""
         SELECT s.cau_hoi_goc_id, s.trang_thai, s.han_on, s.cap_nhat_luc, {CURRENT_SQL} AS cau_hoi_id,
                {WRONG_SQL} AS so_lan_sai, {SOURCE_SQL} AS nguon
-        FROM so_tay s WHERE {' AND '.join(where)}
+        FROM so_tay_cau_sai s WHERE {' AND '.join(where)}
         ORDER BY (s.trang_thai = 'da_cung_co'), (s.han_on IS NULL OR s.han_on <= CURDATE()) DESC, s.cap_nhat_luc DESC
         LIMIT 200"""), params).mappings().all()
     items = []
@@ -123,11 +204,12 @@ def list_notebook(db: Session, uid: int, trang_thai: str | None) -> dict:
             # Chưa củng cố thì không lộ đáp án/dịch nghĩa ngay trên danh sách: học viên chép đáp án rồi ôn
             # sẽ "đạt" giả, được hồi năng lượng và được tính củng cố. Đáp án vẫn xem được sau khi Kiểm tra trong lượt ôn.
             consolidated = r["trang_thai"] == "da_cung_co"
+            stem = q["noi_dung"] if consolidated else student_stem(q)
             items.append({
                 "cau_hoi_goc_id": int(r["cau_hoi_goc_id"]), "trang_thai": r["trang_thai"],
                 "han_on": r["han_on"].isoformat() if r["han_on"] else None,
                 "so_lan_sai": max(1, int(r["so_lan_sai"] or 0)), "nguon": r["nguon"],
-                "noi_dung": q["noi_dung"] or (parent and parent["noi_dung"]) or ("(Câu nghe)" if q["tep_audio"] else "(Câu hình)"),
+                "noi_dung": stem or (parent and parent["noi_dung"]) or ("(Câu nghe)" if q["tep_audio"] else "(Câu hình)"),
                 "pinyin": q["pinyin"], "dich_nghia": q["dich_nghia"] if consolidated else None, "ky_nang": q["ky_nang"],
                 "cap_do": levels.get(q["cap_do_id"]), "dap_an": _answer_text(q, options) if consolidated else None,
             })
@@ -137,30 +219,39 @@ def list_notebook(db: Session, uid: int, trang_thai: str | None) -> dict:
 
 
 def recoveries_today(db: Session, uid: int) -> int:
-    """Số lần đã hồi năng lượng từ Sổ tay trong hôm nay (đọc sổ cái nhat_ky_thuong)."""
+    """Số lần đã hồi năng lượng từ Sổ tay câu sai trong hôm nay (đọc sổ cái nhat_ky_thuong)."""
     return int(db.execute(
-        text("""SELECT COUNT(*) FROM nhat_ky_thuong
+        text("""SELECT COUNT(*) FROM nhat_ky_nang_luong_kinh_nghiem
                 WHERE nguoi_dung_id = :u AND ly_do = 'hoi_so_tay' AND tao_luc >= CURDATE()"""),
         {"u": uid},
     ).scalar_one())
 
 
-def start_review(db: Session, uid: int) -> int:
+def start_review(db: Session, uid: int, mode: str | None = None) -> int:
+    kind = "on_ho_tro" if mode == "on_ho_tro" else "so_tay"
+    scope = {"u": uid, "kind": kind}
     try:
         db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
+        if kind == "on_ho_tro" and recoveries_today(db, uid) >= RECOVERY_DAILY_LIMIT:
+            raise RuleError("Hôm nay bạn đã dùng hết lượt hồi năng lượng")
         # lượt ôn mở từ ngày trước: đóng, không mở lại (bộ câu cũ có thể đã lệch với số câu cần ôn hôm nay)
-        db.execute(text("""UPDATE luot_lam SET trang_thai = 'da_bo' WHERE nguoi_dung_id = :u AND loai_boc_cau = 'so_tay'
-                           AND trang_thai = 'dang_lam' AND bat_dau_luc < CURDATE()"""), {"u": uid})
-        open_id = db.execute(text("""SELECT id FROM luot_lam WHERE nguoi_dung_id = :u AND loai_boc_cau = 'so_tay'
-                                     AND trang_thai = 'dang_lam' ORDER BY id DESC LIMIT 1"""), {"u": uid}).scalar_one_or_none()
+        db.execute(text("""UPDATE luot_lam SET trang_thai = 'da_bo' WHERE nguoi_dung_id = :u AND loai_boc_cau = :kind
+                           AND trang_thai = 'dang_lam' AND bat_dau_luc < CURDATE()"""), scope)
+        open_id = db.execute(text("""SELECT id FROM luot_lam WHERE nguoi_dung_id = :u AND loai_boc_cau = :kind
+                                     AND trang_thai = 'dang_lam' ORDER BY id DESC LIMIT 1"""), scope).scalar_one_or_none()
+        if open_id and kind == "on_ho_tro":
+            db.commit()
+            return int(open_id)
         if open_id:
             # lượt ôn tạo trước khi lọc câu Thi thử: còn câu không thuộc bài Ôn luyện → bỏ lượt đó, tạo lượt mới
             stale = db.execute(text("""
                 SELECT 1 FROM cau_tra_loi a JOIN cau_hoi c ON c.id = a.cau_hoi_id
-                WHERE a.luot_lam_id = :l AND NOT EXISTS(
-                    SELECT 1 FROM bo_de_cau_hoi i JOIN bo_de b ON b.id = i.bo_de_id JOIN cau_hoi v ON v.id = i.cau_hoi_id
-                    WHERE v.ma_goc_id = COALESCE(c.ma_goc_id, c.id) AND b.loai IN ('bai', 'cuoi_thua'))
-                LIMIT 1"""), {"l": open_id}).first()
+                WHERE a.luot_lam_id = :l AND (NOT EXISTS(
+                    SELECT 1 FROM noi_dung_luyen_thi_cau_hoi i JOIN noi_dung_luyen_thi b ON b.id = i.bo_de_id JOIN cau_hoi v ON v.id = i.cau_hoi_id
+                    WHERE v.ma_goc_id = COALESCE(c.ma_goc_id, c.id) AND b.loai IN ('bai', 'cuoi_chu_de'))
+                OR (:notebook_only AND NOT EXISTS (
+                    SELECT 1 FROM so_tay_cau_sai s WHERE s.nguoi_dung_id = :u AND s.cau_hoi_goc_id = c.ma_goc_id)))
+                LIMIT 1"""), {"l": open_id, "u": uid, "notebook_only": mode == "so_tay"}).first()
             # lượt tạo khi giới hạn còn lớn hơn REVIEW_SIZE (vd. 10 câu) → bỏ, tạo lượt mới đúng số câu
             oversized = int(db.execute(text("SELECT COUNT(*) FROM cau_tra_loi WHERE luot_lam_id = :l"),
                                        {"l": open_id}).scalar_one()) > REVIEW_SIZE
@@ -168,35 +259,47 @@ def start_review(db: Session, uid: int) -> int:
                 db.commit()
                 return int(open_id)
             db.execute(text("UPDATE luot_lam SET trang_thai = 'da_bo' WHERE id = :id"), {"id": open_id})
-        # Nhiệm vụ "Ôn 5 câu": đã ôn 2 câu hôm nay thì lượt mới chỉ cần 3 câu; xong nhiệm vụ thì lượt đủ REVIEW_SIZE
-        done_today = missions._progress(db, uid)["nv_so_tay"]
-        size = REVIEW_SIZE - done_today if done_today < REVIEW_SIZE else REVIEW_SIZE
-        rows = db.execute(text(f"""
-            SELECT s.cau_hoi_goc_id, p.id AS cau_hoi_id {REVIEWABLE_FROM}
+        cap_do_id = ky_nang = None
+        if kind == "on_ho_tro":
+            question_ids, cap_do_id, ky_nang = _recovery_questions(db, uid)
+            if not question_ids:
+                raise RuleError("Chưa có đủ 5 câu đã xuất bản để ôn hồi năng lượng")
+            remaining = 0
+        else:
+            question_ids = _supplemental_review_questions(db, uid) if mode is None else []
+            remaining = REVIEW_SIZE - len(question_ids)
+            if not question_ids and mode is None:
+                done_today = missions._progress(db, uid)["nv_so_tay"]
+                if done_today < REVIEW_SIZE:
+                    remaining -= done_today
+        if remaining:
+            question_ids.extend(db.execute(text(f"""
+            SELECT p.id {REVIEWABLE_FROM}
             ORDER BY EXISTS(SELECT 1 FROM cau_tra_loi a JOIN luot_lam l ON l.id = a.luot_lam_id JOIN cau_hoi c ON c.id = a.cau_hoi_id
                             WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'so_tay' AND a.xac_nhan_luc >= CURDATE()
                               AND c.ma_goc_id = s.cau_hoi_goc_id) ASC,
                      (s.han_on IS NULL OR s.han_on <= CURDATE()) DESC, {WRONG_SQL} DESC, s.cap_nhat_luc ASC
-            LIMIT {size}"""), {"u": uid}).mappings().all()
-        if not rows:
-            any_row = db.execute(text(f"SELECT 1 FROM so_tay s WHERE s.nguoi_dung_id = :u AND s.trang_thai <> 'da_loai' AND {PRACTICE_ONLY} LIMIT 1"),
+            LIMIT {remaining}"""), {"u": uid}).scalars().all())
+        if not question_ids:
+            any_row = db.execute(text(f"SELECT 1 FROM so_tay_cau_sai s WHERE s.nguoi_dung_id = :u AND s.trang_thai <> 'da_loai' AND {PRACTICE_ONLY} LIMIT 1"),
                                  {"u": uid}).first()
-            pending_assisted = db.execute(text(f"""SELECT 1 FROM so_tay s WHERE s.nguoi_dung_id = :u
+            pending_assisted = db.execute(text(f"""SELECT 1 FROM so_tay_cau_sai s WHERE s.nguoi_dung_id = :u
                                                     AND s.trang_thai IN ('can_on', 'cho_on_lai') AND {PRACTICE_ONLY} LIMIT 1"""),
                                           {"u": uid}).first()
             if pending_assisted:
                 raise RuleError("Các câu còn cần ôn bạn đã xem lời giải hoặc hỏi Xiang trong hôm nay. "
                                 "Làm đúng ngay lúc này chưa được tính củng cố, hãy quay lại ôn từ ngày mai nhé")
             raise RuleError("Không còn câu cần ôn, các câu đều đã củng cố" if any_row
-                            else "Sổ tay trống. Câu làm sai ở Ôn luyện sẽ tự vào đây")
+                            else "Sổ tay câu sai trống. Câu làm sai ở Ôn luyện sẽ tự vào đây")
         rng = random.SystemRandom()
-        rows = list(rows)
-        rng.shuffle(rows)
-        luot_id = int(db.execute(text("""INSERT INTO luot_lam (nguoi_dung_id, loai_boc_cau, trang_thai, vi_tri_hien_tai)
-                                         VALUES (:u, 'so_tay', 'dang_lam', 1)"""), {"u": uid}).lastrowid)
-        for pos, r in enumerate(rows, start=1):
+        rng.shuffle(question_ids)
+        luot_id = int(db.execute(text("""INSERT INTO luot_lam
+                (nguoi_dung_id, loai_boc_cau, cap_do_id, ky_nang, trang_thai, vi_tri_hien_tai)
+                VALUES (:u, :kind, :cap, :skill, 'dang_lam', 1)"""),
+                {**scope, "cap": cap_do_id, "skill": ky_nang}).lastrowid)
+        for pos, qid in enumerate(question_ids, start=1):
             db.execute(text("INSERT INTO cau_tra_loi (luot_lam_id, cau_hoi_id, thu_tu, seed_xao) VALUES (:l, :q, :t, :s)"),
-                       {"l": luot_id, "q": int(r["cau_hoi_id"]), "t": pos, "s": rng.randrange(1, 2**31)})
+                       {"l": luot_id, "q": int(qid), "t": pos, "s": rng.randrange(1, 2**31)})
         db.commit()
         return luot_id
     except Exception:
@@ -205,8 +308,8 @@ def start_review(db: Session, uid: int) -> int:
 
 
 def _attempt(db: Session, luot_id: int, uid: int, for_update: bool = False) -> dict:
-    row = db.execute(text(f"""SELECT id, nguoi_dung_id, trang_thai FROM luot_lam
-                              WHERE id = :id AND loai_boc_cau = 'so_tay'{' FOR UPDATE' if for_update else ''}"""),
+    row = db.execute(text(f"""SELECT id, nguoi_dung_id, trang_thai, loai_boc_cau FROM luot_lam
+                              WHERE id = :id AND loai_boc_cau IN ('so_tay', 'on_ho_tro'){' FOR UPDATE' if for_update else ''}"""),
                      {"id": luot_id}).mappings().first()
     if row is None or row["nguoi_dung_id"] != uid:
         raise NotFoundError()
@@ -271,10 +374,10 @@ def get_review(db: Session, luot_id: int, uid: int) -> dict:
     roots = [questions[a["cau_hoi_id"]]["ma_goc_id"] for a in answers]
     marks, params = in_params("g", roots)
     states = {int(r[0]): r[1] for r in db.execute(
-        text(f"SELECT cau_hoi_goc_id, trang_thai FROM so_tay WHERE nguoi_dung_id = :u AND cau_hoi_goc_id IN ({marks})"),
+        text(f"SELECT cau_hoi_goc_id, trang_thai FROM so_tay_cau_sai WHERE nguoi_dung_id = :u AND cau_hoi_goc_id IN ({marks})"),
         {**params, "u": uid}).all()}
     kn_roots = {int(r[0]) for r in db.execute(
-        text("SELECT cau_hoi_goc_id FROM nhat_ky_thuong WHERE nguoi_dung_id = :u AND luot_lam_id = :l AND ly_do = 'kn_cung_co'"),
+        text("SELECT cau_hoi_goc_id FROM nhat_ky_nang_luong_kinh_nghiem WHERE nguoi_dung_id = :u AND luot_lam_id = :l AND ly_do = 'kn_cung_co'"),
         {"u": uid, "l": luot_id}).all()}
     items = []
     for a in answers:
@@ -301,11 +404,26 @@ def get_review(db: Session, luot_id: int, uid: int) -> dict:
         tong = len(items)
         got_e = int(
             db.execute(
-                text("""SELECT COALESCE(SUM(so_luong), 0) FROM nhat_ky_thuong
+                text("""SELECT COALESCE(SUM(so_luong), 0) FROM nhat_ky_nang_luong_kinh_nghiem
                         WHERE nguoi_dung_id = :u AND luot_lam_id = :l AND ly_do = 'hoi_so_tay'"""),
                 {"u": uid, "l": luot_id},
             ).scalar_one()
         )
+        no_energy_reason = None
+        daily_limit_reached = False
+        if not got_e and tong and (so_dung / tong) >= RECOVERY_MIN_RATIO:
+            clean_right = self_correct_count(db, uid, luot_id)
+            if (clean_right / tong) < RECOVERY_MIN_RATIO:
+                no_energy_reason = "tro_giup"
+            else:
+                used_today = recoveries_today(db, uid)
+                daily_limit_reached = used_today >= RECOVERY_DAILY_LIMIT
+                if daily_limit_reached:
+                    no_energy_reason = "het_luot"
+                else:
+                    cur_e, max_e = path_view.sync_user_energy(db, uid, auto_commit=False)
+                    if cur_e >= max_e:
+                        no_energy_reason = "day"
         result = {
             "so_dung": so_dung,
             "tong": tong,
@@ -314,14 +432,12 @@ def get_review(db: Session, luot_id: int, uid: int) -> dict:
             "nang_luong_hoi": got_e,
             "cung_co": sum(1 for i in items if i["ket_qua"]["trang_thai_moi"] == "da_cung_co" and i["ket_qua"]["dung"]),
             "kn_cung_co": sum(1 for i in items if i["ket_qua"]["kn_cung_co"]),
-            # Tải lại trang kết quả vẫn giải thích được vì sao đúng đủ 80% mà không hồi năng lượng (có câu được trợ giúp)
-            "ly_do_khong_hoi": (
-                "tro_giup"
-                if not got_e and tong and so_dung / tong >= RECOVERY_MIN_RATIO > self_correct_count(db, uid, luot_id) / tong
-                else None
-            ),
+            "het_luot_hoi_hom_nay": daily_limit_reached,
+            "gioi_han_hoi_ngay": RECOVERY_DAILY_LIMIT,
+            # Tải lại trang kết quả vẫn giải thích được vì sao đúng đủ 80% mà không hồi năng lượng
+            "ly_do_khong_hoi": no_energy_reason,
         }
-    return {"id": luot_id, "trang_thai": attempt["trang_thai"], "cau_hoi": items, "ket_qua": result,
+    return {"id": luot_id, "trang_thai": attempt["trang_thai"], "loai": attempt["loai_boc_cau"], "cau_hoi": items, "ket_qua": result,
             "nhiem_vu": missions.list_missions(db, uid)}
 
 
@@ -336,9 +452,31 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
             raise RuleError("Câu hỏi không thuộc lượt này")
         questions, options = _load_questions(db, [body.cau_hoi_id])
         q = questions[body.cau_hoi_id]
-        if answer["xac_nhan_luc"] is not None:  # gửi lặp: trả kết quả cũ
+        if answer["xac_nhan_luc"] is not None:  # gửi lặp: trả kết quả cũ kèm trạng thái đầy đủ
+            root_id = q["ma_goc_id"]
+            st_row = db.execute(
+                text("SELECT trang_thai FROM so_tay_cau_sai WHERE nguoi_dung_id = :u AND cau_hoi_goc_id = :g"),
+                {"u": uid, "g": root_id},
+            ).scalar_one_or_none()
+            kn_done = bool(db.execute(
+                text("SELECT 1 FROM nhat_ky_nang_luong_kinh_nghiem WHERE nguoi_dung_id = :u AND cau_hoi_goc_id = :g AND ly_do = 'cung_co_so_tay'"),
+                {"u": uid, "g": root_id},
+            ).first())
+            got_e = int(db.execute(
+                text("SELECT COALESCE(SUM(so_luong), 0) FROM nhat_ky_nang_luong_kinh_nghiem WHERE nguoi_dung_id = :u AND luot_lam_id = :l AND ly_do = 'hoi_so_tay'"),
+                {"u": uid, "l": luot_id},
+            ).scalar_one())
+            finished_dup = all(a["xac_nhan_luc"] is not None for a in answers)
+            assisted = _assisted_reason(db, uid, root_id, answer)
             db.commit()
-            return {"ket_qua": _feedback(q, options, answer)}
+            return {
+                "ket_qua": _feedback(q, options, answer, st_row, kn_done, assisted),
+                "ket_thuc": finished_dup,
+                "nang_luong_hoi": got_e,
+                "het_luot_hoi_hom_nay": recoveries_today(db, uid) >= RECOVERY_DAILY_LIMIT,
+                "gioi_han_hoi_ngay": RECOVERY_DAILY_LIMIT,
+                "ly_do_khong_hoi": None,
+            }
         option_id, van_ban = None, None
         if q["dang"] in CHOICE_TYPES:
             if body.phuong_an_chon_id is not None:
@@ -352,11 +490,11 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
         trang_thai_tt = "bo_qua" if is_skipped else "da_tra_loi"
         correct = (not is_skipped) and bool(_is_correct(q, answer, options))
         root = q["ma_goc_id"]
-        note = db.execute(text("""SELECT trang_thai, han_on <= CURDATE() AS den_han FROM so_tay
+        note = db.execute(text("""SELECT trang_thai, han_on <= CURDATE() AS den_han FROM so_tay_cau_sai
                                   WHERE nguoi_dung_id = :u AND cau_hoi_goc_id = :g FOR UPDATE"""), {"u": uid, "g": root}).mappings().first()
         # "Tự làm đúng" (mục 2.1): trước khi trả lời, trong ngày chưa xem lời giải / chưa được Xiang giải thích câu gốc này
         viewed_today = bool(db.execute(text(f"SELECT {_assisted_sql(':g', 'NOW()')}"), {"u": uid, "g": root}).scalar())
-        state = note["trang_thai"] if note else "can_on"
+        state = note["trang_thai"] if note else None
         not_counted = None
         if is_skipped:
             due = None  # chủ động bỏ qua không nâng củng cố nhưng cũng không tính là sai thêm lần mới
@@ -374,14 +512,14 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
             if state == "cho_on_lai":
                 not_counted = "on_som"
         if due is not None:
-            db.execute(text(f"""INSERT INTO so_tay (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
+            db.execute(text(f"""INSERT INTO so_tay_cau_sai (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
                                VALUES (:u, :g, :t, {due}, NOW())
                                ON DUPLICATE KEY UPDATE trang_thai = :t, han_on = {due}, cap_nhat_luc = NOW()"""),
                        {"u": uid, "g": root, "t": state})
         kn_granted = False
         if state == "da_cung_co" and correct and due == "NULL":
             # KN củng cố chỉ cộng LẦN ĐẦU mỗi câu (khóa duy nhất người dùng × câu gốc): củng cố lại lần 2 không cộng nữa
-            kn_granted = bool(db.execute(text("""INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, luot_lam_id, ly_do, so_luong, cau_hoi_goc_id)
+            kn_granted = bool(db.execute(text("""INSERT IGNORE INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, luot_lam_id, ly_do, so_luong, cau_hoi_goc_id)
                                VALUES (:u, :l, 'kn_cung_co', 1, :g)"""), {"u": uid, "l": luot_id, "g": root}).rowcount)
         new_pbl = int(answer.get("phien_ban_luu") or 0) + 1
         db.execute(text("""UPDATE cau_tra_loi
@@ -389,7 +527,7 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
                                xac_nhan_luc = NOW(), phien_ban_luu = :pbl
                            WHERE id = :id"""),
                    {"o": option_id, "v": van_ban, "tt": trang_thai_tt, "pbl": new_pbl, "id": answer["id"]})
-        db.execute(text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
+        db.execute(text("""INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
                            VALUES (:a, 1, 'code', 'hoan_tat', :pbl, :d)"""),
                    {"a": answer["id"], "pbl": new_pbl, "d": 1 if correct else 0})
         answer.update({"diem": 1 if correct else 0, "xac_nhan_luc": True, "trang_thai_thao_tac": trang_thai_tt})
@@ -413,7 +551,7 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
                 daily_limit_reached = used_today >= RECOVERY_DAILY_LIMIT
                 if cur_e < max_e and not daily_limit_reached:
                     ins_e = db.execute(
-                        text("""INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, luot_lam_id, ly_do, so_luong)
+                        text("""INSERT IGNORE INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, luot_lam_id, ly_do, so_luong)
                                 VALUES (:u, :l, 'hoi_so_tay', 1)"""),
                         {"u": uid, "l": luot_id},
                     )
@@ -481,7 +619,7 @@ def review_context(db: Session, luot_id: int, uid: int, cau_hoi_id: int) -> str:
     opts = options[owner]["lua_chon"]
     shown = displayed_choice_labels(q, options, answer.get("seed_xao"), numbered=True)  # đúng thứ tự/nhãn trên màn hình
     label = {o["id"]: f"{lab}. {o['noi_dung'] or '(hình)'}" for lab, o in shown}
-    lines = ["Ôn lại câu sai trong Sổ tay"]
+    lines = ["Ôn lại câu sai trong Sổ tay câu sai"]
     if parent and parent["noi_dung"]:
         lines.append(f"Ngữ liệu: {parent['noi_dung']}")
     lines.append(f"Đề: {q['noi_dung'] or '(không có chữ)'}")

@@ -1,4 +1,4 @@
-// Thành phần hiển thị câu hỏi và phương án dùng chung cho Ôn luyện, Vượt thửa và Sổ tay.
+// Thành phần hiển thị câu hỏi và phương án dùng chung cho Ôn luyện, Vượt chủ đề và Sổ tay.
 import HanziText from "./HanziText.jsx";
 import { mediaUrl, splitOption } from "../utils/format.js";
 

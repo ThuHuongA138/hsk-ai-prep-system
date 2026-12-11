@@ -19,20 +19,24 @@ function speakFallback(text) {
 }
 
 function playChineseAudio(text, audioPath = null) {
-  if (!text && !audioPath) return;
+  const safeText = text ? String(text).trim().slice(0, 200) : "";
+  if (!safeText && !audioPath) return;
   try {
     if (activeAudio) {
-      activeAudio.pause();
+      const prev = activeAudio;
       activeAudio = null;
+      prev.pause();
     }
-    const src = audioPath ? mediaUrl(audioPath) : pronounceUrl(text);
+    const src = audioPath ? mediaUrl(audioPath) : pronounceUrl(safeText);
     const audio = new Audio(src);
     activeAudio = audio;
-    audio.play().catch(() => {
-      if (text) speakFallback(text);
+    audio.play().catch((err) => {
+      // Bỏ qua khi audio vừa bị hủy do bấm từ khác hoặc đóng hộp thoại
+      if (activeAudio !== audio || err?.name === "AbortError") return;
+      if (safeText) speakFallback(safeText);
     });
   } catch {
-    if (text) speakFallback(text);
+    if (safeText) speakFallback(safeText);
   }
 }
 
@@ -45,7 +49,6 @@ function WordCard({ w, near }) {
         <button type="button" className="dict-icon" onClick={() => playChineseAudio(w.chu_han)} aria-label={`Nghe ${w.chu_han}`} title="Nghe phát âm">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /></svg>
         </button>
-        {w.cap && <span className="dict-tag">{w.cap}</span>}
         {near && <span className="dict-tag dict-tag--near">Gần đúng</span>}
       </header>
       <p className="dict-mean">{w.nghia}</p>
@@ -142,18 +145,24 @@ export default function DictionaryDialog({ onClose }) {
   const [state, setState] = useState({ loading: false, data: null, error: "" });
   const [sentState, setSentState] = useState({ loading: false, data: null, error: "" });
   const input = useRef(null);
+  const sentGenRef = useRef(0);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     input.current?.focus();
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      mountedRef.current = false;
+      sentGenRef.current += 1;
       window.removeEventListener("keydown", onKey);
       if (activeAudio) {
-        activeAudio.pause();
+        const cur = activeAudio;
         activeAudio = null;
+        cur.pause();
       }
       window.speechSynthesis?.cancel();
       document.body.style.overflow = prev;
@@ -163,14 +172,15 @@ export default function DictionaryDialog({ onClose }) {
   // Gõ tới đâu tìm từ đơn tới đó: chờ 250 ms sau lần gõ cuối, hủy yêu cầu cũ
   useEffect(() => {
     const keyword = q.trim();
+    sentGenRef.current += 1;
     setSentState({ loading: false, data: null, error: "" });
     if (!keyword) { setState({ loading: false, data: null, error: "" }); return undefined; }
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      setState((s) => ({ ...s, loading: true, error: "" }));
+      setState({ loading: true, data: null, error: "" });
       searchAll(keyword.slice(0, 40), controller.signal)
-        .then((data) => setState({ loading: false, data, error: "" }))
-        .catch((err) => err?.name !== "AbortError" && setState({ loading: false, data: null, error: err?.message || "Không tìm được, thử lại sau" }));
+        .then((data) => !controller.signal.aborted && setState({ loading: false, data, error: "" }))
+        .catch((err) => !controller.signal.aborted && err?.name !== "AbortError" && setState({ loading: false, data: null, error: err?.message || "Không tìm được, thử lại sau" }));
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [q]);
@@ -178,11 +188,14 @@ export default function DictionaryDialog({ onClose }) {
   async function handleTranslateSentence() {
     const raw = q.trim();
     if (!raw || sentState.loading) return;
+    const myGen = ++sentGenRef.current;
     setSentState({ loading: true, data: null, error: "" });
     try {
       const res = await translateSentence(raw);
+      if (!mountedRef.current || myGen !== sentGenRef.current) return;
       setSentState({ loading: false, data: res, error: "" });
     } catch (err) {
+      if (!mountedRef.current || myGen !== sentGenRef.current) return;
       setSentState({ loading: false, data: null, error: err?.message || "Chưa dịch được câu này, bạn thử lại nhé." });
     }
   }
@@ -232,7 +245,7 @@ export default function DictionaryDialog({ onClose }) {
         <div className="dict-results" aria-live="polite" aria-busy={loading || sentState.loading}>
           {!q.trim() && (
             <p className="dict-hint">
-              Tra nhanh chữ Hán, pinyin hoặc nghĩa tiếng Việt trong từ vựng HSK 1–4; hoặc dán cả câu tiếng Trung rồi nhấn Enter để dịch nguyên câu.
+              Tra nhanh chữ Hán, pinyin hoặc nghĩa tiếng Việt trong từ điển HSK; hoặc dán cả câu tiếng Trung rồi nhấn Enter để dịch nguyên câu.
             </p>
           )}
           {sentState.error && <p className="dict-hint dict-hint--err" role="alert">{sentState.error}</p>}
@@ -241,7 +254,12 @@ export default function DictionaryDialog({ onClose }) {
           {error && <p className="dict-hint dict-hint--err" role="alert">{error}</p>}
           {empty && !sentState.data && (
             <p className="dict-hint">
-              Chưa có “{data.tu_khoa}” trong từ đơn HSK. Bấm nút <b>Dịch nguyên câu</b> phía trên để dịch & phân tích câu này.
+              Chưa có “{data.tu_khoa}” trong từ đơn HSK.
+              {canTranslate ? (
+                <> Bấm nút <b>Dịch nguyên câu</b> phía trên để dịch & phân tích câu này.</>
+              ) : (
+                " Nhập từ 2 ký tự trở lên để dịch nguyên câu."
+              )}
             </p>
           )}
           {data?.tu_vung.map((w) => <WordCard key={w.id} w={w} near={data.gan_dung} />)}

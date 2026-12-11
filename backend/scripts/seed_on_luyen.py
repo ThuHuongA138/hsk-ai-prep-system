@@ -1,13 +1,13 @@
-"""Nạp thửa Ôn luyện (Đọc, Viết…) từ một tệp JSON trong scripts/data, dưới tên một tài khoản Giảng viên.
+"""Nạp chủ đề Ôn luyện (Đọc, Viết…) từ một tệp JSON trong scripts/data, dưới tên một tài khoản Giảng viên.
 
 Cách dùng (trong thư mục backend):
     python scripts/seed_on_luyen.py scripts/data/doc_hsk1_them.json <email Giảng viên>
     python scripts/seed_on_luyen.py scripts/data/viet_hsk3.json <email Giảng viên>
 
 - Câu hỏi do Xianglingo tự soạn theo từ vựng và ngữ pháp của cấp; chỉ dùng cho Ôn luyện.
-- Mỗi thửa: Bài 1–4 (5 câu) + Kiểm tra cuối thửa (10 câu), đúng mục 4.1.
+- Mỗi chủ đề: Bài 1–4 (5 câu) + Kiểm tra cuối chủ đề (10 câu), đúng mục 4.1.
 - Kiểm tra toàn bộ câu theo quy tắc của ngân hàng câu hỏi trước khi ghi; có câu sai thì dừng, không ghi gì.
-- Thửa cùng tên đã có ở cấp × kỹ năng đó thì bỏ qua, không nạp trùng.
+- Chủ đề cùng tên đã có ở cấp × kỹ năng đó thì bỏ qua, không nạp trùng.
 """
 import json
 import sys
@@ -40,9 +40,9 @@ def main() -> int:
         return 1
     data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     skill = data["ky_nang"]
-    for land in data["thua"]:
-        if len(land["bai"]) != 4 or any(len(b["cau"]) != 5 for b in land["bai"]) or len(land["cuoi_thua"]) != 10:
-            print(f"✗ Thửa “{land['ten']}” phải có 4 bài × 5 câu và 10 câu cuối thửa")
+    for land in data["chu_de"]:
+        if len(land["bai"]) != 4 or any(len(b["cau"]) != 5 for b in land["bai"]) or len(land["cuoi_chu_de"]) != 10:
+            print(f"✗ Chủ đề “{land['ten']}” phải có 4 bài × 5 câu và 10 câu cuối chủ đề")
             return 1
     db = SessionLocal()
     try:
@@ -57,16 +57,16 @@ def main() -> int:
             return 1
         label = f"{SKILL_NAME[skill]} {data['cap']}"
         todo = []
-        for land in data["thua"]:
-            if db.execute(text("SELECT 1 FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = :k AND ten = :t LIMIT 1"),
+        for land in data["chu_de"]:
+            if db.execute(text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = :k AND ten = :t LIMIT 1"),
                           {"c": level, "k": skill, "t": land["ten"]}).first():
                 print(f"· Bỏ qua {label} · {land['ten']} (đã có)")
                 continue
             try:
                 lessons = [(b["ten"], [prepare(c, level, skill) for c in b["cau"]]) for b in land["bai"]]
-                lessons.append(("Kiểm tra cuối thửa", [prepare(c, level, skill) for c in land["cuoi_thua"]]))
+                lessons.append(("Kiểm tra cuối chủ đề", [prepare(c, level, skill) for c in land["cuoi_chu_de"]]))
             except (QuestionRuleError, ValueError) as error:
-                print(f"✗ Thửa “{land['ten']}” có câu không hợp lệ: {getattr(error, 'message', error)}. Chưa nạp gì.")
+                print(f"✗ Chủ đề “{land['ten']}” có câu không hợp lệ: {getattr(error, 'message', error)}. Chưa nạp gì.")
                 return 1
             todo.append((land, lessons))
         db.rollback()
@@ -80,12 +80,12 @@ def main() -> int:
                     qid = create_question(db, question, uid)
                     publish_question(db, qid)
                     qids.append(qid)
-                lesson_id = path_service.create_lesson(db, SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=name,
+                lesson_id = path_service.create_lesson(db, SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=name,
                                                                            muc_tieu=None, tai_lieu_id=None), uid)
                 path_service.set_lesson_items(db, lesson_id, [SimpleNamespace(cau_hoi_id=q) for q in qids])
                 path_service.lesson_status(db, lesson_id, "dang")
             path_service.land_status(db, land_id, "dang")
-            print(f"→ {label} · {land['ten']}: 20 câu bài + 10 câu cuối thửa, đã đăng")
+            print(f"→ {label} · {land['ten']}: 20 câu bài + 10 câu cuối chủ đề, đã đăng")
         print("Xong.")
         return 0
     finally:

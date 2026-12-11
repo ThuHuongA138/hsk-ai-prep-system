@@ -4,7 +4,7 @@ Cách dùng (trong thư mục backend):
     python scripts/seed_tu_vung_tra_cuu.py scripts/data/tu_vung_tra_cuu_hsk123.json <email Giảng viên>
 
 - Từ được tạo ở trạng thái xuất bản → hiện ngay trong Tra từ và trang Từ vựng của Giảng viên.
-- Không gắn vào bài/thửa nào nên không xuất hiện trong bài Ôn luyện hay thẻ lật.
+- Không gắn vào bài/chủ đề nào nên không xuất hiện trong bài Ôn luyện hay thẻ lật.
 - Từ đã có (cùng chữ Hán + pinyin, ở bất kỳ cấp nào) thì bỏ qua, không sửa.
 - Nghĩa và ví dụ do Xianglingo tự soạn; Giảng viên có thể sửa trong trang Từ vựng.
 """

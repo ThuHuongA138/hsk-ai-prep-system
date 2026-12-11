@@ -1,15 +1,15 @@
-"""Nạp đầy đủ Lộ trình Ôn luyện Đọc (doc) cho HSK 2, HSK 3 và HSK 4 (mỗi cấp 2 Thửa × 5 vị trí = 30 câu/thửa, tổng 180 câu).
+"""Nạp đầy đủ Lộ trình Ôn luyện Đọc (doc) cho HSK 2, HSK 3 và HSK 4 (mỗi cấp 2 Chủ đề × 5 vị trí = 30 câu/chủ đề, tổng 180 câu).
 
 Bám sát 100% dạng thức đề Đọc HSK 2.0 chính thức:
 - HSK 2 (có Pinyin ở câu và phương án chữ Hán):
-  + Thửa 1: Điền từ ngữ cảnh & Đối đáp hội thoại hằng ngày
-  + Thửa 2: Phán đoán thông tin Đúng/Sai (★) & Liên từ câu ghép
+  + Chủ đề 1: Điền từ ngữ cảnh & Đối đáp hội thoại hằng ngày
+  + Chủ đề 2: Phán đoán thông tin Đúng/Sai (★) & Liên từ câu ghép
 - HSK 3 (không hiện Pinyin khi làm bài; hiện Pinyin + nghĩa ở phần đối chiếu sau khi nộp):
-  + Thửa 1: Chọn từ điền câu & Ghép lượt lời giao tiếp
-  + Thửa 2: Đọc đoạn văn ngắn suy luận thông tin (★)
+  + Chủ đề 1: Chọn từ điền câu & Ghép lượt lời giao tiếp
+  + Chủ đề 2: Đọc đoạn văn ngắn suy luận thông tin (★)
 - HSK 4 (4 phương án A/B/C/D, không Pinyin khi làm bài):
-  + Thửa 1: Điền từ nâng cao & Sắp xếp mạch văn A–B–C
-  + Thửa 2: Đọc hiểu đoạn văn nghị luận, công sở & xã hội
+  + Chủ đề 1: Điền từ nâng cao & Sắp xếp mạch văn A–B–C
+  + Chủ đề 2: Đọc hiểu đoạn văn nghị luận, công sở & xã hội
 
 Mọi câu đều có Gợi ý 2 mức (goi_y, goi_y_2), gắn nhom_kien_thuc_id, dung_on_luyen=True, trang_thai='da_dang'.
 An toàn khi chạy lại nhiều lần (idempotent).
@@ -73,7 +73,7 @@ def q_tf(nhom: str, stem: str, py: str | None, is_true: bool,
 
 
 # ==============================================================================
-# HSK 2 - KỸ NĂNG ĐỌC (2 Thửa × 30 câu = 60 câu, có Pinyin hỗ trợ)
+# HSK 2 - KỸ NĂNG ĐỌC (2 Chủ đề × 30 câu = 60 câu, có Pinyin hỗ trợ)
 # ==============================================================================
 HSK2_DOC_LANDS = [
     {
@@ -259,7 +259,7 @@ HSK2_DOC_LANDS = [
                      "往前走: đi thẳng về phía trước."),
             ]),
         ],
-        "cuoi_thua": [
+        "cuoi_chu_de": [
             q_mc("lien_tu_quan_he",
                  "（　） 外面 下 雨 了， 所以 我们 今天 不 去 踢 足球 了。",
                  "_ wàimiàn xià yǔ le, suǒyǐ wǒmen jīntiān bú qù tī zúqiú le.",
@@ -521,7 +521,7 @@ HSK2_DOC_LANDS = [
                      "出院回家 cho thấy sức khỏe ông nội đã gần bình phục."),
             ]),
         ],
-        "cuoi_thua": [
+        "cuoi_chu_de": [
             q_tf("cau_so_sanh_nhan_manh",
                  "弟弟 今年 十二 岁， 妹妹 比 弟弟 小 三 岁。\n★ 妹妹 今年 九 岁。",
                  "Dìdi jīnnián shí'èr suì, mèimei bǐ dìdi xiǎo sān suì.\n_ Mèimei jīnnián jiǔ suì.",
@@ -608,7 +608,7 @@ HSK2_DOC_LANDS = [
 
 
 # ==============================================================================
-# HSK 3 - KỸ NĂNG ĐỌC (2 Thửa × 30 câu = 60 câu, không Pinyin khi làm bài)
+# HSK 3 - KỸ NĂNG ĐỌC (2 Chủ đề × 30 câu = 60 câu, không Pinyin khi làm bài)
 # ==============================================================================
 HSK3_DOC_LANDS = [
     {
@@ -804,7 +804,7 @@ HSK3_DOC_LANDS = [
                      "刚下飞机…到家 khớp tự nhiên với 路上注意安全，汤已经给你做好…"),
             ]),
         ],
-        "cuoi_thua": [
+        "cuoi_chu_de": [
             q_mc("cau_so_sanh_nhan_manh",
                  "请大家（　）手机调成静音，演出马上就要开始了。",
                  None,
@@ -1070,7 +1070,7 @@ HSK3_DOC_LANDS = [
                      "Đoạn văn động viên người mới tập giữ bình tĩnh, nhìn về phía trước và luyện tập."),
             ]),
         ],
-        "cuoi_thua": [
+        "cuoi_chu_de": [
             q_mc("thoi_gian_lich_hen",
                  "图书馆通知：因本周六进行电路检查，开馆时间由上午八点推迟至下午一点，周日恢复正常开放。\n★ 本周六什么时候可以进图书馆？",
                  None,
@@ -1157,7 +1157,7 @@ HSK3_DOC_LANDS = [
 
 
 # ==============================================================================
-# HSK 4 - KỸ NĂNG ĐỌC (2 Thửa × 30 câu = 60 câu, 4 đáp án A/B/C/D chuẩn HSK 4)
+# HSK 4 - KỸ NĂNG ĐỌC (2 Chủ đề × 30 câu = 60 câu, 4 đáp án A/B/C/D chuẩn HSK 4)
 # ==============================================================================
 HSK4_DOC_LANDS = [
     {
@@ -1333,7 +1333,7 @@ HSK4_DOC_LANDS = [
                      "Đối lập giữa 生气的时候 (B) và 冷静下来以后 (A), sau đó 所以… (C) đúc kết."),
             ]),
         ],
-        "cuoi_thua": [
+        "cuoi_chu_de": [
             q_mc("lien_tu_quan_he",
                  "（　）这家餐厅的位置比较偏僻，但因为菜品地道、价格公道，每天还是有很多回头客。",
                  None,
@@ -1491,7 +1491,7 @@ HSK4_DOC_LANDS = [
                      "许多父母总怕孩子输在起跑线上，周末给孩子报了钢琴、绘画、编程四五个辅导班。然而，缺少自由玩耍和探索自然的时间，反而容易让孩子早早失去对世界的好奇心。\n★ 作者认为周末报太多辅导班有什么问题？",
                      None,
                      ["可能让孩子失去好奇心", "辅导班的老师水平不够高", "孩子会变得太喜欢户外运动", "钢琴和绘画很难同时学会"], 0,
-                     "Nhiều bậc cha mẹ sợ con thua ngay vạch xuất phát nên cuối tuần đăng ký cho con 4–5 lớp học thêm đàn, vẽ, lập trình. Tuy nhiên thiếu thời gian vui chơi tự do và khám phá thiên nhiên ngược lại dễ làm trẻ sớm đánh mất trí tò mò về thế giới.\n★ Tác giả cho rằng học thêm quá nhiều vào cuối tuần gây ra vấn đề gì?",
+                     "Nhiều bậc cha mẹ sợ con chu_de ngay vạch xuất phát nên cuối tuần đăng ký cho con 4–5 lớp học thêm đàn, vẽ, lập trình. Tuy nhiên thiếu thời gian vui chơi tự do và khám phá thiên nhiên ngược lại dễ làm trẻ sớm đánh mất trí tò mò về thế giới.\n★ Tác giả cho rằng học thêm quá nhiều vào cuối tuần gây ra vấn đề gì?",
                      "Đọc câu bắt đầu bằng liên từ chuyển ý trang trọng 然而 (tuy nhiên).",
                      "反而容易让孩子早早失去对世界的好奇心 = làm trẻ mất đi sự hiếu kỳ, tò mò.",
                      "Lịch học thêm dày đặc lấy mất thời gian vui chơi tự nhiên và làm giảm trí tò mò của trẻ."),
@@ -1589,7 +1589,7 @@ HSK4_DOC_LANDS = [
                      "Sản phẩm thủ công quý ở sự tỉ mỉ và nét độc bản mà máy móc đại trà không có."),
             ]),
         ],
-        "cuoi_thua": [
+        "cuoi_chu_de": [
             q_mc("vi_tri_phuong_huong",
                  "睡眠质量跟卧室的光线密切相关。即使闭着眼睛，微弱的灯光或手机屏幕亮光也会影响大脑分泌助眠物质。因此，睡前半小时最好关掉电子设备，拉好遮光窗帘。\n★ 为了提高睡眠质量，作者建议睡前怎么做？",
                  None,
@@ -1677,7 +1677,7 @@ HSK4_DOC_LANDS = [
 
 def seed_doc_land(db, uid: int, level: int, land: dict, nhom_map: dict, stats: dict) -> None:
     exists = db.execute(
-        text("SELECT 1 FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = 'doc' AND ten = :t LIMIT 1"),
+        text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = 'doc' AND ten = :t LIMIT 1"),
         {"c": level, "t": land["ten"]},
     ).first()
     if exists:
@@ -1724,24 +1724,24 @@ def seed_doc_land(db, uid: int, level: int, land: dict, nhom_map: dict, stats: d
         qids = [create_q(s) for s in q_specs]
         lesson_rows.append((lname, qids))
 
-    final_qids = [create_q(s) for s in land["cuoi_thua"]]
+    final_qids = [create_q(s) for s in land["cuoi_chu_de"]]
 
     land_id = path_service.create_land(
         db,
         SimpleNamespace(cap_do_id=level, ky_nang="doc", ten=land["ten"], muc_tieu=land["muc_tieu"]),
         uid,
     )
-    for pos, (lname, qids) in enumerate(lesson_rows + [("Kiểm tra cuối thửa", final_qids)], start=1):
+    for pos, (lname, qids) in enumerate(lesson_rows + [("Kiểm tra cuối chủ đề", final_qids)], start=1):
         lesson_id = path_service.create_lesson(
             db,
-            SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=lname, muc_tieu=None, tai_lieu_id=None),
+            SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=lname, muc_tieu=None, tai_lieu_id=None),
             uid,
         )
         path_service.set_lesson_items(db, lesson_id, [SimpleNamespace(cau_hoi_id=q) for q in qids])
         path_service.lesson_status(db, lesson_id, "dang")
     path_service.land_status(db, land_id, "dang")
     stats["lands"] += 1
-    print(f"→ Đã đăng Đọc HSK {level} · {land['ten']} (4 bài + 1 cuối thửa = 30 câu)")
+    print(f"→ Đã đăng Đọc HSK {level} · {land['ten']} (4 bài + 1 cuối chủ đề = 30 câu)")
 
 
 def main() -> int:
@@ -1752,7 +1752,7 @@ def main() -> int:
             text("SELECT u.id FROM nguoi_dung u JOIN vai_tro v ON v.id = u.vai_tro_id WHERE v.ma = 'giang_vien' ORDER BY u.id DESC LIMIT 1")
         ).scalar_one()
         levels = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM cap_do")).all()}
-        nhom_map = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM nhom_kien_thuc")).all()}
+        nhom_map = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM chu_diem_kien_thuc")).all()}
 
         for land in HSK2_DOC_LANDS:
             seed_doc_land(db, uid, levels["HSK2"], land, nhom_map, stats)
@@ -1761,7 +1761,7 @@ def main() -> int:
         for land in HSK4_DOC_LANDS:
             seed_doc_land(db, uid, levels["HSK4"], land, nhom_map, stats)
 
-        print(f"HOÀN TẤT ĐỌC HSK 2–4: +{stats['lands']} thửa, +{stats['questions']} câu ôn luyện đã đăng.")
+        print(f"HOÀN TẤT ĐỌC HSK 2–4: +{stats['lands']} chủ đề, +{stats['questions']} câu ôn luyện đã đăng.")
         return 0
     finally:
         db.close()

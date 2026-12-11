@@ -12,7 +12,8 @@ from sqlalchemy.orm import Session
 
 from app.modules.common.sql_helpers import in_params
 from app.modules.mock_tests.services.attempt_service import _close_expired_attempts
-from app.modules.placement.services.adaptive_rules import TOTAL_QUESTIONS, skill_reached_levels, weak_skills_by_level
+from app.modules.mock_tests.services.readiness import SOURCE as PREP_SOURCE
+from app.modules.placement.services.adaptive_rules import QUOTA_BY_LEVEL, TOTAL_QUESTIONS
 from app.modules.practice.services import path_view
 from app.modules.practice.services.recommendation_rules import SKILL_VI, select_today_lesson
 
@@ -26,12 +27,12 @@ def pass_mark(dang: str, nguong_dat) -> float:
     return 1.0
 
 
-def _load_competency_matrix(db: Session, uid: int, level_order_by_id: dict[int, int]) -> tuple[list[dict], int]:
+def _load_competency_matrix(db: Session, uid: int, level_order_by_id: dict[int, int], current_order: int = 4) -> tuple[list[dict], int]:
     """Đọc toàn bộ câu trả lời đã chốt của học viên trên các lượt `da_nop` (loại trừ `loi_ky_thuat` – AT38)."""
     rows = db.execute(
         text("""
             SELECT a.id AS cau_tra_loi_id, a.trang_thai_thao_tac, a.muc_goi_y, a.xac_nhan_luc,
-                   q.ma_goc_id AS cau_goc_id, q.cap_do_id,
+                   q.ma_goc_id AS cau_goc_id, COALESCE(q.cap_do_id, p.cap_do_id) AS cap_do_id,
                    COALESCE(q.ky_nang, p.ky_nang) AS ky_nang,
                    q.dang, q.nguong_dat,
                    COALESCE(q.nhom_kien_thuc_id, p.nhom_kien_thuc_id) AS nhom_id,
@@ -39,9 +40,8 @@ def _load_competency_matrix(db: Session, uid: int, level_order_by_id: dict[int, 
                    v.diem,
                    l.nop_luc,
                    EXISTS(
-                       SELECT 1 FROM hoi_thoai h
-                       JOIN tin_nhan tm ON tm.hoi_thoai_id = h.id
-                       WHERE h.cau_tra_loi_id = a.id
+                       SELECT 1 FROM tin_nhan_hoi_xiang tm
+                       WHERE tm.cau_tra_loi_id = a.id
                          AND (a.xac_nhan_luc IS NULL OR tm.tao_luc <= a.xac_nhan_luc)
                    ) AS hoi_truoc_kiem_tra,
                    EXISTS(
@@ -59,7 +59,7 @@ def _load_competency_matrix(db: Session, uid: int, level_order_by_id: dict[int, 
             JOIN luot_lam l ON l.id = a.luot_lam_id
             JOIN cau_hoi q ON q.id = a.cau_hoi_id
             LEFT JOIN cau_hoi p ON p.id = q.cau_cha_id
-            LEFT JOIN nhom_kien_thuc nkt ON nkt.id = COALESCE(q.nhom_kien_thuc_id, p.nhom_kien_thuc_id)
+            LEFT JOIN chu_diem_kien_thuc nkt ON nkt.id = COALESCE(q.nhom_kien_thuc_id, p.nhom_kien_thuc_id)
             LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
             WHERE l.nguoi_dung_id = :u
               AND l.trang_thai = 'da_nop'
@@ -83,13 +83,15 @@ def _load_competency_matrix(db: Session, uid: int, level_order_by_id: dict[int, 
         ky_nang = r["ky_nang"]
         if not nhom_id or not ky_nang:
             continue
+        cap_ord = level_order_by_id.get(int(r["cap_do_id"]), 1) if r["cap_do_id"] else 1
+        if cap_ord > current_order or path_view.START_ORDER.get(ky_nang, 1) > current_order:
+            continue
         valid_count += 1
 
         is_right = tt == "da_tra_loi" and diem >= pass_mark(r["dang"], r["nguong_dat"])
         used_support = int(r["muc_goi_y"] or 0) > 0 or bool(r["hoi_truoc_kiem_tra"]) or bool(r["vua_xem_loi_giai_cung_ngay"])
 
         key = (ky_nang, int(nhom_id))
-        cap_ord = level_order_by_id.get(int(r["cap_do_id"]), 1) if r["cap_do_id"] else 1
         b = buckets.setdefault(key, {
             "ky_nang": ky_nang,
             "ten_ky_nang": SKILL_VI.get(ky_nang, ky_nang),
@@ -172,8 +174,8 @@ def _collect_open_candidate_lessons(db: Session, uid: int, all_levels: list[dict
                         "cap_do_id": int(lv["id"]),
                         "ten_cap": lv["ten"],
                         "cap_thu_tu": int(lv["thu_tu"]),
-                        "ten_thua": land["ten"],
-                        "so_thua": land.get("so_thu_tu") or 999,
+                        "ten_chu_de": land["ten"],
+                        "so_chu_de": land.get("so_thu_tu") or 999,
                         "vi_tri": slot["vi_tri"],
                         "so_cau": int(slot.get("so_cau") or 5),
                         "trang_thai": slot["trang_thai"],
@@ -194,8 +196,8 @@ def _collect_open_candidate_lessons(db: Session, uid: int, all_levels: list[dict
             SELECT b.ma_goc_id,
                    COALESCE(q.nhom_kien_thuc_id, p.nhom_kien_thuc_id) AS nhom_id,
                    q.ma_goc_id AS cau_goc_id
-            FROM bo_de b
-            JOIN bo_de_cau_hoi i ON i.bo_de_id = b.id AND i.la_cau_vi_du = 0
+            FROM noi_dung_luyen_thi b
+            JOIN noi_dung_luyen_thi_cau_hoi i ON i.bo_de_id = b.id AND i.la_cau_vi_du = 0
             JOIN cau_hoi q ON q.id = i.cau_hoi_id
             LEFT JOIN cau_hoi p ON p.id = q.cau_cha_id
             WHERE b.ma_goc_id IN ({marks}) AND b.loai = 'bai' AND b.trang_thai = 'da_dang'
@@ -208,7 +210,7 @@ def _collect_open_candidate_lessons(db: Session, uid: int, all_levels: list[dict
         for x in db.execute(
             text("""
                 SELECT cau_hoi_goc_id
-                FROM so_tay
+                FROM so_tay_cau_sai
                 WHERE nguoi_dung_id = :u AND trang_thai <> 'da_cung_co'
                   AND (han_on IS NULL OR han_on <= CURDATE())
             """),
@@ -230,7 +232,7 @@ def _collect_open_candidate_lessons(db: Session, uid: int, all_levels: list[dict
         text(f"""
             SELECT b.ma_goc_id, DATEDIFF(CURDATE(), MAX(DATE(l.nop_luc))) AS so_ngay
             FROM luot_lam l
-            JOIN bo_de b ON b.id = l.bo_de_id
+            JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             WHERE l.nguoi_dung_id = :u AND b.ma_goc_id IN ({marks}) AND l.trang_thai = 'da_nop'
             GROUP BY b.ma_goc_id
         """),
@@ -288,6 +290,20 @@ def skill_cards(profile_groups: list[dict], weak_skill_set: set[str]) -> list[di
     return cards
 
 
+def _placement_feedback_at_level(rows: list[dict], order: int) -> tuple[list[dict], bool]:
+    at_level = [r for r in rows if r["cap_thu_tu"] == order and r["thu_tu"] <= TOTAL_QUESTIONS
+                and path_view.START_ORDER.get(r["ky_nang"], order + 1) <= order]
+    wrong = [r for r in at_level if r["trang_thai_thao_tac"] == "bo_qua" or (
+        r["trang_thai_thao_tac"] == "da_tra_loi" and r["diem"] is not None
+        and float(r["diem"]) < pass_mark(r["dang"], r["nguong_dat"])
+    )]
+    all_correct = len(at_level) == QUOTA_BY_LEVEL.get(order) and all(
+        r["trang_thai_thao_tac"] == "da_tra_loi" and r["diem"] is not None
+        and float(r["diem"]) >= pass_mark(r["dang"], r["nguong_dat"]) for r in at_level
+    )
+    return wrong, all_correct
+
+
 def get_personal_dashboard(db: Session, uid: int) -> dict:
     """Trả dữ liệu Bảng điều khiển Cá nhân hóa duy nhất cho Trang chủ Học viên (không trùng lặp dữ liệu thừa)."""
     _close_expired_attempts(db, uid)  # Chốt lượt Thi thử hết giờ trước khi tính, để 2 lần tải ra cùng kết quả
@@ -296,7 +312,7 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
     level_order_by_id = {int(l["id"]): int(l["thu_tu"]) for l in all_levels}
 
     user_row = db.execute(
-        text("SELECT ks_cap_muc_tieu_id, ks_phut_moi_ngay FROM nguoi_dung WHERE id = :u"),
+        text("SELECT ks_cap_muc_tieu_id FROM nguoi_dung WHERE id = :u"),
         {"u": uid},
     ).mappings().one()
     target_cap_id = int(user_row["ks_cap_muc_tieu_id"]) if user_row["ks_cap_muc_tieu_id"] else None
@@ -306,8 +322,9 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
     placement_row = db.execute(
         text("""
             SELECT l.id AS luot_id, k.cap_de_xuat_id, cd.ten AS ten_cap_de_xuat,
-                   DATE_FORMAT(COALESCE(k.hoan_tat_phan_tich_luc, l.nop_luc), '%d/%m/%Y') AS ngay_phan_tich
-            FROM ket_qua_dau_vao k
+                   DATE_FORMAT(COALESCE(k.hoan_tat_phan_tich_luc, l.nop_luc), '%d/%m/%Y') AS ngay_phan_tich,
+                   (SELECT COUNT(*) FROM cau_tra_loi c WHERE c.luot_lam_id = l.id) AS so_cau_tra_loi
+            FROM ket_qua_xep_cap_dau_vao k
             JOIN luot_lam l ON l.id = k.luot_lam_id
             LEFT JOIN cap_do cd ON cd.id = k.cap_de_xuat_id
             WHERE l.nguoi_dung_id = :u AND k.trang_thai_phan_tich = 'xong'
@@ -327,10 +344,10 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
         (o for o in (target_order, assessed_order) if o is not None), default=None
     )
 
-    profile_groups, total_valid_answers = _load_competency_matrix(db, uid, level_order_by_id)
-    candidates = _collect_open_candidate_lessons(db, uid, all_levels)
     trinh_do = path_view.current_proficiency(db, uid, all_levels)
     max_unlocked_ord = int(trinh_do["thu_tu"]) if trinh_do else 1
+    profile_groups, total_valid_answers = _load_competency_matrix(db, uid, level_order_by_id, max_unlocked_ord)
+    candidates = _collect_open_candidate_lessons(db, uid, all_levels)
     cac_cap_da_mo = [l["ten"] for l in all_levels if int(l["thu_tu"]) <= max_unlocked_ord]
     cac_cap_dang_khoa = [l["ten"] for l in all_levels if int(l["thu_tu"]) > max_unlocked_ord]
 
@@ -355,7 +372,6 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
                 "ten_nhom": g["ten_nhom"],
                 "loai": "loi_kien_thuc",
                 "mo_ta": f"Sai/bỏ qua {err_cnt}/{tong} câu · {indep_pct}% tự làm đúng",
-                "phan_tich_ai": None,
                 "muc_do": err_cnt + 2,
             })
         elif g["dung_nho_ho_tro"] >= 2 and indep_pct < 60:
@@ -367,7 +383,6 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
                 "ten_nhom": g["ten_nhom"],
                 "loai": "can_goi_y",
                 "mo_ta": f"Đúng nhờ gợi ý/hỏi đáp {g['dung_nho_ho_tro']}/{tong} câu",
-                "phan_tich_ai": None,
                 "muc_do": g["dung_nho_ho_tro"],
             })
         elif indep_pct >= 75:
@@ -380,45 +395,26 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
                 "ty_le": indep_pct,
             })
 
-    # Nối trực tiếp các điểm yếu AI vừa phát hiện trong bài Khảo sát đánh giá 10 câu (nếu học viên chưa khắc phục xong)
-    if placement_row:
+    all_correct_at_placement_level = False
+    if placement_row and assessed_order is not None:
         pl_rows = db.execute(
             text("""
                 SELECT a.thu_tu, a.trang_thai_thao_tac, q.ky_nang, q.dang, q.nguong_dat,
-                       q.nhom_kien_thuc_id, nkt.ten AS ten_nhom, cd.ten AS ten_cap, cd.thu_tu AS cap_thu_tu,
-                       v.diem, v.nhan_xet
+                       q.nhom_kien_thuc_id,
+                       nkt.ten AS ten_nhom, cd.ten AS ten_cap, cd.thu_tu AS cap_thu_tu,
+                       v.diem
                 FROM cau_tra_loi a
                 JOIN cau_hoi q ON q.id = a.cau_hoi_id
-                LEFT JOIN nhom_kien_thuc nkt ON nkt.id = q.nhom_kien_thuc_id
+                LEFT JOIN chu_diem_kien_thuc nkt ON nkt.id = q.nhom_kien_thuc_id
                 LEFT JOIN cap_do cd ON cd.id = q.cap_do_id
                 LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
-                WHERE a.luot_lam_id = :l AND a.trang_thai_thao_tac <> 'loi_ky_thuat'
+                WHERE a.luot_lam_id = :l AND q.cap_do_id = :cap AND a.trang_thai_thao_tac <> 'loi_ky_thuat'
                 ORDER BY a.thu_tu
             """),
-            {"l": int(placement_row["luot_id"])},
+            {"l": int(placement_row["luot_id"]), "cap": int(placement_row["cap_de_xuat_id"])},
         ).mappings().all()
-        # Cùng luật với biên bản khảo sát: chỉ kỹ năng có cấp đúng cao nhất THẤP HƠN cấp được xếp mới là điểm yếu
-        # (câu sai ở cấp trên trần là thiết kế của bậc thang, không phải điểm yếu). Bài khắc phục lấy đúng cấp
-        # kỹ năng đó đạt được (tối thiểu HSK 1), không lấy cấp chung.
-        pl_outcomes = [{
-            "ky_nang": r["ky_nang"],
-            "trang_thai_thao_tac": r["trang_thai_thao_tac"],
-            "dung": r["diem"] is not None and float(r["diem"]) >= pass_mark(r["dang"], r["nguong_dat"]),
-            "cap_thuc_te_thu_tu": int(r["cap_thu_tu"] or 1),
-        } for r in pl_rows]
-        reached_by_skill = skill_reached_levels(pl_outcomes)
-        proposed_order = level_order_by_id.get(int(placement_row["cap_de_xuat_id"])) if placement_row["cap_de_xuat_id"] else 1
-        placement_weak = set(weak_skills_by_level(pl_outcomes, int(proposed_order or 1)))
-        for r in pl_rows:
-            if r["ky_nang"] not in placement_weak:
-                continue
-            is_right = (
-                r["trang_thai_thao_tac"] == "da_tra_loi"
-                and r["diem"] is not None
-                and float(r["diem"]) >= pass_mark(r["dang"], r["nguong_dat"])
-            )
-            if is_right:
-                continue
+        wrong_at_level, all_correct_at_placement_level = _placement_feedback_at_level(pl_rows, assessed_order)
+        for r in wrong_at_level:
             kn = r["ky_nang"]
             nid = int(r["nhom_kien_thuc_id"]) if r["nhom_kien_thuc_id"] else None
             if nid and (kn, nid) in mastered_keys:
@@ -434,16 +430,18 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
                 "ten_nhom": r["ten_nhom"] or SKILL_VI.get(kn, kn),
                 "loai": "khao_sat_dau_vao",
                 "mo_ta": f"Câu {r['thu_tu']}/{TOTAL_QUESTIONS} khảo sát ({r['ten_cap'] or 'HSK'}) — {act_txt}",
-                "phan_tich_ai": r["nhan_xet"],
                 "muc_do": 2 if r["trang_thai_thao_tac"] == "bo_qua" else 3,
-                "cap_on_thu_tu": max(1, reached_by_skill.get(kn, 1)),
+                "cap_on_thu_tu": assessed_order,
             })
 
     weak_spots.sort(key=lambda x: -x["muc_do"])
     strengths.sort(key=lambda x: -x["ty_le"])
 
-    # Ghép danh sách bài ôn ưu tiên bám sát đúng từng điểm yếu phát hiện được (chỉ lấy bài đang mở và chưa xong)
-    unpassed_open = [c for c in candidates if c["trang_thai"] != "da_xong"] or candidates
+    # Ghép bài đang mở, chưa hoàn thành ở cấp hiện tại để lượt ôn góp vào tiến độ Thi thử.
+    current_lessons = [
+        c for c in candidates
+        if c["cap_thu_tu"] == max_unlocked_ord and c["trang_thai"] in ("dang_lam", "chua_dat", "chua_hoc")
+    ]
     prioritized_lessons: list[dict] = []
     used_lesson_roots: set[int] = set()
 
@@ -451,20 +449,16 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
         nid = w.get("nhom_kien_thuc_id")
         kn = w["ky_nang"]
         matches = [
-            c for c in unpassed_open
+            c for c in current_lessons
             if c["ma_goc_id"] not in used_lesson_roots
             and c["ky_nang"] == kn
             and (nid is not None and int((c.get("nhom_cau_count") or {}).get(nid, 0)) > 0)
         ]
         if not matches:
-            matches = [c for c in unpassed_open if c["ma_goc_id"] not in used_lesson_roots and c["ky_nang"] == kn]
-        if not matches:
             w["bai_on_khac_phuc"] = None
             continue
-        target = w.get("cap_on_thu_tu")
         matches.sort(key=lambda c: (
-            abs(c["cap_thu_tu"] - target) if target else 0,  # điểm yếu từ khảo sát: bài gần cấp kỹ năng đạt được nhất
-            -int((c.get("nhom_cau_count") or {}).get(nid or -1, 0)), -c["cap_thu_tu"], c["so_thua"], c["vi_tri"],
+            -int(c["nhom_cau_count"][nid]), c["so_chu_de"], c["vi_tri"],
         ))
         picked = matches[0]
         lesson_info = {
@@ -474,7 +468,7 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
             "ten_ky_nang": SKILL_VI.get(picked["ky_nang"], picked["ky_nang"]),
             "cap_do_id": picked["cap_do_id"],
             "ten_cap": picked["ten_cap"],
-            "ten_thua": picked["ten_thua"],
+            "ten_chu_de": picked["ten_chu_de"],
             "trang_thai": picked["trang_thai"],
             "luot_dang_lam": picked["luot_dang_lam"],
             "diem_yeu_muc_tieu": w["ten_nhom"],
@@ -486,7 +480,17 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
             prioritized_lessons.append(lesson_info)
 
     ky_nang_4_chieu = skill_cards(profile_groups, {w["ky_nang"] for w in weak_spots})
-    enough_skills = {c["ky_nang"] for c in ky_nang_4_chieu if c["ty_le_vung"] is not None}
+    ky_nang_4_chieu = [c for c in ky_nang_4_chieu if path_view.START_ORDER[c["ky_nang"]] <= max_unlocked_ord]
+    if trinh_do and assessed_order == max_unlocked_ord == 1 and not all_correct_at_placement_level:
+        weak_at_placement = {w["ky_nang"] for w in weak_spots if w["loai"] == "khao_sat_dau_vao"}
+        if "doc" in weak_at_placement:
+            weak_at_placement.add("tu_vung")
+        for card in ky_nang_4_chieu:
+            skill = card["ky_nang"]
+            if skill in weak_at_placement and path_view.topic_skip_locked(
+                db, uid, trinh_do, skill, path_view.build_map(db, uid, trinh_do["id"], skill)
+            ):
+                card["trang_thai_nhan"] = "Cần ôn từ Chủ đề 1"
 
     today_lesson = select_today_lesson(profile_groups, effective_target_order, candidates, total_valid_answers)
     # Nếu mới hoàn thành khảo sát 10 câu (select_today_lesson rơi vào Ưu tiên 5 chung) mà có bài khớp thẳng điểm yếu -> ưu tiên bài điểm yếu lên đầu!
@@ -501,7 +505,7 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
             "ten_ky_nang": top_w["ten_ky_nang"],
             "cap_do_id": top_w["cap_do_id"],
             "ten_cap": top_w["ten_cap"],
-            "ten_thua": top_w["ten_thua"],
+            "ten_chu_de": top_w["ten_chu_de"],
             "vi_tri": None,
             "so_cau": 5,
             "trang_thai": top_w["trang_thai"],
@@ -518,7 +522,7 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
                 SUM(CASE WHEN trang_thai <> 'da_cung_co' AND (han_on IS NULL OR han_on <= CURDATE()) THEN 1 ELSE 0 END) AS den_han,
                 SUM(CASE WHEN trang_thai IN ('can_on', 'cho_on_lai') THEN 1 ELSE 0 END) AS chua_cung_co,
                 SUM(CASE WHEN trang_thai = 'da_cung_co' THEN 1 ELSE 0 END) AS da_cung_co
-            FROM so_tay WHERE nguoi_dung_id = :u
+            FROM so_tay_cau_sai WHERE nguoi_dung_id = :u
         """),
         {"u": uid},
     ).mappings().one()
@@ -529,42 +533,17 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
             SELECT l.id AS luot_id, cd.ten AS ten_cap_do,
                    TIMESTAMPDIFF(SECOND, NOW(), l.bat_dau_luc + INTERVAL b.thoi_luong_phut MINUTE) AS con_lai_giay
             FROM luot_lam l
-            JOIN bo_de b ON b.id = l.bo_de_id
+            JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             JOIN cap_do cd ON cd.id = b.cap_do_id
             WHERE l.nguoi_dung_id = :u AND b.loai = 'de_thi' AND l.trang_thai = 'dang_lam'
+              AND COALESCE(b.nguon,'') <> :prep_source
             HAVING con_lai_giay > 0
             ORDER BY l.id DESC LIMIT 1
         """),
-        {"u": uid},
+        {"u": uid, "prep_source": PREP_SOURCE},
     ).mappings().first()
 
-    # Đọc các nhận định tổng hợp của AI từ bài đánh giá đầu vào (để hiện rõ khối Phân tích AI ngay trên Trang chủ)
-    nhan_dinh_ai = []
-    if placement_row:
-        nd_rows = db.execute(
-            text("""
-                SELECT nd.thu_tu, nd.ky_nang, nkt.ten AS ten_nhom, nd.loai, nd.noi_dung
-                FROM nhan_dinh_dau_vao nd
-                LEFT JOIN nhom_kien_thuc nkt ON nkt.id = nd.nhom_kien_thuc_id
-                WHERE nd.luot_lam_id = :l
-                ORDER BY nd.thu_tu
-            """),
-            {"l": int(placement_row["luot_id"])},
-        ).mappings().all()
-        nhan_dinh_ai = [
-            {
-                "thu_tu": int(r["thu_tu"]),
-                "ky_nang": r["ky_nang"],
-                "ten_ky_nang": SKILL_VI.get(r["ky_nang"], r["ky_nang"]) if r["ky_nang"] else "Tổng quan",
-                "ten_nhom": r["ten_nhom"],
-                "loai": r["loai"],
-                "noi_dung": r["noi_dung"],
-            }
-            for r in nd_rows
-            # Đầu vào chỉ là điểm xuất phát: kỹ năng đã đủ dữ liệu luyện tập thì ẩn nhận định cũ của kỹ năng đó
-            if not (r["ky_nang"] in enough_skills or (r["ky_nang"] is None and enough_skills))
-        ]
-
+    review = path_view.review_progress(db, uid, int(trinh_do["id"])) if trinh_do else None
     db.rollback()
     return {
         "trinh_do_hien_tai": {
@@ -573,10 +552,10 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
             "cac_cap_dang_khoa": cac_cap_dang_khoa,
         },
         "bai_hom_nay": today_lesson,
+        "tien_do_on_luyen": review,
         "bai_on_uu_tien": prioritized_lessons,
         "ho_so_nang_luc": {
             "tong_cau_da_phan_tich": total_valid_answers,
-            "nhan_dinh_ai": nhan_dinh_ai,
             "ky_nang_4_chieu": ky_nang_4_chieu,
             "diem_can_cai_thien": weak_spots[:5],
             "diem_manh": strengths[:4],
@@ -584,10 +563,14 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
         "muc_tieu": {
             "cap_muc_tieu_id": target_cap_id,
             "ten_cap_muc_tieu": target_lv["ten"] if target_lv else None,
-            "phut_moi_ngay": int(user_row["ks_phut_moi_ngay"]) if user_row["ks_phut_moi_ngay"] else None,
             "danh_sach_cap": all_levels,
         },
-        "dau_vao_gan_nhat": dict(placement_row) if placement_row else None,
+        "dau_vao_gan_nhat": (
+            {**dict(placement_row), "co_bien_ban": int(placement_row["so_cau_tra_loi"] or 0) > 0,
+             "dat_het_cau_trong_cap": all_correct_at_placement_level}
+            if placement_row
+            else None
+        ),
         "so_tay": {
             "den_han": int(nb_row["den_han"] or 0),
             "chua_cung_co": int(nb_row["chua_cung_co"] or 0),

@@ -52,9 +52,9 @@ class PlacementAudioReportTest(unittest.TestCase):
             VALUES (:u, 'danh_gia_dau_vao', 'dang_lam', 1)
         """), {"u": self.uid}).lastrowid)
         self.answer_id = int(self.conn.execute(text("""
-            INSERT INTO cau_tra_loi (luot_lam_id, cau_hoi_id, thu_tu, cap_tham_do_id, seed_xao, trang_thai_thao_tac)
-            VALUES (:l, :q, 1, :cap, 1, 'chua_thao_tac')
-        """), {"l": self.luot_id, "q": self.qid, "cap": q["cap"]}).lastrowid)
+            INSERT INTO cau_tra_loi (luot_lam_id, cau_hoi_id, thu_tu, seed_xao, trang_thai_thao_tac)
+            VALUES (:l, :q, 1, 1, 'chua_thao_tac')
+        """), {"l": self.luot_id, "q": self.qid}).lastrowid)
         # Dữ liệu thử nằm ngoài savepoint của Session: commit/rollback bên trong dịch vụ không xóa mất nó
         self.db = Session(bind=self.conn, join_transaction_mode="create_savepoint")
         self.addCleanup(self.db.close)
@@ -72,14 +72,14 @@ class PlacementAudioReportTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as empty, patch.object(placement_service, "UPLOADS_DIR", Path(empty)):
             res = placement_service.report_broken_audio(self.db, self.luot_id, self.uid, self.qid)
         self.assertEqual(self._state(), "loi_ky_thuat")
-        graded = self.db.execute(text("SELECT COUNT(*) FROM ket_qua_cham WHERE cau_tra_loi_id = :a"),
+        graded = self.db.execute(text("SELECT COUNT(*) FROM ket_qua_cham_cau_tra_loi WHERE cau_tra_loi_id = :a"),
                                  {"a": self.answer_id}).scalar()
         self.assertEqual(graded, 0)
         # Không đổi câu: vẫn đúng câu cũ ở vị trí 1, và đã sang vị trí 2
         self.assertEqual(self.db.execute(text("SELECT cau_hoi_id FROM cau_tra_loi WHERE id = :a"),
                                          {"a": self.answer_id}).scalar(), self.qid)
         self.assertEqual(res["hien_tai"]["thu_tu"], 2)
-        reports = self.db.execute(text("SELECT COUNT(*) FROM bao_loi WHERE cau_tra_loi_id = :a"),
+        reports = self.db.execute(text("SELECT COUNT(*) FROM bao_loi_va_phuc_khao WHERE cau_tra_loi_id = :a"),
                                   {"a": self.answer_id}).scalar()
         self.assertEqual(reports, 1)
 

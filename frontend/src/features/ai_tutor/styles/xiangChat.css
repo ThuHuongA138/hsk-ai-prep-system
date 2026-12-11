@@ -106,9 +106,10 @@
   max-width: 92%;
   padding: 10px 12px;
   border-radius: 14px;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.55;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .xx-msg--hoc_vien {
   align-self: flex-end;
@@ -250,7 +251,7 @@
   .sl:has(.sl-q .xx) .sl-wrap {
     padding-right: 420px;
   }
-  .sl:has(.sl-q .xx) .sl-foot {
+  .sl:has(.sl-q .xx) > .sl-foot {
     padding-right: 412px;
   }
 }

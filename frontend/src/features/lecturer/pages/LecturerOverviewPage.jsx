@@ -15,7 +15,7 @@ const TODO = [
   { key: "bai_thieu_cau", label: "Bài ôn nháp chưa đủ câu", to: "/giang-vien/bai-luyen", icon: "route" },
   { key: "cau_hoi_nhap", label: "Câu hỏi nháp", to: "/giang-vien/cau-hoi?trang_thai=nhap", icon: "spark" },
   { key: "de_nhap", label: "Đề thi nháp", to: "/giang-vien/bo-de?trang_thai=nhap", icon: "timer" },
-  { key: "bai_nhap", label: "Thửa / bài ôn nháp", to: "/giang-vien/bai-luyen", icon: "route" },
+  { key: "bai_nhap", label: "Chủ đề / bài ôn nháp", to: "/giang-vien/bai-luyen", icon: "route" },
   { key: "tai_lieu_nhap", label: "Tài liệu nháp", to: "/giang-vien/hoc-lieu?trang_thai=nhap", icon: "doc" },
   { key: "tu_vung_nhap", label: "Từ vựng nháp", to: "/giang-vien/tu-vung?trang_thai=nhap", icon: "layers" },
 ];

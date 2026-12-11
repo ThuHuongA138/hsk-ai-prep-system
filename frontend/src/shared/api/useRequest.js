@@ -12,9 +12,12 @@ export function useRequest(loader, deps) {
     const controller = new AbortController();
     setState({ data: null, error: "", loading: true });
     loader(controller.signal)
-      .then((data) => setState({ data, error: "", loading: false }))
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setState({ data, error: "", loading: false });
+      })
       .catch((err) => {
-        if (err?.name === "AbortError") return;
+        if (controller.signal.aborted || err?.name === "AbortError") return;
         setState({ data: null, error: err?.message || "Không tải được dữ liệu", loading: false });
       });
     return () => controller.abort();

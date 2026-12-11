@@ -1,15 +1,15 @@
-"""Nạp thửa Ôn luyện Nghe HSK 1 "Hội thoại ngắn hằng ngày" (30 câu) từ scripts/data/hsk1_nghe_on_luyen.json.
+"""Nạp chủ đề Ôn luyện Nghe HSK 1 "Hội thoại ngắn hằng ngày" (30 câu) từ scripts/data/hsk1_nghe_on_luyen.json.
 
 Nguồn câu hỏi: Xianglingo — học liệu soạn mới có hỗ trợ ChatGPT — 19/11/2026 (không phải đề thi chính thức).
-Gồm 4 bài × 5 câu và Kiểm tra cuối thửa 10 câu; câu chỉ dùng cho Ôn luyện.
+Gồm 4 bài × 5 câu và Kiểm tra cuối chủ đề 10 câu; câu chỉ dùng cho Ôn luyện.
 
 Âm thanh: mỗi câu một tệp, đặt tại backend/uploads/practice/hsk1_nghe/H1_N001.mp3 … H1_N030.mp3
 (hoặc .wav cùng tên, ví dụ tệp do scripts/tao_am_thanh_hsk1_nghe_windows.py tạo).
-Thiếu bất kỳ tệp nào thì script dừng, không tạo câu hay thửa nào (không gắn âm thanh giả).
+Thiếu bất kỳ tệp nào thì script dừng, không tạo câu hay chủ đề nào (không gắn âm thanh giả).
 
 Cách chạy (đứng trong thư mục backend):
     python scripts/seed_hsk1_nghe.py gv.test@gmail.com
-Thửa cùng tên đã có ở HSK 1 – Nghe thì bỏ qua, không nạp trùng.
+Chủ đề cùng tên đã có ở HSK 1 – Nghe thì bỏ qua, không nạp trùng.
 """
 import json
 import sys
@@ -57,7 +57,7 @@ def main() -> int:
         print("Cách dùng: python scripts/seed_hsk1_nghe.py <email Giảng viên>")
         return 1
     data = json.loads(DATA.read_text(encoding="utf-8"))
-    all_items = [c for lesson in data["bai"] for c in lesson["cau"]] + data["cuoi_thua"]
+    all_items = [c for lesson in data["bai"] for c in lesson["cau"]] + data["cuoi_chu_de"]
     missing = [c["tep_audio"] for c in all_items if audio_path(c) is None]
     if missing:
         print(f"✗ Thiếu {len(missing)}/{len(all_items)} tệp âm thanh, chưa nạp gì. Ví dụ: uploads/{missing[0]}")
@@ -70,19 +70,19 @@ def main() -> int:
         if uid is None:
             print("✗ Không tìm thấy tài khoản Giảng viên với email này")
             return 1
-        level = db.execute(text("SELECT id FROM cap_do WHERE ma = :m"), {"m": data["thua"]["cap"]}).scalar_one_or_none()
+        level = db.execute(text("SELECT id FROM cap_do WHERE ma = :m"), {"m": data["chu_de"]["cap"]}).scalar_one_or_none()
         if level is None:
             print("✗ Chưa có cấp HSK1 trong bảng cap_do")
             return 1
-        land = data["thua"]
-        if db.execute(text("SELECT 1 FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = 'nghe' AND ten = :t LIMIT 1"),
+        land = data["chu_de"]
+        if db.execute(text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = 'nghe' AND ten = :t LIMIT 1"),
                       {"c": level, "t": land["ten"]}).first():
-            print(f"· Bỏ qua: thửa Nghe “{land['ten']}” đã có")
+            print(f"· Bỏ qua: chủ đề Nghe “{land['ten']}” đã có")
             return 0
         db.rollback()
 
         prepared = [(lesson["ten"], [payload(c, level) for c in lesson["cau"]]) for lesson in data["bai"]]
-        prepared.append(("Kiểm tra cuối thửa", [payload(c, level) for c in data["cuoi_thua"]]))
+        prepared.append(("Kiểm tra cuối chủ đề", [payload(c, level) for c in data["cuoi_chu_de"]]))
 
         land_id = path_service.create_land(db, SimpleNamespace(cap_do_id=level, ky_nang="nghe", ten=land["ten"],
                                                                muc_tieu=land["muc_tieu"]), uid)
@@ -92,12 +92,12 @@ def main() -> int:
                 qid = create_question(db, question, uid)
                 publish_question(db, qid)
                 qids.append(qid)
-            lesson_id = path_service.create_lesson(db, SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=name,
+            lesson_id = path_service.create_lesson(db, SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=name,
                                                                        muc_tieu=None, tai_lieu_id=None), uid)
             path_service.set_lesson_items(db, lesson_id, [SimpleNamespace(cau_hoi_id=q) for q in qids])
             path_service.lesson_status(db, lesson_id, "dang")
         path_service.land_status(db, land_id, "dang")
-        print(f"→ Nghe HSK 1 · {land['ten']}: 4 bài × 5 câu + 10 câu cuối thửa, đã đăng")
+        print(f"→ Nghe HSK 1 · {land['ten']}: 4 bài × 5 câu + 10 câu cuối chủ đề, đã đăng")
         return 0
     finally:
         db.close()

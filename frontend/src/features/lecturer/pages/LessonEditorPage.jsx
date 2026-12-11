@@ -37,14 +37,23 @@ export default function LessonEditorPage() {
 
   useEffect(() => {
     const controller = new AbortController();
+    setLesson(null);
+    setInfo({ ten: "", muc_tieu: "", tai_lieu_id: "" });
+    setItems([]);
+    setSaved({ info: "", items: "" });
+    setError("");
+    setNotice("");
     setLoading(true);
-    getLesson(token, id, controller.signal).then(apply)
-      .catch((err) => err?.name !== "AbortError" && setError(err?.message || "Không tải được bài"))
-      .finally(() => setLoading(false));
+    getLesson(token, id, controller.signal)
+      .then((data) => { if (!controller.signal.aborted) apply(data); })
+      .catch((err) => { if (!controller.signal.aborted && err?.name !== "AbortError") setError(err?.message || "Không tải được bài"); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [id, token, apply]);
 
-  const land = lesson?.thua;
+  const land = lesson?.chu_de;
+  const isFinal = lesson?.loai === "cuoi_chu_de";
+  const formatAllowed = (format) => !isFinal || (format !== "dich_cau" && (format !== "viet_mo" || land.ky_nang === "viet"));
   const { data: materials } = useRequest(
     land ? (signal) => listMaterials(token, { cap_do_id: land.cap_do_id }, signal) : null,
     [token, land?.cap_do_id],
@@ -73,13 +82,17 @@ export default function LessonEditorPage() {
       const detail = await getQuestion(token, row.id);
       const present = new Set(items.map((i) => i.cau_hoi_id));
       if (row.dang === "ngu_lieu") {
-        const added = detail.cau_con.filter((c) => !present.has(c.id) && !(lesson.loai === "cuoi_thua" && c.dang === "viet_mo"))
+        const added = detail.cau_con.filter((c) => !present.has(c.id) && formatAllowed(c.dang))
           .map((c) => ({ cau_hoi_id: c.id, cau_cha_id: detail.id, ky_nang: row.ky_nang, cau_hoi: c }));
+        if (!added.length) {
+          setError("Các câu con đã có trong bài hoặc không phù hợp với bài này.");
+          return;
+        }
         setLesson((l) => ({ ...l, ngu_lieu: { ...l.ngu_lieu, [detail.id]: detail } }));
         setItems((list) => [...list, ...added]);
       } else if (!present.has(row.id)) {
-        if (lesson.loai === "cuoi_thua" && row.dang === "viet_mo") {
-          setError("Kiểm tra cuối thửa chỉ dùng câu có đáp án xác định");
+        if (!formatAllowed(row.dang)) {
+          setError("Dạng câu này không dùng được trong bài kiểm tra cuối chủ đề.");
           return;
         }
         setItems((list) => [...list, { cau_hoi_id: row.id, cau_cha_id: null, ky_nang: row.ky_nang, cau_hoi: detail }]);
@@ -112,11 +125,11 @@ export default function LessonEditorPage() {
 
   return (
     <section className="lv-page">
-      <Link to={backTo} className="lv-back"><Icon name="back" size={18} /> Thửa “{land.ten}”</Link>
+      <Link to={backTo} className="lv-back"><Icon name="back" size={18} /> Chủ đề “{land.ten}”</Link>
       <div className="lv-page__head">
         <div className="lv-page__intro">
           <h1>{lesson.ten}</h1>
-          <p>{slotName(lesson.vi_tri)} · {SKILL_LABELS[land.ky_nang]} · cần ít nhất {lesson.can_toi_thieu} câu{lesson.loai === "cuoi_thua" && " có đáp án xác định"}</p>
+          <p>{slotName(lesson.vi_tri)} · {SKILL_LABELS[land.ky_nang]} · cần ít nhất {lesson.can_toi_thieu} câu</p>
         </div>
         <span className="lv-head-meta"><StatusBadge status={status} /> Bản {lesson.phien_ban}</span>
       </div>

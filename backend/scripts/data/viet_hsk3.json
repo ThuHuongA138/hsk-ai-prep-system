@@ -1,7 +1,7 @@
 {
  "cap": "HSK3",
  "ky_nang": "viet",
- "thua": [
+ "chu_de": [
   {
    "ten": "Cuộc sống hằng ngày",
    "muc_tieu": "Viết câu và chữ Hán về sinh hoạt buổi sáng, việc nhà và đồ dùng",
@@ -382,7 +382,7 @@
      ]
     }
    ],
-   "cuoi_thua": [
+   "cuoi_chu_de": [
     {
      "dang": "sap_xep",
      "noi_dung": "干净 ／ 洗得 ／ 衣服 ／ 很",
@@ -931,7 +931,7 @@
      ]
     }
    ],
-   "cuoi_thua": [
+   "cuoi_chu_de": [
     {
      "dang": "sap_xep",
      "noi_dung": "了 ／ 他 ／ 去 ／ 图书馆",
@@ -1473,7 +1473,7 @@
      ]
     }
    ],
-   "cuoi_thua": [
+   "cuoi_chu_de": [
     {
      "dang": "sap_xep",
      "noi_dung": "便宜 ／ 超市里的 ／ 很 ／ 水果",
@@ -2020,7 +2020,7 @@
      ]
     }
    ],
-   "cuoi_thua": [
+   "cuoi_chu_de": [
     {
      "dang": "sap_xep",
      "noi_dung": "去 ／ 怎么走 ／ 请问 ／ 地铁站",
@@ -2550,7 +2550,7 @@
      ]
     }
    ],
-   "cuoi_thua": [
+   "cuoi_chu_de": [
     {
      "dang": "sap_xep",
      "noi_dung": "健康 ／ 很 ／ 身体 ／ 爷爷的",

@@ -101,7 +101,14 @@ def _check_hints(q, where: str) -> None:
         raise QuestionRuleError(f"{where}: có gợi ý mức 2 thì phải có gợi ý mức 1")
 
 
+PLACEMENT_ALLOWED_TYPES = ("dien_chu", "sap_xep")
+
+
 def validate_question(q) -> None:
+    if getattr(q, "dung_dau_vao", False) and q.dang not in PLACEMENT_ALLOWED_TYPES:
+        raise QuestionRuleError(
+            "Đánh giá đầu vào chỉ dùng câu tự luận có đáp án xác định: Điền chữ hoặc Sắp xếp câu."
+        )
     if q.tu_vung_id is not None and q.ky_nang != "tu_vung":
         raise QuestionRuleError("Chỉ câu kỹ năng Từ vựng mới gắn từ")
     if q.dang == "ngu_lieu":

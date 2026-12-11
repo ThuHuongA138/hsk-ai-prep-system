@@ -99,7 +99,7 @@ export default function AiQuestionStudioPage() {
       const nextQ = { ...c.cau_hoi, tep_audio: data.duong_dan };
       return { ...c, cau_hoi: nextQ, luu_y: [] };
     }));
-    return data.duong_dan;
+    return null;
   }
 
   async function fillMissingAudio(targetCards) {
@@ -179,16 +179,24 @@ export default function AiQuestionStudioPage() {
   async function approve(list) {
     if (!list.length) return;
     list.forEach((c) => patchCard(c.key, { busy: true, thong_bao: "" }));
-    try {
-      const data = await aiApproveDrafts(token, list.map((c) => c.cau_hoi));
-      (data.ket_qua || []).forEach((r) => {
-        const card = list[r.stt - 1];
-        if (!card) return;
-        if (!r.loi) patchCard(card.key, { busy: false, trang_thai: "da_duyet", id: r.id, thong_bao: "" });
-        else patchCard(card.key, { busy: false, id: r.id, thong_bao: r.loi, trang_thai: r.id ? "da_luu_nhap" : "cho" });
-      });
-    } catch (err) {
-      list.forEach((c) => patchCard(c.key, { busy: false, thong_bao: err?.message || "Duyệt thất bại" }));
+    for (let i = 0; i < list.length; i += 20) {
+      const batch = list.slice(i, i + 20);
+      try {
+        const data = await aiApproveDrafts(token, batch.map((c) => c.cau_hoi)); // eslint-disable-line no-await-in-loop
+        const seen = new Set();
+        (data.ket_qua || []).forEach((r) => {
+          const card = batch[r.stt - 1];
+          if (!card) return;
+          seen.add(card.key);
+          if (!r.loi) patchCard(card.key, { busy: false, trang_thai: "da_duyet", id: r.id, thong_bao: "" });
+          else patchCard(card.key, { busy: false, id: r.id, thong_bao: r.loi, trang_thai: r.id ? "da_luu_nhap" : "cho" });
+        });
+        batch.forEach((c) => {
+          if (!seen.has(c.key)) patchCard(c.key, { busy: false });
+        });
+      } catch (err) {
+        batch.forEach((c) => patchCard(c.key, { busy: false, thong_bao: err?.message || "Duyệt thất bại" }));
+      }
     }
   }
 
@@ -232,9 +240,12 @@ export default function AiQuestionStudioPage() {
   }
 
   function changeQuestion(card, patch) {
-    const q = { ...card.cau_hoi, ...patch };
-    // Chỉ đổi nhóm kiến thức hoặc tệp âm thanh: nội dung câu giữ nguyên nên giữ kết quả AI soát
-    patchCard(card.key, { cau_hoi: q, luu_y: needsAudio(q) ? card.luu_y : [] });
+    setCards((list) => list.map((c) => {
+      if (c.key !== card.key) return c;
+      const q = { ...c.cau_hoi, ...patch };
+      // Chỉ đổi nhóm kiến thức hoặc tệp âm thanh: nội dung câu giữ nguyên nên giữ kết quả AI soát
+      return { ...c, cau_hoi: q, luu_y: needsAudio(q) ? c.luu_y : [] };
+    }));
   }
 
   function editByHand(card) {
@@ -376,6 +387,7 @@ export default function AiQuestionStudioPage() {
       <ol className="lv-ai__list">
         {cards.map((card, index) => (
           <DraftCard key={card.key} card={card} number={index + 1} groups={groups} token={token}
+            showPinyin={levels.find((l) => l.ma_cap_do === Number(card.cau_hoi.cap_do_id))?.thu_tu <= 2}
             onMakeAudio={() => makeAudioForCard(card)}
             onApprove={() => approveOne(card)} onRecheck={() => recheck(card)} onAsk={(m) => ask(card, m)}
             onAccept={() => acceptProposal(card)} onRejectProposal={() => patchCard(card.key, { de_xuat: null })}
@@ -419,7 +431,7 @@ function Warnings({ card }) {
   );
 }
 
-function DraftCard({ card, number, groups, token, onMakeAudio, onApprove, onRecheck, onAsk, onAccept, onRejectProposal, onChange, onEdit, onRemove }) {
+function DraftCard({ card, number, groups, token, showPinyin, onMakeAudio, onApprove, onRecheck, onAsk, onAccept, onRejectProposal, onChange, onEdit, onRemove }) {
   const [message, setMessage] = useState("");
   const q = card.cau_hoi;
   const [showImgBox, setShowImgBox] = useState(Boolean(q.tep_hinh || q.mo_ta_hinh || q.dang === "viet_mo"));
@@ -429,16 +441,16 @@ function DraftCard({ card, number, groups, token, onMakeAudio, onApprove, onRech
     let desc = (q.mo_ta_hinh || "").trim();
     if (!desc) {
       const entered = window.prompt(
-        "Nhập mô tả bức tranh minh họa cho câu này (tiếng Việt):",
+        "Nhập mô tả bức tranh minh họa cho câu này (tiếng Việt, tối thiểu 3 ký tự):",
         (q.dich_nghia || "").trim(),
       );
       if (entered === null) return null;
       desc = entered.trim();
     }
-    if (desc.length < 2) throw new Error("Cần nhập mô tả bức tranh trước khi tạo hình AI");
+    if (desc.length < 3) throw new Error("Cần nhập mô tả bức tranh ít nhất 3 ký tự trước khi tạo hình AI");
     const data = await aiMakeImage(token, desc);
-    onChange({ tep_hinh: data.duong_dan, mo_ta_hinh: q.mo_ta_hinh || desc });
-    return data.duong_dan;
+    onChange({ tep_hinh: data.duong_dan, ...(q.mo_ta_hinh ? {} : { mo_ta_hinh: desc }) });
+    return null;
   }
 
   function send(e) {
@@ -463,13 +475,13 @@ function DraftCard({ card, number, groups, token, onMakeAudio, onApprove, onRech
       <div className={card.de_xuat ? "lv-ai__compare" : undefined}>
         <div>
           {card.de_xuat && <p className="lv-ai__label">Bản hiện tại</p>}
-          <QuestionPreview q={q} number={number} />
+          <QuestionPreview q={q} number={number} showPinyin={showPinyin} />
           <Warnings card={card} />
         </div>
         {card.de_xuat && (
           <div className="lv-ai__proposal">
             <p className="lv-ai__label">AI đề xuất</p>
-            <QuestionPreview q={card.de_xuat.cau_hoi} number={number} />
+            <QuestionPreview q={card.de_xuat.cau_hoi} number={number} showPinyin={showPinyin} />
             <Warnings card={card.de_xuat} />
             <div className="lv-actions">
               <button type="button" className="xbtn xbtn--sm" onClick={onAccept} disabled={card.busy}>Dùng bản này</button>

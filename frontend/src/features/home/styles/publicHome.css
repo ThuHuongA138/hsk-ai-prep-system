@@ -22,7 +22,7 @@ html[data-theme="dark"] .xl{--bg: #0D1422; --bg-2: #111A2B; --surface: #152035; 
 .xl .wrap{width: 100%; max-width: 1200px; margin: 0px auto; padding-left: max(20px,env(safe-area-inset-left,0px)); padding-right: max(20px,env(safe-area-inset-right,0px));}
 .xl .eyebrow{font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal-ink);}
 .xl .ico{width: 20px; height: 20px; flex: 0 0 auto; stroke: currentcolor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round;}
-.xl .btn{--b: var(--btn); --bs: var(--btn-sh); --bt: var(--on-btn); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0px 26px; border-radius: 18px; border: 0px; background: var(--b); color: var(--bt); font-weight: 800; font-size: 16px; letter-spacing: 0.01em; text-decoration: none; cursor: pointer; box-shadow: 0 5px 0 var(--bs); transition: transform 0.15s, box-shadow 0.15s, filter 0.15s; white-space: nowrap;}
+.xl .btn{--b: var(--btn); --bs: var(--btn-sh); --bt: var(--on-btn); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; max-width: 100%; padding: 10px 22px; border-radius: 18px; border: 0px; background: var(--b); color: var(--bt); font-weight: 800; font-size: 16px; letter-spacing: 0.01em; text-align: center; text-decoration: none; cursor: pointer; box-shadow: 0 5px 0 var(--bs); transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;}
 .xl .btn::after{content: ""; position: absolute; inset: 0px; border-radius: inherit; background: linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%); pointer-events: none;}
 .xl .btn:hover{transform: translateY(-2px); box-shadow: 0 7px 0 var(--bs); filter: brightness(1.05);}
 .xl .btn:active{transform: translateY(4px); box-shadow: 0 1px 0 var(--bs);}
@@ -126,7 +126,7 @@ html.motion-ok .xl .h-art .f3 > .in, html.motion-ok .xl .h-art .f6 > .in{animati
 .xl .st-top small{color: var(--ink-3); font-size: 12px;}
 .xl .st-flame{width: 52px; height: 52px; border-radius: 16px; background: rgb(255, 178, 62); display: flex; align-items: center; justify-content: center; box-shadow: rgb(210, 129, 12) 0px 4px 0px;}
 .xl .st-flame .ico{width: 28px; height: 28px; fill: rgb(255, 255, 255); stroke: rgb(255, 255, 255);}
-.xl .st-week{display: flex; justify-content: space-between; margin-top: 16px;}
+.xl .st-week{display: flex; justify-content: space-between; gap: 4px; margin-top: 16px;}
 .xl .st-week i{width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; font-weight: 800; background: var(--surface-2); color: var(--ink-3);}
 .xl .st-week i.on{background: rgb(255, 178, 62); color: rgb(255, 255, 255);}
 .xl .st-week i.today{box-shadow: rgb(255, 178, 62) 0px 0px 0px 2px inset; color: rgb(210, 129, 12); background: none;}
@@ -199,7 +199,7 @@ html[data-theme="dark"] .xl{--sky1: #0F1C30; --sky2: #1C2C44; --hill1: #1D4A4A; 
 .xl .ox .dust{bottom: 2px;}
 .xl .d1{left: 30px;}
 .xl .d2{left: 52px; animation-delay: 0.3s !important;}
-.xl .night{position: relative; width: 100%; max-width: 480px; aspect-ratio: 4 / 3.3; border-radius: 32px; overflow: hidden; background: repeating-linear-gradient(180deg,transparent 0 35px,color-mix(in srgb,var(--teal) 14%,transparent) 35px 36px),var(--paper); box-shadow: var(--shadow); touch-action: none; cursor: none;}
+.xl .night{position: relative; width: 100%; max-width: 480px; aspect-ratio: 4 / 3.3; border-radius: 32px; overflow: hidden; background: repeating-linear-gradient(180deg,transparent 0 35px,color-mix(in srgb,var(--teal) 14%,transparent) 35px 36px),var(--paper); box-shadow: var(--shadow); touch-action: pan-y; cursor: none;}
 .xl .night::before{content: ""; position: absolute; left: 44px; top: 0px; bottom: 0px; width: 2px; background: color-mix(in srgb,var(--coral) 35%,transparent);}
 .xl .glowspot{position: absolute; inset: 0px; background: radial-gradient(70px 70px at calc(var(--x) - 8px) calc(var(--y) - 8px),color-mix(in srgb,var(--teal) 16%,transparent),transparent 100%); pointer-events: none;}
 .xl .words{position: absolute; inset: 8% 6% 30% 14%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;}
@@ -366,19 +366,7 @@ html.motion-ok .xl .ex-head{animation: 3.6s ease-in-out 0s infinite normal none 
 @media (max-width: 560px){
 .xl .pk-grid{grid-template-columns: 1fr;}
 }
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .terr{background: linear-gradient(rgb(36, 87, 74), rgb(28, 75, 64)); box-shadow: rgb(22, 60, 51) 0px -8px 0px inset;}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .terr-h{color: rgb(205, 239, 224);}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .terr.lk{background: rgb(42, 47, 58); box-shadow: rgb(34, 38, 47) 0px -8px 0px inset;}
 .xl .b2{--s1: #CFE6FF; --s2: #E8F4FF; --m1: #9FD8C9; --m2: #7FC9B6; --h1: #94CBE0; --h2: #7DBBD2; --sun2: #FFE08A; --tg1: #B7E6DA; --tg2: #9BD9C9; --tb: #6FBFA9; --acc: #2B7FD4;}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .biome{--s1: #14243B; --s2: #1A2E48; --m1: #1E4A43; --m2: #173C36; --h1: #1F3A50; --h2: #193246; --tg1: #24574A; --tg2: #1D4B40; --tb: #143A31;}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .b3{--m1: #4A4022; --m2: #3D351C; --tg1: #5A4D27; --tg2: #4C4121; --tb: #392F15;}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .pi.soil{background: rgb(74, 60, 42); box-shadow: rgb(94, 76, 53) 0px 0px 0px 1.5px inset;}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .pi.sprt{background: rgb(31, 74, 54); box-shadow: rgb(46, 107, 78) 0px 0px 0px 1.5px inset;}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .pi.rice{background: rgb(74, 61, 22); box-shadow: rgb(107, 87, 32) 0px 0px 0px 1.5px inset;}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .pi.rv svg{stroke: rgb(242, 179, 107);}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .map{--lk1: #3A3A3F; --lk2: #2A2A2F; --soil1: #8A6A45; --soil2: #755636; --soil3: #5A3F24; --grass: #2E6B4E; --grass2: #2B5E47; --water: #24536B; --water2: #1D4559;}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .node2.done .top{background: radial-gradient(120% 90% at 30% 20%, rgb(63, 127, 87), rgb(47, 107, 71)); box-shadow: rgb(34, 81, 58) 0px 9px 0px;}
-html[data-theme="dark"] .xl :root:not([data-theme="light"]) .node2.done.big .top{background: radial-gradient(120% 90% at 30% 20%, rgb(185, 138, 42), rgb(143, 106, 30)); box-shadow: rgb(101, 74, 18) 0px 9px 0px;}
 .xl body.map-on .demo{display: none;}
 @keyframes spinang { 
   100% { --ang: 360deg; }
@@ -437,9 +425,6 @@ html[data-theme="dark"] .xl :root:not([data-theme="light"]) .node2.done.big .top
 @keyframes nod { 
   0%, 100% { rotate: 0deg; }
   50% { rotate: -2.5deg; }
-}
-@keyframes shimmer { 
-  60%, 100% { translate: 120%; }
 }
 .xl .moo{position:absolute;left:56%;top:20%;z-index:3;background:var(--paper);color:var(--ink);border-radius:18px 18px 18px 6px;padding:8px 14px;font-weight:800;box-shadow:var(--shadow);white-space:nowrap;font-size:15px}
 .xl .moo .hz{color:var(--coral-ink)}

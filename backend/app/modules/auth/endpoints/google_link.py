@@ -64,6 +64,6 @@ def google_link(body: GoogleLinkRequest, request: Request, db: Session = Depends
                      "Tài khoản Google này đã được liên kết. Hãy đăng nhập bằng Google.")
     except AccountAlreadyHasGoogleError:
         raise _error(409, "TAI_KHOAN_DA_CO_GOOGLE",
-                     "Tài khoản HSK AI này đã liên kết với một tài khoản Google khác.")
+                     "Tài khoản Xianglingo này đã liên kết với một tài khoản Google khác.")
 
     return LoginResponse(access_token=issue_access_token(db, user["ma_nguoi_dung"]), user=user)

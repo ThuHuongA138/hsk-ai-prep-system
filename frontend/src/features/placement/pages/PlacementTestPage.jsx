@@ -1,10 +1,10 @@
 /**
  * Bài Đánh giá trình độ đầu vào 10 câu thích ứng (chuẩn Cambridge Assessment).
- * - Làm liền mạch Câu 1 → Câu 8 trên một khung tập trung, sạch sẽ:
+ * - Làm liền mạch Câu 1 → Câu 10 trên một khung tập trung, sạch sẽ:
  *     + Chưa điền / chưa chọn câu trả lời thì khóa nút Tiếp theo.
  *     + Nếu không biết thì bấm "Bỏ qua": hệ thống lưu trạng thái chưa biết và chuyển NGAY sang câu kế tiếp,
  *       TUYỆT ĐỐI KHÔNG tự hiện đáp án hay làm lộ cấp thăm dò.
- * - Ngay khi hoàn thành Câu 10/10: hiện màn hình xoay tiến trình để AI chấm & phân tích toàn bộ 10 câu,
+ * - Khi hoàn thành Câu 10/10: hiện trạng thái tổng hợp kết quả,
  *   xác định cấp HSK mở khóa và các lỗ hổng kiến thức, sau đó tự động vào thẳng Trang chủ (`/hoc-vien`).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -25,20 +25,25 @@ import "../../mock_test/styles/mockTest.css";
 import "../../practice/styles/practice.css";
 import {
   analyzePlacement,
-  chooseBeginnerTrack,
   getPlacementGate,
+  getPlacementResult,
   getPlacementSession,
   reportBrokenAudio,
+  skipPlacement,
   startPlacement,
   submitPlacementStep,
 } from "../api/placementApi.js";
 import "../styles/placement.css";
 
-const AI_STEPS = [
-  "Đang chấm điểm và đo mức độ hiểu thực tế trên 10 câu trả lời…",
-  "Đang khoanh vùng lỗ hổng theo 4 kỹ năng (Từ vựng · Nghe · Đọc · Viết)…",
-  "Đang thiết lập trình độ HSK mở khóa và xếp bài ôn ưu tiên…",
+const RESULT_STEPS = [
+  "Đang chấm điểm và đối chiếu trọng số HSK 1–4…",
+  "Đang phân tích điểm yếu theo 4 kỹ năng và quyền Vượt chủ đề…",
+  "Đang thiết lập trình độ HSK mở khóa và gợi ý lộ trình ôn luyện…",
 ];
+
+function parseLuotParam(raw) {
+  return raw && /^\d+$/.test(raw) ? Number(raw) : null;
+}
 
 function countWords(str) {
   const trimmed = (str || "").trim();
@@ -47,11 +52,13 @@ function countWords(str) {
 
 export default function PlacementTestPage() {
   const { luotId: paramLuotId } = useParams();
+  const parsedParamId = parseLuotParam(paramLuotId);
   const { token } = useAuth();
   const navigate = useNavigate();
   const [theme] = useTheme();
 
-  const [luotId, setLuotId] = useState(paramLuotId ? Number(paramLuotId) : null);
+  const [luotId, setLuotId] = useState(parsedParamId);
+  const [reloadTick, setReloadTick] = useState(0);
   const [step, setStep] = useState(null);
   const [showWelcome, setShowWelcome] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -65,30 +72,109 @@ export default function PlacementTestPage() {
   const [pick, setPick] = useState(null);
   const [text, setText] = useState("");
   const stepStartedAt = useRef(Date.now());
+  const analyzingLuotRef = useRef(null);
+  const pollTimerRef = useRef(null);
+  const mountedRef = useRef(true);
 
-  // Hàm chạy bước xoay AI tổng hợp cuối bài -> xong vào thẳng trang chủ học viên
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
+    };
+  }, []);
+
+  // Đồng bộ luotId khi tham số URL thay đổi
+  useEffect(() => {
+    if (parsedParamId !== luotId) {
+      setLuotId(parsedParamId);
+      setStep(null);
+      setShowWelcome(false);
+      setPick(null);
+      setText("");
+      setError("");
+      setNotice("");
+      setBrokenAudioId(null);
+    }
+  }, [parsedParamId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Hàm chạy bước chấm & phân tích cuối bài -> mở thẳng màn Kết quả để học viên xem lại từng câu rồi bấm Bắt đầu học
   const runFinalAnalysis = useCallback(
-    async (targetLuotId) => {
+    async (targetLuotId, forceRetry = false) => {
+      if (!targetLuotId) return;
+      if (!forceRetry && analyzingLuotRef.current === targetLuotId) return;
+      analyzingLuotRef.current = targetLuotId;
+      if (pollTimerRef.current) {
+        clearTimeout(pollTimerRef.current);
+        pollTimerRef.current = null;
+      }
+
       setAnalyzingFinal(true);
       setAnalyzeErr("");
       setScanStage(0);
-      try {
-        await analyzePlacement(token, targetLuotId);
+
+      const finish = () => {
+        if (!mountedRef.current) return;
+        analyzingLuotRef.current = null;
         window.dispatchEvent(new Event("xianglingo:stats"));
-        // Phân tích xong vào thẳng trang chủ (trình độ, bài hôm nay, nhận định AI đã có ở đó); chi tiết xem từ link "Biên bản đánh giá gốc"
-        navigate("/hoc-vien", { replace: true });
+        navigate(`/danh-gia-dau-vao/ket-qua/${targetLuotId}`, { replace: true });
+      };
+
+      const pollUntilDone = (attempt = 0) => {
+        if (!mountedRef.current) return;
+        if (attempt >= 30) {
+          analyzingLuotRef.current = null;
+          setAnalyzeErr("Quá trình phân tích mất nhiều thời gian hơn dự kiến. Bạn bấm Thử phân tích lại nhé.");
+          return;
+        }
+        pollTimerRef.current = setTimeout(async () => {
+          try {
+            const res = await getPlacementResult(token, targetLuotId);
+            if (!mountedRef.current) return;
+            if (res?.trang_thai_phan_tich === "xong") {
+              finish();
+              return;
+            }
+            if (res?.trang_thai_phan_tich === "loi") {
+              analyzingLuotRef.current = null;
+              setAnalyzeErr("Quá trình phân tích tạm thời gián đoạn. Bạn bấm Thử phân tích lại nhé.");
+              return;
+            }
+            pollUntilDone(attempt + 1);
+          } catch (err) {
+            if (!mountedRef.current) return;
+            analyzingLuotRef.current = null;
+            setAnalyzeErr(err?.message || "Quá trình phân tích tạm thời gián đoạn. Bạn bấm Thử lại nhé.");
+          }
+        }, 2000);
+      };
+
+      try {
+        const res = await analyzePlacement(token, targetLuotId);
+        if (!mountedRef.current) return;
+        if (res?.trang_thai_phan_tich === "xong") {
+          finish();
+          return;
+        }
+        if (res?.trang_thai_phan_tich === "dang") {
+          pollUntilDone(0);
+          return;
+        }
+        analyzingLuotRef.current = null;
+        setAnalyzeErr("Quá trình phân tích tạm thời gián đoạn. Bạn bấm Thử phân tích lại nhé.");
       } catch (err) {
+        if (!mountedRef.current) return;
+        analyzingLuotRef.current = null;
         setAnalyzeErr(err?.message || "Quá trình phân tích tạm thời gián đoạn. Bạn bấm Thử lại nhé.");
       }
     },
     [token, navigate]
   );
 
-  // Hiệu ứng chuyển nhịp các dòng trạng thái trong lúc AI đang xoay phân tích
   useEffect(() => {
     if (!analyzingFinal || analyzeErr) return undefined;
     const timer = setInterval(() => {
-      setScanStage((prev) => (prev < AI_STEPS.length - 1 ? prev + 1 : prev));
+      setScanStage((prev) => (prev < RESULT_STEPS.length - 1 ? prev + 1 : prev));
     }, 1500);
     return () => clearInterval(timer);
   }, [analyzingFinal, analyzeErr]);
@@ -108,7 +194,7 @@ export default function PlacementTestPage() {
             const gateCheck = await getPlacementGate(token, controller.signal);
             if (!active) return;
             if (gateCheck.da_danh_gia_xong) {
-              navigate("/hoc-vien", { replace: true });
+              navigate(`/danh-gia-dau-vao/ket-qua/${luotId}`, { replace: true });
               return;
             }
             setLoading(false);
@@ -122,19 +208,20 @@ export default function PlacementTestPage() {
 
         const gate = await getPlacementGate(token, controller.signal);
         if (!active) return;
-        if (gate.da_danh_gia_xong || gate.da_co_tien_do) {
+        if (gate.da_danh_gia_xong && gate.ket_qua_gan_nhat?.luot_id) {
+          navigate(`/danh-gia-dau-vao/ket-qua/${gate.ket_qua_gan_nhat.luot_id}`, { replace: true });
+          return;
+        }
+        if (gate.da_co_tien_do) {
           navigate("/hoc-vien", { replace: true });
           return;
         }
         if (gate.ket_qua_gan_nhat?.luot_id) {
           const doneId = gate.ket_qua_gan_nhat.luot_id;
-          setLuotId(doneId);
-          setLoading(false);
-          runFinalAnalysis(doneId);
+          navigate(`/danh-gia-dau-vao/ket-qua/${doneId}`, { replace: true });
           return;
         }
         if (gate.luot_dang_lam_id) {
-          setLuotId(gate.luot_dang_lam_id);
           navigate(`/danh-gia-dau-vao/lam-bai/${gate.luot_dang_lam_id}`, { replace: true });
           return;
         }
@@ -155,7 +242,7 @@ export default function PlacementTestPage() {
       active = false;
       controller.abort();
     };
-  }, [luotId, token, navigate, runFinalAnalysis]);
+  }, [luotId, token, navigate, runFinalAnalysis, reloadTick]);
 
   async function sendStep(skip = false) {
     if (!step || !luotId || busy || analyzingFinal) return;
@@ -185,6 +272,11 @@ export default function PlacementTestPage() {
       }
       setStep(res.hien_tai);
       stepStartedAt.current = Date.now();
+      if (res.bat_retest && res.cap_retest) {
+        setNotice(
+          `Hệ thống phát hiện phần nền HSK ${res.cap_retest} chưa có câu đúng. Hãy làm thêm 4 câu xác nhận nền HSK ${res.cap_retest} để tránh xếp nhầm cấp.`
+        );
+      }
     } catch (err) {
       setError(err?.message || "Chưa lưu được thao tác, bạn thử lại nhé");
     } finally {
@@ -208,7 +300,13 @@ export default function PlacementTestPage() {
       }
       setStep(res.hien_tai);
       stepStartedAt.current = Date.now();
-      setNotice("Đã ghi nhận lỗi âm thanh. Câu đó không tính điểm và không tính là kiến thức yếu.");
+      if (res.bat_retest && res.cap_retest) {
+        setNotice(
+          `Đã ghi nhận lỗi âm thanh. Hệ thống bật thêm 4 câu xác nhận nền HSK ${res.cap_retest} trước khi chốt trình độ.`
+        );
+      } else {
+        setNotice("Đã ghi nhận lỗi âm thanh. Câu đó không tính điểm và không tính là kiến thức yếu.");
+      }
     } catch (err) {
       setError(err?.message || "Chưa gửi được báo lỗi âm thanh");
     } finally {
@@ -230,20 +328,6 @@ export default function PlacementTestPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [step, busy, analyzingFinal]);
 
-  async function handleChooseBeginner() {
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      const res = await chooseBeginnerTrack(token);
-      window.dispatchEvent(new Event("xianglingo:stats"));
-      navigate(res.chuyen_huong || "/hoc-vien/hoc-bai?nhap-mon=1", { replace: true });
-    } catch (err) {
-      setError(err?.message || "Chưa thiết lập được lộ trình nhập môn, bạn thử lại nhé.");
-      setBusy(false);
-    }
-  }
-
   async function handleStartTest() {
     if (busy) return;
     setBusy(true);
@@ -260,7 +344,20 @@ export default function PlacementTestPage() {
     }
   }
 
-  // MÀN HÌNH CHÀO HỎI PHÂN LUỒNG NGƯỜI DÙNG LẦN ĐẦU
+  async function handleSkipSurvey() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await skipPlacement(token);
+      window.dispatchEvent(new Event("xianglingo:stats"));
+      navigate(`/danh-gia-dau-vao/ket-qua/${res.luot_id}`, { replace: true });
+    } catch (err) {
+      setError(err?.message || "Chưa chuyển sang lộ trình bắt đầu từ con số 0 được.");
+      setBusy(false);
+    }
+  }
+
   if (showWelcome && !luotId) {
     return (
       <div className="xg xc sl" data-theme={theme}>
@@ -268,50 +365,18 @@ export default function PlacementTestPage() {
           <section className="plm-welcome" aria-labelledby="plm-welcome-title">
             <div className="plm-welcome__head">
               <img src={xiangFace} alt="" />
-              <div>
-                <span className="plm-welcome__eyebrow">Chào mừng đến với Xianglingo</span>
-                <h1 id="plm-welcome-title">Bạn đã học tiếng Trung chưa?</h1>
-              </div>
+              <h1 id="plm-welcome-title">Đánh giá đầu vào</h1>
             </div>
             <p className="plm-welcome__sub">
-              Chọn đúng xuất phát điểm để hệ thống mở ngay bài học vừa sức, không cần làm khảo sát nếu bạn mới bắt đầu.
+              Làm 11 câu tự luận & ghép câu (thang 29 điểm: câu HSK 1 = 1 điểm, HSK 2 = 2, HSK 3 = 3, HSK 4 = 4; sai hoặc bỏ qua = 0) để AI xếp đúng trình độ HSK 1–4 và phân tích điểm mạnh, điểm yếu từng kỹ năng. Bạn có thể bấm Chưa biết ở từng câu, hoặc bắt đầu từ con số 0.
             </p>
             {error && <p className="plm-welcome__err" role="alert">{error}</p>}
-            <div className="plm-welcome__grid">
-              <button
-                type="button"
-                className="plm-choice plm-choice--primary"
-                disabled={busy}
-                onClick={handleChooseBeginner}
-              >
-                <span className="plm-choice__ico" aria-hidden="true">
-                  <Icon name="sprout" size={24} />
-                </span>
-                <strong className="plm-choice__title">Tôi chưa học tiếng Trung bao giờ</strong>
-                <span className="plm-choice__desc">
-                  Vào thẳng phần Bắt đầu từ số 0 (pinyin, 4 thanh điệu, biến điệu, đọc gợi nhớ) và mở sẵn HSK 1, không tốn năng lượng.
-                </span>
-                <span className="plm-choice__cta">
-                  Bắt đầu từ số 0 <Icon name="arrow" size={16} />
-                </span>
+            <div className="plm-welcome__acts">
+              <button type="button" className="xc-btn" disabled={busy} onClick={handleStartTest}>
+                {busy ? "Đang mở bài…" : "Bắt đầu khảo sát (11 câu)"} <Icon name="arrow" size={16} />
               </button>
-
-              <button
-                type="button"
-                className="plm-choice"
-                disabled={busy}
-                onClick={handleStartTest}
-              >
-                <span className="plm-choice__ico" aria-hidden="true">
-                  <Icon name="layers" size={24} />
-                </span>
-                <strong className="plm-choice__title">Tôi đã học rồi, kiểm tra trình độ</strong>
-                <span className="plm-choice__desc">
-                  Làm nhanh 10 câu tự luận để đo trình độ HSK 1–4 và tự động mở cấp phù hợp cùng các cấp thấp hơn.
-                </span>
-                <span className="plm-choice__cta">
-                  Làm bài kiểm tra 10 câu <Icon name="arrow" size={16} />
-                </span>
+              <button type="button" className="xc-btn xc-btn--plain" disabled={busy} onClick={handleSkipSurvey}>
+                Bỏ qua khảo sát — Bắt đầu từ con số 0
               </button>
             </div>
           </section>
@@ -320,7 +385,6 @@ export default function PlacementTestPage() {
     );
   }
 
-  // MÀN HÌNH AI XOAY PHÂN TÍCH TỔNG HỢP SAU KHI XONG CÂU 10/10
   if (analyzingFinal) {
     return (
       <div className="xg xc sl" data-theme={theme}>
@@ -329,14 +393,13 @@ export default function PlacementTestPage() {
             <div className="cb-spinner-ring" aria-hidden="true">
               <img src={xiangFace} alt="" />
             </div>
-            <span className="wm-ai-badge">XIANG AI · ĐANG ĐÁNH GIÁ TRÌNH ĐỘ</span>
-            <h1>Đang phân tích kết quả 10 câu của bạn…</h1>
+            <h1>Đang phân tích kết quả khảo sát của bạn…</h1>
             <p className="xc-muted">
               Hệ thống đang đối chiếu các câu đã trả lời và các câu chưa biết để xác định trình độ HSK cùng lộ trình bài ôn phù hợp nhất.
             </p>
 
             <ul className="cb-stage-list">
-              {AI_STEPS.map((txt, idx) => {
+              {RESULT_STEPS.map((txt, idx) => {
                 const done = idx < scanStage;
                 const active = idx === scanStage && !analyzeErr;
                 return (
@@ -344,7 +407,7 @@ export default function PlacementTestPage() {
                     key={txt}
                     className={`cb-stage-item${done ? " is-done" : active ? " is-active" : ""}`}
                   >
-                    <span className="cb-stage-dot">{done ? "✓" : idx + 1}</span>
+                    <span className="cb-stage-dot">{done ? <Icon name="check" size={14} /> : idx + 1}</span>
                     <span>{txt}</span>
                   </li>
                 );
@@ -352,24 +415,17 @@ export default function PlacementTestPage() {
             </ul>
 
             {analyzeErr && (
-              <div style={{ marginTop: "14px" }}>
+              <div className="plm-err-box">
                 <p role="alert">{analyzeErr}</p>
-                <button
-                  type="button"
-                  className="xc-btn"
-                  style={{ marginTop: "10px" }}
-                  onClick={() => runFinalAnalysis(luotId)}
-                >
-                  Thử phân tích lại
-                </button>
-                <button
-                  type="button"
-                  className="xc-btn xc-btn--plain"
-                  style={{ marginTop: "10px", marginLeft: "8px" }}
-                  onClick={() => navigate("/hoc-vien", { replace: true })}
-                >
-                  Vào học trước, phân tích sau
-                </button>
+                <div className="plm-err-acts">
+                  <button
+                    type="button"
+                    className="xc-btn"
+                    onClick={() => runFinalAnalysis(luotId, true)}
+                  >
+                    Thử phân tích lại
+                  </button>
+                </div>
               </div>
             )}
           </section>
@@ -383,13 +439,37 @@ export default function PlacementTestPage() {
       <div className="xg xc sl" data-theme={theme}>
         <div className="cb-assess-wrap">
           <section className="cb-spinner-card">
-            <div className="cb-spinner-ring" aria-hidden="true">
-              <img src={xiangFace} alt="" />
-            </div>
             {error ? (
-              <p role="alert">{error}</p>
+              <>
+                <span className="plm-err-ico" aria-hidden="true">
+                  <Icon name="alert" size={28} />
+                </span>
+                <h1>Chưa mở được bài đánh giá</h1>
+                <p role="alert">{error}</p>
+                <div className="plm-err-acts">
+                  <button
+                    type="button"
+                    className="xc-btn"
+                    onClick={() => setReloadTick((k) => k + 1)}
+                  >
+                    Thử lại
+                  </button>
+                  <button
+                    type="button"
+                    className="xc-btn xc-btn--plain"
+                    onClick={() => navigate("/hoc-vien", { replace: true })}
+                  >
+                    Về Trang chủ
+                  </button>
+                </div>
+              </>
             ) : (
-              <p className="xc-muted">Đang mở bài đánh giá trình độ HSK…</p>
+              <>
+                <div className="cb-spinner-ring" aria-hidden="true">
+                  <img src={xiangFace} alt="" />
+                </div>
+                <p className="xc-muted">Đang mở bài đánh giá trình độ HSK…</p>
+              </>
             )}
           </section>
         </div>
@@ -398,7 +478,7 @@ export default function PlacementTestPage() {
   }
 
   const q = step.cau_hoi;
-  const total = step.tong_so_cau || 10;
+  const total = step.tong_so_cau || 11;
   const pct = Math.round(((step.thu_tu - 1) * 100) / total);
   const hasAnswer = CHOICE.includes(q.dang) ? pick != null : Boolean(text.trim());
 
@@ -407,9 +487,10 @@ export default function PlacementTestPage() {
       <div className="cb-assess-wrap">
         <header className="cb-assess-top">
           <div className="cb-assess-top__meta">
-            <strong>Đánh giá trình độ đầu vào</strong>
+            <strong>{step.la_retest ? `Kiểm tra xác nhận nền HSK ${step.cap_retest_thu_tu}` : "Đánh giá trình độ đầu vào"}</strong>
             <span className="wm-pill wm-pill--skill">
-              Câu {step.thu_tu}/{total} · {SKILL[step.ky_nang] || step.ky_nang}
+              {step.la_retest ? `Xác nhận nền · ` : ""}Câu {step.thu_tu}/{total}
+              {step.cap_hien_thi ? ` · ${step.cap_hien_thi}` : ""} · {SKILL[step.ky_nang] || step.ky_nang}
             </span>
           </div>
           <div
@@ -425,13 +506,13 @@ export default function PlacementTestPage() {
 
         <main className="wm-workspace">
           <h1>
-            {q.dang === "dich_cau"
+            {q.cau_hoi_ngan || (q.dang === "dich_cau"
               ? q.tep_audio
                 ? "Nghe và gõ nghĩa câu vừa nghe bằng tiếng Việt"
                 : "Gõ nghĩa câu tiếng Trung sau bằng tiếng Việt"
               : q.dang === "dien_chu"
                 ? "Gõ nghĩa tiếng Việt của từ sau"
-                : instruction(q, step.ky_nang)}
+                : instruction(q, step.ky_nang))}
           </h1>
 
           {notice && <p className="plm-note" role="status">{notice}</p>}
@@ -499,11 +580,17 @@ export default function PlacementTestPage() {
           ) : (
             <div className="wm-editor">
               <div className="wm-editor__bar">
-                <span>Bản dịch tiếng Việt của bạn</span>
-                <span>Viết theo ý hiểu tự nhiên</span>
+                <span>{q.cau_hoi_ngan ? "Câu trả lời của bạn" : q.dang === "dien_chu" ? "Nghĩa tiếng Việt của bạn" : "Bản dịch tiếng Việt của bạn"}</span>
+                <span className="wm-editor__hint">
+                  {q.dang === "dien_chu" ? "Ngắn gọn, đúng ý chính" : "Viết theo ý hiểu tự nhiên"}
+                </span>
               </div>
               <textarea
-                placeholder="Nhập nghĩa tiếng Việt của câu trên…"
+                placeholder={
+                  q.cau_hoi_ngan ? "Nhập câu trả lời ngắn…" : q.dang === "dien_chu"
+                    ? "Nhập nghĩa tiếng Việt của từ trên…"
+                    : "Nhập nghĩa tiếng Việt của câu trên…"
+                }
                 value={text}
                 disabled={busy}
                 maxLength={500}
@@ -523,7 +610,7 @@ export default function PlacementTestPage() {
               onClick={() => sendStep(true)}
               disabled={busy}
             >
-              Bỏ qua
+              Chưa biết
             </button>
             <div className="wm-actions__right">
               <button

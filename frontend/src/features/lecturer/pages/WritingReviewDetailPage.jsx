@@ -12,7 +12,7 @@ const SOURCE = { ai: "AI", giang_vien: "Giảng viên", code: "Hệ thống" };
 const VERDICT = { giu_nguyen: "Giữ nguyên", sua_diem: "Sửa điểm" };
 
 function openReport(reports) {
-  return reports.find((r) => !r.xu_ly_luc || (r.bs_gui_luc && !r.bs_xu_ly_luc)) || null;
+  return reports.find((r) => !r.xu_ly_luc) || null;
 }
 
 export default function WritingReviewDetailPage() {
@@ -24,12 +24,31 @@ export default function WritingReviewDetailPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const load = useCallback(() => getWriting(token, id).then((d) => {
+  const applyData = useCallback((d) => {
     setData(d);
-    setForm((f) => ({ ...f, ket_luan: openReport(d.phan_anh) ? "giu_nguyen" : "sua_diem", diem: d.ket_qua_hien_hanh?.diem ?? "" }));
-  }), [token, id]);
+    const hasScore = Boolean(d.ket_qua_hien_hanh);
+    setForm((f) => ({
+      ...f,
+      ket_luan: openReport(d.phan_anh) && hasScore ? "giu_nguyen" : "sua_diem",
+      diem: d.ket_qua_hien_hanh?.diem ?? "",
+    }));
+  }, []);
 
-  useEffect(() => { load().catch((err) => setError(err?.message || "Không tải được bài")); }, [load]);
+  const load = useCallback((signal) => getWriting(token, id, signal).then((d) => {
+    if (!signal?.aborted) applyData(d);
+  }), [token, id, applyData]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setData(null);
+    setError("");
+    setNotice("");
+    setForm({ ket_luan: "giu_nguyen", diem: "", nhan_xet: "", ly_do: "" });
+    load(controller.signal).catch((err) => {
+      if (!controller.signal.aborted && err?.name !== "AbortError") setError(err?.message || "Không tải được bài");
+    });
+    return () => controller.abort();
+  }, [load]);
 
   async function run(action) {
     setBusy(true);
@@ -57,8 +76,9 @@ export default function WritingReviewDetailPage() {
   if (!data) return error ? <p role="alert" className="lv-alert">{error}</p> : <p className="lv-muted">Đang tải…</p>;
 
   const report = openReport(data.phan_anh);
-  const isSupplement = report && report.xu_ly_luc;
-  const claimedByOther = report && !isSupplement && report.nguoi_xu_ly_id && report.nguoi_xu_ly_id !== user.ma_nguoi_dung;
+  const activeOwnerId = report ? report.nguoi_xu_ly_id : null;
+  const activeOwnerName = report ? report.nguoi_xu_ly : null;
+  const claimedByOther = Boolean(activeOwnerId && activeOwnerId !== user.ma_nguoi_dung);
   const current = data.ket_qua_hien_hanh;
   const q = data.cau_hoi;
 
@@ -86,13 +106,13 @@ export default function WritingReviewDetailPage() {
 
           {report && (
             <div className="lv-card lv-card--warn">
-              <h2>{isSupplement ? "Yêu cầu xem xét bổ sung" : "Phản ánh chấm sai"}</h2>
-              <p>{isSupplement ? report.bs_ly_do : report.ly_do}</p>
+              <h2>Phản ánh chấm sai</h2>
+              <p>{report.ly_do}</p>
               <p className="lv-cell-sub">
-                Gửi lúc {formatDateTime(isSupplement ? report.bs_gui_luc : report.tao_luc)}
-                {!isSupplement && report.nguoi_xu_ly && ` · đang xử lý: ${report.nguoi_xu_ly}`}
+                Gửi lúc {formatDateTime(report.tao_luc)}
+                {activeOwnerName && ` · đang xử lý: ${activeOwnerName}`}
               </p>
-              {!isSupplement && !report.nguoi_xu_ly_id && (
+              {!activeOwnerId && (
                 <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={busy} onClick={() => run(() => claimWriting(token, id))}>Nhận xử lý</button>
               )}
             </div>
@@ -103,10 +123,11 @@ export default function WritingReviewDetailPage() {
             {claimedByOther && <p className="lv-alert">Phản ánh đang do giảng viên khác xử lý.</p>}
             <fieldset className="lv-plain" disabled={busy || claimedByOther}>
               <div className="lv-checks" role="radiogroup" aria-label="Kết luận">
-                <label><input type="radio" name="kl" checked={form.ket_luan === "giu_nguyen"} disabled={!report} onChange={() => setForm({ ...form, ket_luan: "giu_nguyen" })} /> Giữ nguyên điểm</label>
+                <label><input type="radio" name="kl" checked={form.ket_luan === "giu_nguyen"} disabled={!report || !current} onChange={() => setForm({ ...form, ket_luan: "giu_nguyen" })} /> Giữ nguyên điểm</label>
                 <label><input type="radio" name="kl" checked={form.ket_luan === "sua_diem"} onChange={() => setForm({ ...form, ket_luan: "sua_diem" })} /> Sửa điểm</label>
               </div>
               {!report && <p className="lv-help">Không có phản ánh đang mở; bạn vẫn có thể chủ động sửa điểm (có ghi lý do).</p>}
+              {report && !current && <p className="lv-help">AI chưa chấm xong (hoặc bị lỗi), chưa có điểm để giữ nguyên — chọn Sửa điểm để chấm trực tiếp.</p>}
               {form.ket_luan === "sua_diem" && (
                 <div className="lv-grid-3">
                   <div><label htmlFor="wr-diem">Điểm mới (0–{q.diem_toi_da})</label>
@@ -144,7 +165,6 @@ export default function WritingReviewDetailPage() {
                   {data.phan_anh.filter((r) => r.xu_ly_luc).map((r) => (
                     <li key={r.id}>
                       {VERDICT[r.ket_luan]} bởi {r.nguoi_xu_ly} · {formatDateTime(r.xu_ly_luc)}: {r.phan_hoi}
-                      {r.bs_xu_ly_luc && <div className="lv-cell-sub">Bổ sung: {VERDICT[r.bs_ket_luan]} bởi {r.nguoi_xu_ly_bs}: {r.bs_phan_hoi}</div>}
                     </li>
                   ))}
                 </ul>

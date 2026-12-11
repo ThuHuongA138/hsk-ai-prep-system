@@ -3,7 +3,7 @@
 Thực hiện trọn gói 4 hạng mục (an toàn khi chạy lại nhiều lần / idempotent, giữ nguyên 100% lịch sử lượt làm cũ):
 1. Cập nhật thang điểm cấp độ HSK 2 lên 300/180 (có phần Viết) và nạp mở rộng kho Từ điển lên ≥ 2.000 từ chuẩn HSK 3.0
    (HSK 1: ~300 từ, HSK 1–2: ~500 từ, HSK 1–3: ~1.000 từ, HSK 1–4: ~2.000 từ — 100% có Pinyin, nghĩa Việt và câu ví dụ).
-2. Nạp 8 Thửa Bài Ôn Luyện HSK 3.0 mới (32 bài học + 8 kiểm tra cuối thửa = 200 câu hỏi mới kèm âm thanh đối thoại đa giọng).
+2. Nạp 8 Chủ đề Bài Ôn Luyện HSK 3.0 mới (32 bài học + 8 kiểm tra cuối chủ đề = 200 câu hỏi mới kèm âm thanh đối thoại đa giọng).
 3. Nạp 110 câu Viết thi thử HSK 2 (`sap_xep` & `dien_chu`), chuẩn hóa toàn bộ 40 Đề thi thử HSK 1–4 theo đúng khung đề HSK 3.0:
    - HSK 1: 20 Nghe + 20 Đọc = 40 câu (40 phút, 200 điểm)
    - HSK 2: 25 Nghe + 25 Đọc + 10 Viết = 60 câu (60 phút, 300 điểm; đề đã có lượt làm cũ tạo phiên bản 2 đúng nghiệp vụ)
@@ -113,7 +113,7 @@ def upgrade_levels_and_vocab(db, uid: int, levels: dict[str, int]) -> int:
     return added
 
 
-# ---------------------------------------------------------------- 2. Lộ trình 8 Thửa Bài Ôn Luyện HSK 3.0
+# ---------------------------------------------------------------- 2. Lộ trình 8 Chủ đề Bài Ôn Luyện HSK 3.0
 
 def upgrade_practice_lands(db, uid: int, levels: dict[str, int], nhom_map: dict[str, int], bundle: dict) -> tuple[int, int]:
     lands = bundle["practice_lands"]
@@ -125,17 +125,17 @@ def upgrade_practice_lands(db, uid: int, levels: dict[str, int], nhom_map: dict[
         level_id = levels[f"HSK{cap}"]
         skill = land["ky_nang"]
         exists = db.execute(
-            text("SELECT 1 FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = :k AND ten = :t AND trang_thai = 'da_dang' LIMIT 1"),
+            text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = :k AND ten = :t AND trang_thai = 'da_dang' LIMIT 1"),
             {"c": level_id, "k": skill, "t": land["ten"]},
         ).first()
         if exists:
-            print(f"· Bỏ qua thửa đã đăng: HSK {cap} ({skill}) · {land['ten']}")
+            print(f"· Bỏ qua chủ đề đã đăng: HSK {cap} ({skill}) · {land['ten']}")
             continue
         for b in land["bai"]:
             for it in b["items"]:
                 if skill == "nghe" and not it.get("tep_audio"):
                     audio_jobs.append((cap, it))
-        for it in land["cuoi_thua_moi"]:
+        for it in land["cuoi_chu_de_moi"]:
             if skill == "nghe" and not it.get("tep_audio"):
                 audio_jobs.append((cap, it))
         pending.append((cap, level_id, skill, land))
@@ -206,7 +206,7 @@ def upgrade_practice_lands(db, uid: int, levels: dict[str, int], nhom_map: dict[
             lesson_rows.append((b["ten"], qids))
             all_qids.extend(qids)
 
-        new_final = [_save_practice_q(it) for it in land["cuoi_thua_moi"]]
+        new_final = [_save_practice_q(it) for it in land["cuoi_chu_de_moi"]]
         review_picks = [all_qids[i] for i in (0, 4, 8, 12, 16)]
         final_10 = new_final + review_picks
 
@@ -215,17 +215,17 @@ def upgrade_practice_lands(db, uid: int, levels: dict[str, int], nhom_map: dict[
             SimpleNamespace(cap_do_id=level_id, ky_nang=skill, ten=land["ten"], muc_tieu=land.get("muc_tieu") or f"Ôn luyện {skill} chuẩn HSK 3.0 cấp {cap}"),
             uid,
         )
-        for pos, (lname, qids) in enumerate(lesson_rows + [("Kiểm tra cuối thửa", final_10)], start=1):
+        for pos, (lname, qids) in enumerate(lesson_rows + [("Kiểm tra cuối chủ đề", final_10)], start=1):
             lid = path_service.create_lesson(
                 db,
-                SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=lname, muc_tieu=None, tai_lieu_id=None),
+                SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=lname, muc_tieu=None, tai_lieu_id=None),
                 uid,
             )
             path_service.set_lesson_items(db, lid, [SimpleNamespace(cau_hoi_id=q) for q in qids])
             path_service.lesson_status(db, lid, "dang")
         path_service.land_status(db, land_id, "dang")
         lands_added += 1
-        print(f"✓ Đã đăng Thửa HSK 3.0 mới: HSK {cap} ({skill}) · {land['ten']}")
+        print(f"✓ Đã đăng Chủ đề HSK 3.0 mới: HSK {cap} ({skill}) · {land['ten']}")
 
     return lands_added, qs_added
 
@@ -315,7 +315,7 @@ def _load_exam_rows_rich(db, bo_de_id: int) -> list[dict]:
                        q.dang, q.cau_cha_id, q.loi_nghe,
                        COALESCE(q.ky_nang, p.ky_nang) AS ky_nang,
                        p.dang AS p_dang, p.loi_nghe AS p_loi_nghe
-                FROM bo_de_cau_hoi i
+                FROM noi_dung_luyen_thi_cau_hoi i
                 JOIN cau_hoi q ON q.id = i.cau_hoi_id
                 LEFT JOIN cau_hoi p ON p.id = q.cau_cha_id
                 WHERE i.bo_de_id = :b
@@ -565,13 +565,18 @@ def _synthesize_all_tapes(tape_jobs: list[tuple[int, int, str, list[tuple]]]) ->
 
 
 def upgrade_all_mock_exams(db, uid: int, levels: dict[str, int], nhom_map: dict[str, int], bundle: dict) -> int:
+    from cap_nhat_de_thi_thu_hsk30 import SOURCE
+
+    if db.execute(text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai='de_thi' AND trang_thai='da_dang' AND nguon IN (:source, :listening) LIMIT 1"),
+                  {"source": SOURCE, "listening": "HSK 3.0 · Băng Nghe đồng bộ"}).first():
+        return 0
     sx_ids, dc_ids = _ensure_hsk2_exam_writing_pool(db, uid, levels["HSK2"], nhom_map, bundle["hsk2_exam_writing"])
     db.commit()
 
     # Cập nhật ghi chú nguồn HSK 1 (đã đúng 20 Nghe + 20 Đọc = 40 câu · 40 phút · 200 điểm chuẩn HSK 3.0)
     db.execute(
         text("""
-            UPDATE bo_de
+            UPDATE noi_dung_luyen_thi
             SET nguon = 'Chuẩn cấu trúc HSK 3.0 (40 câu · Khung 300 từ)'
             WHERE loai = 'de_thi' AND cap_do_id = :c AND trang_thai = 'da_dang'
         """),
@@ -592,7 +597,7 @@ def upgrade_all_mock_exams(db, uid: int, levels: dict[str, int], nhom_map: dict[
             for r in db.execute(
                 text("""
                     SELECT b.id, b.ma_goc_id, b.phien_ban, b.ten, b.thoi_luong_phut, b.tep_audio_chung
-                    FROM bo_de b
+                    FROM noi_dung_luyen_thi b
                     WHERE b.loai = 'de_thi' AND b.cap_do_id = :c AND b.trang_thai = 'da_dang'
                     ORDER BY b.ma_goc_id
                 """),
@@ -638,7 +643,7 @@ def upgrade_all_mock_exams(db, uid: int, levels: dict[str, int], nhom_map: dict[
                 exam_rows.replace_items(db, draft_id, new_items)
                 db.execute(
                     text("""
-                        UPDATE bo_de
+                        UPDATE noi_dung_luyen_thi
                         SET thoi_luong_phut = :tl, tep_audio_chung = :au, nguon = :ng, trang_thai = 'da_dang'
                         WHERE id = :id
                     """),
@@ -651,7 +656,7 @@ def upgrade_all_mock_exams(db, uid: int, levels: dict[str, int], nhom_map: dict[
                 exam_rows.replace_items(db, target_bo_de_id, new_items)
                 db.execute(
                     text("""
-                        UPDATE bo_de
+                        UPDATE noi_dung_luyen_thi
                         SET thoi_luong_phut = :tl, tep_audio_chung = :au, nguon = :ng
                         WHERE id = :id
                     """),
@@ -777,16 +782,16 @@ def publish_hsk30_pdfs(db, uid: int, levels: dict[str, int]) -> None:
 
     # Gắn tai_lieu_id cho mọi bài ôn luyện chưa gắn học liệu
     db.execute(text("""
-        UPDATE bo_de b
-        JOIN bo_de thua ON thua.ma_goc_id = b.thua_id AND thua.loai = 'thua'
+        UPDATE noi_dung_luyen_thi b
+        JOIN noi_dung_luyen_thi chu_de ON chu_de.ma_goc_id = b.chu_de_id AND chu_de.loai = 'chu_de'
         JOIN (
             SELECT cap_do_id, ky_nang, MAX(id) AS tl_id
             FROM tai_lieu
             WHERE trang_thai = 'da_dang' AND cap_do_id IS NOT NULL AND ky_nang IS NOT NULL
             GROUP BY cap_do_id, ky_nang
-        ) tl ON tl.cap_do_id = thua.cap_do_id AND tl.ky_nang = thua.ky_nang
+        ) tl ON tl.cap_do_id = chu_de.cap_do_id AND tl.ky_nang = chu_de.ky_nang
         SET b.tai_lieu_id = tl.tl_id
-        WHERE b.loai IN ('bai', 'cuoi_thua') AND b.tai_lieu_id IS NULL
+        WHERE b.loai IN ('bai', 'cuoi_chu_de') AND b.tai_lieu_id IS NULL
     """))
     db.commit()
 
@@ -803,7 +808,7 @@ def main() -> int:
             ).scalar_one()
         )
         levels = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM cap_do")).all()}
-        nhom_map = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM nhom_kien_thuc")).all()}
+        nhom_map = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM chu_diem_kien_thuc")).all()}
 
         upgrade_levels_and_vocab(db, uid, levels)
         upgrade_practice_lands(db, uid, levels, nhom_map, bundle)

@@ -39,8 +39,8 @@ def _part(phan: int, ten: str, mo_ta: str, *segs: dict) -> dict:
 
 
 BLUEPRINT = {
-    # HSK 1 (Chuẩn 3.0 - 300 từ): 20 Nghe + 20 Đọc = 40 câu · 40 phút · 200 điểm
-    1: {"thoi_luong_phut": 40, "phat_nghe": 2, "phan": [
+    # HSK 1: 20 Nghe + 20 Đọc = 40 câu · 35 phút theo phòng thi thử · 200 điểm
+    1: {"thoi_luong_phut": 35, "phat_nghe": 2, "phan": [
         _part(1, "听力 第一部分", "Nghe cụm từ, xem tranh, phán đoán Đúng/Sai", _seg("nghe_tranh_dung_sai", 5)),
         _part(2, "听力 第二部分", "Nghe câu, chọn 1 trong 3 tranh", _seg("nghe_chon_tranh", 5, 3)),
         _part(3, "听力 第三部分", "Nghe hội thoại, chọn tranh A–F", _seg("nghe_noi_tranh", 5)),

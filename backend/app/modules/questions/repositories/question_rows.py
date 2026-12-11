@@ -11,7 +11,8 @@ ROW_FIELDS = (
     "tu_vung_id", "nguon_noi_dung", "nhom_kien_thuc_id",
 )
 SELECT_FIELDS = (
-    "id, ma_goc_id, phien_ban, cau_cha_id, trang_thai, nguoi_tao_id, tao_luc, " + ", ".join(ROW_FIELDS)
+    "id, ma_goc_id, phien_ban, cau_cha_id, trang_thai, nguoi_tao_id, tao_luc, da_kiem_tra_audio, "
+    + ", ".join(ROW_FIELDS)
 )
 
 
@@ -48,7 +49,7 @@ def list_options(db: Session, cau_hoi_ids: list[int]) -> dict[int, dict]:
     rows = db.execute(
         text(f"""
             SELECT id, cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung, tep_hinh
-            FROM phuong_an WHERE cau_hoi_id IN ({marks})
+            FROM lua_chon_va_dap_an WHERE cau_hoi_id IN ({marks})
             ORDER BY cau_hoi_id, vai_tro, thu_tu
         """),
         params,
@@ -96,17 +97,18 @@ def insert_question(db: Session, values: dict, ma_goc_id: int | None, phien_ban:
 
 def update_question(db: Session, cau_hoi_id: int, values: dict) -> None:
     params = {f: values.get(f) for f in ROW_FIELDS}
+    params["da_kiem_tra_audio"] = bool(values.get("da_kiem_tra_audio", False))
     params["id"] = cau_hoi_id
-    sets = ", ".join(f"{f} = :{f}" for f in ROW_FIELDS)
+    sets = ", ".join(f"{f} = :{f}" for f in (*ROW_FIELDS, "da_kiem_tra_audio"))
     db.execute(text(f"UPDATE cau_hoi SET {sets} WHERE id = :id AND trang_thai = 'nhap'"), params)
 
 
 def replace_options(db: Session, cau_hoi_id: int, options: list, accepted: list[str]) -> None:
-    db.execute(text("DELETE FROM phuong_an WHERE cau_hoi_id = :id"), {"id": cau_hoi_id})
+    db.execute(text("DELETE FROM lua_chon_va_dap_an WHERE cau_hoi_id = :id"), {"id": cau_hoi_id})
     for index, option in enumerate(options, start=1):
         db.execute(
             text("""
-                INSERT INTO phuong_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung, tep_hinh)
+                INSERT INTO lua_chon_va_dap_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung, tep_hinh)
                 VALUES (:id, 'lua_chon', :thu_tu, :dung, :noi_dung, :tep_hinh)
             """),
             {"id": cau_hoi_id, "thu_tu": index, "dung": bool(option.la_dap_an_dung),
@@ -115,7 +117,7 @@ def replace_options(db: Session, cau_hoi_id: int, options: list, accepted: list[
     for index, answer in enumerate(accepted, start=1):
         db.execute(
             text("""
-                INSERT INTO phuong_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung)
+                INSERT INTO lua_chon_va_dap_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung)
                 VALUES (:id, 'dap_an_chap_nhan', :thu_tu, 0, :noi_dung)
             """),
             {"id": cau_hoi_id, "thu_tu": index, "noi_dung": answer},
@@ -123,14 +125,8 @@ def replace_options(db: Session, cau_hoi_id: int, options: list, accepted: list[
 
 
 def delete_question_row(db: Session, cau_hoi_id: int) -> None:
-    db.execute(text("DELETE FROM phuong_an WHERE cau_hoi_id = :id"), {"id": cau_hoi_id})
+    db.execute(text("DELETE FROM lua_chon_va_dap_an WHERE cau_hoi_id = :id"), {"id": cau_hoi_id})
     db.execute(text("DELETE FROM cau_hoi WHERE id = :id"), {"id": cau_hoi_id})
-
-
-def mark_approved(db: Session, cau_hoi_id: int, nguoi_duyet_id: int) -> None:
-    """Ghi người duyệt và thời điểm duyệt khi Giảng viên đăng câu (câu cha)."""
-    db.execute(text("UPDATE cau_hoi SET nguoi_duyet_id = :u, duyet_luc = NOW() WHERE id = :id"),
-               {"u": nguoi_duyet_id, "id": cau_hoi_id})
 
 
 def set_status(db: Session, ids: list[int], trang_thai: str) -> None:
@@ -163,7 +159,7 @@ def exams_using(db: Session, ids: list[int]) -> list[dict]:
     rows = db.execute(
         text(f"""
             SELECT DISTINCT b.id, b.ten, b.phien_ban, b.trang_thai
-            FROM bo_de_cau_hoi x JOIN bo_de b ON b.id = x.bo_de_id
+            FROM noi_dung_luyen_thi_cau_hoi x JOIN noi_dung_luyen_thi b ON b.id = x.bo_de_id
             WHERE x.cau_hoi_id IN ({marks})
             ORDER BY b.id
         """),

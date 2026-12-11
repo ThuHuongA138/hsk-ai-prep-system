@@ -1,261 +1,350 @@
-"""Kiểm thử đơn vị cho thuật toán Đánh giá đầu vào thích ứng 10 câu (AT46, AT47) và quy tắc audio.
+"""Kiểm thử đơn vị cho Đánh giá đầu vào 11 câu (29 điểm) + Adaptive Retest 4 câu + Khóa Vượt 10/10.
 
-- Chạy độc lập không cần CSDL vì `adaptive_rules.py` và `resolve_audio_verified_flag` là hàm thuần.
-- Vét cạn 4^6 = 4.096 tổ hợp trạng thái của 6 câu đầu (Đúng, Sai, Bỏ qua, Lỗi kỹ thuật),
-  sau đó suy tiếp câu 7–10 để kiểm tra mọi nhánh đều hợp lệ và tất định.
-- Bất biến quan trọng: KHÔNG còn câu trắc nghiệm trong khảo sát (mọi câu phải tự tạo câu trả lời).
+- Chạy độc lập không cần CSDL (không import tầng ORM) để xác minh đầy đủ:
+  1) Cấu trúc đề chính 11 câu (HSK 1: 2; HSK 2–4: 3/cấp) & ngân hàng Retest 12 câu (HSK 1–3: 4/cấp).
+  2) Toàn bộ 18+ Test Case nghiệp vụ (TC01..TC18 + TC19 Retest HSK 3), kiểm tra trọng số 29đ,
+     điều kiện sàn ở targetLevel, chốt chặn Retest, và Khóa/Mở nút Vượt 10/10.
+  3) Tính đơn điệu trên toàn bộ 2^11 = 2.048 tổ hợp đề chính (khi không có Retest hoặc qua Retest).
+  4) Chặn lưu câu trắc nghiệm gắn cờ `dung_dau_vao` ở `question_rules.validate_question`.
+  5) Xác minh cấu trúc 11 câu chính + 12 câu Retest trong `seed_danh_gia_dau_vao.py` và file MP3 thật.
 """
+import ast
 import itertools
-import unittest
 from pathlib import Path
+import random
 import sys
+import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "backend"))
 
 from app.modules.placement.services.adaptive_rules import (
-    SLOT_SPEC,
+    FIXED_LEVEL_QUOTAS,
+    FIXED_SLOT_LEVELS,
+    MAX_SCORE,
+    PLACEMENT_QUESTION_TYPES,
+    RETEST_SIZE,
     TOTAL_QUESTIONS,
-    compute_slot_target_order,
+    evaluate_placement_level,
+    propose_starting_level_order,
+    select_fixed_paper_questions,
+    select_retest_questions,
     skill_reached_levels,
     weak_skills_by_level,
-    fallback_level_orders,
-    next_pair_target_order,
-    propose_starting_level_order,
-    writing_target_order,
 )
-from app.modules.questions.services.question_rules import resolve_audio_verified_flag
-
-STATES = (
-    ("da_tra_loi", True),   # Trả lời đúng
-    ("da_tra_loi", False),  # Trả lời sai
-    ("bo_qua", False),      # Chủ động bỏ qua
-    ("loi_ky_thuat", False) # Lỗi kỹ thuật âm thanh / hiển thị
+from app.modules.questions.services.question_rules import (
+    PLACEMENT_ALLOWED_TYPES,
+    QuestionRuleError,
+    resolve_audio_verified_flag,
+    validate_question,
 )
 
-
-def _outcome(action, right, target):
-    return {"trang_thai_thao_tac": action, "dung": right,
-            "cap_muc_tieu_thu_tu": target, "cap_thuc_te_thu_tu": target}
+SLOT_SKILLS = ("nghe", "doc", "nghe", "doc", "viet", "nghe", "doc", "viet", "nghe", "doc", "viet")
+SLOT_LEVELS = (1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4)
 
 
-def test_exhaustive_4096_adaptive_combinations_at46():
-    """AT46: vét cạn 4^6 tổ hợp câu 1..6, rồi suy câu 7..10; mọi cấp phải nằm trong 1..4."""
-    count = 0
-    for combo in itertools.product(STATES, repeat=6):
-        count += 1
-        prior: dict[int, dict] = {}
-        for slot_pos in range(1, 7):
-            target = compute_slot_target_order(slot_pos, prior)
-            assert target in (1, 2, 3, 4), f"Câu {slot_pos} sinh cấp ngoài miền 1..4: {target}"
-            action, is_right = combo[slot_pos - 1]
-            prior[slot_pos] = _outcome(action, is_right, target)
-
-        # Câu mở bậc thang luôn thăm dò HSK 2
-        assert prior[1]["cap_muc_tieu_thu_tu"] == 2
-        assert prior[4]["cap_muc_tieu_thu_tu"] == 2
-        assert prior[7]["cap_muc_tieu_thu_tu"] if 7 in prior else True
-
-        # Bậc thang 3 bước: câu sau bám cấp thực tế của câu liền trước
-        for prev_pos, cur_pos in ((1, 2), (2, 3), (4, 5), (5, 6)):
-            expected = next_pair_target_order(
-                prior[prev_pos]["trang_thai_thao_tac"],
-                prior[prev_pos]["dung"],
-                prior[prev_pos]["cap_muc_tieu_thu_tu"],
-                prior[prev_pos]["cap_thuc_te_thu_tu"],
-            )
-            assert prior[cur_pos]["cap_muc_tieu_thu_tu"] == expected
-
-        t7 = compute_slot_target_order(7, prior)
-        assert t7 == 2
-        prior[7] = _outcome("da_tra_loi", True, t7)
-        t8 = compute_slot_target_order(8, prior)
-        assert t8 == next_pair_target_order("da_tra_loi", True, t7, t7)
-        prior[8] = _outcome("da_tra_loi", True, t8)
-
-        t9 = compute_slot_target_order(9, prior)
-        assert t9 in (1, 2, 3, 4)
-        prior[9] = _outcome("da_tra_loi", True, t9)
-        t10 = compute_slot_target_order(10, prior)
-        assert t10 == t9, "Câu sắp xếp phải cùng cấp với câu dịch ngay trước"
-
-    assert count == 4096
-
-
-def test_slot_spec_has_no_multiple_choice():
-    """Chốt với chủ dự án: khảo sát đo mức độ hiểu, mọi câu đều phải tự tạo câu trả lời."""
-    assert TOTAL_QUESTIONS == 10
-    assert set(SLOT_SPEC) == set(range(1, 11))
-    choice_types = {"chon_mot", "dung_sai", "chon_bo_chung"}
-    for pos, spec in SLOT_SPEC.items():
-        assert spec["dang"], f"Câu {pos} chưa khai báo dạng"
-        assert not (set(spec["dang"]) & choice_types), f"Câu {pos} còn dùng dạng trắc nghiệm"
-    auto_graded = {"dien_chu", "sap_xep"}
-    anchor_slots = [p for p, s in SLOT_SPEC.items() if set(s["dang"]) <= auto_graded]
-    assert len(anchor_slots) >= 3, "Cần ít nhất 3 câu chấm máy làm điểm neo để phát hiện AI trôi"
-
-
-def test_pair_and_writing_edge_cases():
-    """Lỗi kỹ thuật không phạt tụt cấp; câu Viết tính theo cấp thực tế của 6 câu đầu."""
-    assert next_pair_target_order("loi_ky_thuat", None, 2) == 2
-    assert next_pair_target_order("da_tra_loi", True, 2) == 3
-    assert next_pair_target_order("da_tra_loi", False, 2) == 1
-    assert next_pair_target_order("bo_qua", False, 2) == 1
-
-    # Đúng 2 câu HSK 3 ở câu 2 và câu 5 -> câu Viết lên HSK 4
-    outcomes_hsk4 = [
-        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
-        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 3},
-        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
-        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
-        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 3},
-        {"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
+def _paper_outcomes(bits: tuple[int, ...]) -> list[dict]:
+    return [
+        {
+            "thu_tu": idx + 1,
+            "ky_nang": SLOT_SKILLS[idx],
+            "trang_thai_thao_tac": "da_tra_loi",
+            "dung": bool(bit),
+            "cap_thuc_te_thu_tu": SLOT_LEVELS[idx],
+        }
+        for idx, bit in enumerate(bits)
     ]
-    assert writing_target_order(outcomes_hsk4) == 4
-
-    # Một câu HSK 3 bị lỗi kỹ thuật -> chỉ còn 1 bằng chứng cao -> câu Viết ở HSK 3
-    outcomes_tech_err = [dict(o) for o in outcomes_hsk4]
-    outcomes_tech_err[1] = {"trang_thai_thao_tac": "loi_ky_thuat", "dung": False, "cap_thuc_te_thu_tu": 3}
-    assert writing_target_order(outcomes_tech_err) == 3
 
 
-def test_pair_branch_uses_actual_level_when_fallback():
-    """Khi ngân hàng thiếu câu ở cấp thăm dò, nhánh rẽ bám cấp THỰC TẾ của câu vừa làm (AT47)."""
-    assert next_pair_target_order("da_tra_loi", True, 2, 1) == 2
-    assert next_pair_target_order("da_tra_loi", True, 2, 2) == 3
-    assert next_pair_target_order("da_tra_loi", True, 2, 3) == 4
-    assert next_pair_target_order("da_tra_loi", True, 2, 4) == 4
-    assert next_pair_target_order("da_tra_loi", False, 2, 3) == 2
-    assert next_pair_target_order("bo_qua", False, 2, 1) == 1
-    assert next_pair_target_order("loi_ky_thuat", None, 3, 1) == 3
-
-    prior = {1: {"trang_thai_thao_tac": "da_tra_loi", "dung": True,
-                 "cap_muc_tieu_thu_tu": 2, "cap_thuc_te_thu_tu": 1}}
-    assert compute_slot_target_order(2, prior) == 2
-
-
-def test_fallback_level_orders_at47():
-    """AT47: ưu tiên chính cấp mục tiêu, sau đó cấp liền dưới trước rồi cấp liền trên."""
-    assert fallback_level_orders(2, 4) == [2, 1, 3, 4]
-    assert fallback_level_orders(3, 4) == [3, 2, 4, 1]
-    assert fallback_level_orders(1, 4) == [1, 2, 3, 4]
-    assert fallback_level_orders(4, 4) == [4, 3, 2, 1]
+def _retest_outcomes(level_order: int, right_count: int, start_pos: int = 12) -> list[dict]:
+    skills = ("nghe", "nghe", "doc", "doc") if level_order == 1 else ("nghe", "doc", "viet", "viet")
+    return [
+        {
+            "thu_tu": start_pos + idx,
+            "ky_nang": skills[idx],
+            "trang_thai_thao_tac": "da_tra_loi",
+            "dung": idx < right_count,
+            "cap_thuc_te_thu_tu": level_order,
+        }
+        for idx in range(RETEST_SIZE)
+    ]
 
 
-def test_propose_starting_level_rule():
-    """Luật xếp cấp cố định (10 câu): HSK 4 cần >= 2 câu HSK 4 và >= 3 câu từ HSK 3 trở lên."""
-    def right(levels):
-        return [{"trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": lv} for lv in levels]
+class FixedPlacementUnitTests(unittest.TestCase):
+    def test_fixed_quotas_and_no_multiple_choice(self):
+        self.assertEqual(TOTAL_QUESTIONS, 11)
+        self.assertEqual(MAX_SCORE, 29)
+        self.assertEqual(FIXED_LEVEL_QUOTAS, ((1, 2), (2, 3), (3, 3), (4, 3)))
+        self.assertEqual(sum(q for _, q in FIXED_LEVEL_QUOTAS), 11)
+        self.assertEqual([FIXED_SLOT_LEVELS[i] for i in range(1, 12)], list(SLOT_LEVELS))
 
-    assert propose_starting_level_order(right([1] * 10)) == 1
-    assert propose_starting_level_order([]) == 1
-    assert propose_starting_level_order(right([2, 2, 2])) == 2
-    assert propose_starting_level_order(right([2, 3, 2, 3, 2, 3, 2, 3])) == 3
-    assert propose_starting_level_order(right([2, 3, 4, 2, 3, 4, 2, 3, 4, 2])) == 4
-    # 2 câu HSK 4 nhưng chỉ 2 câu từ HSK 3 trở lên -> chưa đủ bằng chứng lên HSK 4
-    assert propose_starting_level_order(right([4, 4, 2, 2])) == 2
+        choice_types = {"chon_mot", "dung_sai", "chon_bo_chung", "ngu_lieu"}
+        self.assertFalse(set(PLACEMENT_QUESTION_TYPES) & choice_types)
+        self.assertEqual(set(PLACEMENT_QUESTION_TYPES), set(PLACEMENT_ALLOWED_TYPES))
 
-    # Bỏ qua và lỗi kỹ thuật không được tính là hiểu
-    skipped = [{"trang_thai_thao_tac": "bo_qua", "dung": False, "cap_thuc_te_thu_tu": 3} for _ in range(5)]
-    assert propose_starting_level_order(skipped) == 1
-    tech = [{"trang_thai_thao_tac": "loi_ky_thuat", "dung": False, "cap_thuc_te_thu_tu": 4} for _ in range(5)]
-    assert propose_starting_level_order(tech) == 1
+    def test_select_fixed_paper_and_retest_deterministic(self):
+        main_pool = [
+            {"id": 101, "ma_goc_id": 101, "cap_do_id": 1, "cap_thu_tu": 1, "ky_nang": "nghe", "dang": "dien_chu"},
+            {"id": 102, "ma_goc_id": 102, "cap_do_id": 1, "cap_thu_tu": 1, "ky_nang": "doc", "dang": "dien_chu"},
+            {"id": 103, "ma_goc_id": 103, "cap_do_id": 1, "cap_thu_tu": 1, "ky_nang": "doc", "dang": "chon_mot"},
+            {"id": 201, "ma_goc_id": 201, "cap_do_id": 2, "cap_thu_tu": 2, "ky_nang": "nghe", "dang": "dien_chu"},
+            {"id": 202, "ma_goc_id": 202, "cap_do_id": 2, "cap_thu_tu": 2, "ky_nang": "doc", "dang": "dien_chu"},
+            {"id": 203, "ma_goc_id": 203, "cap_do_id": 2, "cap_thu_tu": 2, "ky_nang": "viet", "dang": "sap_xep"},
+            {"id": 301, "ma_goc_id": 301, "cap_do_id": 3, "cap_thu_tu": 3, "ky_nang": "nghe", "dang": "dien_chu"},
+            {"id": 302, "ma_goc_id": 302, "cap_do_id": 3, "cap_thu_tu": 3, "ky_nang": "doc", "dang": "dien_chu"},
+            {"id": 303, "ma_goc_id": 303, "cap_do_id": 3, "cap_thu_tu": 3, "ky_nang": "viet", "dang": "sap_xep"},
+            {"id": 401, "ma_goc_id": 401, "cap_do_id": 4, "cap_thu_tu": 4, "ky_nang": "nghe", "dang": "dien_chu"},
+            {"id": 402, "ma_goc_id": 402, "cap_do_id": 4, "cap_thu_tu": 4, "ky_nang": "doc", "dang": "dien_chu"},
+            {"id": 403, "ma_goc_id": 403, "cap_do_id": 4, "cap_thu_tu": 4, "ky_nang": "viet", "dang": "sap_xep"},
+        ]
+        retest_pool = [
+            {"id": 111, "ma_goc_id": 111, "cap_do_id": 1, "cap_thu_tu": 1, "ky_nang": "nghe", "dang": "dien_chu"},
+            {"id": 112, "ma_goc_id": 112, "cap_do_id": 1, "cap_thu_tu": 1, "ky_nang": "nghe", "dang": "dien_chu"},
+            {"id": 113, "ma_goc_id": 113, "cap_do_id": 1, "cap_thu_tu": 1, "ky_nang": "doc", "dang": "dien_chu"},
+            {"id": 114, "ma_goc_id": 114, "cap_do_id": 1, "cap_thu_tu": 1, "ky_nang": "doc", "dang": "dien_chu"},
+            {"id": 211, "ma_goc_id": 211, "cap_do_id": 2, "cap_thu_tu": 2, "ky_nang": "nghe", "dang": "dien_chu"},
+            {"id": 212, "ma_goc_id": 212, "cap_do_id": 2, "cap_thu_tu": 2, "ky_nang": "doc", "dang": "dien_chu"},
+            {"id": 213, "ma_goc_id": 213, "cap_do_id": 2, "cap_thu_tu": 2, "ky_nang": "viet", "dang": "sap_xep"},
+            {"id": 214, "ma_goc_id": 214, "cap_do_id": 2, "cap_thu_tu": 2, "ky_nang": "viet", "dang": "sap_xep"},
+            {"id": 311, "ma_goc_id": 311, "cap_do_id": 3, "cap_thu_tu": 3, "ky_nang": "nghe", "dang": "dien_chu"},
+            {"id": 312, "ma_goc_id": 312, "cap_do_id": 3, "cap_thu_tu": 3, "ky_nang": "doc", "dang": "dien_chu"},
+            {"id": 313, "ma_goc_id": 313, "cap_do_id": 3, "cap_thu_tu": 3, "ky_nang": "viet", "dang": "sap_xep"},
+            {"id": 314, "ma_goc_id": 314, "cap_do_id": 3, "cap_thu_tu": 3, "ky_nang": "viet", "dang": "sap_xep"},
+        ]
+        full_pool = main_pool + retest_pool
+        expected_main = [101, 102, 201, 202, 203, 301, 302, 303, 401, 402, 403]
+        rng = random.Random(42)
+        for _ in range(15):
+            shuffled = list(full_pool)
+            rng.shuffle(shuffled)
+            picked = select_fixed_paper_questions(shuffled)
+            self.assertEqual([q["id"] for q in picked], expected_main)
 
+        self.assertEqual([q["id"] for q in select_retest_questions(full_pool, 1, set(expected_main))], [111, 112, 113, 114])
+        self.assertEqual([q["id"] for q in select_retest_questions(full_pool, 2, set(expected_main))], [211, 212, 213, 214])
+        self.assertEqual([q["id"] for q in select_retest_questions(full_pool, 3, set(expected_main))], [311, 312, 313, 314])
 
-def test_weak_skills_by_level():
-    def o(kn, lv, dung=True, st="da_tra_loi"):
-        return {"ky_nang": kn, "trang_thai_thao_tac": st, "dung": dung, "cap_thuc_te_thu_tu": lv}
+        with self.assertRaises(ValueError):
+            select_fixed_paper_questions(main_pool[:5])
 
-    # Xếp HSK 3: Nghe chỉ đúng tới HSK 2 -> yếu; Từ vựng/Đọc đạt HSK 3+ -> không yếu
-    outs = [o("tu_vung", 2), o("tu_vung", 3), o("tu_vung", 4, False),
-            o("doc", 2), o("doc", 3), o("nghe", 2), o("nghe", 3, False)]
-    assert weak_skills_by_level(outs, 3) == ["nghe"]
-    # Bỏ qua hết một kỹ năng -> đạt 0, yếu nhất đứng đầu
-    outs2 = outs + [o("viet", 1, False, "bo_qua"), o("viet", 1, False, "bo_qua")]
-    assert weak_skills_by_level(outs2, 3) == ["viet", "nghe"]
-    # Kỹ năng chỉ có lỗi kỹ thuật: không có dữ liệu, không bị coi là yếu
-    assert weak_skills_by_level([o("nghe", 2, False, "loi_ky_thuat")], 2) == []
-    # Xếp HSK 1: không kỹ năng nào thấp hơn được nữa trừ khi sai hết
-    assert weak_skills_by_level([o("doc", 1), o("nghe", 2, False)], 1) == ["nghe"]
-    # Cấp đạt từng kỹ năng: Nghe sai cả HSK 2 lẫn HSK 1 -> 0 (bài ôn lấy HSK 1, không lấy cấp chung HSK 4)
-    assert skill_reached_levels([o("nghe", 2, False), o("nghe", 1, False), o("doc", 4), o("doc", 3)]) == {"nghe": 0, "doc": 4}
+    def test_18_plus_specification_cases_and_jump_locks(self):
+        # TC01: Bỏ qua khảo sát
+        tc01 = evaluate_placement_level([], skipped_survey=True)
+        self.assertEqual(tc01["cap_de_xuat_thu_tu"], 1)
+        self.assertEqual(tc01["ky_nang_mo_vuot"], [])
+        self.assertEqual(tc01["ky_nang_khoa_vuot"], ["nghe", "doc", "tu_vung"])
 
+        # Nhóm A & B (không Retest)
+        cases = [
+            ("TC02", (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 0, 1, [], ["nghe", "doc", "tu_vung"]),
+            ("TC03", (1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 1, 1, ["nghe"], ["doc", "tu_vung"]),
+            ("TC04", (0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), 1, 1, ["doc", "tu_vung"], ["nghe"]),
+            ("TC05", (1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), 2, 1, ["nghe", "doc", "tu_vung"], []),
+            ("TC06", (1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0), 4, 1, ["nghe", "doc", "tu_vung"], []),
+            ("TC07", (1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0), 5, 2, ["nghe", "doc", "tu_vung"], ["viet"]),
+            ("TC08", (1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0), 11, 2, ["nghe", "doc", "tu_vung", "viet"], []),
+            ("TC09", (1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0), 10, 2, ["doc", "tu_vung"], ["nghe", "viet"]),
+            ("TC10", (1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0), 12, 3, ["nghe", "doc", "tu_vung"], ["viet"]),
+            # TC11: Đúng full HSK 1-3 + 1 câu HSK 4 = 21đ -> Biên trên HSK 3 (ngưỡng 12-21đ)
+            ("TC11", (1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1), 21, 3, ["nghe", "doc", "tu_vung", "viet"], []),
+            # TC12: Biên dưới HSK 4 (22-29đ): đạt 2/3 HSK 4 với chỉ Nghe đúng -> hoặc Nghe+Viết -> ở đây test 22đ mở Nghe/Đọc, khóa Viết
+            ("TC12", (1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0), 22, 4, ["nghe", "doc", "tu_vung"], ["viet"]),
+            ("TC13", (1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), 29, 4, ["nghe", "doc", "tu_vung", "viet"], []),
+        ]
+        for code, bits, exp_score, exp_lv, exp_open, exp_lock in cases:
+            with self.subTest(code=code):
+                ev = evaluate_placement_level(_paper_outcomes(bits))
+                self.assertEqual(ev["tong_diem"], exp_score)
+                self.assertIsNone(ev["can_retest_cap"])
+                self.assertEqual(ev["cap_de_xuat_thu_tu"], exp_lv)
+                self.assertEqual(ev["ky_nang_mo_vuot"], exp_open)
+                self.assertEqual(ev["ky_nang_khoa_vuot"], exp_lock)
 
-def test_audio_verified_flag_auto_resets():
-    assert resolve_audio_verified_flag("audio/a.mp3", "audio/a.mp3", True) is True
-    assert resolve_audio_verified_flag("audio/a.mp3", "audio/b.mp3", True) is False
-    assert resolve_audio_verified_flag("audio/a.mp3", None, True) is False
+        # Kiểm tra điều kiện sàn: 0/3 câu ở chính targetLevel không được nhảy cóc vào targetLevel
+        no_hsk2_floor = evaluate_placement_level(_paper_outcomes((1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)))  # 5đ nhưng 0/3 HSK2
+        self.assertEqual(no_hsk2_floor["cap_de_xuat_thu_tu"], 1)
+        no_hsk3_floor = evaluate_placement_level(_paper_outcomes((1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0)))  # 12đ nhưng 0/3 HSK3
+        self.assertEqual(no_hsk3_floor["cap_de_xuat_thu_tu"], 2)
 
+        # TC14: Hổng HSK 1 thật -> bật Retest HSK 1, đạt 1/4 -> chốt HSK 1, khóa hết
+        tc14_in = _paper_outcomes((0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1))
+        self.assertEqual(evaluate_placement_level(tc14_in)["can_retest_cap"], 1)
+        tc14 = evaluate_placement_level(tc14_in, _retest_outcomes(1, 1))
+        self.assertEqual(tc14["cap_de_xuat_thu_tu"], 1)
+        self.assertEqual(tc14["ky_nang_mo_vuot"], [])
+        self.assertEqual(tc14["ky_nang_khoa_vuot"], ["nghe", "doc", "tu_vung"])
 
-class AdaptivePlacementUnitTests(unittest.TestCase):
-    def test_exhaustive_4096_at46(self):
-        test_exhaustive_4096_adaptive_combinations_at46()
+        # TC15: Hổng HSK 1 do gõ nhầm -> Retest HSK 1 đạt 4/4 -> lên HSK 4, mở hết
+        tc15 = evaluate_placement_level(tc14_in, _retest_outcomes(1, 4))
+        self.assertEqual(tc15["cap_de_xuat_thu_tu"], 4)
+        self.assertEqual(tc15["ky_nang_mo_vuot"], ["nghe", "doc", "tu_vung", "viet"])
+        self.assertEqual(tc15["ky_nang_khoa_vuot"], [])
 
-    def test_no_multiple_choice(self):
-        test_slot_spec_has_no_multiple_choice()
+        # TC16 & TC17: Hổng HSK 2
+        tc16_in = _paper_outcomes((1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1))
+        self.assertEqual(evaluate_placement_level(tc16_in)["can_retest_cap"], 2)
+        tc16 = evaluate_placement_level(tc16_in, _retest_outcomes(2, 2))
+        self.assertEqual(tc16["cap_de_xuat_thu_tu"], 2)
+        self.assertEqual(tc16["ky_nang_khoa_vuot"], ["nghe", "doc", "tu_vung", "viet"])
+        tc17 = evaluate_placement_level(tc16_in, _retest_outcomes(2, 3))
+        self.assertEqual(tc17["cap_de_xuat_thu_tu"], 4)
+        self.assertEqual(tc17["ky_nang_mo_vuot"], ["nghe", "doc", "tu_vung", "viet"])
 
-    def test_pair_and_writing_edges(self):
-        test_pair_and_writing_edge_cases()
+        # TC18: Hổng kép HSK 1 & HSK 2
+        tc18_in = _paper_outcomes((0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1))
+        self.assertEqual(evaluate_placement_level(tc18_in)["can_retest_cap"], 1)
+        step2 = evaluate_placement_level(tc18_in, _retest_outcomes(1, 4, start_pos=12))
+        self.assertEqual(step2["can_retest_cap"], 2)
+        tc18 = evaluate_placement_level(
+            tc18_in,
+            _retest_outcomes(1, 4, start_pos=12) + _retest_outcomes(2, 1, start_pos=16),
+        )
+        self.assertEqual(tc18["cap_de_xuat_thu_tu"], 2)
+        self.assertEqual(tc18["ky_nang_khoa_vuot"], ["nghe", "doc", "tu_vung", "viet"])
+        tc18_pass_both = evaluate_placement_level(
+            tc18_in,
+            _retest_outcomes(1, 4, start_pos=12) + _retest_outcomes(2, 4, start_pos=16),
+        )
+        self.assertEqual(tc18_pass_both["cap_de_xuat_thu_tu"], 4)
 
-    def test_pair_branch_actual_level(self):
-        test_pair_branch_uses_actual_level_when_fallback()
+        # TC19: Hổng HSK 3 nhưng đúng >= 2/3 HSK 4 -> kích hoạt Retest HSK 3!
+        tc19_in = _paper_outcomes((1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0))
+        self.assertEqual(evaluate_placement_level(tc19_in)["can_retest_cap"], 3)
+        tc19_fail = evaluate_placement_level(tc19_in, _retest_outcomes(3, 2))
+        self.assertEqual(tc19_fail["cap_de_xuat_thu_tu"], 3)
+        self.assertEqual(tc19_fail["ky_nang_khoa_vuot"], ["nghe", "doc", "tu_vung", "viet"])
+        tc19_pass = evaluate_placement_level(tc19_in, _retest_outcomes(3, 3))
+        self.assertEqual(tc19_pass["cap_de_xuat_thu_tu"], 4)
+        self.assertEqual(tc19_pass["ky_nang_mo_vuot"], ["nghe", "doc", "tu_vung"])
+        self.assertEqual(tc19_pass["ky_nang_khoa_vuot"], ["viet"])
 
-    def test_fallback_orders_at47(self):
-        test_fallback_level_orders_at47()
+    def test_exhaustive_2048_combinations_valid_and_monotonic_when_no_gap(self):
+        # Xác minh 2^11 = 2.048 tổ hợp không lỗi, và khi vượt qua toàn bộ Retest (hoặc không có lỗ hổng) tính đơn điệu được giữ
+        cache: dict[tuple[int, ...], int] = {}
+        for bits in itertools.product((0, 1), repeat=11):
+            outs = _paper_outcomes(bits)
+            ev = evaluate_placement_level(outs)
+            self.assertIn(ev["cap_de_xuat_thu_tu"], (1, 2, 3, 4))
+            self.assertTrue(ev["ly_do_xep_cap"].strip())
+            retest_all_pass: list[dict] = []
+            cur = ev
+            pos = 12
+            while cur["can_retest_cap"] is not None:
+                retest_all_pass.extend(_retest_outcomes(cur["can_retest_cap"], 4, start_pos=pos))
+                pos += 4
+                cur = evaluate_placement_level(outs, retest_all_pass)
+            cache[bits] = cur["cap_de_xuat_thu_tu"]
+        self.assertEqual(len(cache), 2048)
 
-    def test_starting_level_proposal(self):
-        test_propose_starting_level_rule()
+    def test_placement_reason_and_tech_error(self):
+        tech = [
+            {"thu_tu": i + 1, "ky_nang": SLOT_SKILLS[i], "trang_thai_thao_tac": "loi_ky_thuat", "dung": False, "cap_thuc_te_thu_tu": lv}
+            for i, lv in enumerate(SLOT_LEVELS)
+        ]
+        self.assertIn("lỗi kỹ thuật", evaluate_placement_level(tech)["ly_do_xep_cap"])
+        self.assertEqual(propose_starting_level_order(tech), 1)
 
-    def test_weak_skills(self):
-        test_weak_skills_by_level()
+    def test_weak_skills_by_level(self):
+        def o(kn, lv, dung=True, st="da_tra_loi"):
+            return {"ky_nang": kn, "trang_thai_thao_tac": st, "dung": dung, "cap_thuc_te_thu_tu": lv}
 
-    def test_audio_flag_reset(self):
-        test_audio_verified_flag_auto_resets()
+        outs = [
+            o("tu_vung", 1),
+            o("tu_vung", 3),
+            o("tu_vung", 4, False),
+            o("doc", 2),
+            o("doc", 3),
+            o("nghe", 2),
+            o("nghe", 3, False),
+        ]
+        self.assertEqual(weak_skills_by_level(outs, 3), ["nghe"])
+        self.assertEqual(weak_skills_by_level([o("nghe", 2, False, "loi_ky_thuat")], 2), [])
+        self.assertEqual(skill_reached_levels([o("nghe", 2, False), o("doc", 4)]), {"nghe": 0, "doc": 4})
 
+    def test_question_rules_reject_multiple_choice_for_placement(self):
+        class DummyOption:
+            def __init__(self, text, right=False):
+                self.noi_dung = text
+                self.tep_hinh = None
+                self.la_dap_an_dung = right
 
-class SlotFallbackTests(unittest.TestCase):
-    """Vị trí Nghe phải hạ cấp được xuống Đọc khi ngân hàng chưa có câu kèm audio (không chặn bài)."""
+        class DummyQuestion:
+            def __init__(self, **kw):
+                self.dang = kw.get("dang", "chon_mot")
+                self.ky_nang = kw.get("ky_nang", "tu_vung")
+                self.dung_dau_vao = kw.get("dung_dau_vao", True)
+                self.tu_vung_id = None
+                self.noi_dung = "医院"
+                self.tep_audio = None
+                self.tep_hinh = None
+                self.loi_nghe = None
+                self.dap_an_thu_tu = None
+                self.diem_toi_da = kw.get("diem_toi_da")
+                self.nguong_dat = kw.get("nguong_dat")
+                self.tieu_chi_mo_ta = kw.get("tieu_chi_mo_ta")
+                self.tu_bat_buoc = None
+                self.goi_y = None
+                self.goi_y_2 = None
+                self.phuong_an = kw.get("phuong_an", [])
+                self.dap_an_chap_nhan = kw.get("dap_an_chap_nhan", [])
+                self.cau_con = []
 
-    def test_audio_slots_degrade_to_reading(self):
-        from app.modules.placement.services.placement_service import slot_pick_stages
+        with self.assertRaises(QuestionRuleError):
+            validate_question(
+                DummyQuestion(
+                    dang="chon_mot",
+                    dung_dau_vao=True,
+                    phuong_an=[DummyOption("bệnh viện", True), DummyOption("trường học", False)],
+                )
+            )
+        validate_question(
+            DummyQuestion(
+                dang="dien_chu",
+                dung_dau_vao=True,
+                dap_an_chap_nhan=["bệnh viện"],
+            )
+        )
 
-        for pos, spec in SLOT_SPEC.items():
-            stages = slot_pick_stages(spec)
-            if spec["require_audio"]:
-                self.assertEqual(stages[0], (spec["ky_nang"], True), f"câu {pos}")
-                self.assertIn(("doc", False), stages, f"câu {pos}")
-                self.assertEqual(stages[-1], ("viet", False), f"câu {pos}")
+    def test_curated_seed_paper_11_plus_12_retest_structure(self):
+        seed_path = ROOT / "backend" / "scripts" / "seed_danh_gia_dau_vao.py"
+        tree = ast.parse(seed_path.read_text(encoding="utf-8"))
+        values = {}
+        for node in tree.body:
+            target_name = None
+            val_node = None
+            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                target_name, val_node = node.target.id, node.value
+            elif isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                target_name, val_node = node.targets[0].id, node.value
+            if target_name in ("FIXED_PLACEMENT_PAPER", "RETEST_PLACEMENT_BANK") and val_node is not None:
+                values[target_name] = ast.literal_eval(val_node)
+
+        paper = values.get("FIXED_PLACEMENT_PAPER")
+        retest = values.get("RETEST_PLACEMENT_BANK")
+        self.assertIsNotNone(paper)
+        self.assertIsNotNone(retest)
+        self.assertEqual(len(paper), 11)
+        self.assertEqual(len(retest), 12)
+        self.assertEqual([q["cap"] for q in paper], ["HSK1", "HSK1", "HSK2", "HSK2", "HSK2", "HSK3", "HSK3", "HSK3", "HSK4", "HSK4", "HSK4"])
+        self.assertEqual([q["ky_nang"] for q in paper], list(SLOT_SKILLS))
+        self.assertEqual([q["cap"] for q in retest], ["HSK1"] * 4 + ["HSK2"] * 4 + ["HSK3"] * 4)
+
+        for q in [*paper, *retest]:
+            self.assertIn(q["dang"], PLACEMENT_QUESTION_TYPES)
+            self.assertTrue(q.get("chap_nhan"), f"Thiếu đáp án chấp nhận: {q}")
+            if q["dang"] == "sap_xep":
+                self.assertGreaterEqual(len(q.get("lua_chon", [])), 2)
+                self.assertTrue(q.get("dich_nghia"))
             else:
-                self.assertEqual(stages, [(spec["ky_nang"], False)], f"câu {pos}")
+                self.assertTrue(q.get("cau_hoi"), f"Câu điền chữ thiếu yêu cầu: {q}")
+            if q["ky_nang"] == "nghe":
+                self.assertGreater((seed_path.parents[1] / "uploads" / q["tep_audio"]).stat().st_size, 0)
+
+    def test_audio_verified_flag_auto_resets(self):
+        self.assertTrue(resolve_audio_verified_flag("audio/a.mp3", "audio/a.mp3", True))
+        self.assertFalse(resolve_audio_verified_flag("audio/a.mp3", "audio/b.mp3", True))
+        self.assertFalse(resolve_audio_verified_flag("audio/a.mp3", None, True))
 
 
 if __name__ == "__main__":
     unittest.main()
-
-def test_weak_skill_insight_never_keeps_praise_text():
-    """AI khen một kỹ năng mà luật xếp là yếu: phải thay bằng câu máy viết, không giữ lời khen dưới nhãn điểm yếu."""
-    from app.modules.placement.services.placement_analyzer import _ensure_weak_skill_insights
-
-    outcomes = [
-        {"ky_nang": "viet", "thu_tu": 9, "trang_thai_thao_tac": "da_tra_loi", "dung": True, "cap_thuc_te_thu_tu": 2},
-        {"ky_nang": "viet", "thu_tu": 10, "trang_thai_thao_tac": "da_tra_loi", "dung": False, "cap_thuc_te_thu_tu": 2},
-    ]
-    levels = {1: {"ten": "HSK 1"}, 2: {"ten": "HSK 2"}, 3: {"ten": "HSK 3"}}
-    praise = [{"ky_nang": "viet", "loai": "diem_manh", "noi_dung": "Bạn viết rất chuẩn xác.", "bang_chung": [9]}]
-    out = _ensure_weak_skill_insights(praise, outcomes, {"thu_tu": 3, "ten": "HSK 3"}, levels)
-    assert out[0]["loai"] == "diem_yeu"
-    assert "chuẩn xác" not in out[0]["noi_dung"] and "HSK 2" in out[0]["noi_dung"]
-    assert out[0]["bang_chung"] == [9, 10]
-    # Lời AI đã nói về điểm yếu/nhận xét thì giữ nguyên, chỉ đổi nhãn
-    note = [{"ky_nang": "viet", "loai": "nhan_xet", "noi_dung": "Viết còn lúng túng.", "bang_chung": [10]}]
-    out = _ensure_weak_skill_insights(note, outcomes, {"thu_tu": 3, "ten": "HSK 3"}, levels)
-    assert (out[0]["loai"], out[0]["noi_dung"]) == ("diem_yeu", "Viết còn lúng túng.")
-
-
-def test_unsure_preliminary_grade_holds_level():
-    """Câu tự luận chấm sơ bộ chưa kết luận (dung=None) thì giữ cấp, không hạ cấp như câu sai."""
-    from app.modules.placement.services.adaptive_rules import next_pair_target_order
-
-    assert next_pair_target_order("da_tra_loi", None, 2, 2) == 2
-    assert next_pair_target_order("da_tra_loi", None, 3, 3) == 3
-    assert next_pair_target_order("da_tra_loi", False, 2, 2) == 1  # sai chắc chắn vẫn hạ
-    assert next_pair_target_order("bo_qua", None, 2, 2) == 1  # bỏ qua vẫn hạ

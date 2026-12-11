@@ -14,6 +14,10 @@ export default function MediaInput({ kind, label, value, onChange, disabled, onA
   const [aiBusy, setAiBusy] = useState(false);
   const [error, setError] = useState("");
   const inputRef = useRef(null);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const onAiRef = useRef(onAiGenerate);
+  onAiRef.current = onAiGenerate;
   const busy = uploading || aiBusy;
 
   async function handleFile(event) {
@@ -24,7 +28,7 @@ export default function MediaInput({ kind, label, value, onChange, disabled, onA
     setError("");
     try {
       const data = await uploadMedia(token, kind, file);
-      onChange(data.duong_dan);
+      onChangeRef.current?.(data.duong_dan);
     } catch (err) {
       setError(err?.message || "Tải tệp thất bại");
     } finally {
@@ -33,12 +37,12 @@ export default function MediaInput({ kind, label, value, onChange, disabled, onA
   }
 
   async function handleAi() {
-    if (!onAiGenerate || busy || disabled) return;
+    if (!onAiRef.current || busy || disabled) return;
     setAiBusy(true);
     setError("");
     try {
-      const path = await onAiGenerate();
-      if (path) onChange(path);
+      const path = await onAiRef.current();
+      if (typeof path === "string" && path) onChangeRef.current?.(path);
     } catch (err) {
       setError(err?.message || "AI chưa tạo được tệp, vui lòng thử lại");
     } finally {

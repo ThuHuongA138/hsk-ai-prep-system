@@ -54,7 +54,7 @@ def google_login(body: GoogleLoginRequest, db: Session = Depends(get_db)):
             detail={
                 "ma_loi": "CAN_LIEN_KET_TAI_KHOAN",
                 "thong_bao": (
-                    "Email này đã có tài khoản HSK AI. Hãy đăng nhập bằng mật khẩu "
+                    "Email này đã có tài khoản Xianglingo. Hãy đăng nhập bằng mật khẩu "
                     "(hoặc dùng Quên mật khẩu) để xác nhận trước khi liên kết Google."
                 ),
             },

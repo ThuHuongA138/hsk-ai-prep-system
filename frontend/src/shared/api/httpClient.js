@@ -54,7 +54,13 @@ function getRetryAfterSeconds(response) {
 async function parseBody(response) {
   if (response.status === 204) return null;
   const contentType = response.headers.get("Content-Type") || "";
-  if (contentType.includes("application/json")) return response.json();
+  if (contentType.includes("application/json")) {
+    try {
+      return await response.json();
+    } catch {
+      return null;
+    }
+  }
   const text = await response.text();
   return text || null;
 }
@@ -68,8 +74,9 @@ async function parseBody(response) {
 //parseBody là đọc nội dung trả về từ backend, có thể là JSON hoặc text
 
 export async function request(path, { method = "GET", body, token, signal } = {}) {
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const headers = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined && !isFormData) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let response;
@@ -77,7 +84,7 @@ export async function request(path, { method = "GET", body, token, signal } = {}
     response = await fetch(path, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? (isFormData ? body : JSON.stringify(body)) : undefined,
       signal,
     });
   } catch (error) {
@@ -87,14 +94,15 @@ export async function request(path, { method = "GET", body, token, signal } = {}
 
   const data = await parseBody(response);
   if (!response.ok) {
+    const message = getErrorMessage(response.status, data);
     // Token bị thu hồi (khóa tài khoản, đổi vai trò, đổi mật khẩu) hoặc hết hạn: báo cho AuthContext đăng xuất
     if (response.status === 401 && token) {
       // Kèm lý do từ máy chủ (bị khóa, đổi vai trò/mật khẩu) để trang Đăng nhập báo cho người dùng
-      window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: { message: data?.detail } }));
+      window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: { message } }));
     }
     throw new HttpError(
       response.status,
-      getErrorMessage(response.status, data),
+      message,
       data,
       getRetryAfterSeconds(response)
     );

@@ -28,25 +28,40 @@ export default function AccountsPage() {
   const [message, setMessage] = useState({ type: "", text: "" });
   const [detailId, setDetailId] = useState(null);
   const [adding, setAdding] = useState(null); // { ho_ten, email }
+  const [addErr, setAddErr] = useState("");
   const { data, error, loading } = useRequest((signal) => listAccounts(token, filters, signal), [token, JSON.stringify(filters), reloadKey]);
 
+  useEffect(() => {
+    if (!adding && !dialog) return undefined;
+    const onKey = (e) => {
+      if (e.key !== "Escape" || busy) return;
+      if (dialog) setDialog(null);
+      else if (adding) { setAdding(null); setAddErr(""); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [adding, dialog, busy]);
+
   const pages = data ? Math.max(1, Math.ceil(data.tong / data.so_moi_trang)) : 1;
-  const editable = (row) => row.id !== user?.ma_nguoi_dung && row.vai_tro_id !== 2;
+  const editable = (row) => Boolean(row && row.id !== user?.ma_nguoi_dung && row.vai_tro_id !== 2);
+  const detailRow = detailId ? data?.tai_khoan.find((r) => r.id === detailId) : null;
 
   function open(row, kind) { setDialog({ row, kind }); setReason(""); }
 
   async function addLecturer(e) {
     e.preventDefault();
     setBusy(true);
+    setAddErr("");
     setMessage({ type: "", text: "" });
     try {
       const res = await createLecturer(token, { ho_ten: adding.ho_ten.trim(), email: adding.email.trim() });
       setMessage({ type: res.da_gui_email ? "ok" : "bad", text: `${res.message}: ${adding.email.trim()}` });
       setAdding(null);
+      setAddErr("");
       setFilters((f) => ({ ...f, vai_tro: "", trang_thai: "", q: "", trang: 1 }));
       setReloadKey((k) => k + 1);
     } catch (err) {
-      setMessage({ type: "bad", text: err?.message || "Không tạo được tài khoản" });
+      setAddErr(err?.message || "Không tạo được tài khoản");
     } finally {
       setBusy(false);
     }
@@ -88,7 +103,7 @@ export default function AccountsPage() {
           <h1>Tài khoản</h1>
           <p>Bấm vào tên để xem hồ sơ. Không sửa tài khoản của mình và của Quản trị viên khác.</p>
         </div>
-        <button type="button" className="xbtn" onClick={() => setAdding({ ho_ten: "", email: "" })}><Icon name="plus" /> Thêm giảng viên</button>
+        <button type="button" className="xbtn" onClick={() => { setAdding({ ho_ten: "", email: "" }); setAddErr(""); }}><Icon name="plus" /> Thêm giảng viên</button>
       </div>
 
       <div className="lv-filters">
@@ -161,11 +176,12 @@ export default function AccountsPage() {
 
       {detailId && (
         <AccountDetail id={detailId} reloadKey={reloadKey} onClose={() => setDetailId(null)} onAction={open}
-          editable={detailId !== user?.ma_nguoi_dung && data?.tai_khoan.find((r) => r.id === detailId)?.vai_tro_id !== 2} />
+          editable={editable(detailRow)} />
       )}
 
       {adding && (
-        <div className="ad-modal" role="dialog" aria-modal="true" aria-labelledby="ad-add">
+        <div className="ad-modal" role="dialog" aria-modal="true" aria-labelledby="ad-add"
+          onClick={(e) => { if (e.target === e.currentTarget && !busy) { setAdding(null); setAddErr(""); } }}>
           <form className="ad-modal__box" onSubmit={addLecturer}>
             <h2 id="ad-add">Thêm giảng viên</h2>
             <p>Hệ thống tạo tài khoản Giảng viên và gửi email để giảng viên <b>tự đặt mật khẩu</b>. Quản trị viên không biết mật khẩu.</p>
@@ -179,8 +195,9 @@ export default function AccountsPage() {
               <input id="ad-email" type="email" required maxLength={255} value={adding.email}
                 onChange={(e) => setAdding({ ...adding, email: e.target.value })} />
             </div>
+            {addErr && <p role="alert" className="lv-alert">{addErr}</p>}
             <div className="ad-modal__acts">
-              <button type="button" className="xbtn xbtn--ghost" onClick={() => setAdding(null)} disabled={busy}>Hủy</button>
+              <button type="button" className="xbtn xbtn--ghost" onClick={() => { setAdding(null); setAddErr(""); }} disabled={busy}>Hủy</button>
               <button type="submit" className="xbtn" disabled={busy || adding.ho_ten.trim().length < 2 || !adding.email.trim()}>
                 {busy ? "Đang tạo…" : "Tạo và gửi email"}
               </button>
@@ -190,7 +207,8 @@ export default function AccountsPage() {
       )}
 
       {dialog && (
-        <div className="ad-modal ad-modal--top" role="dialog" aria-modal="true" aria-labelledby="ad-dlg">
+        <div className="ad-modal ad-modal--top" role="dialog" aria-modal="true" aria-labelledby="ad-dlg"
+          onClick={(e) => { if (e.target === e.currentTarget && !busy) setDialog(null); }}>
           <div className="ad-modal__box">
             <h2 id="ad-dlg">{title}</h2>
             <p><b>{dialog.row.ho_ten}</b> · {dialog.row.email}</p>

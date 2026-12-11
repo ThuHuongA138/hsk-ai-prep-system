@@ -26,4 +26,4 @@ export function optionLetter(index) {
 export const WORD_STATUS_LABELS = { nhap: "Nháp", xuat_ban: "Đã xuất bản", ngung_xuat_ban: "Ngừng xuất bản" };
 export const FILE_TYPE_LABELS = { pdf: "PDF", png: "Ảnh", jpg: "Ảnh", mp3: "Âm thanh", wav: "Âm thanh" };
 export const LESSON_SLOTS = [1, 2, 3, 4, 5];
-export const slotName = (viTri) => (viTri === 5 ? "Kiểm tra cuối thửa" : `Bài ${viTri}`);
+export const slotName = (viTri) => (viTri === 5 ? "Kiểm tra cuối chủ đề" : `Bài ${viTri}`);

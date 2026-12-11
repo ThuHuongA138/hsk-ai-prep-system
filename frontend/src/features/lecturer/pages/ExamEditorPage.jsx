@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import {
@@ -37,6 +37,7 @@ export default function ExamEditorPage() {
   const isNew = !id;
   const { token } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const levels = useLevels();
 
   const [exam, setExam] = useState(null);
@@ -47,7 +48,7 @@ export default function ExamEditorPage() {
   const [loading, setLoading] = useState(!isNew);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(() => location.state?.thongBao || "");
 
   const apply = useCallback((data) => {
     const nextInfo = {
@@ -66,20 +67,30 @@ export default function ExamEditorPage() {
   }, []);
 
   useEffect(() => {
+    setError("");
+    setNotice(location.state?.thongBao || "");
     if (isNew) {
       setExam(null);
       setInfo(blankInfo(levels[0]?.ma_cap_do ?? ""));
       setItems([]);
+      setSavedInfo("");
+      setSavedItems("[]");
+      setLoading(false);
       return undefined;
     }
     const controller = new AbortController();
+    setExam(null);
+    setInfo(blankInfo());
+    setItems([]);
+    setSavedInfo("");
+    setSavedItems("[]");
     setLoading(true);
     getExam(token, id, controller.signal)
-      .then(apply)
-      .catch((err) => { if (err?.name !== "AbortError") setError(err?.message || "Không tải được đề"); })
-      .finally(() => setLoading(false));
+      .then((data) => { if (!controller.signal.aborted) apply(data); })
+      .catch((err) => { if (!controller.signal.aborted && err?.name !== "AbortError") setError(err?.message || "Không tải được đề"); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [id, isNew, token, apply]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, isNew, token, apply, location.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (isNew && !info.cap_do_id && levels.length) setInfo((i) => ({ ...i, cap_do_id: levels[0].ma_cap_do }));
@@ -235,12 +246,12 @@ export default function ExamEditorPage() {
                   const res = await buildExamListeningTape(token, id);
                   await reload();
                   setNotice(res.message || "Đã ghép băng Nghe liên tiếp chuẩn HSK");
-                  return res.duong_dan;
+                  return null;
                 }
               : undefined
           }
           aiLabel="Ghép băng Nghe liên tiếp"
-          onChange={(v) => setInfo({ ...info, tep_audio_chung: v })} disabled={busy || !editable} />
+          onChange={(v) => setInfo((cur) => ({ ...cur, tep_audio_chung: v }))} disabled={busy || !editable} />
         {editable && (
           <div className="lv-actions">
             <button type="button" className="xbtn" onClick={saveInfo} disabled={busy || !infoDirty}>
@@ -249,6 +260,9 @@ export default function ExamEditorPage() {
           </div>
         )}
       </fieldset>
+
+      {!exam && error && <p role="alert" className="lv-alert">{error}</p>}
+      {!exam && notice && <p role="status" className="lv-notice">{notice}</p>}
 
       {exam && (
         <div className="lv-editor">
@@ -314,9 +328,9 @@ export default function ExamEditorPage() {
           <aside className="lv-editor__preview" aria-label="Xem trước đề">
             <h2>Xem trước đề thi</h2>
             {info.tep_audio_chung && (
-              <div className="lv-media" style={{ marginBottom: 12 }}>
-                <span className="lv-media__label">🎧 Băng Nghe liên tiếp toàn phần Nghe</span>
-                <audio controls preload="metadata" src={mediaUrl(info.tep_audio_chung)} style={{ width: "100%" }} />
+              <div className="lv-media lv-tape-preview">
+                <span className="lv-media__label"><Icon name="audio" size={14} /> Băng Nghe liên tiếp toàn phần Nghe</span>
+                <audio controls preload="metadata" src={mediaUrl(info.tep_audio_chung)} />
               </div>
             )}
             {items.map((item, index) => {

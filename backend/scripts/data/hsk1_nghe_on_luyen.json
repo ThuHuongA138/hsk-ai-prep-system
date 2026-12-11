@@ -1,5 +1,5 @@
 {
- "thua": {
+ "chu_de": {
   "cap": "HSK1",
   "ky_nang": "nghe",
   "ten": "Hội thoại ngắn hằng ngày",
@@ -488,7 +488,7 @@
    ]
   }
  ],
- "cuoi_thua": [
+ "cuoi_chu_de": [
   {
    "ma": "H1_N021",
    "tep_audio": "practice/hsk1_nghe/H1_N021.mp3",

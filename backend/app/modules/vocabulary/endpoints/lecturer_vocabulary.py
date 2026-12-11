@@ -83,7 +83,7 @@ def list_words(
     total = db.execute(text(f"SELECT COUNT(*) FROM tu_vung t WHERE {condition}"), params).scalar_one()
     rows = db.execute(
         text(f"""
-            SELECT t.id, t.chu_han, t.pinyin, t.nghia, t.cap_do_id, cd.ten AS ten_cap_do,
+            SELECT t.id, t.chu_han, t.pinyin, t.nghia, t.cap_do_id, cd.ten AS ten_cap_do, t.muc_hsk30,
                    t.vd_cau, t.vd_pinyin, t.vd_nghia, t.vd_audio, t.trang_thai, t.tao_luc,
                    (SELECT COUNT(*) FROM cau_hoi q WHERE q.tu_vung_id = t.id) AS so_cau_hoi,
                    (SELECT u.ho_ten FROM nguoi_dung u WHERE u.id = t.nguoi_tao_id) AS nguoi_tao
@@ -110,11 +110,28 @@ def _insert(db: Session, word: WordIn, uid: int) -> int:
     return int(result.lastrowid)
 
 
+def _word_exists(db: Session, word: WordIn, muc_hsk30: int | None = None, exclude_id: int | None = None) -> bool:
+    if muc_hsk30 is None and exclude_id is None:
+        return db.execute(
+            text("SELECT 1 FROM tu_vung WHERE chu_han = :h AND pinyin = :p LIMIT 1"),
+            {"h": word.chu_han, "p": word.pinyin},
+        ).first() is not None
+    return db.execute(
+        text("""SELECT 1 FROM tu_vung
+                WHERE chu_han = :h AND pinyin = :p
+                  AND COALESCE(muc_hsk30, 0) = :m
+                  AND id <> :id LIMIT 1"""),
+        {"h": word.chu_han, "p": word.pinyin, "m": int(muc_hsk30 or 0), "id": int(exclude_id or 0)},
+    ).first() is not None
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_word(body: WordIn, db: Session = Depends(get_db), lecturer: dict = Depends(require_lecturer)):
     def action():
         _check_example(body)
         _check_level(db, body.cap_do_id)
+        if _word_exists(db, body):
+            raise ConflictError("Từ này (cùng chữ Hán và pinyin) đã có")
         try:
             new_id = _insert(db, body, lecturer["ma_nguoi_dung"])
             db.commit()
@@ -133,10 +150,14 @@ def update_word(body: WordIn, tu_vung_id: int = Path(..., ge=1), db: Session = D
     def action():
         _check_example(body)
         _check_level(db, body.cap_do_id)
-        exists = db.execute(text("SELECT id FROM tu_vung WHERE id = :id FOR UPDATE"), {"id": tu_vung_id}).first()
+        exists = db.execute(
+            text("SELECT chu_han, pinyin, muc_hsk30 FROM tu_vung WHERE id = :id FOR UPDATE"), {"id": tu_vung_id}
+        ).first()
         if not exists:
             db.rollback()
             raise NotFoundError()
+        if (exists[0], exists[1]) != (body.chu_han, body.pinyin) and _word_exists(db, body, exists[2], tu_vung_id):
+            raise ConflictError("Từ này (cùng chữ Hán và pinyin) đã có")
         params = {f: getattr(body, f) for f in _FIELDS}
         params["id"] = tu_vung_id
         try:
@@ -162,11 +183,7 @@ def import_words(body: WordImportIn, db: Session = Depends(get_db), lecturer: di
                 if word.cap_do_id not in levels:
                     raise RuleError(f"Dòng {index}: cấp độ không tồn tại")
                 _check_example(word)
-                exists = db.execute(
-                    text("SELECT 1 FROM tu_vung WHERE chu_han = :c AND pinyin = :p"),
-                    {"c": word.chu_han, "p": word.pinyin},
-                ).first()
-                if exists:
+                if _word_exists(db, word):
                     skipped.append(f"{word.chu_han} ({word.pinyin})")
                     continue
                 _insert(db, word, lecturer["ma_nguoi_dung"])

@@ -71,7 +71,7 @@ def post_report(body: ReportIn, db: Session = Depends(get_db), student: dict = D
             if row["dang"] not in WRITING_TYPES:
                 raise RuleError("Chỉ xin phúc khảo được câu Viết hoặc Dịch câu")
             graded_round = db.execute(
-                text("SELECT MAX(lan) FROM ket_qua_cham WHERE cau_tra_loi_id = :a AND trang_thai = 'hoan_tat'"),
+                text("SELECT MAX(lan) FROM ket_qua_cham_cau_tra_loi WHERE cau_tra_loi_id = :a AND trang_thai = 'hoan_tat'"),
                 {"a": row["id"]},
             ).scalar()
             if graded_round is None:
@@ -79,12 +79,12 @@ def post_report(body: ReportIn, db: Session = Depends(get_db), student: dict = D
         try:
             if regrade:
                 db.execute(
-                    text("INSERT INTO bao_loi (cau_tra_loi_id, loai, ly_do, lan_bi_bao) VALUES (:a, 'cham_sai', :r, :lan)"),
+                    text("INSERT INTO bao_loi_va_phuc_khao (cau_tra_loi_id, loai, ly_do, lan_bi_bao) VALUES (:a, 'cham_sai', :r, :lan)"),
                     {"a": row["id"], "r": body.mo_ta, "lan": int(graded_round)},
                 )
             else:
                 db.execute(
-                    text("INSERT INTO bao_loi (cau_tra_loi_id, loai, ly_do) VALUES (:a, 'noi_dung', :r)"),
+                    text("INSERT INTO bao_loi_va_phuc_khao (cau_tra_loi_id, loai, ly_do) VALUES (:a, 'noi_dung', :r)"),
                     {"a": row["id"], "r": f"[{KIND_VI[body.loai_loi]}] {body.mo_ta}"},
                 )
             db.commit()
@@ -103,7 +103,7 @@ def my_reports(so_dong: int = Query(20, ge=1, le=50), db: Session = Depends(get_
     rows = db.execute(text("""
         SELECT b.id, b.loai, b.ly_do, b.tao_luc, b.nhan_luc, b.xu_ly_luc, b.ket_luan, b.phan_hoi,
                LEFT(COALESCE(q.noi_dung, p.noi_dung, ''), 120) AS noi_dung_cau
-        FROM bao_loi b
+        FROM bao_loi_va_phuc_khao b
         JOIN cau_tra_loi a ON a.id = b.cau_tra_loi_id
         JOIN luot_lam l ON l.id = a.luot_lam_id
         JOIN cau_hoi q ON q.id = a.cau_hoi_id

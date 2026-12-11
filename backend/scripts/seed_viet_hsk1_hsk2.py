@@ -1,7 +1,7 @@
 """Nạp bổ sung lộ trình kỹ năng Viết cơ bản (Ghép câu & Điền chữ) cho HSK 1 và HSK 2.
 
 - Đảm bảo mọi cấp độ HSK 1–4 đều có đầy đủ cả 4 kỹ năng (Từ vựng, Nghe, Đọc, Viết).
-- Mỗi cấp (HSK 1, HSK 2) gồm 20 câu chuẩn (`sap_xep` và `dien_chu`), chia thành 2 Thửa × (4 Bài thường + 1 Bài kiểm tra cuối thửa),
+- Mỗi cấp (HSK 1, HSK 2) gồm 20 câu chuẩn (`sap_xep` và `dien_chu`), chia thành 2 Chủ đề × (4 Bài thường + 1 Bài kiểm tra cuối chủ đề),
   đủ nguồn câu (>= 15 câu/cấp) cho cả bài kiểm tra Bắt đầu cấp (10 câu) và Vượt chặng (15 câu).
 - Chạy an toàn nhiều lần (idempotent): không tạo trùng nếu đã tồn tại.
 """
@@ -435,12 +435,12 @@ def _insert_question(db, cap_id: int, topic_id: int, q_tuple: tuple) -> int:
         )
         for idx, p in enumerate(pieces, start=1):
             db.execute(
-                text("INSERT INTO phuong_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung) VALUES (:q, 'lua_chon', :t, 0, :nd)"),
+                text("INSERT INTO lua_chon_va_dap_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung) VALUES (:q, 'lua_chon', :t, 0, :nd)"),
                 {"q": qid, "t": idx, "nd": p},
             )
         for idx, acc in enumerate(accepted, start=1):
             db.execute(
-                text("INSERT INTO phuong_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung) VALUES (:q, 'dap_an_chap_nhan', :t, 0, :nd)"),
+                text("INSERT INTO lua_chon_va_dap_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung) VALUES (:q, 'dap_an_chap_nhan', :t, 0, :nd)"),
                 {"q": qid, "t": idx, "nd": acc},
             )
         return qid
@@ -470,7 +470,7 @@ def _insert_question(db, cap_id: int, topic_id: int, q_tuple: tuple) -> int:
     )
     for idx, acc in enumerate(accepted, start=1):
         db.execute(
-            text("INSERT INTO phuong_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung) VALUES (:q, 'dap_an_chap_nhan', :t, 0, :nd)"),
+            text("INSERT INTO lua_chon_va_dap_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung) VALUES (:q, 'dap_an_chap_nhan', :t, 0, :nd)"),
             {"q": qid, "t": idx, "nd": acc},
         )
     return qid
@@ -481,8 +481,8 @@ def _seed_level_writing(db, cap_id: int, topic_ids: dict[str, int], lands_spec: 
     for land_spec in lands_spec:
         existing_land = db.execute(
             text("""
-                SELECT ma_goc_id FROM bo_de
-                WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = 'viet' AND ten = :ten AND trang_thai = 'da_dang'
+                SELECT ma_goc_id FROM noi_dung_luyen_thi
+                WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = 'viet' AND ten = :ten AND trang_thai = 'da_dang'
                 LIMIT 1
             """),
             {"c": cap_id, "ten": land_spec["ten"]},
@@ -491,11 +491,11 @@ def _seed_level_writing(db, cap_id: int, topic_ids: dict[str, int], lands_spec: 
         if existing_land:
             land_root = int(existing_land)
         else:
-            land_root = next_root_id(db, "bo_de")
+            land_root = next_root_id(db, "noi_dung_luyen_thi")
             db.execute(
                 text("""
-                    INSERT INTO bo_de (id, ma_goc_id, phien_ban, loai, cap_do_id, ky_nang, ten, muc_tieu, vi_tri, trang_thai)
-                    VALUES (:id, :id, 1, 'thua', :c, 'viet', :ten, :mt, :vt, 'da_dang')
+                    INSERT INTO noi_dung_luyen_thi (id, ma_goc_id, phien_ban, loai, cap_do_id, ky_nang, ten, muc_tieu, vi_tri, trang_thai)
+                    VALUES (:id, :id, 1, 'chu_de', :c, 'viet', :ten, :mt, :vt, 'da_dang')
                 """),
                 {"id": land_root, "c": cap_id, "ten": land_spec["ten"], "mt": land_spec["muc_tieu"], "vt": land_spec["vi_tri"]},
             )
@@ -507,48 +507,48 @@ def _seed_level_writing(db, cap_id: int, topic_ids: dict[str, int], lands_spec: 
             all_land_qids.extend(qids)
 
             ex_lesson = db.execute(
-                text("SELECT id FROM bo_de WHERE loai = 'bai' AND thua_id = :t AND vi_tri = :vt AND trang_thai = 'da_dang' LIMIT 1"),
+                text("SELECT id FROM noi_dung_luyen_thi WHERE loai = 'bai' AND chu_de_id = :t AND vi_tri = :vt AND trang_thai = 'da_dang' LIMIT 1"),
                 {"t": land_root, "vt": l_idx},
             ).scalar_one_or_none()
             if not ex_lesson:
-                lid = next_root_id(db, "bo_de")
+                lid = next_root_id(db, "noi_dung_luyen_thi")
                 db.execute(
                     text("""
-                        INSERT INTO bo_de (id, ma_goc_id, phien_ban, loai, thua_id, ten, muc_tieu, vi_tri, trang_thai)
+                        INSERT INTO noi_dung_luyen_thi (id, ma_goc_id, phien_ban, loai, chu_de_id, ten, muc_tieu, vi_tri, trang_thai)
                         VALUES (:id, :id, 1, 'bai', :t, :ten, :mt, :vt, 'da_dang')
                     """),
                     {"id": lid, "t": land_root, "ten": l_ten, "mt": l_mt, "vt": l_idx},
                 )
                 for pos, qid in enumerate(qids, start=1):
                     db.execute(
-                        text("INSERT INTO bo_de_cau_hoi (bo_de_id, cau_hoi_id, thu_tu, la_cau_vi_du) VALUES (:b, :q, :t, 0)"),
+                        text("INSERT INTO noi_dung_luyen_thi_cau_hoi (bo_de_id, cau_hoi_id, thu_tu, la_cau_vi_du) VALUES (:b, :q, :t, 0)"),
                         {"b": lid, "q": qid, "t": pos},
                     )
                 created_sets += 1
 
-        # Bài kiểm tra cuối thửa (vi_tri = 5, 10 câu đại diện từ 4 bài trong thửa)
+        # Bài kiểm tra cuối chủ đề (vi_tri = 5, 10 câu đại diện từ 4 bài trong chủ đề)
         ex_final = db.execute(
-            text("SELECT id FROM bo_de WHERE loai = 'cuoi_thua' AND thua_id = :t AND vi_tri = 5 AND trang_thai = 'da_dang' LIMIT 1"),
+            text("SELECT id FROM noi_dung_luyen_thi WHERE loai = 'cuoi_chu_de' AND chu_de_id = :t AND vi_tri = 5 AND trang_thai = 'da_dang' LIMIT 1"),
             {"t": land_root},
         ).scalar_one_or_none()
         if not ex_final and len(all_land_qids) >= 10:
-            fid = next_root_id(db, "bo_de")
+            fid = next_root_id(db, "noi_dung_luyen_thi")
             final_qids = all_land_qids[::2][:10]
             db.execute(
                 text("""
-                    INSERT INTO bo_de (id, ma_goc_id, phien_ban, loai, thua_id, ten, muc_tieu, vi_tri, trang_thai)
-                    VALUES (:id, :id, 1, 'cuoi_thua', :t, :ten, :mt, 5, 'da_dang')
+                    INSERT INTO noi_dung_luyen_thi (id, ma_goc_id, phien_ban, loai, chu_de_id, ten, muc_tieu, vi_tri, trang_thai)
+                    VALUES (:id, :id, 1, 'cuoi_chu_de', :t, :ten, :mt, 5, 'da_dang')
                 """),
                 {
                     "id": fid,
                     "t": land_root,
-                    "ten": f"Kiểm tra cuối thửa: {land_spec['ten']}",
-                    "mt": "Hoàn thành đúng 10/10 câu để mở thửa tiếp theo",
+                    "ten": f"Kiểm tra cuối chủ đề: {land_spec['ten']}",
+                    "mt": "Hoàn thành đúng 10/10 câu để mở chủ đề tiếp theo",
                 },
             )
             for pos, qid in enumerate(final_qids, start=1):
                 db.execute(
-                    text("INSERT INTO bo_de_cau_hoi (bo_de_id, cau_hoi_id, thu_tu, la_cau_vi_du) VALUES (:b, :q, :t, 0)"),
+                    text("INSERT INTO noi_dung_luyen_thi_cau_hoi (bo_de_id, cau_hoi_id, thu_tu, la_cau_vi_du) VALUES (:b, :q, :t, 0)"),
                     {"b": fid, "q": qid, "t": pos},
                 )
             created_sets += 1
@@ -658,7 +658,7 @@ HSK4_LANDS = [
 def main() -> None:
     db = SessionLocal()
     try:
-        topic_ids = {r["ma"]: int(r["id"]) for r in db.execute(text("SELECT id, ma FROM nhom_kien_thuc")).mappings().all()}
+        topic_ids = {r["ma"]: int(r["id"]) for r in db.execute(text("SELECT id, ma FROM chu_diem_kien_thuc")).mappings().all()}
         cap_ids = {r["ma"]: int(r["id"]) for r in db.execute(text("SELECT id, ma FROM cap_do")).mappings().all()}
 
         c1 = _seed_level_writing(db, cap_ids["HSK1"], topic_ids, HSK1_LANDS)

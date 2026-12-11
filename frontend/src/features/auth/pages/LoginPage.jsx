@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { googleLogin } from "../api/googleLogin.js";
 import { login } from "../api/login.js";
@@ -7,6 +7,7 @@ import AuthField from "../components/AuthField.jsx";
 import AuthShell from "../components/AuthShell.jsx";
 import GoogleLinkForm from "../components/GoogleLinkForm.jsx";
 import GoogleSignInButton from "../components/GoogleSignInButton.jsx";
+import ResendVerificationButton from "../components/ResendVerificationButton.jsx";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -23,16 +24,23 @@ export default function LoginPage({ onLogin, onGoForgotPassword }) {
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
-  // Lý do vừa bị đăng xuất (tài khoản bị khóa, đổi vai trò/mật khẩu): đọc một lần rồi xóa
+  const [unverifiedEmail, setUnverifiedEmail] = useState("");
+  // Lý do vừa bị đăng xuất (tài khoản bị khóa, đổi vai trò/mật khẩu): đọc an toàn với StrictMode rồi xóa sau khi mount
   const [notice] = useState(() => {
     try {
-      const reason = sessionStorage.getItem(LOGOUT_REASON_KEY) || "";
-      sessionStorage.removeItem(LOGOUT_REASON_KEY);
-      return reason;
+      return sessionStorage.getItem(LOGOUT_REASON_KEY) || "";
     } catch {
       return "";
     }
   });
+  useEffect(() => {
+    if (!notice) return;
+    try {
+      sessionStorage.removeItem(LOGOUT_REASON_KEY);
+    } catch {
+      /* bỏ qua */
+    }
+  }, [notice]);
   const [submitting, setSubmitting] = useState(false);
   const [pendingGoogleCredential, setPendingGoogleCredential] = useState("");
   const [mood, setMood] = useState("");
@@ -62,11 +70,15 @@ export default function LoginPage({ onLogin, onGoForgotPassword }) {
     submittingRef.current = true;
     setSubmitting(true);
     setError("");
+    setUnverifiedEmail("");
     try {
       const data = await login(trimmedEmail, password);
       setPassword("");
       onLogin(data);
     } catch (err) {
+      if (err?.code === "EMAIL_CHUA_XAC_MINH") {
+        setUnverifiedEmail(trimmedEmail);
+      }
       setError(err?.message || "Đăng nhập thất bại");
       showSad();
     } finally {
@@ -128,9 +140,12 @@ export default function LoginPage({ onLogin, onGoForgotPassword }) {
           </div>
         )}
         {error && (
-          <div className="alert bad" role="alert">
-            <svg className="ico" aria-hidden="true"><use href="#i-alert" /></svg>
-            <div>{error}</div>
+          <div className={`alert ${unverifiedEmail ? "warn" : "bad"}`} role="alert">
+            <svg className="ico" aria-hidden="true"><use href={unverifiedEmail ? "#i-mail" : "#i-alert"} /></svg>
+            <div className="alert-body">
+              <div>{error}</div>
+              {unverifiedEmail && <ResendVerificationButton email={unverifiedEmail} className="xa-resend" />}
+            </div>
           </div>
         )}
 
@@ -156,6 +171,10 @@ export default function LoginPage({ onLogin, onGoForgotPassword }) {
               setEmail(e.target.value);
               setTilt(-6 + Math.min(e.target.value.length, 28) * 0.5);
               if (fieldErrors.email) setFieldErrors((f) => ({ ...f, email: "" }));
+              if (unverifiedEmail) {
+                setUnverifiedEmail("");
+                setError("");
+              }
             }}
             onBlur={() => setTilt(0)}
           />

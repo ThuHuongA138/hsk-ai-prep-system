@@ -28,13 +28,13 @@ class SearchAndMissionsUnitTest(unittest.TestCase):
         with self.assertRaises(HTTPException):
             clean_pronounce_text("   ")
         with self.assertRaises(HTTPException):
-            clean_pronounce_text("好" * 81)
+            clean_pronounce_text("好" * 201)
 
     def test_effective_target_adapts_notebook_mission_for_new_learners(self):
         spec_nb = {"ma": "nv_so_tay", "ten": "Ôn 5 câu trong Sổ tay", "can": 5}
         self.assertEqual(_effective_target(spec_nb, notebook_count=0, done_raw=0), (0, "Ôn 5 câu trong Sổ tay"))
-        self.assertEqual(_effective_target(spec_nb, notebook_count=2, done_raw=0), (2, "Ôn hết 2 câu trong Sổ tay"))
-        self.assertEqual(_effective_target(spec_nb, notebook_count=1, done_raw=3), (3, "Ôn hết 3 câu trong Sổ tay"))
+        self.assertEqual(_effective_target(spec_nb, notebook_count=2, done_raw=0), (2, "Ôn 2 câu củng cố điểm yếu"))
+        self.assertEqual(_effective_target(spec_nb, notebook_count=1, done_raw=3), (3, "Ôn 3 câu củng cố điểm yếu"))
         self.assertEqual(_effective_target(spec_nb, notebook_count=9, done_raw=0), (5, "Ôn 5 câu trong Sổ tay"))
 
         spec_lesson = {"ma": "nv_on_luyen", "ten": "Hoàn thành 1 bài Ôn luyện", "can": 1}

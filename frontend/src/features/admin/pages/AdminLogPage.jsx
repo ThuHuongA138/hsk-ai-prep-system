@@ -40,11 +40,11 @@ export default function AdminLogPage() {
         {!loading && data?.length === 0 && <p className="lv-empty">Chưa có thao tác nào.</p>}
         {!loading && data?.map((r) => (
           <div className="lv-tr ad-log-grid" key={r.id}>
-            <span>{fmtTime(r.tao_luc)}</span>
-            <span><b>{ACTION_NAME[r.hanh_dong]}</b></span>
-            <span className="lv-cell-text"><span className="lv-cell-title">{r.nguoi_bi_tac_dong}</span><span className="lv-cell-sub">{r.email_bi_tac_dong}</span></span>
-            <span>{logText(r)}</span>
-            <span className="lv-cell-text"><span>{r.nguoi_thao_tac}</span><span className="lv-cell-sub">{r.ly_do || "Không ghi lý do"}</span></span>
+            <span><span className="lv-cell-label">Thời điểm</span>{fmtTime(r.tao_luc)}</span>
+            <span><span className="lv-cell-label">Thao tác</span><b>{ACTION_NAME[r.hanh_dong]}</b></span>
+            <span className="lv-cell-text"><span className="lv-cell-label">Tài khoản</span><span className="lv-cell-title">{r.nguoi_bi_tac_dong}</span><span className="lv-cell-sub">{r.email_bi_tac_dong}</span></span>
+            <span><span className="lv-cell-label">Cũ → mới</span>{logText(r)}</span>
+            <span className="lv-cell-text"><span className="lv-cell-label">Người thao tác</span><span>{r.nguoi_thao_tac}</span><span className="lv-cell-sub">{r.ly_do || "Không ghi lý do"}</span></span>
           </div>
         ))}
       </div>

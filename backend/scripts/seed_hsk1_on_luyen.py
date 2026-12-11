@@ -1,11 +1,11 @@
-"""Nạp lộ trình Ôn luyện HSK 1 mẫu (Từ vựng 2 thửa, Đọc 1 thửa) dưới tên một tài khoản Giảng viên.
+"""Nạp lộ trình Ôn luyện HSK 1 mẫu (Từ vựng 2 chủ đề, Đọc 1 chủ đề) dưới tên một tài khoản Giảng viên.
 
 Cách dùng (trong thư mục backend):  python scripts/seed_hsk1_on_luyen.py <email Giảng viên>
 
-- Mỗi thửa: Bài 1–4 (5 câu) + Kiểm tra cuối thửa (10 câu), đúng quy tắc mục 4.1.
+- Mỗi chủ đề: Bài 1–4 (5 câu) + Kiểm tra cuối chủ đề (10 câu), đúng quy tắc mục 4.1.
 - Câu chỉ dùng cho Ôn luyện (không dùng Thi thử). Câu Từ vựng gắn một từ (mục 4.3).
 - Từ vựng: từ chưa có thì tạo và xuất bản; từ đã có thì dùng lại, không sửa.
-- Thửa đã có cùng tên ở HSK 1 + kỹ năng đó thì bỏ qua thửa đó (không nạp trùng).
+- Chủ đề đã có cùng tên ở HSK 1 + kỹ năng đó thì bỏ qua chủ đề đó (không nạp trùng).
 - Nghe chưa nạp vì chưa có file âm thanh cho từng câu.
 """
 import sys
@@ -23,7 +23,7 @@ from app.modules.questions.services.question_status import publish_question  # n
 from app.modules.questions.services.save_question import create_question  # noqa: E402
 
 # ---------------------------------------------------------------- Từ vựng
-# Mỗi thửa 4 bài × 5 từ: (chữ Hán, pinyin, nghĩa)
+# Mỗi chủ đề 4 bài × 5 từ: (chữ Hán, pinyin, nghĩa)
 TU_VUNG = [
     {
         "ten": "Chào hỏi và gia đình",
@@ -104,7 +104,7 @@ DOC = {
              "Chúng tôi đều là người Trung Quốc.", "都 = đều."),
         ]),
     ],
-    "cuoi_thua": [
+    "cuoi_chu_de": [
         ("你 （　） 几 岁？", "Nǐ _ jǐ suì?", ["今年 [jīnnián]", "名字 [míngzi]", "朋友 [péngyou]"], 0, "Năm nay bạn mấy tuổi?", "今年 = năm nay."),
         ("我 很 （　） 你。", "Wǒ hěn _ nǐ.", ["喜欢 [xǐhuan]", "高兴 [gāoxìng]", "叫 [jiào]"], 0, "Tôi rất thích bạn.", "喜欢 + người/vật = thích."),
         ("谢谢 你！", "Xièxie nǐ!", ["不 客气。 [Bú kèqi.]", "没 关系。 [Méi guānxi.]", "我 很 好。 [Wǒ hěn hǎo.]"], 0,
@@ -162,17 +162,17 @@ def new_question(db, uid: int, payload: dict) -> int:
 
 def build_land(db, uid: int, level: int, skill: str, land: dict, lessons: list[tuple[str, list[int]]], final: list[int]) -> None:
     land_id = path_service.create_land(db, SimpleNamespace(cap_do_id=level, ky_nang=skill, ten=land["ten"], muc_tieu=land["muc_tieu"]), uid)
-    for pos, (name, qids) in enumerate(lessons + [("Kiểm tra cuối thửa", final)], start=1):
-        lesson_id = path_service.create_lesson(db, SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=name, muc_tieu=None, tai_lieu_id=None), uid)
+    for pos, (name, qids) in enumerate(lessons + [("Kiểm tra cuối chủ đề", final)], start=1):
+        lesson_id = path_service.create_lesson(db, SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=name, muc_tieu=None, tai_lieu_id=None), uid)
         path_service.set_lesson_items(db, lesson_id, [SimpleNamespace(cau_hoi_id=q) for q in qids])
         path_service.lesson_status(db, lesson_id, "dang")
     path_service.land_status(db, land_id, "dang")
-    print(f"→ {skill} · {land['ten']}: {sum(len(q) for _, q in lessons)} câu bài + {len(final)} câu cuối thửa, đã đăng")
+    print(f"→ {skill} · {land['ten']}: {sum(len(q) for _, q in lessons)} câu bài + {len(final)} câu cuối chủ đề, đã đăng")
 
 
 def land_exists(db, level: int, skill: str, name: str) -> bool:
     return bool(db.execute(
-        text("SELECT 1 FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = :k AND ten = :t LIMIT 1"),
+        text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = :k AND ten = :t LIMIT 1"),
         {"c": level, "k": skill, "t": name},
     ).first())
 
@@ -231,7 +231,7 @@ def seed_reading(db, uid: int, level: int) -> None:
         })
 
     lessons = [(name, [make(x) for x in items]) for name, items in DOC["bai"]]
-    final = [make(x) for x in DOC["cuoi_thua"]]
+    final = [make(x) for x in DOC["cuoi_chu_de"]]
     build_land(db, uid, level, "doc", DOC, lessons, final)
 
 

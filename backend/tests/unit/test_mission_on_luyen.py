@@ -24,16 +24,16 @@ class MissionOnLuyenTest(unittest.TestCase):
         self.addCleanup(self.conn.close)
         self.addCleanup(self.trans.rollback)
         self.uid = self.conn.execute(text("SELECT id FROM nguoi_dung WHERE email = 'hv.thu@xianglingo.test'")).scalar()
-        self.bo_de = self.conn.execute(text("SELECT id FROM bo_de WHERE loai = 'bai' LIMIT 1")).scalar()
+        self.noi_dung_luyen_thi = self.conn.execute(text("SELECT id FROM noi_dung_luyen_thi WHERE loai = 'bai' LIMIT 1")).scalar()
         self.qids = [r[0] for r in self.conn.execute(text("SELECT id FROM cau_hoi WHERE cau_cha_id IS NULL LIMIT 2")).all()]
-        if self.uid is None or self.bo_de is None or len(self.qids) < 2:
+        if self.uid is None or self.noi_dung_luyen_thi is None or len(self.qids) < 2:
             self.skipTest("Thiếu tài khoản thử, bài Ôn luyện hoặc câu hỏi")
         self.before = missions._progress(self.conn, self.uid)["nv_on_luyen"]
 
     def _submit(self, states):
         luot = int(self.conn.execute(text("""
             INSERT INTO luot_lam (nguoi_dung_id, bo_de_id, trang_thai, nop_luc, ly_do_nop)
-            VALUES (:u, :b, 'da_nop', NOW(), 'nop_tay')"""), {"u": self.uid, "b": self.bo_de}).lastrowid)
+            VALUES (:u, :b, 'da_nop', NOW(), 'nop_tay')"""), {"u": self.uid, "b": self.noi_dung_luyen_thi}).lastrowid)
         for i, (qid, tt) in enumerate(zip(self.qids, states), start=1):
             self.conn.execute(text("""
                 INSERT INTO cau_tra_loi (luot_lam_id, cau_hoi_id, thu_tu, seed_xao, trang_thai_thao_tac)

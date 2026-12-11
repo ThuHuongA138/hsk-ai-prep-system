@@ -27,8 +27,6 @@ export default function ExamShell({
   center = null,
   fontScale = "md",
   onFontScaleChange = null,
-  isFullscreen = false,
-  onToggleFullscreen = null,
 }) {
   const [theme] = useTheme();
 
@@ -78,17 +76,6 @@ export default function ExamShell({
               </div>
             )}
             {right}
-            {onToggleFullscreen && (
-              <button
-                type="button"
-                className="ibt-ws-iconbtn"
-                onClick={onToggleFullscreen}
-                title={isFullscreen ? "Đang ở chế độ Toàn màn hình" : "Bật Toàn màn hình phòng thi"}
-                aria-label="Toàn màn hình phòng thi"
-              >
-                <span style={{ fontSize: "15px", fontWeight: 800, lineHeight: 1 }}>{isFullscreen ? "❐" : "⛶"}</span>
-              </button>
-            )}
           </div>
         </header>
         <div className="ibt-ws-body">{children}</div>

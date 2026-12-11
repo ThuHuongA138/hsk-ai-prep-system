@@ -9,7 +9,7 @@ from app.modules.common.sql_helpers import in_params
 
 QUESTION_FIELDS = (
     "id, ma_goc_id, cau_cha_id, dang, cap_do_id, ky_nang, noi_dung, tep_audio, tep_hinh, mo_ta_hinh, "
-    "loi_nghe, pinyin, dich_nghia, goi_y, giai_thich, dap_an_thu_tu, tu_bat_buoc, diem_toi_da, nguong_dat, tu_vung_id"
+    "loi_nghe, pinyin, dich_nghia, goi_y, giai_thich, dap_an_thu_tu, tu_bat_buoc, tieu_chi_mo_ta, diem_toi_da, nguong_dat, tu_vung_id"
 )
 _PIECE_SEP = re.compile(r"[／/]")
 _PIECE_PUNCT = re.compile(r"[\s。？！，、；：.?!,;:　／/]")
@@ -36,7 +36,7 @@ def load_questions_by_ids(db: Session, ids: list[int]) -> tuple[dict[int, dict],
     for r in db.execute(
         text(f"""
             SELECT id, cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung, tep_hinh
-            FROM phuong_an
+            FROM lua_chon_va_dap_an
             WHERE cau_hoi_id IN ({marks})
             ORDER BY cau_hoi_id, vai_tro, thu_tu
         """),
@@ -96,7 +96,7 @@ def load_set_items(db: Session, bo_de_id: int, luot_id: int | None = None,
     items = [
         dict(r)
         for r in db.execute(
-            text("SELECT cau_hoi_id, thu_tu, phan, la_cau_vi_du FROM bo_de_cau_hoi WHERE bo_de_id = :id ORDER BY thu_tu"),
+            text("SELECT cau_hoi_id, thu_tu, phan, la_cau_vi_du FROM noi_dung_luyen_thi_cau_hoi WHERE bo_de_id = :id ORDER BY thu_tu"),
             {"id": bo_de_id},
         ).mappings().all()
     ]

@@ -41,7 +41,7 @@ class ExamItemIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     cau_hoi_id: int = Field(..., ge=1)
-    phan: int | None = Field(None, ge=1, le=9)
+    phan: int | None = Field(None, ge=1, le=10)
     la_cau_vi_du: bool = False
 
 
@@ -90,7 +90,7 @@ class AiPartIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     cap_do_id: int = Field(..., ge=1)
-    phan: int = Field(..., ge=1, le=9)
+    phan: int = Field(..., ge=1, le=10)
     kieu: str | None = Field(None, max_length=40)
     so_muc: int | None = Field(None, ge=1, le=20)
     chu_de: str | None = Field(None, max_length=200)
@@ -112,7 +112,7 @@ class AiPartChatIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     cap_do_id: int = Field(..., ge=1)
-    phan: int = Field(..., ge=1, le=9)
+    phan: int = Field(..., ge=1, le=10)
     muc: list[dict] = Field(..., min_length=1, max_length=25)
     tin_nhan: str = Field(..., min_length=1, max_length=1000)
     lich_su: list[ChatTurn] = Field(default_factory=list, max_length=20)
@@ -128,7 +128,7 @@ class AiPartApproveIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     cap_do_id: int = Field(..., ge=1)
-    phan: int = Field(..., ge=1, le=9)
+    phan: int = Field(..., ge=1, le=10)
     muc: list[dict] = Field(..., min_length=1, max_length=25)
     da_kiem_tra: Literal[True]
 
@@ -181,7 +181,7 @@ class AiJobMarkIn(BaseModel):
 class AiJobGreenIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    phan: int | None = Field(None, ge=1, le=9)
+    phan: int | None = Field(None, ge=1, le=10)
     tat_ca_hop_le: bool = False
 
 

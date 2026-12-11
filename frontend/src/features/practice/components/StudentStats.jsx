@@ -7,7 +7,6 @@ import { RANKS, rankOf } from "../../../shared/utils/rank.js";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import DailyMissions from "../../notebook/components/DailyMissions.jsx";
 import LevelUpDialog from "../../profile/components/LevelUpDialog.jsx";
-import "../styles/levelTest.css";
 import "../styles/practice.css";
 import "../styles/statsRules.css";
 
@@ -61,7 +60,7 @@ function RuleDialog({ title, labelId, onClose, actions, children }) {
 /**
  * Thanh chỉ số cố định đầu trang Học viên:
  * - Bấm vào `Trình độ HSK` -> mở bảng giải thích rõ chữ Quy tắc nâng trình độ HSK.
- * - Bấm vào `Điểm KN / Danh hiệu`, `Năng lượng` hoặc `Chuỗi ngày` -> mở bảng giải thích rõ chữ Cách tính Điểm kinh nghiệm (KN), Bậc danh hiệu, Năng lượng & Chuỗi ngày.
+ * - Bấm vào `Điểm kinh nghiệm / Danh hiệu`, `Năng lượng` hoặc `Chuỗi ngày` -> mở bảng giải thích rõ chữ Cách tính điểm kinh nghiệm, Bậc danh hiệu, Năng lượng & Chuỗi ngày.
  */
 export default function StudentStats({ stats, compact = false }) {
   const { user } = useAuth();
@@ -72,6 +71,8 @@ export default function StudentStats({ stats, compact = false }) {
   const uid = user?.ma_nguoi_dung;
   const trinhDo = stats?.trinh_do;
   const levelName = trinhDo?.ten;
+  const review = stats?.tien_do_on_luyen;
+  const examUnlocked = review?.tong_bai > 0 && review.da_dat + review.da_vuot >= review.tong_bai;
 
   useEffect(() => {
     if (!rank || !uid || compact) return;
@@ -128,11 +129,12 @@ export default function StudentStats({ stats, compact = false }) {
           type="button"
           className="sp-stat sp-stat--kn"
           onClick={() => setModalKind("kn")}
+          aria-label={`${stats.kn} điểm kinh nghiệm · ${rank?.ten ?? "Sơ học"}`}
           title="Điểm kinh nghiệm & Danh hiệu · Bấm để xem cách tính"
         >
           <Icon name="bolt" size={16} />
-          <b>{stats.kn} KN</b>
-          <small>· {rank ? rank.ten : "Sơ học"}</small>
+          <b>{stats.kn}</b>
+          <small>điểm kinh nghiệm · {rank?.ten ?? "Sơ học"}</small>
         </button>
       )}
 
@@ -162,12 +164,13 @@ export default function StudentStats({ stats, compact = false }) {
                 <button
                   type="button"
                   className="xc-btn xc-btn--sm"
+                  disabled={!examUnlocked}
                   onClick={() => {
                     setModalKind(null);
                     navigate("/hoc-vien/thi-thu");
                   }}
                 >
-                  Vào Thi thử lên cấp
+                  {examUnlocked ? "Vào Thi thử lên cấp" : "Thi thử đang khóa"}
                 </button>
               )}
 </>}
@@ -179,12 +182,11 @@ export default function StudentStats({ stats, compact = false }) {
                   tạm khóa để bạn nắm vững kiến thức nền tảng.
                 </p>
                 <p className="sr-p sr-p--lead">
-                  Để chính thức nâng trình độ tài khoản lên {trinhDo.cap_tiep_theo}, bạn chỉ cần đạt 1 trong 2 điều kiện
-                  sau:
+                  Hoàn thành 100% Ôn luyện {levelName} để mở Thi thử.
                 </p>
                 <ul className="sr-list">
                   <li>
-                    <b>Cách 1 — Thi thử đạt chuẩn {levelName}:</b> Vào mục <b>Thi thử</b> làm đề bấm giờ và đạt từ{" "}
+                    Làm đề <b>Thi thử {levelName}</b> và đạt từ{" "}
                     <b>
                       {trinhDo.diem_dat_thi} trên {trinhDo.diem_toi_da_thi} điểm trở lên
                     </b>
@@ -192,18 +194,9 @@ export default function StudentStats({ stats, compact = false }) {
                       ? ` (điểm thi cao nhất của bạn ở ${levelName} hiện là ${Math.round(trinhDo.diem_thi_cao_nhat)}/${trinhDo.diem_toi_da_thi} điểm).`
                       : ` (bạn chưa có lượt thi thử ${levelName} nào).`}
                   </li>
-                  <li>
-                    <b>Cách 2 — Hoàn thành vượt cấp đủ 4 kỹ năng:</b> Trong mục <b>Lộ trình ôn</b>, vượt qua bài kiểm
-                    tra mở khóa lên {trinhDo.cap_tiep_theo} ở đủ cả <b>4 kỹ năng (Nghe, Đọc, Từ vựng, Viết)</b> — hiện
-                    tại bạn đã mở{" "}
-                    <b>
-                      {trinhDo.so_ky_nang_vuot_cap ?? 0}/{trinhDo.tong_ky_nang ?? 4} kỹ năng
-                    </b>
-                    .
-                  </li>
                 </ul>
                 <p className="sr-p sr-p--accent">
-                  Ngay khi hoàn thành 1 trong 2 cách trên, tài khoản sẽ tự động nâng lên Trình độ{" "}
+                  Khi đạt Thi thử, tài khoản sẽ tự động nâng lên trình độ{" "}
                   {trinhDo.cap_tiep_theo}, mở khóa toàn bộ bài học {trinhDo.cap_tiep_theo} và nâng đề Thi thử lên{" "}
                   {trinhDo.cap_tiep_theo}.
                 </p>
@@ -233,33 +226,33 @@ export default function StudentStats({ stats, compact = false }) {
             <div className="sr-now sr-now--warn">
               <b>Bạn đã hết năng lượng (0/{stats.nang_luong_toi_da})!</b>
               <p className="sr-now__sub">
-                Hãy vào <b>Sổ tay câu sai</b> làm đúng từ <b>80%</b> để hồi ngay <b>+1</b> (tối đa 3 lần mỗi ngày), hoặc làm <b>Nhiệm vụ ngày</b> bên dưới.
+                Bạn có thể ôn 5 câu củng cố điểm yếu hoặc ôn lại một bài đã đạt trong phần nhiệm vụ bên dưới.
               </p>
             </div>
           )}
-          <DailyMissions onNavigate={() => setModalKind(null)} />
+          <DailyMissions recoveryOnly onNavigate={() => setModalKind(null)} />
           <h3 className="sr-h">Bình Năng lượng mở rộng theo Trình độ HSK</h3>
           <ul className="sr-list">
             <li>
               <b>Trần năng lượng theo cấp HSK:</b> <b>HSK 1: 5/5</b> · <b>HSK 2: 6/6</b> · <b>HSK 3: 8/8</b> · <b>HSK 4: 10/10</b> (tự mở rộng ngay khi bạn thăng cấp và tự hồi đầy vào đầu mỗi ngày mới).
             </li>
             <li>
-              Học bài mới hoặc làm lại bài chưa đạt: mỗi câu trả lời sai hoặc bỏ qua bị trừ <b>−1 năng lượng</b> (câu sai tự động lưu vào <b>Sổ tay câu sai</b>).
+              Trong mục Ôn luyện từ HSK 2, khi làm bài mới hoặc làm lại bài chưa đạt, mỗi câu sai hoặc bỏ qua bị trừ <b>1 năng lượng</b>.
             </li>
             <li>
-              <b>Hồi năng lượng không bị kẹt:</b> (1) Mỗi nhiệm vụ ngày hoàn thành nhận <b>+1</b>; (2) Mỗi lượt <b>Ôn Sổ tay đạt ≥ 80% câu đúng</b> tự hồi ngay <b>+1</b> (tối đa 3 lần mỗi ngày); (3) Vượt <b>Kiểm tra cuối thửa 10/10</b> thưởng nóng <b>+1</b>.
+              <b>Hồi năng lượng</b> (1) Hoàn thành nhiệm vụ ngày để nhận <b>+1</b>. (2) Mỗi lượt <b>Ôn 5 câu củng cố điểm yếu</b> tự làm đúng ít nhất <b>4/5 câu (80%)</b> sẽ tự hồi <b>+1</b> (tối đa 3 lần mỗi ngày). (3) Đạt <b>Kiểm tra cuối chủ đề 10/10</b> lần đầu được thưởng <b>+1</b>.
             </li>
             <li>
-              <b>Miễn phí năng lượng:</b> Ôn Sổ tay câu sai, Ôn lại bài đã xong, Kiểm tra Vượt thửa/Bắt đầu cấp và Thi thử đều <b>không tốn năng lượng</b>.
+              Ôn Sổ tay câu sai, ôn lại bài đã đạt, Thi vượt chủ đề và Thi thử đều <b>không tốn năng lượng</b>.
             </li>
           </ul>
         </RuleDialog>
       )}
 
-      {/* 2. CÁCH TÍNH KN, DANH HIỆU, NĂNG LƯỢNG & CHUỖI NGÀY */}
+      {/* 2. CÁCH TÍNH ĐIỂM KINH NGHIỆM, DANH HIỆU, NĂNG LƯỢNG & CHUỖI NGÀY */}
       {modalKind === "kn" && (
         <RuleDialog
-          title="Cách tính Kinh nghiệm, Năng lượng & Chuỗi ngày"
+          title="Cách tính điểm kinh nghiệm, năng lượng và chuỗi ngày"
           labelId="kn-rule-dlg"
           onClose={() => setModalKind(null)}
           actions={
@@ -283,21 +276,21 @@ export default function StudentStats({ stats, compact = false }) {
           <div className="sr-now">
             <div className="sr-now__top">
               <span>
-                <b>{stats.kn} KN</b> · Bậc {rank?.bac}/{RANKS.length}: <b>{rank?.ten}</b> ({rank?.zh})
+                <b>{stats.kn} điểm kinh nghiệm</b> · Bậc {rank?.bac}/{RANKS.length}: <b>{rank?.ten}</b> ({rank?.zh})
               </span>
-              <small>{rank?.next ? `Còn ${rank.con_thieu} KN lên "${rank.next.ten}"` : "Danh hiệu cao nhất"}</small>
+              <small>{rank?.next ? `Còn ${rank.con_thieu} điểm kinh nghiệm lên "${rank.next.ten}"` : "Danh hiệu cao nhất"}</small>
             </div>
             <div className="sr-bar" aria-hidden="true">
               <i style={{ width: `${Math.round((rank?.ti_le ?? 0) * 100)}%` }} />
             </div>
           </div>
 
-          <h3 className="sr-h">1. Cộng KN khi nào?</h3>
+          <h3 className="sr-h">1. Cộng điểm kinh nghiệm khi nào?</h3>
           <table className="sr-table">
             <thead>
               <tr>
                 <th>Hoạt động</th>
-                <th>KN</th>
+                <th>Điểm kinh nghiệm</th>
               </tr>
             </thead>
             <tbody>
@@ -306,37 +299,33 @@ export default function StudentStats({ stats, compact = false }) {
                 <td className="sr-kn">+10</td>
               </tr>
               <tr>
-                <td>Đạt Kiểm tra cuối thửa (10/10)</td>
+                <td>Đạt Kiểm tra cuối chủ đề (10/10)</td>
                 <td className="sr-kn">+20 (+1)</td>
               </tr>
               <tr>
-                <td>Đạt bài Vượt thửa</td>
+                <td>Đạt bài Thi vượt chủ đề (10/10)</td>
                 <td className="sr-kn">+20</td>
               </tr>
               <tr>
-                <td>Đạt bài Bắt đầu cấp hoặc Vượt chặng (mỗi cấp × kỹ năng)</td>
-                <td className="sr-kn">+20</td>
-              </tr>
-              <tr>
-                <td>Củng cố 1 câu trong Sổ tay (làm đúng khi đến hạn ôn lại)</td>
+                <td>Củng cố 1 câu trong Sổ tay câu sai (làm đúng khi đến hạn ôn lại)</td>
                 <td className="sr-kn">+1</td>
               </tr>
             </tbody>
           </table>
           <p className="sr-note">
-            Mỗi bài hoặc mốc chỉ cộng KN <b>một lần</b>, ở lần đạt đầu tiên. Ôn lại bài đã đạt không cộng thêm KN.
+            Mỗi bài hoặc mốc chỉ cộng điểm kinh nghiệm <b>một lần</b>, ở lần đạt đầu tiên. Ôn lại bài đã đạt không cộng thêm điểm kinh nghiệm.
           </p>
 
-          <h3 className="sr-h">2. Danh hiệu theo tổng KN</h3>
+          <h3 className="sr-h">2. Danh hiệu theo tổng điểm kinh nghiệm</h3>
           <ol className="sr-ranks">
             {RANKS.map((r, i) => (
               <li key={r.ten} className={rank && i + 1 === rank.bac ? "is-now" : rank && i + 1 < rank.bac ? "is-done" : ""}>
                 <b>{r.ten}</b>
-                <small>{r.min.toLocaleString("vi-VN")} KN</small>
+                <small>{r.min.toLocaleString("vi-VN")} điểm kinh nghiệm</small>
               </li>
             ))}
           </ol>
-          <p className="sr-note">KN thể hiện mức chăm chỉ, không dùng để mở cấp HSK.</p>
+          <p className="sr-note">Điểm kinh nghiệm thể hiện mức chăm chỉ, không dùng để mở cấp HSK.</p>
 
           <h3 className="sr-h">
             3. Năng lượng ({stats.nang_luong}/{stats.nang_luong_toi_da}) & Chuỗi ngày ({stats.chuoi_ngay ?? 0} ngày)
@@ -346,13 +335,16 @@ export default function StudentStats({ stats, compact = false }) {
               <b>Trần năng lượng theo cấp HSK:</b> HSK 1 (<b>5</b>) → HSK 2 (<b>6</b>) → HSK 3 (<b>8</b>) → HSK 4 (<b>10</b>); sang ngày mới tự động hồi đầy bình.
             </li>
             <li>
-              Học bài mới hoặc làm lại bài chưa đạt: mỗi câu sai hoặc bỏ qua <b>−1 năng lượng</b>. Ôn lại bài đã đạt và
-              ôn Sổ tay <b>không tốn năng lượng</b>.
+              Trong mục Ôn luyện từ HSK 2, khi làm bài mới hoặc làm lại bài chưa đạt, mỗi câu sai hoặc bỏ qua bị trừ <b>1 năng lượng</b>. Ôn lại bài đã đạt và
+              ôn Sổ tay câu sai <b>không tốn năng lượng</b>.
             </li>
             <li>
-              Hồi năng lượng trong ngày: Nhiệm vụ ngày (<b>+1/nhiệm vụ</b>), Ôn Sổ tay đạt ≥ 80% (<b>+1/lượt</b>, tối đa 3 lần mỗi ngày), và vượt Kiểm tra cuối thửa 10/10 (<b>+1</b>).
+              Hồi năng lượng trong ngày qua nhiệm vụ ngày (<b>+1/nhiệm vụ</b>), Ôn 5 câu củng cố điểm yếu tự làm đúng ít nhất 4/5 câu (<b>+1/lượt</b>, tối đa 3 lần mỗi ngày) và đạt Kiểm tra cuối chủ đề 10/10 lần đầu (<b>+1</b>).
             </li>
-            <li>Chuỗi ngày tăng 1 khi trong ngày bạn nộp xong ít nhất 1 bài có trả lời câu hỏi.</li>
+            <li>
+              Hoàn thành ít nhất <b>1 bài ôn luyện, gói hồi năng lượng hoặc lượt thi</b> mỗi ngày để thắp sáng và duy trì
+              chuỗi ngày học liên tiếp (chỉ đăng nhập không tính chuỗi).
+            </li>
           </ul>
         </RuleDialog>
       )}

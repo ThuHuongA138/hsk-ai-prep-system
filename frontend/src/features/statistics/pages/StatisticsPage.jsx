@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+import Icon from "../../../shared/components/Icon.jsx";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import { useRequest } from "../../../shared/api/useRequest.js";
 import "../../../shared/styles/catalog.css";
@@ -22,29 +23,51 @@ function Delta({ from, to }) {
 
 export default function StatisticsPage() {
   const { token } = useAuth();
-  const { data, error, loading } = useRequest((signal) => getMyStats(token, signal), [token]);
+  const [reloadTick, setReloadTick] = useState(0);
+  const { data, error, loading } = useRequest((signal) => getMyStats(token, signal), [token, reloadTick]);
   const [pick, setPick] = useState(null);
   const levels = data?.cap || [];
   const lv = levels.find((l) => l.cap_do_id === (pick ?? data?.cap_gan_nhat)) || levels[0];
+  const lastAttempt = lv?.luot?.length ? lv.luot[lv.luot.length - 1] : null;
 
   return (
     <section className="xc st">
       <div className="sh-pghead">
         <header className="xc-head">
-          <h1>Kết quả & Thống kê thi thử</h1>
+          <h1>Lịch sử thi thử & Thống kê</h1>
           <p>Theo dõi tiến bộ qua từng lượt thi thử đã chấm xong (tách riêng theo từng cấp HSK) và chỉ ra dạng câu dưới 60% cần bù.</p>
         </header>
         <Link className="xc-btn xc-btn--plain xc-btn--sm" to="/hoc-vien/lich-su-thi">Xem toàn bộ các lượt thi</Link>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <div className="xc-empty" role="alert">
+          <p>{error}</p>
+          <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" onClick={() => setReloadTick((k) => k + 1)}>
+            Thử lại
+          </button>
+        </div>
+      )}
       {loading && <p className="xc-muted">Đang tải...</p>}
       {data?.so_luot_cho_cham > 0 && (
         <p className="st-note">{data.so_luot_cho_cham} lượt còn câu Viết đang chờ chấm, xem trong mục Toàn bộ các lượt thi.</p>
       )}
       {data && !levels.length && (
         <div className="xc-empty">
-          <p>Chưa có lượt thi thử nào chấm xong để thống kê.</p>
-          <Link className="xc-btn xc-btn--sm" to="/hoc-vien/thi-thu">Vào phòng thi thử</Link>
+          {data.trang_thai_thi_thu === "khoa_on_luyen" ? (
+            <>
+              <p>Chưa có lượt thi thử nào. Hãy hoàn thành 100% bài Ôn luyện để mở khóa phòng Thi thử.</p>
+              <Link className="xc-btn xc-btn--sm" to="/hoc-vien/on-luyen">Đi tới Ôn luyện <Icon name="arrow" size={16} /></Link>
+            </>
+          ) : (
+            <>
+              <p>{data.trang_thai_thi_thu === "chua_co_de"
+                ? "Chưa có lượt thi thử nào. Hiện chưa có đề Thi thử phù hợp với trình độ của bạn."
+                : "Chưa có lượt thi thử nào chấm xong để thống kê."}</p>
+              {data.trang_thai_thi_thu === "san_sang" && (
+                <Link className="xc-btn xc-btn--sm" to="/hoc-vien/thi-thu">Vào phòng thi thử</Link>
+              )}
+            </>
+          )}
         </div>
       )}
       {lv && (
@@ -61,7 +84,7 @@ export default function StatisticsPage() {
           <div className="st-tiles">
             <div className="st-tile"><span>Số lượt thi</span><strong>{lv.so_luot}</strong><small>{lv.cap}</small></div>
             <div className="st-tile"><span>Điểm gần nhất</span><strong>{lv.diem_gan_nhat.toFixed(0)}<small>/{lv.diem_toi_da}</small></strong>
-              <small>{formatDateTime(lv.luot[lv.luot.length - 1].nop_luc)}</small></div>
+              <small>{lastAttempt ? formatDateTime(lastAttempt.nop_luc) : "—"}</small></div>
             <div className="st-tile"><span>Điểm cao nhất</span><strong>{lv.diem_cao_nhat.toFixed(0)}<small>/{lv.diem_toi_da}</small></strong>
               <small>Trung bình {lv.diem_trung_binh.toFixed(0)}</small></div>
             <div className="st-tile"><span>Số lượt đạt</span><strong>{lv.so_luot_dat}<small>/{lv.so_luot}</small></strong>
@@ -73,15 +96,17 @@ export default function StatisticsPage() {
             <ScoreChart key={lv.cap_do_id} attempts={lv.luot} max={lv.diem_toi_da} pass={lv.diem_dat} />
             <details className="st-table">
               <summary>Xem dạng bảng</summary>
-              <table>
-                <thead><tr><th>Lượt</th><th>Đề</th><th>Nộp lúc</th><th>Điểm</th><th>Kết quả</th></tr></thead>
-                <tbody>
-                  {lv.luot.map((a, i) => (
-                    <tr key={a.id}><td>{i + 1}</td><td><Link to={`/thi-thu/ket-qua/${a.id}`}>{a.ten_de}</Link></td><td>{formatDateTime(a.nop_luc)}</td>
-                      <td>{a.tong_diem.toFixed(0)}/{lv.diem_toi_da}</td><td>{a.dat ? "Đạt" : "Chưa đạt"}</td></tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="st-table__wrap">
+                <table>
+                  <thead><tr><th>Lượt</th><th>Đề</th><th>Nộp lúc</th><th>Điểm</th><th>Kết quả</th></tr></thead>
+                  <tbody>
+                    {lv.luot.map((a, i) => (
+                      <tr key={a.id}><td>{i + 1}</td><td><Link to={`/thi-thu/ket-qua/${a.id}`}>{a.ten_de}</Link></td><td>{formatDateTime(a.nop_luc)}</td>
+                        <td>{a.tong_diem.toFixed(0)}/{lv.diem_toi_da}</td><td>{a.dat ? "Đạt" : "Chưa đạt"}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </details>
           </div>
 
@@ -105,19 +130,22 @@ export default function StatisticsPage() {
               <h2>Dạng câu cần ôn</h2>
               <p className="st-sub">Cộng dồn mọi lượt của {lv.cap}, xếp từ yếu lên. Dưới 60% câu đúng là cần ôn.</p>
               <ul className="st-types">
-                {lv.dang_cau.map((g) => (
-                  <li key={`${g.ky_nang}-${g.dang}`} className={g.yeu ? "is-weak" : ""}>
-                    <div className="st-types__main">
-                      <span className="st-types__name">{g.ten}</span>
-                      <small>{g.phan_ten.join(", ")} · đúng {g.dung.toFixed(g.dung % 1 ? 1 : 0)}/{g.tong} câu</small>
-                      <div className="st-meter"><span style={{ width: pct(g.ty_le) }} /></div>
-                    </div>
-                    <span className="st-types__pct">{pct(g.ty_le)}</span>
-                    {g.yeu
-                      ? <Link className="xc-btn xc-btn--sm" to={`/hoc-vien/on-luyen/${skillSlug(g.ky_nang)}?cap=${lv.cap_do_id}`}>⚠ Ôn {SKILL[g.ky_nang]}</Link>
-                      : <span className="st-ok">✓ Ổn</span>}
-                  </li>
-                ))}
+                {lv.dang_cau.map((g) => {
+                  const skName = SKILL[g.ky_nang] || g.ky_nang;
+                  return (
+                    <li key={`${g.ky_nang}-${g.dang}`} className={g.yeu ? "is-weak" : ""}>
+                      <div className="st-types__main">
+                        <span className="st-types__name">{g.ten}</span>
+                        <small>{g.phan_ten.join(", ")} · đúng {g.dung.toFixed(g.dung % 1 ? 1 : 0)}/{g.tong} câu</small>
+                        <div className="st-meter"><span style={{ width: pct(g.ty_le) }} /></div>
+                      </div>
+                      <span className="st-types__pct">{pct(g.ty_le)}</span>
+                      {g.yeu
+                        ? <Link className="xc-btn xc-btn--sm" to={`/hoc-vien/on-luyen/${skillSlug(g.ky_nang)}?cap=${lv.cap_do_id}`}><Icon name="alert" size={14} /> Ôn {skName}</Link>
+                        : <span className="st-ok"><Icon name="check" size={14} /> Ổn</span>}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>

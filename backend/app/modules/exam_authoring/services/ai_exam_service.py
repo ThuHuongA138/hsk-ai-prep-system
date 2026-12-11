@@ -7,7 +7,6 @@
 - Bấm "Tạo đề nháp" mới ghi CSDL (đề ở trạng thái nháp). Giảng viên mở đề kiểm tra rồi bấm Đăng (= duyệt).
 - Đóng giao dịch CSDL trước khi gọi AI. AI lỗi: báo lỗi, không tự ghép đề thay.
 """
-import json
 import random
 
 from sqlalchemy import text
@@ -51,7 +50,7 @@ def _candidates(db: Session, cap_do_id: int) -> list[dict]:
                n.ten AS nhom, p.noi_dung AS ngu_lieu
         FROM cau_hoi q
         LEFT JOIN cau_hoi p ON p.id = q.cau_cha_id
-        LEFT JOIN nhom_kien_thuc n ON n.id = COALESCE(q.nhom_kien_thuc_id, p.nhom_kien_thuc_id)
+        LEFT JOIN chu_diem_kien_thuc n ON n.id = COALESCE(q.nhom_kien_thuc_id, p.nhom_kien_thuc_id)
         WHERE q.dang <> 'ngu_lieu' AND q.trang_thai = 'da_dang'
           AND COALESCE(p.trang_thai, 'da_dang') = 'da_dang'
           AND COALESCE(q.cap_do_id, p.cap_do_id) = :c

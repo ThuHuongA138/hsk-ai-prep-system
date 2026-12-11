@@ -11,11 +11,8 @@ export const getPlacementGate = (token, signal) =>
 export const startPlacement = (token) =>
   http.post("/api/danh-gia-dau-vao/bat-dau", undefined, { token });
 
-export const deferPlacement = (token) =>
-  http.post("/api/danh-gia-dau-vao/de-sau", undefined, { token });
-
-export const chooseBeginnerTrack = (token) =>
-  http.post("/api/danh-gia-dau-vao/bat-dau-tu-so-0", undefined, { token });
+export const skipPlacement = (token) =>
+  http.post("/api/danh-gia-dau-vao/bo-qua", undefined, { token });
 
 export const getPlacementSession = (token, luotId, signal) =>
   http.get(`/api/danh-gia-dau-vao/luot/${luotId}`, { token, signal });
@@ -32,5 +29,5 @@ export const analyzePlacement = (token, luotId) =>
 export const getPlacementResult = (token, luotId, signal) =>
   http.get(`/api/danh-gia-dau-vao/luot/${luotId}/ket-qua`, { token, signal });
 
-export const savePlacementGoal = (token, body) =>
-  http.put("/api/danh-gia-dau-vao/muc-tieu", body, { token });
+export const askPlacementXiang = (token, luotId, cauHoiId, tinNhan) =>
+  http.post(`/api/danh-gia-dau-vao/luot/${luotId}/hoi-xiang`, { cau_hoi_id: cauHoiId, tin_nhan: tinNhan }, { token });

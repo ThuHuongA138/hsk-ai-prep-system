@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { register } from "../api/register.js";
 import AuthField from "../components/AuthField.jsx";
 import AuthShell from "../components/AuthShell.jsx";
+import ResendVerificationButton from "../components/ResendVerificationButton.jsx";
 import { suggestEmail } from "../utils/emailTypo.js";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, validatePassword } from "../utils/passwordPolicy.js";
 
@@ -49,6 +50,7 @@ export default function RegisterPage({
   const [tilt, setTilt] = useState(0);
   const [pendingGoogleCredential, setPendingGoogleCredential] = useState("");
   const [emailHintSkipped, setEmailHintSkipped] = useState("");
+  const [registered, setRegistered] = useState(null);
 
   const submittingRef = useRef(false);
   const refs = { hoTen: useRef(null), email: useRef(null), password: useRef(null), confirmPassword: useRef(null) };
@@ -100,9 +102,14 @@ export default function RegisterPage({
     setSubmitting(true);
     setError("");
     try {
-      const data = await register(values.hoTen.trim(), values.email.trim(), values.password);
+      const mail = values.email.trim();
+      const data = await register(values.hoTen.trim(), mail, values.password);
       setValues((s) => ({ ...s, password: "", confirmPassword: "" }));
-      onLogin(data); // Đăng ký xong vào học ngay
+      showMood("happy");
+      setRegistered({
+        email: data?.email || mail,
+        message: data?.message || `Đăng ký thành công. Vui lòng kiểm tra hộp thư ${mail} để xác minh email trước khi đăng nhập.`,
+      });
     } catch (err) {
       setError(err?.message || "Đăng ký thất bại, vui lòng thử lại");
       showMood("sad");
@@ -149,6 +156,32 @@ if (pendingGoogleCredential) {
           }}
         />
       </div>
+    </AuthShell>
+  );
+}
+if (registered) {
+  return (
+    <AuthShell mode="reg" mood={mood}>
+      <section aria-labelledby="reg-verify-title">
+        <h1 id="reg-verify-title">Xác minh email</h1>
+        <p className="lead">Mở liên kết xác minh trong hộp thư rồi đăng nhập để vào học.</p>
+        <div className="alert ok" role="status">
+          <svg className="ico" aria-hidden="true"><use href="#i-mail" /></svg>
+          <div>{registered.message}</div>
+        </div>
+        <div className="verify-actions">
+          <button className="btn coral block" type="button" onClick={onGoLogin}>
+            Đến trang đăng nhập
+          </button>
+          <ResendVerificationButton email={registered.email} className="xa-resend" />
+          <p className="ac-alt">
+            Nhập nhầm địa chỉ?{" "}
+            <button type="button" className="link" onClick={() => setRegistered(null)}>
+              Đăng ký bằng email khác
+            </button>
+          </p>
+        </div>
+      </section>
     </AuthShell>
   );
 }

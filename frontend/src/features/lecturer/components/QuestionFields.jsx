@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import { aiMakeAudio, aiMakeImage } from "../api/lecturerApi.js";
@@ -11,36 +11,47 @@ import { SCORED_TYPES } from "../utils/questionForm.js";
 export default function QuestionFields({ q, onChange, idPrefix, sharedCount = 0, capDoId, disabled }) {
   const { token } = useAuth();
   const [showMore, setShowMore] = useState(Boolean(q.pinyin || q.dich_nghia || q.goi_y || q.goi_y_2 || q.loi_nghe || q.mo_ta_hinh));
-  const set = (patch) => onChange({ ...q, ...patch });
+  const qRef = useRef(q);
+  qRef.current = q;
+  const set = (patch) => onChange({ ...qRef.current, ...patch });
 
   async function generateImage() {
-    let desc = (q.mo_ta_hinh || "").trim();
+    const latest = qRef.current;
+    let desc = (latest.mo_ta_hinh || "").trim();
     if (!desc) {
       const entered = window.prompt(
-        "Nhập mô tả bức tranh cần tạo bằng tiếng Việt (ví dụ: Một nam sinh đang đọc sách trên bàn gỗ trong thư viện):",
-        (q.dich_nghia || "").trim(),
+        "Nhập mô tả bức tranh cần tạo bằng tiếng Việt (tối thiểu 3 ký tự, vd: Một nam sinh đang đọc sách trên bàn gỗ trong thư viện):",
+        (latest.dich_nghia || "").trim(),
       );
       if (entered === null) return null;
       desc = entered.trim();
     }
-    if (desc.length < 2) throw new Error("Cần nhập mô tả bức tranh trước khi tạo hình AI");
+    if (desc.length < 3) throw new Error("Cần nhập mô tả bức tranh ít nhất 3 ký tự trước khi tạo hình AI");
     const data = await aiMakeImage(token, desc);
-    if (!q.mo_ta_hinh) set({ tep_hinh: data.duong_dan, mo_ta_hinh: desc });
-    return data.duong_dan;
+    set({
+      tep_hinh: data.duong_dan,
+      ...(qRef.current.mo_ta_hinh ? {} : { mo_ta_hinh: desc }),
+    });
+    return null;
   }
 
   async function generateAudio() {
-    let script = (q.loi_nghe || q.noi_dung || "").trim();
+    const latest = qRef.current;
+    let script = (latest.loi_nghe || latest.noi_dung || "").trim();
     if (!script) {
       const entered = window.prompt("Nhập lời nghe tiếng Trung (có thể ghi 男：... / 女：... / 问：...):");
       if (entered === null) return null;
       script = entered.trim();
     }
     if (!script) throw new Error("Cần nhập lời nghe hoặc nội dung tiếng Trung trước khi tạo giọng đọc");
-    const levelId = Number(capDoId || q.cap_do_id) || 1;
+    const levelId = Number(capDoId || latest.cap_do_id) || 1;
     const data = await aiMakeAudio(token, levelId, script);
-    if (!q.loi_nghe && q.ky_nang === "nghe") set({ tep_audio: data.duong_dan, loi_nghe: script });
-    return data.duong_dan;
+    const cur = qRef.current;
+    set({
+      tep_audio: data.duong_dan,
+      ...(!cur.loi_nghe && cur.ky_nang === "nghe" ? { loi_nghe: script } : {}),
+    });
+    return null;
   }
 
   const field = (name, label, props = {}) => (

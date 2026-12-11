@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../auth/context/AuthContext.jsx";
@@ -34,9 +34,27 @@ export default function QuestionListPage() {
   const navigate = useNavigate();
   const levels = useLevels();
   const [params] = useSearchParams();
-  const [filters, setFilters] = useState({ cap_do_id: "", ky_nang: "", dang: "", trang_thai: params.get("trang_thai") || "", q: "" });
+  const urlStatus = params.get("trang_thai") || "";
+  const [filters, setFilters] = useState({ cap_do_id: "", ky_nang: "", dang: "", trang_thai: urlStatus, q: "" });
   const [search, setSearch] = useState("");
+  const [composing, setComposing] = useState(false);
   const [page, setPage] = useState(1);
+  const searchTerm = search.trim();
+  const pendingSearch = !composing && searchTerm !== filters.q;
+
+  useEffect(() => {
+    if (!pendingSearch) return undefined;
+    const timer = setTimeout(() => {
+      setFilters((f) => ({ ...f, q: searchTerm }));
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [pendingSearch, searchTerm]);
+
+  useEffect(() => {
+    setFilters((f) => (f.trang_thai === urlStatus ? f : { ...f, trang_thai: urlStatus }));
+    setPage(1);
+  }, [urlStatus]);
   const [reloadKey, setReloadKey] = useState(0);
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState({ type: "", text: "" });
@@ -88,9 +106,15 @@ export default function QuestionListPage() {
       </div>
 
       <div className="lv-filters">
-        <form className="lv-searchbox" role="search" onSubmit={(e) => { e.preventDefault(); setFilter("q", search.trim()); }}>
+        <form className="lv-searchbox" role="search" onSubmit={(e) => {
+          e.preventDefault();
+          if (!composing) setFilter("q", searchTerm);
+        }}>
           <Icon name="search" />
-          <input type="search" placeholder="Tìm theo nội dung hoặc mã câu" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Tìm câu hỏi" />
+          <input type="search" placeholder="Tìm theo nội dung hoặc mã câu" value={search} maxLength={100}
+            aria-label="Tìm câu hỏi" onChange={(e) => setSearch(e.target.value)}
+            onCompositionStart={() => setComposing(true)}
+            onCompositionEnd={(e) => { setSearch(e.currentTarget.value); setComposing(false); }} />
         </form>
         <select aria-label="Cấp độ" value={filters.cap_do_id} onChange={(e) => setFilter("cap_do_id", e.target.value)}>
           <option value="">Mọi cấp</option>
@@ -117,9 +141,9 @@ export default function QuestionListPage() {
         <div className="lv-tr lv-tr--head lv-q-grid" aria-hidden="true">
           <span>Câu hỏi</span><span>Cấp</span><span>Kỹ năng</span><span>Dạng</span><span>Dùng trong</span><span>Trạng thái</span><span />
         </div>
-        {loading && <p className="lv-empty">Đang tải…</p>}
-        {!loading && data?.muc.length === 0 && <p className="lv-empty">Chưa có câu hỏi nào khớp bộ lọc.</p>}
-        {!loading && data?.muc.map((item) => (
+        {(pendingSearch || loading) && <p className="lv-empty">{pendingSearch ? "Đang tìm…" : "Đang tải…"}</p>}
+        {!pendingSearch && !loading && data?.muc.length === 0 && <p className="lv-empty">Chưa có câu hỏi nào khớp bộ lọc.</p>}
+        {!pendingSearch && !loading && data?.muc.map((item) => (
           <div className="lv-tr lv-q-grid" key={item.id}>
             <div className="lv-cell-main">
               <span className="lv-cell-icon"><Icon name={rowIcon(item)} /></span>
@@ -162,7 +186,7 @@ export default function QuestionListPage() {
         ))}
       </div>
 
-      {pages > 1 && (
+      {!pendingSearch && pages > 1 && (
         <nav className="lv-pager" aria-label="Phân trang">
           <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Trước</button>
           <span>Trang {page}/{pages} · {total} câu</span>

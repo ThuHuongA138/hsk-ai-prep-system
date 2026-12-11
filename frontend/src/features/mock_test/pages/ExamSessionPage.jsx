@@ -22,8 +22,6 @@ import "../styles/examFlags.css";
 import { buildPaper, formatClock } from "../utils/paper.js";
 
 const flagKey = (id) => `xianglingo-exam-flags-${id}`;
-const strikeKey = (id) => `xianglingo-exam-strikes-${id}`;
-const MAX_FOCUS_STRIKES = 3;
 const FONT_KEY = "xianglingo-exam-font";
 
 function readFlags(id) {
@@ -31,14 +29,6 @@ function readFlags(id) {
     return new Set(JSON.parse(localStorage.getItem(flagKey(id)) || "[]"));
   } catch {
     return new Set();
-  }
-}
-
-function readStrikes(id) {
-  try {
-    return Math.max(0, Number(localStorage.getItem(strikeKey(id)) || 0));
-  } catch {
-    return 0;
   }
 }
 
@@ -86,48 +76,38 @@ export default function ExamSessionPage() {
   const [lowWarnDismissed, setLowWarnDismissed] = useState(false);
   const [listeningTapeEnded, setListeningTapeEnded] = useState(false);
   const [fontScale, setFontScale] = useState(readFontScale);
-  const [focusStrikes, setFocusStrikes] = useState(() => readStrikes(luotId));
-  const strikesRef = useRef(focusStrikes);
-  const [proctorModalOpen, setProctorModalOpen] = useState(false);
   const [backBlockedOpen, setBackBlockedOpen] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement));
 
   const deadline = useRef(null);
   const submittedRef = useRef(false);
   const restoredInitRef = useRef(false);
   const canvasRef = useRef(null);
+  const mountedRef = useRef(true);
+  const retryTimerRef = useRef(null);
+  const saveQueueRef = useRef(Promise.resolve());
+  const saveSeqByQRef = useRef({});
+  const timedSections = data?.con_lai_phan_giay != null;
+  const sectionEnded = remaining === 0;
+  const sectionDuration = data?.thoi_luong_phan_giay;
+  const listeningPosition = useCallback(
+    () => Math.max(0, sectionDuration - Math.max(0, (deadline.current - Date.now()) / 1000)),
+    [sectionDuration]
+  );
 
-  const exitFullscreenSafe = useCallback(() => {
-    if (document.fullscreenElement && document.exitFullscreen) {
-      document.exitFullscreen().catch(() => {});
-    }
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    };
   }, []);
 
-  const toggleFullscreen = useCallback(() => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
+  const goResult = useCallback(() => {
+    submittedRef.current = true;
+    if (mountedRef.current) {
+      navigate(`/thi-thu/ket-qua/${luotId}`, { replace: true });
     }
-  }, []);
-
-  const goResult = useCallback(async () => {
-    exitFullscreenSafe();
-    // Gỡ bỏ mốc khóa Back tạm thời trong lịch sử trước khi thay thế bằng trang Kết quả
-    // để từ trang Kết quả bấm Back về thẳng Phòng chờ, và từ Phòng chờ bấm Back về thẳng Trang chủ!
-    if (window.history.state?.hskExamGuard) {
-      await new Promise((resolve) => {
-        const done = () => {
-          window.removeEventListener("popstate", done);
-          resolve();
-        };
-        window.addEventListener("popstate", done, { once: true });
-        window.history.back();
-        setTimeout(done, 120);
-      });
-    }
-    navigate(`/thi-thu/ket-qua/${luotId}`, { replace: true, state: { fromLobby: true } });
-  }, [exitFullscreenSafe, navigate, luotId]);
+  }, [navigate, luotId]);
 
   function handleFontChange(nextScale) {
     setFontScale(nextScale);
@@ -138,81 +118,145 @@ export default function ExamSessionPage() {
     }
   }
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getAttempt(token, luotId, controller.signal)
-      .then((d) => {
-        if (d.trang_thai !== "dang_lam") {
-          // Nếu thí sinh từ trang Kết quả bấm nút Back (←) của trình duyệt lùi về URL phòng thi đã nộp,
-          // đưa thẳng về Phòng chờ thi thử thay vì đẩy ngược lại trang Kết quả gây kẹt nút Back!
-          if (navType === "POP") {
-            exitFullscreenSafe();
-            navigate("/hoc-vien/thi-thu", { replace: true });
-          } else {
-            goResult();
-          }
-          return;
-        }
-        setData(d);
-        setItems(d.cau_hoi);
-        setActiveSkill(d.ky_nang_hien_tai || null);
-        setLockedSkills(d.cac_phan_da_khoa || []);
-        deadline.current = Date.now() + d.con_lai_giay * 1000;
-        setRemaining(d.con_lai_giay);
-      })
-      .catch((err) => err?.name !== "AbortError" && setError(err?.message || "Không tải được bài thi"));
-    return () => controller.abort();
-  }, [token, luotId, goResult, navType, exitFullscreenSafe, navigate]);
-
   const submit = useCallback(
-    async (isTimeout = false, isViolation = false) => {
+    async (isTimeout = false, retryCount = 0) => {
       if (submittedRef.current) return;
       submittedRef.current = true;
-      if (isTimeout || isViolation) {
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+      // Xả ngay bản nháp chữ đang gõ và đợi mọi PUT lưu câu hoàn tất trước khi nộp
+      window.dispatchEvent(new Event("xianglingo:flush-exam-draft"));
+      if (isTimeout) {
         setConfirmOpen(false);
         setSectionConfirmOpen(false);
-        setProctorModalOpen(false);
       }
       setSubmitting(true);
       setError("");
       try {
-        await submitAttempt(token, luotId, isTimeout, isViolation);
+        await saveQueueRef.current;
+        await submitAttempt(token, luotId, isTimeout);
         try {
           localStorage.removeItem(flagKey(luotId));
-          localStorage.removeItem(strikeKey(luotId));
         } catch {
           /* bỏ qua */
         }
         clearSessionAudioKeys(luotId);
         goResult();
       } catch (err) {
+        if (!mountedRef.current) return;
+        if (err?.status === 409) {
+          goResult();
+          return;
+        }
+        const canRetry = isTimeout && retryCount < 4 && err?.status !== 401 && err?.status !== 403;
+        if (canRetry) {
+          submittedRef.current = false;
+          setError("Đang kết nối lại để nộp bài tự động…");
+          retryTimerRef.current = setTimeout(() => {
+            if (mountedRef.current) submit(isTimeout, retryCount + 1);
+          }, (retryCount + 1) * 2000);
+          return;
+        }
         submittedRef.current = false;
         setSubmitting(false);
         setConfirmOpen(false);
-        if (isTimeout || isViolation) {
-          // Đảm bảo thu bài tự động khi hết giờ 00:00 hoặc vi phạm quy chế 3 lần không bị kẹt bởi trễ mạng
-          setTimeout(() => submit(isTimeout, isViolation), 2000);
-          return;
-        }
-        setError(err?.message || "Nộp bài thất bại, hãy thử lại");
+        setError(err?.message || "Nộp bài thất bại, hãy kiểm tra mạng rồi bấm Nộp bài lại");
       }
     },
     [token, luotId, goResult]
   );
 
-  // AT20, AT41: Đồng hồ chạm 00:00 -> tự động nộp ngay phần đã làm, không hiện hộp xác nhận
+  const applyAttempt = useCallback((attempt) => {
+    const seconds = attempt.con_lai_phan_giay ?? attempt.con_lai_giay;
+    deadline.current = Date.now() + seconds * 1000;
+    setData(attempt);
+    setItems(attempt.cau_hoi);
+    setActiveSkill(attempt.ky_nang_hien_tai || null);
+    setLockedSkills(attempt.cac_phan_da_khoa || []);
+    setCurrent(attempt.vi_tri_hien_tai);
+    setRemaining(seconds);
+    setLowWarnDismissed(false);
+    setConfirmOpen(false);
+    setSectionConfirmOpen(false);
+  }, []);
+
   useEffect(() => {
-    if (remaining === null) return undefined;
-    const timer = setInterval(() => {
-      const left = Math.max(0, Math.round((deadline.current - Date.now()) / 1000));
+    const controller = new AbortController();
+    // Reset sạch state khi đổi luotId
+    submittedRef.current = false;
+    restoredInitRef.current = false;
+    saveQueueRef.current = Promise.resolve();
+    saveSeqByQRef.current = {};
+    setFlags(readFlags(luotId));
+    setListeningTapeEnded(false);
+    setLowWarnDismissed(false);
+    setBackBlockedOpen(false);
+    setConfirmOpen(false);
+    setSectionConfirmOpen(false);
+    setCurrent(null);
+    setRemaining(null);
+    setError("");
+    setData(null);
+    setItems([]);
+
+    getAttempt(token, luotId, controller.signal)
+      .then((d) => {
+        if (controller.signal.aborted) return;
+        if (d.trang_thai !== "dang_lam") {
+          if (navType === "POP") {
+            submittedRef.current = true;
+            navigate("/hoc-vien/thi-thu", { replace: true });
+          } else {
+            goResult();
+          }
+          return;
+        }
+        applyAttempt(d);
+      })
+      .catch((err) => !controller.signal.aborted && err?.name !== "AbortError" && setError(err?.message || "Không tải được bài thi"));
+    return () => controller.abort();
+  }, [token, luotId, goResult, navType, navigate, applyAttempt]);
+
+  useEffect(() => {
+    if (!data) return undefined;
+    const controller = new AbortController();
+    let syncing = false;
+    const timer = setInterval(async () => {
+      const left = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
       setRemaining(left);
-      if (left <= 0) {
+      if (timedSections && left === 1) window.dispatchEvent(new Event("xianglingo:flush-exam-draft"));
+      if (left > 0 || syncing || submittedRef.current) return;
+      if (!timedSections) {
         clearInterval(timer);
         submit(true);
+        return;
       }
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [remaining === null, submit]); // eslint-disable-line react-hooks/exhaustive-deps
+      syncing = true;
+      try {
+        await saveQueueRef.current;
+        if (controller.signal.aborted || submittedRef.current) return;
+        const updated = await getAttempt(token, luotId, controller.signal);
+        if (controller.signal.aborted || submittedRef.current) return;
+        if (updated.trang_thai !== "dang_lam") {
+          clearSessionAudioKeys(luotId);
+          goResult();
+          return;
+        }
+        applyAttempt(updated);
+        setError("");
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err?.message || "Đang kết nối lại để cập nhật phần thi…");
+      } finally {
+        syncing = false;
+      }
+    }, 500);
+    return () => {
+      clearInterval(timer);
+      controller.abort();
+    };
+  }, [data, timedSections, token, luotId, submit, applyAttempt, goResult]);
 
   const toggleFlag = useCallback(
     (no) => {
@@ -232,20 +276,7 @@ export default function ExamSessionPage() {
     [luotId]
   );
 
-  // 1. Chặn đóng Tab / cửa sổ nhầm trong suốt ca thi đang diễn ra
-  useEffect(() => {
-    if (!data) return undefined;
-    const handler = (e) => {
-      if (!submittedRef.current) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [data]);
-
-  // 2. Chặn bấm nhầm nút Back (←) trình duyệt làm văng khỏi phòng thi / ngắt băng Nghe (chỉ đẩy tối đa 1 mốc bảo vệ)
+  // Chặn bấm nhầm nút Back (←) trình duyệt làm văng khỏi phòng thi / ngắt băng Nghe (chỉ đẩy tối đa 1 mốc bảo vệ)
   useEffect(() => {
     if (!data) return undefined;
     if (!window.history.state?.hskExamGuard) {
@@ -260,87 +291,41 @@ export default function ExamSessionPage() {
     return () => window.removeEventListener("popstate", onPopState);
   }, [data]);
 
-  // 3. Theo dõi trạng thái Toàn màn hình (`Fullscreen`)
-  useEffect(() => {
-    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", onFsChange);
-    return () => document.removeEventListener("fullscreenchange", onFsChange);
-  }, []);
-
-  // 4. Giám sát chuyển Tab / thu nhỏ màn hình thi (`切屏监控` — cảnh báo 1/3, 2/3, lần 3/3 tự thu bài)
-  useEffect(() => {
-    if (!data) return undefined;
-    let armed = false;
-    const armTimer = setTimeout(() => {
-      armed = true;
-    }, 1200);
-    // Tải lại trang (F5) hoặc đóng tab cũng làm trang chuyển "hidden": đó không phải chuyển tab sang trang khác
-    // (quy chế cho phép F5, đồng hồ máy chủ vẫn chạy) nên không tính vi phạm. Nếu học viên bấm "Ở lại"
-    // trong hộp thoại rời trang thì cờ tự tắt sau chốc lát để vẫn giám sát chuyển tab như thường.
-    let leaving = false;
-    let leaveTimer = null;
-    const onLeave = () => {
-      leaving = true;
-      clearTimeout(leaveTimer);
-      leaveTimer = setTimeout(() => {
-        leaving = false;
-      }, 1500);
-    };
-
-    const onVisibility = () => {
-      if (!armed || leaving || submittedRef.current) return;
-      if (document.visibilityState === "hidden") {
-        // Đếm bằng ref rồi mới gọi nộp bài: không đặt tác dụng phụ trong hàm cập nhật state
-        // (StrictMode chạy hàm cập nhật 2 lần, có thể gửi lệnh nộp 2 lần).
-        const next = strikesRef.current + 1;
-        strikesRef.current = next;
-        setFocusStrikes(next);
-        try {
-          localStorage.setItem(strikeKey(luotId), String(next));
-        } catch {
-          /* bỏ qua */
-        }
-        if (next >= MAX_FOCUS_STRIKES) {
-          submit(false, true);
-        } else {
-          setProctorModalOpen(true);
-        }
-      }
-    };
-
-    window.addEventListener("beforeunload", onLeave);
-    window.addEventListener("pagehide", onLeave);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      clearTimeout(armTimer);
-      clearTimeout(leaveTimer);
-      window.removeEventListener("beforeunload", onLeave);
-      window.removeEventListener("pagehide", onLeave);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [data, luotId, submit]);
-
   const persist = useCallback(
-    async (item, patch) => {
+    (item, patch, { rollbackOnError = true } = {}) => {
+      const qId = item.cau_hoi.id;
       const previous = item.tra_loi;
+      const seq = (saveSeqByQRef.current[qId] || 0) + 1;
+      saveSeqByQRef.current[qId] = seq;
       setItems((list) =>
-        list.map((i) => (i.cau_hoi.id === item.cau_hoi.id ? { ...i, tra_loi: { ...i.tra_loi, ...patch } } : i))
+        list.map((i) => (i.cau_hoi.id === qId ? { ...i, tra_loi: { ...i.tra_loi, ...patch } } : i))
       );
       setSaving((n) => n + 1);
       setError("");
-      try {
-        const res = await saveAnswer(token, luotId, { cau_hoi_id: item.cau_hoi.id, ...patch, vi_tri: item.so_cau });
-        deadline.current = Date.now() + res.con_lai_giay * 1000;
-      } catch (err) {
-        setItems((list) => list.map((i) => (i.cau_hoi.id === item.cau_hoi.id ? { ...i, tra_loi: previous } : i)));
-        if (err?.status === 409) {
-          goResult();
-          return;
+
+      const task = saveQueueRef.current.then(async () => {
+        try {
+          if (saveSeqByQRef.current[qId] !== seq) return;
+          const res = await saveAnswer(token, luotId, { cau_hoi_id: qId, ...patch, vi_tri: item.so_cau });
+          if (mountedRef.current && res.con_lai_phan_giay == null) {
+            deadline.current = Date.now() + res.con_lai_giay * 1000;
+          }
+        } catch (err) {
+          if (!mountedRef.current) return;
+          if (rollbackOnError && saveSeqByQRef.current[qId] === seq) {
+            setItems((list) => list.map((i) => (i.cau_hoi.id === qId ? { ...i, tra_loi: previous } : i)));
+          }
+          if (err?.status === 409) {
+            goResult();
+            return;
+          }
+          setError(err?.message || "Chưa lưu được câu trả lời, hệ thống vẫn giữ nội dung của bạn — hãy thử lại");
+        } finally {
+          if (mountedRef.current) setSaving((n) => Math.max(0, n - 1));
         }
-        setError(err?.message || "Chưa lưu được câu trả lời, hãy chọn lại");
-      } finally {
-        setSaving((n) => n - 1);
-      }
+      });
+      saveQueueRef.current = task;
+      return task;
     },
     [token, luotId, goResult]
   );
@@ -356,9 +341,26 @@ export default function ExamSessionPage() {
 
   const onText = useCallback(
     (item, value) => {
-      persist(item, { phuong_an_chon_id: null, van_ban: value || null });
+      // Không xóa trắng chữ thí sinh đang viết nếu PUT lỗi mạng
+      persist(item, { phuong_an_chon_id: null, van_ban: value || null }, { rollbackOnError: false });
     },
     [persist]
+  );
+
+  const handleRowPick = useCallback(
+    (item, oid) => {
+      setCurrent(item.so_cau);
+      onPick(item, oid);
+    },
+    [onPick]
+  );
+
+  const handleRowText = useCallback(
+    (item, val) => {
+      setCurrent(item.so_cau);
+      onText(item, val);
+    },
+    [onText]
   );
 
   const sections = useMemo(() => buildPaper(items), [items]);
@@ -508,10 +510,10 @@ export default function ExamSessionPage() {
       !data ||
       confirmOpen ||
       sectionConfirmOpen ||
-      proctorModalOpen ||
       backBlockedOpen ||
       submitting ||
       advancingSection ||
+      sectionEnded ||
       !activeSecScored.length
     ) {
       return undefined;
@@ -563,10 +565,10 @@ export default function ExamSessionPage() {
     data,
     confirmOpen,
     sectionConfirmOpen,
-    proctorModalOpen,
     backBlockedOpen,
     submitting,
     advancingSection,
+    sectionEnded,
     activeSecScored,
     current,
     goToQuestion,
@@ -643,32 +645,24 @@ export default function ExamSessionPage() {
   return (
     <ExamShell
       workstation
-      title="Kỳ thi năng lực Hán ngữ"
+      title={data.on_tong_hop ? "Ôn tổng hợp" : "Kỳ thi năng lực Hán ngữ"}
       candidate={candidateInfo}
       center={headerCenter}
       fontScale={fontScale}
       onFontScaleChange={handleFontChange}
-      isFullscreen={isFullscreen}
-      onToggleFullscreen={toggleFullscreen}
       right={
         <>
-          <span
-            className={`ibt-ws-proctor-pill${focusStrikes > 0 ? " is-warn" : ""}`}
-            title="Bộ đếm giám sát rời màn hình phòng thi (tối đa 3 lần)"
-          >
-            Giám sát: {Math.min(focusStrikes, MAX_FOCUS_STRIKES)}/{MAX_FOCUS_STRIKES}
-          </span>
           <span
             className={`ibt-ws-timer${low ? " is-low" : ""}`}
             role="timer"
             aria-live={low ? "polite" : "off"}
-            aria-label="Thời gian còn lại"
+            aria-label={timedSections ? `Thời gian còn lại phần ${activeSectionMeta?.label}` : "Thời gian còn lại"}
           >
-            <small>Còn lại</small>
+            <small>{timedSections ? `Còn lại · ${activeSectionMeta?.label}` : "Còn lại"}</small>
             <strong>{formatClock(remaining ?? 0)}</strong>
           </span>
 
-          {nextSectionMeta ? (
+          {nextSectionMeta ? !timedSections && (
             <button
               type="button"
               className="ibt-ws-submitbtn"
@@ -682,7 +676,7 @@ export default function ExamSessionPage() {
               type="button"
               className="ibt-ws-submitbtn ibt-ws-submitbtn--final"
               onClick={() => setConfirmOpen(true)}
-              disabled={submitting}
+              disabled={submitting || remaining === 0}
             >
               Nộp bài (交卷)
             </button>
@@ -692,6 +686,9 @@ export default function ExamSessionPage() {
     >
       <div className="ibt-ws-grid">
         {/* ==================== CỘT TRÁI CỐ ĐỊNH: BẢNG SỐ CÂU (`题号导航`) ==================== */}
+        {mobilePaletteOpen && (
+          <div className="ibt-ws-scrim" aria-hidden="true" onClick={() => setMobilePaletteOpen(false)} />
+        )}
         <aside className={`ibt-ws-palette${mobilePaletteOpen ? " is-open" : ""}`} aria-label="Bảng điều hướng câu hỏi">
           <div className="ibt-ws-palette__head">
             <div>
@@ -752,18 +749,6 @@ export default function ExamSessionPage() {
 
         {/* ==================== KHUNG CHÍNH BÊN PHẢI: TRẠM LÀM ĐỀ (`主答题区`) ==================== */}
         <main className="ibt-ws-stage">
-          {/* Nhắc bật lại Toàn màn hình nếu thí sinh bấm Esc thoát khỏi chế độ Fullscreen */}
-          {!isFullscreen && (
-            <div className="ibt-ws-fsbanner">
-              <span>
-                ⛶ Chế độ <b>Toàn màn hình phòng thi</b> đang tắt — vui lòng giữ toàn màn hình trong suốt giờ làm bài.
-              </span>
-              <button type="button" onClick={toggleFullscreen}>
-                Bật Toàn màn hình
-              </button>
-            </div>
-          )}
-
           {/* 1. Thanh phát băng Nghe tích hợp sát mép trên (tự động phát 1.0x, chống tua) */}
           {activeSkill === "nghe" && sharedAudioUrl && (
             <div className="ibt-ws-audiobar">
@@ -773,13 +758,14 @@ export default function ExamSessionPage() {
                 variant="section"
                 maxPlays={1}
                 autoPlay
+                getTimelinePosition={timedSections ? listeningPosition : undefined}
                 onAllPlaysEnded={() => setListeningTapeEnded(true)}
               />
             </div>
           )}
 
           {/* Thông báo kết thúc băng Nghe chuẩn HSK机考: nhắc rà nhanh và chuyển sang phần Đọc */}
-          {activeSkill === "nghe" && listeningTapeEnded && nextSectionMeta && (
+          {!timedSections && activeSkill === "nghe" && listeningTapeEnded && nextSectionMeta && (
             <div className="ibt-ws-lowbanner" role="status">
               <span>
                 🔔 <b>Băng Nghe đã phát xong:</b>{" "}
@@ -797,7 +783,8 @@ export default function ExamSessionPage() {
           {low && !lowWarnDismissed && (
             <div className="ibt-ws-lowbanner" role="status">
               <span>
-                ⚠ <b>Sắp hết giờ làm bài:</b> Thời gian còn dưới 5 phút — hệ thống sẽ tự động thu bài ngay khi chạm{" "}
+                <b>Sắp hết giờ{timedSections ? ` phần ${activeSectionMeta?.label}` : " làm bài"}.</b>{" "}
+                {timedSections && nextSectionMeta ? `Hệ thống tự chuyển sang phần ${nextSectionMeta.label} lúc ` : "Hệ thống tự nộp bài lúc "}
                 <code>00:00</code>.
               </span>
               <button type="button" onClick={() => setLowWarnDismissed(true)}>
@@ -918,11 +905,8 @@ export default function ExamSessionPage() {
                     passage={data.ngu_lieu[activeBlock.block.group]}
                     activeQuestionNo={activeNo}
                     onFocusQuestion={setCurrent}
-                    onPick={(item, oid) => {
-                      setCurrent(item.so_cau);
-                      onPick(item, oid);
-                    }}
-                    disabled={submitting || advancingSection}
+                    onPick={handleRowPick}
+                    disabled={submitting || advancingSection || remaining === 0}
                     luotId={luotId}
                     showItemAudio={activeBlock.ky_nang === "nghe" && !sharedAudioUrl}
                     maxAudioPlays={maxAudioPlays}
@@ -932,15 +916,9 @@ export default function ExamSessionPage() {
                     key={activeBlock.block.items[0].cau_hoi.id}
                     mode="do"
                     item={activeBlock.block.items[0]}
-                    onPick={(item, oid) => {
-                      setCurrent(item.so_cau);
-                      onPick(item, oid);
-                    }}
-                    onText={(item, val) => {
-                      setCurrent(item.so_cau);
-                      onText(item, val);
-                    }}
-                    disabled={submitting || advancingSection}
+                    onPick={handleRowPick}
+                    onText={handleRowText}
+                    disabled={submitting || advancingSection || remaining === 0}
                     luotId={luotId}
                     showItemAudio={activeBlock.ky_nang === "nghe" && !sharedAudioUrl}
                     maxAudioPlays={maxAudioPlays}
@@ -985,7 +963,7 @@ export default function ExamSessionPage() {
                   <button type="button" className="xbtn xbtn--sm" onClick={() => stepBlock(1)}>
                     Câu tiếp theo (下一题) →
                   </button>
-                ) : nextSectionMeta ? (
+                ) : nextSectionMeta ? !timedSections && (
                   <button
                     type="button"
                     className="xbtn xbtn--sm"
@@ -999,7 +977,7 @@ export default function ExamSessionPage() {
                     type="button"
                     className="xbtn xbtn--sm"
                     onClick={() => setConfirmOpen(true)}
-                    disabled={submitting}
+                    disabled={submitting || remaining === 0}
                   >
                     Kiểm tra & Nộp bài (交卷)
                   </button>
@@ -1113,7 +1091,7 @@ export default function ExamSessionPage() {
       {confirmOpen && (
         <div className="xt-dialog" role="dialog" aria-modal="true" aria-labelledby="xt-confirm-title">
           <div className="xt-dialog__box">
-            {unanswered.length > 0 ? (
+            {!timedSections && unansweredInActiveSec.length > 0 ? (
               <>
                 <h2 id="xt-confirm-title">Chưa thể nộp bài sớm</h2>
                 <p>
@@ -1157,7 +1135,7 @@ export default function ExamSessionPage() {
               <>
                 <h2 id="xt-confirm-title">Xác nhận nộp bài thi (交卷)?</h2>
                 <p>
-                  Bạn đã hoàn thành đầy đủ{" "}
+                  Bạn đã trả lời{" "}
                   <b>
                     {answered}/{scored.length}
                   </b>{" "}
@@ -1201,40 +1179,6 @@ export default function ExamSessionPage() {
                 </div>
               </>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* HỘP CẢNH BÁO GIÁM THỊ KHI CHUYỂN TAB / THU NHỎ MÀN HÌNH (`切屏警告 1/3 · 2/3`) */}
-      {proctorModalOpen && (
-        <div className="xt-dialog" role="dialog" aria-modal="true" aria-labelledby="xt-proctor-title">
-          <div className="xt-dialog__box">
-            <h2 id="xt-proctor-title" style={{ color: "var(--bad)" }}>
-              ⚠ Cảnh báo rời màn hình thi ({Math.min(focusStrikes, MAX_FOCUS_STRIKES)}/{MAX_FOCUS_STRIKES})
-            </h2>
-            <p>
-              Hệ thống giám sát vừa ghi nhận thao tác <b>chuyển sang tab khác hoặc thu nhỏ cửa sổ phòng thi</b> (切屏).
-            </p>
-            <p>
-              Theo quy chế thi HSK trực tuyến, thí sinh tuyệt đối không mở trang tra cứu bên ngoài trong giờ làm bài.
-              Nếu vi phạm đủ <b>{MAX_FOCUS_STRIKES} lần</b> (còn{" "}
-              <b>{Math.max(0, MAX_FOCUS_STRIKES - focusStrikes)} lần</b>), hệ thống sẽ{" "}
-              <b>tự động lập biên bản và thu bài ngay lập tức</b>.
-            </p>
-            <div className="lv-actions">
-              <button
-                type="button"
-                className="xbtn"
-                onClick={() => {
-                  setProctorModalOpen(false);
-                  if (!document.fullscreenElement) {
-                    document.documentElement.requestFullscreen?.().catch(() => {});
-                  }
-                }}
-              >
-                Tôi đã hiểu & Tiếp tục làm bài
-              </button>
-            </div>
           </div>
         </div>
       )}

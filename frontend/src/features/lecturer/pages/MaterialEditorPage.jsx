@@ -37,12 +37,23 @@ export default function MaterialEditorPage() {
   }
 
   useEffect(() => {
-    if (isNew) { setForm(blank); setMeta(null); return undefined; }
+    setError("");
+    setNotice("");
+    setShowPreview(false);
+    if (isNew) {
+      setForm(blank);
+      setMeta(null);
+      setLoading(false);
+      return undefined;
+    }
     const controller = new AbortController();
+    setMeta(null);
+    setForm(blank);
     setLoading(true);
-    getMaterial(token, id, controller.signal).then(apply)
-      .catch((err) => err?.name !== "AbortError" && setError(err?.message || "Không tải được tài liệu"))
-      .finally(() => setLoading(false));
+    getMaterial(token, id, controller.signal)
+      .then((data) => { if (!controller.signal.aborted) apply(data); })
+      .catch((err) => { if (!controller.signal.aborted && err?.name !== "AbortError") setError(err?.message || "Không tải được tài liệu"); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [id, isNew, token]);
 
@@ -101,7 +112,7 @@ export default function MaterialEditorPage() {
 
   return (
     <section className="lv-page">
-      <Link to="/giang-vien/hoc-lieu" className="lv-back"><Icon name="back" size={18} /> Tài liệu ôn tập</Link>
+      <Link to="/giang-vien/hoc-lieu" className="lv-back"><Icon name="back" size={18} /> Tài liệu tra cứu</Link>
       <div className="lv-page__head">
         <div className="lv-page__intro">
           <h1>{isNew ? "Thêm tài liệu" : meta.ten}</h1>

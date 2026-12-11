@@ -24,7 +24,7 @@ class EmailAlreadyRegisteredError(Exception):
 
 
 def register_user(db: Session, ho_ten: str, email: str, password: str, dia_chi_ip: str) -> dict:
-    """Đăng ký xong dùng được ngay; email xác minh gửi kèm, xác minh sau.
+    """Tạo tài khoản Học viên ở trạng thái chờ xác minh email (chưa cấp phiên đăng nhập).
     Trả {"user", "gui_email"}; "gui_email" là dữ liệu nội bộ để gửi nền, không trả cho client."""
     email = normalize_email(email)
     check_and_record_request(db, "dang_ky", email, dia_chi_ip)  # Tự commit; lỗi giới hạn ném ra

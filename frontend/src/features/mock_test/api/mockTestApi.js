@@ -10,6 +10,8 @@ export const getExamLobby = (token, signal) =>
 
 export const startRandomExam = (token) =>
   http.post("/api/thi-thu/bat-dau", {}, { token });
+export const startReadiness = (token) =>
+  http.post("/api/thi-thu/on-tong-hop/bat-dau", {}, { token });
 
 export const getAttempt = (token, id, signal) =>
   http.get(`/api/thi-thu/luot/${id}`, { token, signal });
@@ -20,8 +22,8 @@ export const saveAnswer = (token, id, body) =>
 export const advanceExamSection = (token, id) =>
   http.post(`/api/thi-thu/luot/${id}/chuyen-phan`, {}, { token });
 
-export const submitAttempt = (token, id, hetGio = false, thuBaiViPham = false) =>
-  http.post(`/api/thi-thu/luot/${id}/nop`, { het_gio: hetGio, thu_bai_vi_pham: thuBaiViPham }, { token });
+export const submitAttempt = (token, id, hetGio = false) =>
+  http.post(`/api/thi-thu/luot/${id}/nop`, { het_gio: hetGio }, { token });
 
 export const getResult = (token, id, signal) =>
   http.get(`/api/thi-thu/luot/${id}/ket-qua`, { token, signal });

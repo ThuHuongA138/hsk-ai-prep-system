@@ -17,10 +17,15 @@ export default function ProctoredAudioPlayer({
   maxPlays = 1,
   autoPlay = false,
   onAllPlaysEnded = null,
+  getTimelinePosition,
 }) {
   const audioRef = useRef(null);
   const allowedTimeRef = useRef(0);
+  const lastWallRef = useRef(0);
   const playingRef = useRef(false);
+  const volumeRef = useRef(1);
+  const onAllPlaysEndedRef = useRef(onAllPlaysEnded);
+  onAllPlaysEndedRef.current = onAllPlaysEnded;
 
   const readState = useCallback(() => {
     try {
@@ -65,20 +70,26 @@ export default function ProctoredAudioPlayer({
     }
 
     el.playbackRate = 1.0;
-    el.volume = volume;
-    const targetPos = saved.pos > 0 && (!el.duration || saved.pos < el.duration - 0.5) ? saved.pos : 0;
+    el.volume = volumeRef.current;
+    const storedPos = saved.pos > 0 && (!el.duration || saved.pos < el.duration - 0.5) ? saved.pos : 0;
+    const timelinePos = getTimelinePosition?.() ?? 0;
+    const targetPos = timelinePos > storedPos + 2
+      ? Math.min(timelinePos, (el.duration || Infinity) - 0.1)
+      : storedPos;
+    allowedTimeRef.current = targetPos;
     try {
       el.currentTime = targetPos;
     } catch {
       /* metadata chưa sẵn sàng: sẽ đồng bộ trong onLoadedMetadata */
     }
-    allowedTimeRef.current = targetPos;
+    lastWallRef.current = Date.now();
 
     const nextPlays = targetPos > 0 ? Math.max(1, saved.plays) : Math.min(maxPlays, saved.plays + 1);
 
     el.play()
       .then(() => {
         playingRef.current = true;
+        lastWallRef.current = Date.now();
         setPlaying(true);
         setPlaysUsed(nextPlays);
         saveState({ plays: nextPlays, endedAll: false });
@@ -88,18 +99,23 @@ export default function ProctoredAudioPlayer({
         playingRef.current = false;
         setPlaying(false);
       });
-  }, [maxPlays, readState, saveState, volume]);
+  }, [getTimelinePosition, maxPlays, readState, saveState]);
 
   useEffect(() => {
     const saved = readState();
     allowedTimeRef.current = saved.pos || 0;
+    lastWallRef.current = Date.now();
     setPlaysUsed(saved.plays || 0);
     setEndedAll(Boolean(saved.endedAll));
     setCurSec(saved.pos || 0);
     playingRef.current = false;
     setPlaying(false);
 
-    if (autoPlay && !saved.endedAll) {
+    if (saved.endedAll) {
+      onAllPlaysEndedRef.current?.();
+      return undefined;
+    }
+    if (autoPlay) {
       const timer = setTimeout(() => startPlayback(), 120);
       return () => clearTimeout(timer);
     }
@@ -110,9 +126,11 @@ export default function ProctoredAudioPlayer({
     const d = e.currentTarget.duration || 0;
     setDurSec(d);
     const saved = readState();
-    if (saved.pos > 0 && saved.pos < d - 0.5 && Math.abs(e.currentTarget.currentTime - saved.pos) > 1) {
+    if (saved.pos > 0 && saved.pos < d - 0.5 && Math.abs(e.currentTarget.currentTime - saved.pos) > 1
+      && (!getTimelinePosition || saved.pos > allowedTimeRef.current)) {
       e.currentTarget.currentTime = saved.pos;
       allowedTimeRef.current = saved.pos;
+      lastWallRef.current = Date.now();
     }
   }
 
@@ -120,8 +138,13 @@ export default function ProctoredAudioPlayer({
     const el = audioRef.current;
     if (!el) return;
     if (el.playbackRate !== 1.0) el.playbackRate = 1.0;
-    if (Math.abs(el.currentTime - allowedTimeRef.current) < 1.8) {
+    const now = Date.now();
+    const elapsedSec = lastWallRef.current ? Math.max(0, (now - lastWallRef.current) / 1000) : 0;
+    const maxForward = Math.max(2.0, elapsedSec + 1.5);
+    const delta = el.currentTime - allowedTimeRef.current;
+    if (delta >= -0.5 && delta <= maxForward) {
       allowedTimeRef.current = el.currentTime;
+      lastWallRef.current = now;
       setCurSec(el.currentTime);
       saveState({ pos: el.currentTime });
     }
@@ -153,6 +176,7 @@ export default function ProctoredAudioPlayer({
 
   function handleVolume(e) {
     const v = Number(e.target.value);
+    volumeRef.current = v;
     setVolume(v);
     if (audioRef.current) audioRef.current.volume = v;
   }

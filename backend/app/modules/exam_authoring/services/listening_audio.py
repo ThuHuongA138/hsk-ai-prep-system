@@ -183,7 +183,7 @@ def build_for_exam_db(db: Session, bo_de_id: int) -> dict | None:
     exam = db.execute(
         text("""
             SELECT b.id, b.cap_do_id, b.trang_thai, c.ma AS ma_cap, c.ten AS ten_cap
-            FROM bo_de b JOIN cap_do c ON c.id = b.cap_do_id
+            FROM noi_dung_luyen_thi b JOIN cap_do c ON c.id = b.cap_do_id
             WHERE b.id = :id AND b.loai = 'de_thi'
         """),
         {"id": bo_de_id},
@@ -198,7 +198,7 @@ def build_for_exam_db(db: Session, bo_de_id: int) -> dict | None:
                    COALESCE(q.ky_nang, p.ky_nang) AS ky_nang,
                    q.loi_nghe, q.tep_audio, q.noi_dung,
                    p.loi_nghe AS p_loi_nghe, p.tep_audio AS p_tep_audio
-            FROM bo_de_cau_hoi i
+            FROM noi_dung_luyen_thi_cau_hoi i
             JOIN cau_hoi q ON q.id = i.cau_hoi_id
             LEFT JOIN cau_hoi p ON p.id = q.cau_cha_id
             WHERE i.bo_de_id = :id AND i.la_cau_vi_du = 0
@@ -337,6 +337,6 @@ def build_for_exam_db(db: Session, bo_de_id: int) -> dict | None:
     (UPLOADS_DIR / "audio").mkdir(parents=True, exist_ok=True)
     (UPLOADS_DIR / name).write_bytes(data)
 
-    db.execute(text("UPDATE bo_de SET tep_audio_chung = :p WHERE id = :id"), {"p": name, "id": bo_de_id})
+    db.execute(text("UPDATE noi_dung_luyen_thi SET tep_audio_chung = :p WHERE id = :id"), {"p": name, "id": bo_de_id})
     db.commit()
     return {"duong_dan": name, "moc": marks, "giay": round(seconds()), "so_cau_nghe": len(listen_rows)}

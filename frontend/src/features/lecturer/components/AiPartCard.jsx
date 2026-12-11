@@ -40,7 +40,7 @@ function MediaAudio({ src, id, media, onRegen, onUpload, locked, continuousTape 
   if (continuousTape && src && state !== "dang") {
     return (
       <div className="ae-audio ae-audio--in-tape">
-        <span className="ae-tape-badge">🎧 Phát liền mạch trong băng Nghe chung toàn đề</span>
+        <span className="ae-tape-badge"><Icon name="audio" size={14} /> Phát liền mạch trong băng Nghe chung toàn đề</span>
         {!locked && (
           <details className="ae-audio-override">
             <summary>Đổi giọng đọc / tệp riêng câu này</summary>
@@ -102,21 +102,27 @@ function Transcript({ text, pinyin }) {
   );
 }
 
-export default function AiPartCard({ card, from, label, media, onRegen, onUpload, onRedo, onRemove, onToggle, busy, review }) {
+export default function AiPartCard({ card, from, label, media, onRegen, onUpload, onRedo, onRemove, onToggle, busy, review, wrapId, wrapClassName }) {
   const m = card.muc;
   const locked = Boolean(card.duyet) || Boolean(review?.locked);
   const lack = missingMedia(m);
   const to = from + card.so_cau - 1;
   const pending = mediaSlots(m).some((s) => media[slotId(s.path)] === "dang");
   return (
-    <li className={`ae-card${locked ? " ae-card--done" : ""}`}>
+    <li id={wrapId} className={`ae-card${locked ? " ae-card--done" : ""}${wrapClassName ? ` ${wrapClassName}` : ""}`}>
       <div className="ae-card__head">
         <b>{from === to ? `Câu ${from}` : `Câu ${from}–${to}`}</b>
         <span className="ae-tag">{label}</span>
         {locked && (
-          <Link className="ae-ok" to={`/giang-vien/cau-hoi/${card.duyet.id}`}>
-            <Icon name="check" size={14} /> Đã duyệt · #{card.duyet.id}
-          </Link>
+          card.duyet?.id ? (
+            <Link className="ae-ok" to={`/giang-vien/cau-hoi/${card.duyet.id}`}>
+              <Icon name="check" size={14} /> Đã duyệt · #{card.duyet.id}
+            </Link>
+          ) : (
+            <span className="ae-ok">
+              <Icon name="check" size={14} /> Đã duyệt
+            </span>
+          )
         )}
       </div>
 
@@ -142,7 +148,7 @@ export default function AiPartCard({ card, from, label, media, onRegen, onUpload
       <Options options={m.lua_chon} answer={typeof m.dap_an === "number" ? m.dap_an : null} base={["lua_chon"]}
         media={media} onRegen={onRegen} onUpload={onUpload} locked={locked} />
 
-      {typeof m.dap_an === "boolean" && <p className="ae-key">Đáp án: <b>{m.dap_an ? "Đúng (✓)" : "Sai (✗)"}</b></p>}
+      {typeof m.dap_an === "boolean" && <p className="ae-key">Đáp án: <b>{m.dap_an ? "Đúng" : "Sai"}</b></p>}
       {m.thu_tu_dung && <p className="ae-key">Thứ tự đúng: <b>{m.thu_tu_dung.map((n) => LETTERS[n - 1]).join(" ")}</b></p>}
       {m.dap_an_chap_nhan?.length > 0 && (
         <p className="ae-key">Đáp án chấp nhận: <b className="zh">{m.dap_an_chap_nhan.join(" | ")}</b></p>
@@ -153,7 +159,7 @@ export default function AiPartCard({ card, from, label, media, onRegen, onUpload
       {m.cau?.length > 0 && (
         <ol className="ae-children" start={from}>
           {m.cau.map((c, i) => (
-            <li key={i} id={`cau-${from + i}`} style={{ scrollMarginTop: 96 }}>
+            <li key={i} id={`cau-${from + i}`}>
               {"tep_audio" in c && (
                 <MediaAudio src={c.tep_audio} id={slotId(["cau", i, "tep_audio"])} media={media} locked={locked}
                   continuousTape={Boolean(review?.continuousTape)}

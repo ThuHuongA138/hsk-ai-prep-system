@@ -22,10 +22,16 @@ def list_questions(db: Session, filters: dict, limit: int, offset: int) -> dict:
         where.append("c.dung_thi_thu = 1")
     if filters.get("dung_on_luyen"):
         where.append("c.dung_on_luyen = 1")
-    if filters.get("q"):
-        where.append("(c.noi_dung LIKE :q OR c.loi_nghe LIKE :q OR c.ma_goc_id = :q_id)")
-        params["q"] = f"%{filters['q']}%"
-        params["q_id"] = int(filters["q"]) if str(filters["q"]).isdigit() else -1
+    query = (filters.get("q") or "").strip()
+    if query:
+        digits = query.removeprefix("#")
+        code = int(digits) if digits.isdecimal() else None
+        params["q_id"] = code if code is not None and code < 2**64 else None
+        if query.startswith("#") and code is not None:
+            where.append("c.ma_goc_id = :q_id")
+        else:
+            where.append("(c.noi_dung LIKE :q OR c.loi_nghe LIKE :q OR c.ma_goc_id = :q_id)")
+            params["q"] = f"%{query}%"
     condition = " AND ".join(where)
 
     total = db.execute(text(f"SELECT COUNT(*) FROM cau_hoi c WHERE {condition}"), params).scalar_one()

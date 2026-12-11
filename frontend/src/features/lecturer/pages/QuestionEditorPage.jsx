@@ -40,25 +40,32 @@ export default function QuestionEditorPage() {
   useEffect(() => {
     if (isNew) {
       setForm(aiDraft ? fromApi(aiDraft) : blankQuestion(levels[0]?.ma_cap_do ?? ""));
-      if (aiDraft) setNotice("Bản nháp AI đã nạp vào form. Kiểm tra, sửa rồi bấm Lưu nháp; bấm Đăng là duyệt.");
+      setNotice(aiDraft ? "Bản nháp AI đã nạp vào form. Kiểm tra, sửa rồi bấm Lưu nháp; bấm Đăng là duyệt." : (location.state?.notice || ""));
+      setError("");
       setMeta(null);
       setSaved(null);
+      setLoading(false);
       return undefined;
     }
     const controller = new AbortController();
+    setMeta(null);
+    setForm(blankQuestion());
+    setSaved(null);
     setLoading(true);
     setError("");
+    setNotice(location.state?.notice || "");
     getQuestion(token, id, controller.signal)
       .then((data) => {
+        if (controller.signal.aborted) return;
         const next = fromApi(data);
         setForm(next);
         setSaved(JSON.stringify(toApi(next)));
         setMeta(data);
       })
-      .catch((err) => { if (err?.name !== "AbortError") setError(err?.message || "Không tải được câu hỏi"); })
-      .finally(() => setLoading(false));
+      .catch((err) => { if (!controller.signal.aborted && err?.name !== "AbortError") setError(err?.message || "Không tải được câu hỏi"); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [id, isNew, token]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, isNew, token, location.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (isNew && !form.cap_do_id && levels.length) setForm((f) => ({ ...f, cap_do_id: levels[0].ma_cap_do }));
@@ -77,6 +84,7 @@ export default function QuestionEditorPage() {
   function changeType(dang) {
     const patch = { dang, ...answerDefaults(dang) };
     if (dang === "ngu_lieu") patch.cau_con = form.cau_con.length ? form.cau_con : [blankChild()];
+    if (["ngu_lieu", "chon_mot", "dung_sai"].includes(dang)) patch.dung_dau_vao = false;
     set(patch);
   }
 
@@ -112,6 +120,10 @@ export default function QuestionEditorPage() {
   }
 
   async function handleSave() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
     // Câu đơn: cảnh báo nếu gần trùng câu đã có trong ngân hàng (không chặn, Giảng viên tự quyết)
     if (form.dang !== "ngu_lieu" && payload.noi_dung && payload.cap_do_id) {
       try {
@@ -120,7 +132,10 @@ export default function QuestionEditorPage() {
           bo_qua_ma_goc: isNew ? null : meta?.ma_goc_id ?? null,
         });
         const hit = res.trung_lap?.[0];
-        if (hit && !window.confirm(`Câu này giống ${Math.round(hit.do_giong * 100)}% câu #${hit.ma_goc_id} đã có:\n"${hit.noi_dung}"\n\nVẫn lưu?`)) return;
+        if (hit && !window.confirm(`Câu này giống ${Math.round(hit.do_giong * 100)}% câu #${hit.ma_goc_id} đã có:\n"${hit.noi_dung}"\n\nVẫn lưu?`)) {
+          setBusy(false);
+          return;
+        }
       } catch {
         // không kiểm tra được thì vẫn cho lưu
       }
@@ -226,7 +241,15 @@ export default function QuestionEditorPage() {
             <div className="lv-checks">
               <label><input type="checkbox" checked={form.dung_thi_thu} onChange={(e) => set({ dung_thi_thu: e.target.checked })} /> Dùng cho Thi thử</label>
               <label><input type="checkbox" checked={form.dung_on_luyen} onChange={(e) => set({ dung_on_luyen: e.target.checked })} /> Dùng cho Ôn luyện</label>
-              <label><input type="checkbox" checked={form.dung_dau_vao} onChange={(e) => set({ dung_dau_vao: e.target.checked })} /> Dùng cho đánh giá đầu vào</label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={form.dung_dau_vao}
+                  disabled={["ngu_lieu", "chon_mot", "dung_sai"].includes(form.dang)}
+                  onChange={(e) => set({ dung_dau_vao: e.target.checked })}
+                />{" "}
+                Dùng cho đánh giá đầu vào (chỉ câu tự luận)
+              </label>
             </div>
           </fieldset>
 

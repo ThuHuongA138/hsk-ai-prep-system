@@ -23,7 +23,7 @@ ASSISTANT_PROMPT = (
 
 def _exam_counts(db: Session) -> list[dict]:
     rows = db.execute(text("""
-        SELECT cap_do_id, COUNT(*) AS so_de FROM bo_de
+        SELECT cap_do_id, COUNT(*) AS so_de FROM noi_dung_luyen_thi
         WHERE loai = 'de_thi' AND trang_thai = 'da_dang' GROUP BY cap_do_id
     """)).mappings().all()
     return [dict(r) for r in rows]

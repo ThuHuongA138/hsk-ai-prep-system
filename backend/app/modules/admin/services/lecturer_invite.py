@@ -65,11 +65,15 @@ def create_lecturer(db: Session, admin_id: int, ho_ten: str, email: str) -> dict
         if existing is not None:
             raise ConflictError("Email đã có tài khoản. Nếu là Học viên, dùng nút \"Đổi thành Giảng viên\".")
         result = db.execute(
-            text("""INSERT INTO nguoi_dung (vai_tro_id, email, ho_ten, mat_khau_bam, trang_thai, ks_trang_thai)
-                    VALUES (:v, :e, :h, :m, 'hoat_dong', 'bo_qua')"""),
+            text("""INSERT INTO nguoi_dung (vai_tro_id, email, ho_ten, mat_khau_bam, trang_thai, ks_trang_thai, nang_luong)
+                    VALUES (:v, :e, :h, :m, 'hoat_dong', 'bo_qua', 5)"""),
             {"v": int(Role.GIANG_VIEN), "e": email, "h": ho_ten, "m": random_hash},
         )
         user_id = int(result.lastrowid)
+        db.execute(
+            text("INSERT INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, ly_do, so_luong) VALUES (:id, 'khoi_tao', 5)"),
+            {"id": user_id},
+        )
         issue_account_token(db, user_id, PURPOSE, token_hash, AUTH_TOKEN_TTL_MINUTES)
         db.execute(
             text("""INSERT INTO nhat_ky_quan_tri (nguoi_thao_tac_id, nguoi_bi_tac_dong_id, hanh_dong, ly_do)

@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from app.modules.practice.services.recommendation_rules import select_today_lesson
+from app.modules.practice.services.recommendation_rules import match_placement_review_lessons, select_today_lesson
 
 
 def _sample_candidates() -> list[dict]:
@@ -23,8 +23,8 @@ def _sample_candidates() -> list[dict]:
             "cap_do_id": 2,
             "ten_cap": "HSK 2",
             "cap_thu_tu": 2,
-            "ten_thua": "Thửa 1",
-            "so_thua": 1,
+            "ten_chu_de": "Chủ đề 1",
+            "so_chu_de": 1,
             "vi_tri": 1,
             "so_cau": 5,
             "trang_thai": "chua_hoc",
@@ -42,8 +42,8 @@ def _sample_candidates() -> list[dict]:
             "cap_do_id": 2,
             "ten_cap": "HSK 2",
             "cap_thu_tu": 2,
-            "ten_thua": "Thửa 1",
-            "so_thua": 1,
+            "ten_chu_de": "Chủ đề 1",
+            "so_chu_de": 1,
             "vi_tri": 2,
             "so_cau": 5,
             "trang_thai": "chua_hoc",
@@ -61,8 +61,8 @@ def _sample_candidates() -> list[dict]:
             "cap_do_id": 1,
             "ten_cap": "HSK 1",
             "cap_thu_tu": 1,
-            "ten_thua": "Thửa 1",
-            "so_thua": 1,
+            "ten_chu_de": "Chủ đề 1",
+            "so_chu_de": 1,
             "vi_tri": 1,
             "so_cau": 5,
             "trang_thai": "chua_hoc",
@@ -81,8 +81,8 @@ def _sample_candidates() -> list[dict]:
             "cap_do_id": 3,
             "ten_cap": "HSK 3",
             "cap_thu_tu": 3,
-            "ten_thua": "Thửa 5",
-            "so_thua": 5,
+            "ten_chu_de": "Chủ đề 5",
+            "so_chu_de": 5,
             "vi_tri": 1,
             "so_cau": 5,
             "trang_thai": "khoa",
@@ -97,8 +97,8 @@ def _sample_candidates() -> list[dict]:
             "cap_do_id": 2,
             "ten_cap": "HSK 2",
             "cap_thu_tu": 2,
-            "ten_thua": "Thửa 1",
-            "so_thua": 1,
+            "ten_chu_de": "Chủ đề 1",
+            "so_chu_de": 1,
             "vi_tri": 3,
             "so_cau": 5,
             "trang_thai": "chua_hoc",
@@ -108,6 +108,25 @@ def _sample_candidates() -> list[dict]:
 
 
 class TodayRecommendationUnitTests(unittest.TestCase):
+    def test_placement_matches_exact_group_only_in_open_lessons_of_current_level(self):
+        original = _sample_candidates()[0]
+        evidence = {
+            "thu_tu": 4, "dung": False, "trang_thai_thao_tac": "da_tra_loi",
+            "ky_nang": "nghe", "nhom_kien_thuc_id": 3,
+        }
+        alternatives = [
+            {**original, "ma_goc_id": 201, "nhom_cau_count": {8: 5}},
+            {**original, "ma_goc_id": 202, "trang_thai": "khoa"},
+            {**original, "ma_goc_id": 203, "cap_do_id": 3},
+        ]
+        self.assertEqual(match_placement_review_lessons([evidence], alternatives, 2), [])
+        result = match_placement_review_lessons(
+            [evidence, {**evidence, "thu_tu": 5}, {**evidence, "thu_tu": 6, "trang_thai_thao_tac": "loi_ky_thuat"}],
+            [*alternatives, original],
+            2,
+        )
+        self.assertEqual([(item["ma_goc_id"], item["bang_chung"]) for item in result], [(original["ma_goc_id"], [4, 5])])
+
     def test_four_personas_personalization_at12_at48(self):
         candidates = _sample_candidates()
 

@@ -1,6 +1,6 @@
-"""Lưu lịch sử Hỏi Xiang vào CSDL (bảng hoi_thoai + tin_nhan).
+"""Lưu lịch sử Hỏi Xiang vào CSDL (bảng tin_nhan gắn trực tiếp với cau_tra_loi).
 
-- Mỗi câu trả lời (cau_tra_loi) có tối đa MỘT cuộc hội thoại (uq_hoi_thoai_ctl); tin nhắn mới nối tiếp vào cuộc đó.
+- Tin nhắn mới nối tiếp theo thứ tự thời gian trên cùng `cau_tra_loi_id`.
 - Chỉ ghi sau khi AI đã trả lời xong, trong một giao dịch ngắn riêng (không giữ khóa CSDL trong lúc chờ AI).
 - Lỗi khi lưu không làm hỏng câu trả lời đã gửi cho học viên (chỉ bỏ qua việc lưu).
 """
@@ -14,7 +14,7 @@ MAX_STORED_CHARS = 4000
 
 
 def save_exchange(db: Session, luot_id: int, cau_hoi_id: int, question: str, reply: str) -> None:
-    """Ghi 1 tin của học viên và 1 tin trả lời của Xiang vào hội thoại của câu trả lời tương ứng."""
+    """Ghi 1 tin của học viên và 1 tin trả lời của Xiang gắn với câu trả lời tương ứng."""
     question = (question or "").strip()[:MAX_STORED_CHARS]
     reply = (reply or "").strip()[:MAX_STORED_CHARS]
     if not question or not reply:
@@ -27,14 +27,10 @@ def save_exchange(db: Session, luot_id: int, cau_hoi_id: int, question: str, rep
         if answer_id is None:
             db.rollback()
             return
-        db.execute(text("INSERT IGNORE INTO hoi_thoai (cau_tra_loi_id) VALUES (:a)"), {"a": answer_id})
-        thread_id = db.execute(
-            text("SELECT id FROM hoi_thoai WHERE cau_tra_loi_id = :a"), {"a": answer_id}
-        ).scalar_one()
         db.execute(
-            text("""INSERT INTO tin_nhan (hoi_thoai_id, vai, noi_dung, trang_thai)
-                    VALUES (:h, 'hoc_vien', :q, 'xong'), (:h, 'xiang', :r, 'xong')"""),
-            {"h": thread_id, "q": question, "r": reply},
+            text("""INSERT INTO tin_nhan_hoi_xiang (cau_tra_loi_id, vai, noi_dung)
+                    VALUES (:a, 'hoc_vien', :q), (:a, 'xiang', :r)"""),
+            {"a": answer_id, "q": question, "r": reply},
         )
         db.commit()
     except Exception:  # pragma: no cover - chỉ ghi log, không chặn câu trả lời

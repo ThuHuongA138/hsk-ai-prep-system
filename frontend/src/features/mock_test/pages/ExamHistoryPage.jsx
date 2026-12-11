@@ -46,13 +46,19 @@ export default function ExamHistoryPage() {
               <span className="xc-exam__body">
                 <span className="xc-exam__name">{a.ten}</span>
                 <span className="xc-meta">
-                  <span className="xh-try is-first">Lần thi {attemptNo[a.id] || 1}</span>
+                  <span className={`xh-try${a.cap_do_id && (attemptNo[a.id] || 1) === 1 ? " is-first" : ""}`}>
+                    {a.cap_do_id ? `Lần thi ${attemptNo[a.id] || 1}` : "Đang làm dở"}
+                  </span>
                   <span>{a.nop_luc ? `Nộp ${formatDateTime(a.nop_luc)}` : `Bắt đầu ${formatDateTime(a.bat_dau_luc)}`}</span>
                 </span>
               </span>
               {a.trang_thai === "da_nop" ? (
                 <>
-                  <span className={`sh-score${a.diem.dat ? " is-pass" : ""}`}>{a.diem.tong_diem.toFixed(0)}<small>/{a.diem.diem_toi_da}</small></span>
+                  {a.diem?.so_cau_cho_cham > 0 ? (
+                    <span className="xc-tag">Chờ chấm ({a.diem.so_cau_cho_cham})</span>
+                  ) : (
+                    <span className={`sh-score${a.diem.dat ? " is-pass" : ""}`}>{a.diem.tong_diem.toFixed(0)}<small>/{a.diem.diem_toi_da}</small></span>
+                  )}
                   <Link
                     className="xc-btn xc-btn--plain xc-btn--sm"
                     to={`/thi-thu/ket-qua/${a.id}`}

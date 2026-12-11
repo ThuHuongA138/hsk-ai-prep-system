@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.modules.auth.repositories.find_user_by_email import find_user_by_email
 from app.security.email_identity import normalize_email
 from app.security.password_hasher import hash_password, verify_password
+from app.security.roles import Role
 
 ACTIVE = 1  # 1 = Hoạt động, 0 = Khóa
 
@@ -20,6 +21,10 @@ class AccountLockedError(Exception):
     pass
 
 
+class EmailNotVerifiedError(Exception):
+    pass
+
+
 def authenticate_user(db: Session, email: str, password: str) -> dict:
     user = find_user_by_email(db, normalize_email(email))
     stored_hash = user["mat_khau_bam"] if user and user["mat_khau_bam"] else _DUMMY_HASH
@@ -31,6 +36,8 @@ def authenticate_user(db: Session, email: str, password: str) -> dict:
     # Chỉ sau khi mật khẩu đúng mới cho biết trạng thái tài khoản
     if user["trang_thai"] != ACTIVE:
         raise AccountLockedError()
+    if user["vai_tro"] == int(Role.HOC_VIEN) and not user["email_da_xac_minh"]:
+        raise EmailNotVerifiedError()
 
     return {
         "ma_nguoi_dung": user["ma_nguoi_dung"],

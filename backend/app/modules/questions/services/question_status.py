@@ -9,7 +9,6 @@ from app.modules.questions.repositories.question_rows import (
     is_answered,
     latest_version,
     list_children,
-    mark_approved,
     published_versions,
     set_status,
 )
@@ -56,7 +55,7 @@ def _family(db: Session, row: dict) -> list[int]:
     return [row["id"]] + [c["id"] for c in list_children(db, row["id"], for_update=True)]
 
 
-def publish_question(db: Session, cau_hoi_id: int, nguoi_duyet_id: int | None = None, audio_confirmed: bool = False) -> None:
+def publish_question(db: Session, cau_hoi_id: int, _approver_id: int | None = None, audio_confirmed: bool = False) -> None:
     """Đăng bản nháp (= Giảng viên duyệt); bản đang dùng trước đó chuyển sang đã ẩn (lượt mới dùng bản mới).
     Lượt đang làm và lịch sử vẫn giữ phiên bản cũ đã ghim."""
     try:
@@ -73,8 +72,6 @@ def publish_question(db: Session, cau_hoi_id: int, nguoi_duyet_id: int | None = 
             old = find_question(db, old_id, for_update=True)
             set_status(db, _family(db, old), "da_an")
         set_status(db, _family(db, row), "da_dang")
-        if nguoi_duyet_id is not None:  # script nạp dữ liệu không có người duyệt
-            mark_approved(db, row["id"], nguoi_duyet_id)
         db.commit()
     except Exception:
         db.rollback()

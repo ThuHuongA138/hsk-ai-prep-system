@@ -1,137 +1,215 @@
 /**
- * Báo cáo Chẩn đoán Năng lực HSK 10 câu (phong cách WriteMate.io Assessment Report).
- * - Hiển thị Trình độ xếp lớp (HSK 1 – HSK 4), thanh 4 cấp mở khóa và chỉ số 4 kỹ năng.
- * - Hiển thị bộ thẻ Chẩn đoán AI đa tiêu chí cho từng câu 1..8 (có bộ lọc Tất cả / Điểm yếu / Đã vững).
- * - Kèm nhận định tổng hợp theo kỹ năng, bài ôn khởi đầu đề xuất và thiết lập mục tiêu cá nhân.
+ * Màn hình Kết quả Khảo sát đầu vào đề cố định 10 câu tự luận.
+ * Bố cục đúng 3 khối chính:
+ *  1) Kết quả xếp cấp HSK, lý do được xếp cấp theo luật cố định và nút chính "Bắt đầu học".
+ *  2) Số câu đúng theo từng cấp (HSK 1 – HSK 4) kèm ngưỡng đạt và nhận định tóm tắt.
+ *  3) Kết quả chi tiết từng câu (Câu 1 – Câu 10): đề bài, câu trả lời, đáp án chuẩn và giải thích.
  */
-import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import xiangFace from "../../../assets/images/xiang/home/xiang_face.webp";
 import "../../../layouts/staffShell.css";
-import AiDiagnosticPanel from "../../../shared/components/AiDiagnosticPanel.jsx";
 import HanziText from "../../../shared/components/HanziText.jsx";
 import Icon from "../../../shared/components/Icon.jsx";
 import { LATIN, SKILL } from "../../../shared/components/LessonParts.jsx";
 import "../../../shared/styles/aiDiagnostic.css";
-import { useTheme } from "../../../shared/hooks/useTheme.js";
-import { useAuth } from "../../auth/context/AuthContext.jsx";
 import "../../../shared/styles/catalog.css";
+import { useTheme } from "../../../shared/hooks/useTheme.js";
+import XiangChat from "../../ai_tutor/components/XiangChat.jsx";
+import "../../ai_tutor/styles/xiangChat.css";
+import { useAuth } from "../../auth/context/AuthContext.jsx";
+import { skillSlug } from "../../practice/utils/skills.js";
 import "../../home/styles/studentDashboard.css";
-import { startLesson } from "../../practice/api/practiceApi.js";
-import { analyzePlacement, getPlacementResult, savePlacementGoal } from "../api/placementApi.js";
+import "../../mock_test/styles/mockTest.css";
+import { analyzePlacement, askPlacementXiang, getPlacementResult } from "../api/placementApi.js";
 import "../styles/placement.css";
 
 const INSIGHT_LABEL = {
   diem_manh: "Điểm mạnh",
   diem_yeu: "Cần ưu tiên củng cố",
-  nhan_xet: "Tổng kết năng lực",
+  nhan_xet: "Nhận xét",
 };
 
 export default function PlacementResultPage() {
   const { luotId } = useParams();
+  const [params] = useSearchParams();
   const { token } = useAuth();
-  const navigate = useNavigate();
   const [theme] = useTheme();
 
   const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadTick, setReloadTick] = useState(0);
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState("");
   const [focusSlot, setFocusSlot] = useState(null);
-  const [filterMode, setFilterMode] = useState("all"); // all | weak | strong
-  const [goalCapId, setGoalCapId] = useState("");
-  const [goalMinutes, setGoalMinutes] = useState("");
-  const [goalSaved, setGoalSaved] = useState(false);
-  const [actionBusy, setActionBusy] = useState(false);
+  const [filterMode, setFilterMode] = useState("all"); // all | strong | weak
+  const scrollTimerRef = useRef(null);
+  const pollTimerRef = useRef(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
+    };
+  }, []);
+
+  const pollResult = useCallback(
+    (attempt = 0) => {
+      if (!mountedRef.current) return;
+      if (attempt >= 30) {
+        setError("Quá trình chấm và phân tích mất nhiều thời gian hơn dự kiến. Bạn bấm Thử lại nhé.");
+        setAnalyzing(false);
+        return;
+      }
+      pollTimerRef.current = setTimeout(async () => {
+        try {
+          const res = await getPlacementResult(token, luotId);
+          if (!mountedRef.current) return;
+          setData(res);
+          if (res.trang_thai_phan_tich === "xong") {
+            setAnalyzing(false);
+            window.dispatchEvent(new Event("xianglingo:stats"));
+            return;
+          }
+          if (res.trang_thai_phan_tich === "loi") {
+            setAnalyzing(false);
+            return;
+          }
+          pollResult(attempt + 1);
+        } catch (err) {
+          if (!mountedRef.current) return;
+          setError(err?.message || "Quá trình phân tích tạm thời gián đoạn. Bạn bấm Thử lại nhé.");
+          setAnalyzing(false);
+        }
+      }, 2500);
+    },
+    [token, luotId]
+  );
 
   const runAnalyze = useCallback(async () => {
+    if (pollTimerRef.current) {
+      clearTimeout(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
     setAnalyzing(true);
     setError("");
     try {
       const res = await analyzePlacement(token, luotId);
+      if (!mountedRef.current) return;
       setData(res);
-      setGoalCapId(res.muc_tieu_hien_tai?.cap_muc_tieu_id || "");
-      setGoalMinutes(res.muc_tieu_hien_tai?.phut_moi_ngay || "");
-      window.dispatchEvent(new Event("xianglingo:stats"));
+      if (res.trang_thai_phan_tich === "dang") {
+        pollResult(0);
+        return;
+      }
+      if (res.trang_thai_phan_tich === "xong") {
+        window.dispatchEvent(new Event("xianglingo:stats"));
+      }
+      setAnalyzing(false);
     } catch (err) {
+      if (!mountedRef.current) return;
       setError(err?.message || "Quá trình phân tích tạm thời gián đoạn. Bạn bấm Thử lại nhé.");
-    } finally {
       setAnalyzing(false);
     }
-  }, [token, luotId]);
+  }, [token, luotId, pollResult]);
 
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
+    if (pollTimerRef.current) {
+      clearTimeout(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+    setLoading(true);
+    setLoadError("");
+    setError("");
+    setData(null);
+    setFilterMode("all");
+    setFocusSlot(null);
+
     getPlacementResult(token, luotId, controller.signal)
       .then((res) => {
         if (!active) return;
         setData(res);
-        setGoalCapId(res.muc_tieu_hien_tai?.cap_muc_tieu_id || "");
-        setGoalMinutes(res.muc_tieu_hien_tai?.phut_moi_ngay || "");
+        setLoading(false);
         if (res.trang_thai_phan_tich === "chua") {
           runAnalyze();
+        } else if (res.trang_thai_phan_tich === "dang") {
+          setAnalyzing(true);
+          pollResult(0);
         }
       })
       .catch((err) => {
         if (active && err?.name !== "AbortError") {
-          setError(err?.message || "Không tải được báo cáo đánh giá đầu vào");
+          setLoadError(err?.message || "Không tải được kết quả khảo sát đầu vào");
+          setLoading(false);
         }
       });
+
     return () => {
       active = false;
       controller.abort();
+      if (pollTimerRef.current) {
+        clearTimeout(pollTimerRef.current);
+        pollTimerRef.current = null;
+      }
     };
-  }, [token, luotId, runAnalyze]);
+  }, [token, luotId, reloadTick, runAnalyze, pollResult]);
 
-  function jumpToEvidence(slotNo) {
+  const jumpToEvidence = useCallback((slotNo) => {
     setFilterMode("all");
     setFocusSlot(slotNo);
-    setTimeout(() => {
+    if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    scrollTimerRef.current = setTimeout(() => {
       document.getElementById(`plm-ev-${slotNo}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 50);
-  }
+  }, []);
 
-  async function handleStartLesson(maGocId) {
-    setActionBusy(true);
-    setError("");
-    try {
-      const res = await startLesson(token, maGocId);
-      navigate(`/on-luyen/bai/${res.luot_id}`);
-    } catch (err) {
-      setError(err?.message || "Không mở được bài học này");
-      setActionBusy(false);
-    }
-  }
+  const requestedSlot = Number(params.get("cau"));
+  const requestedSlotReady = !loading && data?.trang_thai_phan_tich === "xong"
+    && (data.chi_tiet_11_cau || data.chi_tiet_10_cau || data.chi_tiet_8_cau || []).some((item) => item.thu_tu === requestedSlot);
+  useEffect(() => {
+    if (requestedSlotReady) jumpToEvidence(requestedSlot);
+  }, [requestedSlot, requestedSlotReady, jumpToEvidence]);
 
-  async function handleSaveGoal(e) {
-    e.preventDefault();
-    setActionBusy(true);
-    setGoalSaved(false);
-    try {
-      await savePlacementGoal(token, {
-        cap_do_id: goalCapId ? Number(goalCapId) : null,
-        phut_moi_ngay: goalMinutes ? Number(goalMinutes) : null,
-      });
-      setGoalSaved(true);
-    } catch (err) {
-      setError(err?.message || "Chưa lưu được mục tiêu học tập");
-    } finally {
-      setActionBusy(false);
-    }
-  }
-
-  if (!data || analyzing || data.trang_thai_phan_tich === "dang") {
+  if (loadError && !data) {
     return (
       <div className="xg xc" data-theme={theme}>
         <div className="plm-res">
-          <AiDiagnosticPanel mode="analyzing" staticCard />
-          {error && (
-            <div className="plm-card" style={{ marginTop: "16px", textAlign: "center" }}>
-              <p role="alert">{error}</p>
-              <button type="button" className="xc-btn" onClick={runAnalyze}>
-                Thử phân tích lại
+          <div className="plm-card plm-card--center">
+            <h1>Không tải được kết quả khảo sát</h1>
+            <p role="alert">{loadError}</p>
+            <div className="plm-err-acts">
+              <button type="button" className="xc-btn" onClick={() => setReloadTick((k) => k + 1)}>
+                Thử tải lại
               </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading || !data || analyzing || data.trang_thai_phan_tich === "dang") {
+    return (
+      <div className="xg xc" data-theme={theme}>
+        <div className="plm-res">
+          <div className="plm-card plm-card--center" role="status">
+            <h1>Đang tổng hợp kết quả khảo sát</h1>
+            <p className="xc-muted">Câu trả lời của bạn đã được lưu.</p>
+          </div>
+          {error && (
+            <div className="plm-card plm-card--center">
+              <p role="alert">{error}</p>
+              <div className="plm-err-acts">
+                <button type="button" className="xc-btn" onClick={runAnalyze}>
+                  Thử chấm lại
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -143,15 +221,15 @@ export default function PlacementResultPage() {
     return (
       <div className="xg xc" data-theme={theme}>
         <div className="plm-res">
-          <div className="plm-card" style={{ textAlign: "center", padding: "2rem" }}>
-            <h1>Phân tích tạm thời chưa hoàn tất</h1>
+          <div className="plm-card plm-card--center">
+            <h1>Phân tích kết quả tạm thời gián đoạn</h1>
             <p className="xc-muted">
-              Các câu trả lời của bạn đều được lưu an toàn. Hãy bấm nút bên dưới để chạy lại bước phân tích.
+              10 câu trả lời của bạn đã được lưu an toàn. Hãy bấm nút bên dưới để hoàn tất bước chấm điểm và xếp cấp.
             </p>
             {error && <p role="alert">{error}</p>}
-            <div style={{ marginTop: "1rem" }}>
+            <div className="plm-err-acts">
               <button type="button" className="xc-btn" onClick={runAnalyze} disabled={analyzing}>
-                Thử phân tích lại ngay
+                Thử chấm lại ngay
               </button>
             </div>
           </div>
@@ -162,9 +240,37 @@ export default function PlacementResultPage() {
 
   const capDeXuat = data.phan_2_cap_de_xuat?.cap_do;
   const allLevels = data.muc_tieu_hien_tai?.danh_sach_cap || [];
+  const levelStats = data.thong_ke_theo_cap || [];
+  const allItems = data.chi_tiet_11_cau || data.chi_tiet_10_cau || data.chi_tiet_8_cau || [];
+  const isBeginnerTrack = allItems.length === 0;
   const capOrder = capDeXuat?.thu_tu || 1;
-  const skillStats = data.ky_nang_thong_ke || [];
-  const filteredItems = data.chi_tiet_8_cau.filter((c) => {
+  const reasonText = data.ly_do_xep_cap;
+  const lockedJumpSkills = data.ky_nang_khoa_vuot || [];
+  const openJumpSkills = data.ky_nang_mo_vuot || [];
+  const retestDone = data.retest_da_lam || [];
+  const insights = data.phan_1_nhan_dinh || [];
+  const inLevelItems = allItems.filter((item) => item.cap_thu_tu === capOrder
+    && (capOrder !== 1 || item.ky_nang !== "viet") && item.trang_thai_thao_tac !== "loi_ky_thuat");
+  const reviewTopics = new Map();
+  for (const item of inLevelItems) {
+    const skipped = item.trang_thai_thao_tac === "bo_qua";
+    if (!skipped && item.dung !== false) continue;
+    const key = `${item.ky_nang}:${item.nhom_kien_thuc_id || item.nhom_kien_thuc || ""}`;
+    const topic = reviewTopics.get(key) || {
+      skill: item.ten_ky_nang,
+      name: item.nhom_kien_thuc,
+      wrong: 0,
+      skipped: 0,
+      items: [],
+    };
+    if (skipped) topic.skipped += 1;
+    else topic.wrong += 1;
+    topic.items.push(item.thu_tu);
+    reviewTopics.set(key, topic);
+  }
+  const recommendedLessons = data.phan_3_bai_nen_hoc || [];
+
+  const filteredItems = allItems.filter((c) => {
     if (filterMode === "weak") return c.trang_thai_thao_tac === "bo_qua" || c.dung === false;
     if (filterMode === "strong") return c.dung === true;
     return true;
@@ -172,240 +278,373 @@ export default function PlacementResultPage() {
 
   return (
     <div className="xg xc" data-theme={theme}>
-      <div className="plm-res" style={{ maxWidth: "1020px" }}>
-        {/* TỔNG KẾT TRÌNH ĐỘ ĐẠT ĐƯỢC & THANH MỞ KHÓA CẤP ĐỘ */}
-        <section className="sd-hero" style={{ marginBottom: "20px" }}>
-          <div className="sd-hero__head">
+      <div className="plm-res plm-res--wide">
+        {/* KHỐI 1: KẾT QUẢ XẾP LỚP, LÝ DO ĐƯỢC XẾP CẤP & NÚT BẮT ĐẦU HỌC */}
+        <section className="sd-hero plm-section">
+          <div className="sd-hero__top">
             <div className="sd-hero__intro">
               <span className="sd-hero__eyebrow">
-                <Icon name="spark" size={15} />
-                Báo cáo đánh giá năng lực AI · Đúng {data.tong_quan_diem.so_cau_dung}/{data.tong_quan_diem.so_cau_hop_le} câu
+                <Icon name="spark" size={14} />
+                {isBeginnerTrack
+                  ? "Bỏ qua khảo sát · Lộ trình khởi đầu"
+                  : "Kết quả khảo sát đầu vào"}
               </span>
-              <h1>Trình độ xác định: {capDeXuat ? capDeXuat.ten : "HSK 1"}</h1>
-              <p className="sd-hero__sub">{data.phan_2_cap_de_xuat?.tuyen_bo}</p>
+              <h1>{`Bắt đầu Ôn luyện ${capDeXuat?.ten || "HSK 1"}`}</h1>
+              {reasonText && (
+                <div className="plm-reason-box">
+                  <span className="plm-reason-box__label">Lý do được xếp cấp</span>
+                  <p className="plm-hero-sub">{reasonText}</p>
+                </div>
+              )}
             </div>
             <img className="sd-hero__masc" src={xiangFace} alt="" />
           </div>
 
           {allLevels.length > 0 && (
-            <div className="sd-level-track">
+            <div className="sd-level-bar" role="list" aria-label="Trạng thái mở khóa 4 cấp HSK">
               {allLevels.map((lv) => {
                 const isCurrent = lv.thu_tu === capOrder;
                 const isUnlocked = lv.thu_tu <= capOrder;
                 const cls = isCurrent ? " is-current" : isUnlocked ? " is-unlocked" : " is-locked";
                 return (
-                  <div key={lv.id} className={`sd-lv-step${cls}`}>
+                  <span key={lv.id} role="listitem" className={`sd-lv-pill${cls}`}>
                     <b>{lv.ten}</b>
-                    <small>
-                      {isCurrent ? "★ Trình độ xếp lớp" : isUnlocked ? "✓ Đã mở khóa" : "🔒 Đang khóa"}
+                    <small className="plm-lv-status">
+                      {isCurrent ? (
+                        <>
+                          <Icon name="spark" size={12} /> Cấp bắt đầu
+                        </>
+                      ) : isUnlocked ? (
+                        <>
+                          <Icon name="check" size={12} /> Đã mở khóa
+                        </>
+                      ) : (
+                        <>
+                          <Icon name="lock" size={12} /> Đang khóa
+                        </>
+                      )}
                     </small>
-                  </div>
+                  </span>
                 );
               })}
             </div>
           )}
 
-          {data.ghi_chu_gioi_han && <p className="sd-hero__sub">Lưu ý: {data.ghi_chu_gioi_han}</p>}
-
-          <div className="sd-focus-card__acts">
-            <Link className="xc-btn xc-btn--coral xc-btn--sm" to="/hoc-vien">
-              Vào Trang chủ cá nhân hóa <Icon name="arrow" />
+          {data.ghi_chu_gioi_han && <p className="plm-hero-sub">Lưu ý: {data.ghi_chu_gioi_han}</p>}
+          {data.bo_qua_cap_cao && (
+            <p className="plm-hero-sub">Mẹo: Bạn có thể bỏ qua câu ở cấp chưa học. Hệ thống dùng kết quả khảo sát để chọn lộ trình phù hợp.</p>
+          )}
+          <div className="plm-hero-acts">
+            <Link className="sd-cta" to="/hoc-vien/on-luyen">
+              Vào Ôn luyện <Icon name="arrow" size={16} />
             </Link>
-            <Link className="xc-btn xc-btn--plain xc-btn--sm" to="/hoc-vien/on-luyen">
-              Xem bản đồ 4 kỹ năng
-            </Link>
+            <Link className="xc-btn xc-btn--plain" to="/hoc-vien/tai-lieu">Xem tài liệu tra cứu</Link>
           </div>
         </section>
 
         {error && <p role="alert">{error}</p>}
 
-        {/* BẢNG 4 KỸ NĂNG TRONG BÀI KHẢO SÁT */}
-        {skillStats.length > 0 && (
-          <div className="sd-skill-grid" style={{ marginBottom: "20px" }}>
-            {skillStats.map((sk) => (
-              <div
-                key={sk.ky_nang}
-                className={`sd-skill-card${sk.phan_tram < 50 ? " sd-skill-card--weak" : ""}`}
-              >
-                <div className="sd-skill-card__top">
-                  <strong>{sk.ten_ky_nang}</strong>
-                  <span className="sd-skill-card__pct">
-                    {sk.dung}/{sk.tong} câu
-                  </span>
-                </div>
-                <div className="sd-skill-card__bar">
-                  <i style={{ width: `${sk.tong > 0 ? Math.max(8, sk.phan_tram) : 0}%` }} />
-                </div>
-                <small>
-                  {sk.phan_tram === 100
-                    ? "Nắm vững ở bài khảo sát"
-                    : sk.bo_qua > 0
-                      ? `Có ${sk.bo_qua} câu chưa biết`
-                      : "Cần ưu tiên củng cố"}
-                </small>
+        {/* KHỐI 2: SỐ CÂU ĐÚNG THEO TỪNG CẤP HSK 1–4 & NHẬN ĐỊNH TÓM TẮT */}
+        {(levelStats.length > 0 || insights.length > 0) && (
+          <section className="sd-section-card plm-section">
+            <div className="sd-section-head">
+              <div className="sd-section-head__title">
+                <Icon name="chart" size={18} />
+                <h2>Số câu đúng theo từng cấp</h2>
               </div>
-            ))}
-          </div>
+            </div>
+
+            {levelStats.length > 0 && (
+              <div className="plm-level-grid" role="list" aria-label="Số câu đúng theo từng cấp HSK">
+                {levelStats.map((lv) => {
+                  const totalDots = Math.max(1, lv.tong || 0);
+                  const locked = lv.thu_tu > capOrder;
+                  const passed = !locked && lv.dat_nguong;
+                  return (
+                    <div
+                      key={lv.thu_tu}
+                      role="listitem"
+                      className={`plm-level-card${passed ? " plm-level-card--pass" : ""}`}
+                    >
+                      <div className="plm-level-card__head">
+                        <strong className="plm-level-card__title">{lv.ten_cap}</strong>
+                        <span className="plm-level-card__score">
+                          {lv.dung}/{lv.tong} câu đúng
+                        </span>
+                      </div>
+
+                      <div className="plm-level-dots" aria-hidden="true">
+                        {Array.from({ length: totalDots }, (_, idx) => (
+                          <span
+                            key={idx}
+                            className={`plm-level-dot${idx < lv.dung ? " is-right" : ""}`}
+                          />
+                        ))}
+                      </div>
+
+                      <div className="plm-level-card__foot">
+                        <span className="plm-level-card__status">
+                          <Icon name={locked ? "lock" : passed ? "check" : "spark"} size={12} />
+                          {locked ? "Chưa mở khóa" : passed ? "Đạt yêu cầu cấp này" : lv.thu_tu === capOrder ? "Cấp bắt đầu" : "Đã mở khóa"}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {retestDone.length > 0 && (
+              <div className="plm-insights--sub">
+                <h3 className="plm-review-heading">Kiểm tra xác nhận nền (Adaptive Retest)</h3>
+                <ul className="plm-insights">
+                  {retestDone.map((rt) => (
+                    <li key={rt.cap_thu_tu} className={`plm-insight plm-insight--${rt.dat ? "diem_manh" : "diem_yeu"}`}>
+                      <b>HSK {rt.cap_thu_tu} · {rt.dung}/{rt.tong} câu ({rt.dat ? "Đạt ≥ 3/4" : "Chưa đạt ≤ 2/4"})</b>
+                      <p className="plm-insight__text">
+                        {rt.dat
+                          ? "Xác nhận sơ suất gõ nhầm ở câu đầu, đủ điều kiện tiếp tục lên cấp mục tiêu."
+                          : `Chốt cứng trình độ tại HSK ${rt.cap_thu_tu} và khóa nút Vượt 10/10 để củng cố kiến thức nền.`}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {(openJumpSkills.length > 0 || lockedJumpSkills.length > 0) && (
+              <div className="plm-insights--sub">
+                <h3 className="plm-review-heading">Quyền Vượt chủ đề 10/10 khi bắt đầu {capDeXuat?.ten || "HSK 1"}</h3>
+                <div className="plm-jump-grid">
+                  {openJumpSkills.map((sk) => (
+                    <span key={sk} className="plm-qbadge plm-qbadge--right">
+                      <Icon name="check" size={12} /> {SKILL[sk] || sk}: Mở Vượt 10/10
+                    </span>
+                  ))}
+                  {lockedJumpSkills.map((sk) => (
+                    <span key={sk} className="plm-qbadge plm-qbadge--wrong">
+                      <Icon name="lock" size={12} /> {SKILL[sk] || sk}: Mở Vượt sau khi đạt tất cả bài trong Chủ đề 1
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {insights.length > 0 && (
+              <ul className={`plm-insights${levelStats.length > 0 ? " plm-insights--sub" : ""}`}>
+                {insights.map((ins) => (
+                  <li key={ins.thu_tu} className={`plm-insight plm-insight--${ins.loai}`}>
+                    <div>
+                      <b>
+                        {INSIGHT_LABEL[ins.loai] || "Nhận xét"}
+                        {ins.ky_nang ? ` · ${SKILL[ins.ky_nang] || ins.ky_nang}` : ""}
+                        {ins.ten_nhom ? ` (${ins.ten_nhom})` : ""}
+                      </b>
+                      <p className="plm-insight__text">{ins.noi_dung}</p>
+                    </div>
+                    {ins.bang_chung?.length > 0 && (
+                      <div className="plm-chips">
+                        {ins.bang_chung.map((cNo) => (
+                          <button key={cNo} type="button" className="plm-chip" onClick={() => jumpToEvidence(cNo)}>
+                            Xem câu {cNo}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {!isBeginnerTrack && (
+              <div className="plm-insights--sub">
+                <h3 className="plm-review-heading">Điểm cần củng cố và ôn tập</h3>
+                {reviewTopics.size > 0 ? (
+                  <ul className="plm-insights">
+                    {[...reviewTopics].map(([key, topic]) => (
+                      <li key={key} className="plm-insight plm-insight--diem_yeu">
+                        <b>{topic.skill}{topic.name ? ` · ${topic.name}` : ""}</b>
+                        <p className="plm-insight__text">
+                          {[topic.wrong && `${topic.wrong} câu sai`, topic.skipped && `${topic.skipped} câu bỏ qua`]
+                            .filter(Boolean).join(" · ")}
+                        </p>
+                        <div className="plm-chips">
+                          {topic.items.map((number) => (
+                            <button key={number} type="button" className="plm-chip" onClick={() => jumpToEvidence(number)}>
+                              Xem lời giải câu {number}
+                            </button>
+                          ))}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="xc-muted">{capOrder === 1 && data.dat_het_cau_trong_cap && openJumpSkills.length === 3
+                    ? "Bạn đã làm đúng cả hai câu nền tảng HSK 1 và có thể dùng ngay Vượt chủ đề (10/10)."
+                    : inLevelItems.length ? "Bạn đã làm đúng các câu hợp lệ trong cấp được xếp."
+                      : "Chưa có câu khảo sát hợp lệ trong cấp này để nhận xét."}</p>
+                )}
+                {recommendedLessons.length > 0 && (
+                  <>
+                    <h3 className="plm-review-heading">Bài ôn cùng nhóm kiến thức</h3>
+                    <ul className="plm-insights">
+                      {recommendedLessons.map((lesson) => (
+                        <li key={lesson.ma_goc_id} className="plm-insight">
+                          <b>{SKILL[lesson.ky_nang]} · {lesson.ten_bai}</b>
+                          <p className="plm-insight__text">{lesson.ten_cap} · {lesson.ten_chu_de}</p>
+                          <div className="plm-chips">
+                            <Link className="plm-chip" to={`/hoc-vien/on-luyen/${skillSlug(lesson.ky_nang)}?cap=${lesson.cap_do_id}&bai=${lesson.ma_goc_id}`}>
+                              Xem bài ôn
+                            </Link>
+                            {lesson.bang_chung?.map((number) => (
+                              <button key={number} type="button" className="plm-chip" onClick={() => jumpToEvidence(number)}>
+                                Xem câu {number}
+                              </button>
+                            ))}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {recommendedLessons.length === 0 && reviewTopics.size > 0 && (
+                  <p className="xc-muted">
+                    Chưa có bài ôn đang mở cùng nhóm kiến thức. Bạn có thể xem lại lời giải từng câu.
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
         )}
 
-        {/* PHẦN 1: NHẬN ĐỊNH TỔNG HỢP CỦA AI THEO KỸ NĂNG */}
-        <section className="sd-section-card" style={{ marginBottom: "20px" }}>
-          <div className="sd-section-head">
-            <div className="sd-section-head__title">
-              <Icon name="chart" />
-              <h2>1. Nhận định tổng hợp theo kỹ năng</h2>
-            </div>
-          </div>
-          <ul className="plm-insights">
-            {data.phan_1_nhan_dinh.map((ins) => (
-              <li key={ins.thu_tu} className={`plm-insight plm-insight--${ins.loai}`}>
-                <div>
-                  <b>
-                    {INSIGHT_LABEL[ins.loai] || "Nhận xét"}
-                    {ins.ky_nang ? ` · ${SKILL[ins.ky_nang] || ins.ky_nang}` : ""}
-                    {ins.ten_nhom ? ` (${ins.ten_nhom})` : ""}
-                  </b>
-                  <p style={{ marginTop: "4px" }}>{ins.noi_dung}</p>
-                </div>
-                {ins.bang_chung?.length > 0 && (
-                  <div className="plm-chips">
-                    {ins.bang_chung.map((cNo) => (
-                      <button key={cNo} type="button" className="plm-chip" onClick={() => jumpToEvidence(cNo)}>
-                        Đối chiếu câu {cNo}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* PHẦN 2: CHẨN ĐOÁN CHI TIẾT TỪNG CÂU (1..8) KIỂU WRITEMATE */}
-        <section className="sd-section-card" style={{ marginBottom: "20px" }}>
-          <div className="sd-section-head">
-            <div className="sd-section-head__title">
-              <Icon name="spark" />
-              <h2>2. Chẩn đoán chuyên sâu từng câu (Câu 1 – Câu 8)</h2>
-            </div>
-            <div className="sd-filter-tabs" role="tablist" aria-label="Lọc câu đánh giá">
-              {[
-                ["all", `Tất cả (${data.chi_tiet_8_cau.length})`],
-                ["weak", "Điểm yếu & Chưa biết"],
-                ["strong", "Đã nắm vững"],
-              ].map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={filterMode === key}
-                  className={`sd-filter-tab${filterMode === key ? " is-active" : ""}`}
-                  onClick={() => setFilterMode(key)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ display: "grid", gap: "16px" }}>
-            {filteredItems.map((c) => (
-              <article
-                key={c.thu_tu}
-                id={`plm-ev-${c.thu_tu}`}
-                className={`sd-report-qcard${focusSlot === c.thu_tu ? " is-focus" : ""}`}
-              >
-                {c.noi_dung && (
-                  <div className="sd-report-qcard__stem">
-                    {LATIN.test(c.noi_dung) ? (
-                      <span>{c.noi_dung}</span>
-                    ) : (
-                      <HanziText text={c.noi_dung} pinyin={c.pinyin} />
-                    )}
-                  </div>
-                )}
-                <AiDiagnosticPanel mode="result" staticCard result={c} />
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* PHẦN 3: BÀI HỌC BẮT ĐẦU ĐỀ XUẤT & MỤC TIÊU CÁ NHÂN */}
+        {/* KHỐI 3: KẾT QUẢ CHI TIẾT TỪNG CÂU (CÂU 1 – CÂU 10) */}
         <section className="sd-section-card">
           <div className="sd-section-head">
             <div className="sd-section-head__title">
-              <Icon name="route" />
-              <h2>3. Bài ôn khởi đầu đề xuất ở {capDeXuat?.ten || "HSK 1"}</h2>
+              <Icon name="book" size={18} />
+              <h2>
+                {isBeginnerTrack
+                  ? "Lộ trình khởi đầu đã mở"
+                  : `Kết quả chi tiết từng câu (Câu 1 – Câu ${allItems.length})`}
+              </h2>
             </div>
+
+            {!isBeginnerTrack && (
+              <div className="sd-filter-tabs" role="tablist" aria-label="Lọc kết quả câu khảo sát">
+                {[
+                  ["all", `Tất cả (${allItems.length})`],
+                  ["strong", "Làm đúng"],
+                  ["weak", "Chưa đúng & Bỏ qua"],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={filterMode === key}
+                    className={`sd-filter-tab${filterMode === key ? " is-active" : ""}`}
+                    onClick={() => setFilterMode(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {data.phan_3_bai_nen_hoc.length > 0 ? (
-            <ul className="plm-rec-list">
-              {data.phan_3_bai_nen_hoc.map((rec) => (
-                <li key={rec.thu_tu} className="plm-rec-item">
-                  <div>
-                    <b>
-                      {rec.ten_cap} · {SKILL[rec.ky_nang] || rec.ky_nang} · {rec.ten_thua} — {rec.ten_bai}
-                    </b>
-                    <p className="xc-muted" style={{ marginTop: "4px", fontSize: "14px" }}>
-                      {rec.ly_do}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="xc-btn xc-btn--sm"
-                    disabled={actionBusy}
-                    onClick={() => handleStartLesson(rec.ma_goc_id)}
+          {isBeginnerTrack ? (
+            <p className="xc-muted plm-empty">
+              Bạn có thể bắt đầu Ôn luyện HSK 1.
+            </p>
+          ) : filteredItems.length > 0 ? (
+            <div className="plm-report-grid">
+              {filteredItems.map((c) => {
+                const isSkip = c.trang_thai_thao_tac === "bo_qua";
+                const isTech = c.trang_thai_thao_tac === "loi_ky_thuat";
+                const isRight = c.dung === true;
+                const stateCls = isTech ? "" : isRight ? " plm-qcard--right" : isSkip ? " plm-qcard--skip" : " plm-qcard--wrong";
+                const badgeCls = isTech ? "" : isRight ? " plm-qbadge--right" : !isSkip ? " plm-qbadge--wrong" : "";
+                const stateText = isTech ? "Loại trừ sự cố" : isRight ? "Đúng" : isSkip ? "Đã bỏ qua" : "Sai";
+                const noteText = c.nhan_xet || c.giai_thich || "";
+                const extraExplain = c.giai_thich && c.giai_thich !== c.nhan_xet ? c.giai_thich : "";
+
+                return (
+                  <article
+                    key={c.thu_tu}
+                    id={`plm-ev-${c.thu_tu}`}
+                    className={`plm-qcard${stateCls}${focusSlot === c.thu_tu ? " is-focus" : ""}`}
                   >
-                    Học ngay <Icon name="arrow" />
-                  </button>
-                </li>
-              ))}
-            </ul>
+                    <div className="plm-qcard__head">
+                      <span className="plm-qcard__meta">
+                        Câu {c.thu_tu}/{allItems.length} · {c.la_retest ? "Xác nhận nền · " : ""}{c.cap} · {c.ten_ky_nang}
+                        {c.nhom_kien_thuc ? ` (${c.nhom_kien_thuc})` : ""}
+                      </span>
+                      <div className="plm-qcard__badges">
+                        <span className={`plm-qbadge${badgeCls}`}>
+                          <Icon name={isRight ? "check" : "alert"} size={12} />
+                          {stateText}
+                        </span>
+                      </div>
+                    </div>
+
+                    {(c.noi_dung || c.dich_nghia) && (
+                      <div className="plm-qcard__stem">
+                        {c.cau_hoi_ngan && <p className="plm-qcard__prompt">{c.cau_hoi_ngan}</p>}
+                        {c.dang === "sap_xep" && c.dich_nghia && (
+                          <p className="plm-qcard__prompt">Sắp xếp câu mang nghĩa: “{c.dich_nghia}”</p>
+                        )}
+                        {c.noi_dung && (
+                          LATIN.test(c.noi_dung) || c.dang === "sap_xep" ? (
+                            <span className="hz">{c.noi_dung}</span>
+                          ) : (
+                            <HanziText text={c.noi_dung} pinyin={c.pinyin} />
+                          )
+                        )}
+                      </div>
+                    )}
+
+                    {!isTech && (
+                      <div className="plm-qcard__compare">
+                        <div className="plm-ans-box">
+                          <span className="plm-ans-box__label">Câu trả lời của bạn</span>
+                          <span className="plm-ans-box__val">
+                            {isSkip ? "Bỏ qua (Chưa biết)" : c.tra_loi || "—"}
+                          </span>
+                        </div>
+                        <div className="plm-ans-box plm-ans-box--std">
+                          <span className="plm-ans-box__label">Đáp án / Nghĩa chuẩn</span>
+                          <span className="plm-ans-box__val">{c.cau_sua || c.dap_an_dung || "—"}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {noteText && <p className="plm-qcard__note">{noteText}</p>}
+                    {extraExplain && <p className="plm-qcard__note">{extraExplain}</p>}
+                    {!isTech && c.cau_hoi_id && (
+                      <XiangChat
+                        luotId={Number(luotId)}
+                        cauHoiId={c.cau_hoi_id}
+                        isCorrect={c.dung}
+                        sendFn={(t, qId, turns) => askPlacementXiang(t, luotId, qId, turns)}
+                      />
+                    )}
+                  </article>
+                );
+              })}
+            </div>
           ) : (
-            <p className="xc-muted">Lộ trình đã mở sẵn theo từng kỹ năng (xem danh sách cấp đã mở bên dưới).</p>
+            <p className="xc-muted plm-empty">
+              {filterMode === "weak"
+                ? "Bạn không có câu sai hoặc bỏ qua nào trong đề khảo sát này."
+                : "Chưa có câu làm đúng trong bộ lọc này."}
+            </p>
           )}
 
-          <form onSubmit={handleSaveGoal} style={{ paddingTop: "14px", borderTop: "1px solid var(--line)" }}>
-            <b>Mục tiêu HSK bạn hướng tới (tùy chọn)</b>
-            <div className="plm-goal-row">
-              <select
-                aria-label="Bạn muốn chinh phục HSK mấy?"
-                value={goalCapId}
-                onChange={(e) => {
-                  setGoalCapId(e.target.value);
-                  setGoalSaved(false);
-                }}
-                style={{ padding: "9px 12px", borderRadius: "10px", border: "1px solid var(--line-2)", background: "var(--surface)", color: "var(--ink)" }}
-              >
-                <option value="">-- Chọn cấp HSK mục tiêu --</option>
-                {allLevels.map((lv) => (
-                  <option key={lv.id} value={lv.id}>
-                    {lv.ten}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Thời lượng học mỗi ngày"
-                value={goalMinutes}
-                onChange={(e) => {
-                  setGoalMinutes(e.target.value);
-                  setGoalSaved(false);
-                }}
-                style={{ padding: "9px 12px", borderRadius: "10px", border: "1px solid var(--line-2)", background: "var(--surface)", color: "var(--ink)" }}
-              >
-                <option value="">-- Thời lượng mỗi ngày --</option>
-                <option value="10">10 phút / ngày</option>
-                <option value="15">15 phút / ngày</option>
-                <option value="30">30 phút / ngày</option>
-                <option value="60">60 phút / ngày</option>
-              </select>
-              <button type="submit" className="xc-btn xc-btn--plain xc-btn--sm" disabled={actionBusy}>
-                Lưu mục tiêu
-              </button>
-              {goalSaved && <span style={{ alignSelf: "center", fontWeight: 700, color: "var(--good)" }}>✓ Đã lưu mục tiêu!</span>}
-            </div>
-          </form>
+          <div className="plm-bottom-cta">
+            <span className="xc-muted">Kết quả khảo sát này đã được lưu để bạn xem lại bất cứ lúc nào.</span>
+            <Link className="xc-btn" to="/hoc-vien/on-luyen">
+              Vào Ôn luyện <Icon name="arrow" size={16} />
+            </Link>
+          </div>
         </section>
       </div>
     </div>

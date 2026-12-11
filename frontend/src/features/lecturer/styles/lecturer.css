@@ -70,13 +70,14 @@
 .xg a.lv-cell-title:hover { color: var(--teal-ink); }
 .lv-cell-sub { color: var(--ink-3); font-size: 12px; }
 .lv-cell-label { display: none; }
-.lv-row-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lv-row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .lv-empty { padding: 32px 16px; text-align: center; color: var(--ink-3); font-size: 14px; }
 
 @media (max-width: 1100px) {
   .lv-tr--head { display: none; }
   .lv-q-grid, .lv-e-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lv-cell-main, .lv-row-actions { grid-column: 1 / -1; }
+  .lv-row-actions { justify-content: flex-start; }
   .lv-cell-label { display: inline; color: var(--ink-3); font-size: 12px; margin-right: 6px; }
 }
 
@@ -103,10 +104,13 @@
 .lv-media-row { display: grid; gap: 14px; grid-template-columns: 1fr; }
 @media (min-width: 720px) { .lv-media-row { grid-template-columns: 1fr 1fr; } }
 .lv-media { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; border: 1.5px dashed var(--line-2); border-radius: 16px; }
-.lv-media__label { font-weight: 700; font-size: 14px; color: var(--ink-2); }
+.lv-media__label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
 .lv-media__label:empty { display: none; }
 .lv-media__img { max-height: 160px; width: auto; max-width: 100%; object-fit: contain; border-radius: 12px; align-self: flex-start; }
 .lv-media__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lv-tape-preview { margin-bottom: 12px; }
+.lv-tape-preview audio { width: 100%; }
+.lv-page .ae-err { display: block; color: var(--bad); font-size: 13px; font-weight: 700; }
 .lv-option .lv-media { padding: 6px; border-style: solid; border-width: 1px; flex: 0 0 auto; flex-direction: row; align-items: center; }
 .lv-option .lv-media__img { max-height: 44px; }
 
@@ -168,7 +172,7 @@
 /* Lưới bảng các trang khác */
 .lv-l-grid { grid-template-columns: minmax(0, 2fr) 70px 140px minmax(0, 2fr) 96px 210px; }
 .lv-w-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr) 70px minmax(0, 1.6fr) 120px 210px; }
-.lv-m-grid { grid-template-columns: minmax(0, 3fr) 70px 80px 80px 90px 96px 210px; }
+.lv-m-grid { grid-template-columns: minmax(0, 3fr) 70px 80px 80px 96px 210px; }
 .lv-r-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 110px 120px; }
 .lv-r-grid .lv-row-actions { grid-template-columns: 1fr; }
 @media (max-width: 1100px) {
@@ -179,7 +183,9 @@
 .lv-status--moi { background: var(--coral-soft); color: var(--coral-ink); }
 
 /* Form */
-.lv-form { gap: 14px; }
+.lv-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.xg .lv-page .lv-field > label { margin: 0; }
+.lv-form { display: flex; flex-direction: column; gap: 14px; }
 .lv-form h2 { margin: 0; }
 form.lv-form, form.lv-card { max-width: none; }
 .lv-plain { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -206,7 +212,7 @@ div.lv-stat { grid-template-columns: 1fr; }
 .xg .lv-seg button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: var(--ink-2); font: inherit; font-weight: 700; cursor: pointer; }
 .xg .lv-seg button.is-active { background: var(--surface); color: var(--teal-ink); box-shadow: var(--shadow-sm); }
 
-/* Lộ trình thửa */
+/* Lộ trình chủ đề */
 .lv-lands { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .lv-land__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .lv-land__head .lv-cell-text { flex: 1 1 240px; }
@@ -251,7 +257,7 @@ a.lv-slot__body:hover { border-color: var(--teal); }
 .lv-ai__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
 .lv-ai__item { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 20px;
   background: var(--surface); }
-.lv-ai__item--done { flex-direction: row; align-items: center; justify-content: space-between; opacity: .75; }
+.lv-ai__item--done { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; opacity: .75; }
 .lv-ai__item .lv-actions { margin: 0; }
 .lv-ai__compare { display: grid; gap: 14px; grid-template-columns: 1fr; }
 @media (min-width: 900px) { .lv-ai__compare { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,14 +1,14 @@
-"""Nạp thêm thửa Ôn luyện Từ vựng từ một tệp JSON trong scripts/data, dưới tên một tài khoản Giảng viên.
+"""Nạp thêm chủ đề Ôn luyện Từ vựng từ một tệp JSON trong scripts/data, dưới tên một tài khoản Giảng viên.
 
 Cách dùng (trong thư mục backend):
     python scripts/seed_tu_vung.py scripts/data/tu_vung_hsk1_them.json <email Giảng viên>
     python scripts/seed_tu_vung.py scripts/data/tu_vung_hsk2_them.json <email Giảng viên>
 
 - Từ lấy theo danh sách từ vựng HSK (hệ HSK 2.0); nghĩa tiếng Việt và câu hỏi do Xianglingo tự soạn.
-- Mỗi thửa: Bài 1–4 (5 câu: nhìn từ chọn nghĩa) + Kiểm tra cuối thửa (10 câu: nhìn nghĩa chọn từ), đúng mục 4.1.
+- Mỗi chủ đề: Bài 1–4 (5 câu: nhìn từ chọn nghĩa) + Kiểm tra cuối chủ đề (10 câu: nhìn nghĩa chọn từ), đúng mục 4.1.
 - Câu chỉ dùng cho Ôn luyện, mỗi câu gắn một từ (mục 4.3); từ chưa có thì tạo và xuất bản, đã có thì dùng lại.
 - Kiểm tra toàn bộ trước khi ghi: từ đã có nhưng thuộc cấp khác thì dừng, không ghi gì.
-- Thửa cùng tên đã có ở cấp đó (Từ vựng) thì bỏ qua, không nạp trùng.
+- Chủ đề cùng tên đã có ở cấp đó (Từ vựng) thì bỏ qua, không nạp trùng.
 """
 import json
 import sys
@@ -38,12 +38,12 @@ def mc(opts: list[str], answer: int) -> list[dict]:
 
 
 def check_data(data: dict) -> None:
-    for land in data["thua"]:
+    for land in data["chu_de"]:
         if len(land["bai"]) != 4 or any(len(words) != 5 for _, words in land["bai"]):
-            raise SystemExit(f"✗ Thửa “{land['ten']}” phải có 4 bài × 5 từ")
+            raise SystemExit(f"✗ Chủ đề “{land['ten']}” phải có 4 bài × 5 từ")
         meanings = [w[2] for _, words in land["bai"] for w in words]
         if len(set(meanings)) != len(meanings):
-            raise SystemExit(f"✗ Thửa “{land['ten']}” có hai từ trùng nghĩa, câu hỏi sẽ có hai đáp án đúng")
+            raise SystemExit(f"✗ Chủ đề “{land['ten']}” có hai từ trùng nghĩa, câu hỏi sẽ có hai đáp án đúng")
 
 
 def check_words(db, level: int, lands: list[dict]) -> None:
@@ -83,7 +83,7 @@ def new_question(db, uid: int, payload: dict) -> int:
 
 def land_exists(db, level: int, name: str) -> bool:
     return bool(db.execute(
-        text("SELECT 1 FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = 'tu_vung' AND ten = :t LIMIT 1"),
+        text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = 'tu_vung' AND ten = :t LIMIT 1"),
         {"c": level, "t": name},
     ).first())
 
@@ -116,14 +116,14 @@ def seed_land(db, uid: int, level: int, cap: str, land: dict) -> None:
         }))
     land_id = path_service.create_land(db, SimpleNamespace(cap_do_id=level, ky_nang="tu_vung", ten=land["ten"],
                                                            muc_tieu=land["muc_tieu"]), uid)
-    for pos, (name, qids) in enumerate(lessons + [("Kiểm tra cuối thửa", final)], start=1):
-        lesson_id = path_service.create_lesson(db, SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=name,
+    for pos, (name, qids) in enumerate(lessons + [("Kiểm tra cuối chủ đề", final)], start=1):
+        lesson_id = path_service.create_lesson(db, SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=name,
                                                                    muc_tieu=None, tai_lieu_id=None), uid)
         path_service.set_lesson_items(db, lesson_id, [SimpleNamespace(cau_hoi_id=q) for q in qids])
         path_service.lesson_status(db, lesson_id, "dang")
     path_service.land_status(db, land_id, "dang")
     extra = f" (+ {len(created)} từ mới)" if created else ""
-    print(f"→ Từ vựng {cap} · {land['ten']}: 20 câu bài + 10 câu cuối thửa, đã đăng{extra}")
+    print(f"→ Từ vựng {cap} · {land['ten']}: 20 câu bài + 10 câu cuối chủ đề, đã đăng{extra}")
 
 
 def main() -> int:
@@ -144,7 +144,7 @@ def main() -> int:
             print(f"✗ Chưa có cấp {data['cap']} trong bảng cap_do")
             return 1
         todo = []
-        for land in data["thua"]:
+        for land in data["chu_de"]:
             if land_exists(db, level, land["ten"]):
                 print(f"· Bỏ qua Từ vựng {data['cap']} · {land['ten']} (đã có)")
             else:

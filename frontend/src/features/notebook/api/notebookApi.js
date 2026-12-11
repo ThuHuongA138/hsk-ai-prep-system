@@ -2,7 +2,8 @@ import { http } from "../../../shared/api/httpClient.js";
 
 export const getNotebook = (token, trangThai, signal) =>
   http.get(`/api/so-tay${trangThai ? `?trang_thai=${trangThai}` : ""}`, { token, signal });
-export const startNotebookReview = (token) => http.post("/api/so-tay/on", undefined, { token });
+export const startNotebookReview = (token, mode = "so_tay") =>
+  http.post(`/api/so-tay/on?che_do=${mode}`, undefined, { token });
 export const getNotebookReview = (token, id, signal) => http.get(`/api/so-tay/luot/${id}`, { token, signal });
 export const checkNotebookAnswer = (token, id, body) => http.post(`/api/so-tay/luot/${id}/kiem-tra`, body, { token });
 export const markNotebookSolutionViewed = (token, id, cauHoiId) =>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useRequest } from "../../../shared/api/useRequest.js";
 import Icon from "../../../shared/components/Icon.jsx";
@@ -10,10 +10,22 @@ const SURVEY = { chua_lam: "Chưa làm", bo_qua: "Đã bỏ qua", da_tra_loi: "�
 
 // Hồ sơ tài khoản: thông tin quản lý + nhật ký; không mở dữ liệu học tập cá nhân
 export default function AccountDetail({ id, editable, reloadKey, onClose, onAction }) {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const [note, setNote] = useState({ type: "", text: "" });
   const [busy, setBusy] = useState(false);
   const { data, error } = useRequest((signal) => getAccount(token, id, signal), [token, id, reloadKey]);
+
+  useEffect(() => {
+    setNote({ type: "", text: "" });
+  }, [id]);
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const canEdit = Boolean(editable && data && data.id !== user?.ma_nguoi_dung && data.vai_tro_id !== 2);
 
   async function resend() {
     setBusy(true);
@@ -53,7 +65,7 @@ export default function AccountDetail({ id, editable, reloadKey, onClose, onActi
               <dt>Ngày tạo</dt><dd>{fmtTime(data.tao_luc)}</dd>
               {data.vai_tro_id === 1 && <><dt>Đánh giá đầu vào</dt><dd>{SURVEY[data.ks_trang_thai] || "Chưa làm"}</dd></>}
             </dl>
-            {editable && (
+            {canEdit && (
               <div className="ad-drawer__acts">
                 <button type="button" className="xbtn xbtn--ghost xbtn--sm" onClick={() => onAction(data, "vai_tro")}>
                   Đổi thành {ROLE_NAME[data.vai_tro_id === 1 ? 3 : 1]}
@@ -78,7 +90,7 @@ export default function AccountDetail({ id, editable, reloadKey, onClose, onActi
                 ))}
               </ul>
             )}
-            <p className="lv-muted ad-foot">Quản trị viên không xem bài làm, điểm hay Sổ tay của từng học viên.</p>
+            <p className="lv-muted ad-foot">Quản trị viên không xem bài làm, điểm hay Sổ tay câu sai của từng học viên.</p>
           </>
         )}
       </aside>

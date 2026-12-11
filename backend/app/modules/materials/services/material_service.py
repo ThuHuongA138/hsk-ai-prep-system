@@ -92,7 +92,7 @@ def usage(db: Session, ma_goc_id: int) -> dict:
     """Số bài/đề và gợi ý lộ trình đang trỏ tới bất kỳ phiên bản nào của tài liệu."""
     row = db.execute(
         text("""
-            SELECT (SELECT COUNT(*) FROM bo_de b JOIN tai_lieu t ON t.id = b.tai_lieu_id WHERE t.ma_goc_id = :g) AS so_bai,
+            SELECT (SELECT COUNT(*) FROM noi_dung_luyen_thi b JOIN tai_lieu t ON t.id = b.tai_lieu_id WHERE t.ma_goc_id = :g) AS so_bai,
                    (SELECT COUNT(*) FROM goi_y_lo_trinh x JOIN tai_lieu t ON t.id = x.tai_lieu_id WHERE t.ma_goc_id = :g) AS so_goi_y
         """),
         {"g": ma_goc_id},
@@ -183,6 +183,7 @@ def update_material(db: Session, tai_lieu_id: int, body, uid: int) -> int:
         info = body.model_dump()
         info.update({"loai_tep": loai, "kich_thuoc": size})
 
+        copied_file = None
         if row["trang_thai"] == "nhap":
             db.execute(
                 text("""
@@ -196,12 +197,15 @@ def update_material(db: Session, tai_lieu_id: int, body, uid: int) -> int:
             old_file = row["duong_dan"] if file_changed else None
         else:
             if not file_changed:
-                info["duong_dan"] = copy_document(row["duong_dan"])  # Không dùng chung tệp giữa hai phiên bản
+                copied_file = copy_document(row["duong_dan"])  # Không dùng chung tệp giữa hai phiên bản
+                info["duong_dan"] = copied_file
             result_id = _insert(db, info, row["ma_goc_id"], row["phien_ban"] + 1, uid)
             old_file = None
         db.commit()
     except Exception:
         db.rollback()
+        if copied_file:
+            delete_file(copied_file)
         raise
     if old_file:
         delete_file(old_file)  # Tệp nháp cũ không còn dòng nào trỏ tới
@@ -245,7 +249,7 @@ def delete_material(db: Session, tai_lieu_id: int) -> None:
         if row["trang_thai"] != "nhap":
             raise ConflictError("Chỉ xóa được bản nháp; tài liệu đã đăng thì dùng Ẩn")
         used = db.execute(
-            text("""SELECT (SELECT COUNT(*) FROM bo_de WHERE tai_lieu_id = :id)
+            text("""SELECT (SELECT COUNT(*) FROM noi_dung_luyen_thi WHERE tai_lieu_id = :id)
                          + (SELECT COUNT(*) FROM goi_y_lo_trinh WHERE tai_lieu_id = :id)"""),
             {"id": row["id"]},
         ).scalar_one()
@@ -275,7 +279,7 @@ def list_materials(db: Session, filters: dict) -> list[dict]:
         text(f"""
             SELECT t.id, t.ma_goc_id, t.phien_ban, t.ten, t.mo_ta, t.nguon, t.cap_do_id, cd.ten AS ten_cap_do,
                    t.ky_nang, t.loai_tep, t.kich_thuoc, t.trang_thai, t.tao_luc,
-                   (SELECT COUNT(*) FROM bo_de b JOIN tai_lieu v ON v.id = b.tai_lieu_id WHERE v.ma_goc_id = t.ma_goc_id) AS so_bai,
+                   (SELECT COUNT(*) FROM noi_dung_luyen_thi b JOIN tai_lieu v ON v.id = b.tai_lieu_id WHERE v.ma_goc_id = t.ma_goc_id) AS so_bai,
                    EXISTS(SELECT 1 FROM tai_lieu p WHERE p.ma_goc_id = t.ma_goc_id AND p.trang_thai = 'da_dang') AS co_ban_dang_dung,
                    (SELECT u.ho_ten FROM tai_lieu g JOIN nguoi_dung u ON u.id = g.nguoi_tao_id WHERE g.id = t.ma_goc_id) AS nguoi_tao,
                    (SELECT u.ho_ten FROM nguoi_dung u WHERE u.id = t.nguoi_tao_id) AS nguoi_sua

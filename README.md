@@ -1,6 +1,8 @@
-# Xianglingo — Hệ thống luyện thi chứng chỉ HSK 1–4 tích hợp trợ giảng AI
+# Xianglingo — Hệ thống luyện thi chứng chỉ HSK tích hợp AI
 
 Dự án Luận văn tốt nghiệp xây dựng nền tảng học tập, ôn luyện theo lộ trình và thi thử HSK 1–4 với trợ giảng AI **Xiang**.
+
+[Tài liệu nghiệp vụ Xianglingo](docs/NGHIEP_VU.md)
 
 ---
 
@@ -8,12 +10,16 @@ Dự án Luận văn tốt nghiệp xây dựng nền tảng học tập, ôn lu
 
 ```text
 HSK_AI/
-├── docs/                                   # Đặc tả chuẩn (bám sát bố cục báo cáo LVTN)
-│   ├── 01_muc_tieu_pham_vi.md              # Phạm vi HSK 1–4, phân quyền 3 vai trò, ranh giới Backend – AI
-│   ├── 02_quy_tac_nghiep_vu.md             # Quy tắc nghiệp vụ cốt lõi và luồng xử lý chi tiết
-│   ├── 03_thiet_ke_csdl.md                 # Sơ đồ CSDL, từ điển dữ liệu 24 bảng + 4 View, chuẩn hóa 3NF
-│   └── 04_kich_ban_kiem_thu.md             # Kịch bản kiểm thử chấp nhận (AT01–AT48)
-├── xianglingo_schema.sql                   # Lược đồ MySQL 8.4 đầy đủ (24 bảng + 4 View + dữ liệu danh mục gốc)
+├── docs/
+│   ├── NGHIEP_VU.md                        # Mục lục nghiệp vụ
+│   ├── 01_pham_vi_va_vai_tro.md
+│   ├── 02_khao_sat_dau_vao.md
+│   ├── 03_on_luyen_va_cong_cu_ho_tro.md
+│   ├── 04_thi_thu_va_thang_cap.md
+│   ├── 05_nghiep_vu_giang_vien.md
+│   ├── 06_nghiep_vu_quan_tri.md
+│   └── 07_du_lieu_va_ma_nguon.md
+├── xianglingo_schema.sql                   # Lược đồ MySQL hiện hành (20 bảng, 1 view, 0 trigger)
 ├── backend/                                # Máy chủ API (Python, FastAPI, SQLAlchemy Core, PyMySQL)
 │   ├── app/
 │   │   ├── api/router.py                   # Điểm gắn duy nhất cho toàn bộ module API dưới tiền tố /api
@@ -30,10 +36,10 @@ HSK_AI/
 │   │       ├── hsk_levels/                 # Quản lý danh mục cấp độ HSK 1–4
 │   │       ├── vocabulary/                 # Ngân hàng từ vựng và thẻ từ (flashcards)
 │   │       ├── questions/                  # Ngân hàng câu hỏi có phiên bản (versioning) và kiểm tra ràng buộc
-│   │       ├── practice_authoring/         # Soạn thửa đất, bài ôn luyện và kiểm tra cuối thửa (Giảng viên)
+│   │       ├── practice_authoring/         # Soạn chủ đề, bài ôn luyện và kiểm tra cuối chủ đề (Giảng viên)
 │   │       ├── exam_authoring/             # Soạn và xuất bản đề thi thử HSK (Giảng viên)
-│   │       ├── materials/                  # Học liệu PDF/ảnh/audio và danh mục liên kết học tập bên ngoài
-│   │       ├── practice/                   # Lộ trình ôn luyện, làm bài, kiểm tra vượt thửa/vượt cấp & học thử (Khách)
+│   │       ├── materials/                  # Thư viện học liệu, tài liệu đính kèm và gợi ý sau Thi thử
+│   │       ├── practice/                   # Lộ trình ôn luyện, làm bài và Thi vượt chủ đề
 │   │       ├── mock_tests/                 # Phòng thi thử bấm giờ, tính điểm quy đổi HSK, thống kê & gợi ý lộ trình
 │   │       ├── mistake_notebook/           # Sổ tay câu sai lặp lại ngắt quãng và nhiệm vụ hằng ngày
 │   │       ├── ai_tutor/                   # Trợ giảng AI Xiang (theo lượt làm bài và theo hạn mức ngày/IP)
@@ -41,7 +47,7 @@ HSK_AI/
 │   │       ├── content_reports/            # Học viên báo lỗi câu hỏi & Giảng viên xử lý
 │   │       ├── lecturer_dashboard/         # Tổng quan số liệu nội dung cho Giảng viên
 │   │       ├── search/                     # Từ điển tra nhanh từ vựng HSK
-│   │       ├── placement/                  # Bài đánh giá đầu vào thích ứng 10 câu tự luận (HSK 1–4) & phân tích năng lực 4 phần
+│   │       ├── placement/                  # Khảo sát đầu vào 11 câu (HSK 1–4) và Retest khi cần
 │   │       └── admin/                      # Quản trị tài khoản, phân quyền vai trò và nhật ký hệ thống
 │   ├── scripts/                            # Script nâng cấp CSDL và nạp dữ liệu mẫu (seed)
 │   ├── tests/                              # Kiểm thử tự động (unit/ và integration/)
@@ -82,7 +88,7 @@ HSK_AI/
    - Mọi tính năng dùng AI đều đi qua `client.py` (`chat_completion`, `json_completion`).
    - Luôn đóng hoặc `rollback()` phiên đọc MySQL **trước khi** gọi AI để không giữ kết nối CSDL trong lúc chờ mạng.
 3. **Backend giữ quyền quyết định nghiệp vụ**:
-   - Chấm câu khách quan, tính điểm, trừ năng lượng, cộng KN, kiểm tra điều kiện mở khóa cấp/thửa đều do Backend thực thi từ dữ liệu CSDL chuẩn 3NF; AI chỉ giải thích, gợi ý phân tầng và nhận xét theo tiêu chí.
+   - Backend chấm câu khách quan, tính điểm, trừ năng lượng, cộng điểm kinh nghiệm và kiểm tra điều kiện mở chủ đề hoặc lên cấp. AI hỗ trợ giải thích, nhận xét, đề xuất nội dung và soạn bản nháp cho giảng viên duyệt.
 
 ---
 
@@ -90,7 +96,6 @@ HSK_AI/
 
 ### Bước 1: Chuẩn bị Cơ sở dữ liệu (MySQL 8.4+)
 - Tạo mới CSDL từ đầu: chạy `xianglingo_schema.sql`.
-- Hoặc nâng cấp CSDL đang có sẵn dữ liệu: chạy `backend/scripts/2026_11_23_nang_cap_nghiep_vu_bo_sung.sql`.
 
 ### Bước 2: Chạy Backend
 ```powershell

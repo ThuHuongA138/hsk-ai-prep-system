@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 from app.modules.grading import (
     CHOICE_TYPES,
     correct_option_id,
-    load_set_items as load_items,
     shuffle_choice_options,
     student_stem,
 )
@@ -16,7 +15,7 @@ def exam_version(db: Session, bo_de_id: int) -> dict:
         text("""
             SELECT b.id, b.ma_goc_id, b.ten, g.ma_de, b.nguon, b.thoi_luong_phut, b.tep_audio_chung, b.cap_do_id,
                    cd.ten AS ten_cap_do, cd.thu_tu AS thu_tu_cap, cd.diem_toi_da_thi, cd.diem_dat_thi
-            FROM bo_de b JOIN bo_de g ON g.id = b.ma_goc_id JOIN cap_do cd ON cd.id = b.cap_do_id
+            FROM noi_dung_luyen_thi b JOIN noi_dung_luyen_thi g ON g.id = b.ma_goc_id JOIN cap_do cd ON cd.id = b.cap_do_id
             WHERE b.id = :id
         """),
         {"id": bo_de_id},

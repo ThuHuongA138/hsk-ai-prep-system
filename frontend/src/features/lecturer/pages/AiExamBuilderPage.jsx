@@ -65,6 +65,7 @@ export default function AiExamBuilderPage() {
   const location = useLocation();
   const levels = useLevels();
   const [levelId, setLevelId] = useState(null);
+  const [loadedLevelId, setLoadedLevelId] = useState(null);
   const [blue, setBlue] = useState(null);
   const [draft, setDraft] = useState(EMPTY);
   const [active, setActive] = useState(1);
@@ -78,19 +79,25 @@ export default function AiExamBuilderPage() {
 
   // ---------------------------------------------------------------- cấp độ & cấu trúc
   useEffect(() => {
-    if (!levelId && levels.length) setLevelId(location.state?.cap_do_id ?? levels[0].ma_cap_do);
-  }, [levels]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!levels.length) return;
+    const requested = location.state?.cap_do_id;
+    if (requested) setLevelId(requested);
+    else if (!levelId) setLevelId(levels[0].ma_cap_do);
+  }, [levels, location.state?.cap_do_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!levelId || !token) return undefined;
     const ctrl = new AbortController();
+    setLoadedLevelId(null);
     setBlue(null);
     setError("");
     getExamBlueprint(token, levelId, ctrl.signal)
       .then((data) => {
-        setBlue(data);
+        if (ctrl.signal.aborted) return;
         const saved = loadDraft(levelId);
         setDraft(saved || { ...EMPTY, info: { ten: `Đề thi thử ${data.cap} – soạn với AI`, ma_de: "", thoi_luong_phut: data.thoi_luong_phut } });
+        setBlue(data);
+        setLoadedLevelId(levelId);
         setActive(data.phan[0]?.phan || 1);
         setMedia({});
       })
@@ -101,8 +108,8 @@ export default function AiExamBuilderPage() {
   }, [levelId, token]);
 
   useEffect(() => {
-    if (blue && levelId) saveDraft(levelId, draft);
-  }, [draft, blue, levelId]);
+    if (blue && levelId && loadedLevelId === levelId) saveDraft(levelId, draft);
+  }, [draft, blue, levelId, loadedLevelId]);
 
   const part = blue?.phan.find((p) => p.phan === active);
   const partState = draft.parts[active] || { cards: [], chat: [] };
@@ -348,7 +355,7 @@ export default function AiExamBuilderPage() {
         <div className="lv-grid-3">
           <div className="lv-field">
             <label htmlFor="ae-level">Cấp độ</label>
-            <select id="ae-level" value={levelId || ""} disabled={Boolean(busy)} onChange={(e) => setLevelId(Number(e.target.value))}>
+            <select id="ae-level" value={levelId || ""} disabled={Boolean(busy)} onChange={(e) => { setLoadedLevelId(null); setBlue(null); setLevelId(Number(e.target.value)); }}>
               {levels.map((l) => <option key={l.ma_cap_do} value={l.ma_cap_do}>{l.ten_cap_do}</option>)}
             </select>
           </div>

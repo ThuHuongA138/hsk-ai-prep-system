@@ -3,7 +3,7 @@
 - Chỉ tạo khi lượt đã nộp và mọi câu đã chấm xong; còn câu chờ chấm/lỗi chấm → chưa tạo.
 - Code chia nhóm theo kỹ năng × dạng câu (kèm tên phần thi), lấy tối đa 3 nhóm đúng dưới 60%.
 - Mỗi nhóm yếu có các bước ôn do code chọn, đều là nội dung có thật mà Học viên mở được:
-    1) bài/kiểm tra cuối thửa đang đăng, ô không khóa; ưu tiên cùng cấp với đề và có câu cùng dạng;
+    1) bài/kiểm tra cuối chủ đề đang đăng, ô không khóa; ưu tiên cùng cấp với đề và có câu cùng dạng;
        cấp của đề chưa có bài hoặc chưa mở → tạm lấy cấp đã mở thấp hơn và nói rõ lý do;
     2) tài liệu đang đăng cùng cấp/kỹ năng (cẩm nang làm bài).
   Không có gì phù hợp → báo rõ, không lưu dòng, không tự tạo đường dẫn.
@@ -11,10 +11,12 @@
   AI lỗi/tắt → dùng câu mẫu.
 - Lưu vào goi_y_lo_trinh + luot_lam.goi_y_luc; mở lại trang chỉ đọc bản đã lưu, không gọi AI lại.
   Số câu sai, so sánh với lượt trước cùng cấp, ghi chú về cấp được tính lại mỗi lần (không cần AI).
-- Hai yêu cầu cùng lúc: chỉ bắt lỗi trùng khóa MySQL 1062 rồi đọc bản đã lưu.
+- Hai yêu cầu cùng lúc: khóa lượt trước khi ghi, yêu cầu đến sau đọc bản đã lưu.
 - Không gọi AI khi đang giữ giao dịch; không ghi khóa API hay nội dung trả lời vào log.
 """
 import re
+
+from app.modules.mock_tests.services.readiness import SOURCE as PREP_SOURCE
 
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -62,7 +64,7 @@ _CODE = re.compile(r"\b(?:N|B|T|D|b|t)\d+\b")
 def _attempt(db: Session, luot_id: int, uid: int) -> dict:
     row = db.execute(
         text("""SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.trang_thai, l.goi_y_luc
-                FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
+                FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
                 WHERE l.id = :id AND b.loai = 'de_thi'"""),
         {"id": luot_id},
     ).mappings().first()
@@ -94,13 +96,16 @@ def group_scores(db: Session, attempt: dict, cap_ma: str) -> tuple[list[dict], b
         if score is None:
             done = False
             continue
-        got = score / float(q["diem_toi_da"]) if q["dang"] == "viet_mo" else (1.0 if score >= 1 else 0.0)
+        is_open = q["dang"] in ("viet_mo", "dich_cau")
+        max_pts = max(1.0, float(q.get("diem_toi_da") or 10.0))
+        got = min(1.0, float(score) / max_pts) if is_open else (1.0 if float(score) >= 1 else 0.0)
         g["dung"] += got
-        if got < 1 and item.get("so_cau"):
+        threshold = float(q["nguong_dat"]) if is_open and q.get("nguong_dat") is not None else (0.6 * max_pts if is_open else 1.0)
+        if float(score) < threshold and item.get("so_cau"):
             g["cau_sai"].append(item["so_cau"])
     out = []
     for g in groups.values():
-        g["ty_le"] = round(g["dung"] / g["tong"], 3) if g["tong"] else 0.0
+        g["ty_le"] = round(g["dung"] / g["tong"], 3)
         g["dung"] = round(g["dung"], 2)
         names = PARTS.get(cap_ma, {})
         g["phan_ten"] = [names.get(p, f"Phần {p}") for p in sorted(g["phan"])]
@@ -112,10 +117,11 @@ def group_scores(db: Session, attempt: dict, cap_ma: str) -> tuple[list[dict], b
 def _previous(db: Session, attempt: dict, cap_do_id: int, cap_ma: str) -> tuple[dict | None, dict]:
     """Lượt Thi thử trước (đã chấm xong) cùng cấp → (thông tin lượt, {(kỹ năng, dạng): nhóm})."""
     rows = db.execute(
-        text("""SELECT l.id, l.bo_de_id, l.nop_luc, b.ten FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
+        text("""SELECT l.id, l.bo_de_id, l.nop_luc, b.ten FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
                 WHERE l.nguoi_dung_id = :u AND b.loai = 'de_thi' AND b.cap_do_id = :c AND l.trang_thai = 'da_nop'
+                  AND COALESCE(b.nguon,'') <> :prep_source
                   AND l.id < :id ORDER BY l.id DESC LIMIT 5"""),
-        {"u": attempt["nguoi_dung_id"], "c": cap_do_id, "id": attempt["id"]},
+        {"u": attempt["nguoi_dung_id"], "c": cap_do_id, "id": attempt["id"], "prep_source": PREP_SOURCE},
     ).mappings().all()
     for r in rows:
         groups, done = group_scores(db, dict(r), cap_ma)
@@ -133,7 +139,7 @@ def _lesson_types(db: Session, roots: list[int]) -> dict[int, set]:
     out: dict[int, set] = {r: set() for r in roots}
     for root, dang, child in db.execute(
         text(f"""SELECT b.ma_goc_id, q.dang, c.dang
-                 FROM bo_de b JOIN bo_de_cau_hoi i ON i.bo_de_id = b.id
+                 FROM noi_dung_luyen_thi b JOIN noi_dung_luyen_thi_cau_hoi i ON i.bo_de_id = b.id
                  JOIN cau_hoi q ON q.id = i.cau_hoi_id
                  LEFT JOIN cau_hoi c ON c.cau_cha_id = q.id
                  WHERE b.ma_goc_id IN ({marks}) AND b.trang_thai = 'da_dang'"""),
@@ -150,14 +156,15 @@ def _lesson_ids(db: Session, roots: list[int]) -> dict[int, int]:
         return {}
     marks, params = in_params("r", roots)
     return {int(r): int(i) for r, i in db.execute(
-        text(f"SELECT ma_goc_id, id FROM bo_de WHERE ma_goc_id IN ({marks}) AND trang_thai = 'da_dang'"), params).all()}
+        text(f"SELECT ma_goc_id, id FROM noi_dung_luyen_thi WHERE ma_goc_id IN ({marks}) AND trang_thai = 'da_dang'"), params).all()}
 
 
 def _has_lessons(db: Session, level_id: int, skill: str) -> bool:
     return bool(db.execute(
-        text("""SELECT 1 FROM bo_de t JOIN bo_de b ON b.thua_id = t.ma_goc_id AND b.loai IN ('bai', 'cuoi_thua')
+        text("""SELECT 1 FROM noi_dung_luyen_thi t JOIN noi_dung_luyen_thi b ON b.chu_de_id = t.ma_goc_id AND b.loai IN ('bai', 'cuoi_chu_de')
                   AND b.trang_thai = 'da_dang'
-                WHERE t.loai = 'thua' AND t.trang_thai = 'da_dang' AND t.cap_do_id = :c AND t.ky_nang = :k LIMIT 1"""),
+                WHERE t.loai = 'chu_de' AND t.loai_chu_de = 'chinh' AND t.trang_thai = 'da_dang'
+                  AND t.cap_do_id = :c AND t.ky_nang = :k LIMIT 1"""),
         {"c": level_id, "k": skill},
     ).first())
 
@@ -183,7 +190,7 @@ def _lesson(db: Session, uid: int, level: dict, group: dict) -> dict | None:
     for land in path_view.build_map(db, uid, level["id"], group["ky_nang"]):
         for slot in land["o"]:
             if slot["trang_thai"] in STATE_RANK:
-                slots.append({**slot, "thua": land["ten"]})
+                slots.append({**slot, "chu_de": land["ten"]})
     types = _lesson_types(db, [s["ma_goc_id"] for s in slots])
     ids = _lesson_ids(db, [s["ma_goc_id"] for s in slots])
     usable = [s for s in slots if s["ma_goc_id"] in ids and types.get(s["ma_goc_id"]) and "viet_mo" not in types[s["ma_goc_id"]]]
@@ -193,7 +200,7 @@ def _lesson(db: Session, uid: int, level: dict, group: dict) -> dict | None:
         return None
     pool.sort(key=lambda s: (STATE_RANK[s["trang_thai"]], s["loai"] != "bai"))
     s = pool[0]
-    return {"bo_de_id": ids[s["ma_goc_id"]], "ten": f"{s['thua']} · {s['ten']}", "cung_dang": bool(same), "cap": level["ten"]}
+    return {"bo_de_id": ids[s["ma_goc_id"]], "ten": f"{s['chu_de']} · {s['ten']}", "cung_dang": bool(same), "cap": level["ten"]}
 
 
 def level_context(db: Session, uid: int, exam_level: dict, skill: str) -> dict:
@@ -272,12 +279,12 @@ def clean_reason(value: str | None) -> str:
 def _saved(db: Session, luot_id: int) -> list[dict]:
     rows = db.execute(
         text("""SELECT g.thu_tu, g.ky_nang, g.dang_cau, g.ly_do, g.bo_de_id, g.tai_lieu_id,
-                       b.ma_goc_id AS bai_ma_goc, b.ten AS bai_ten, t.ten AS thua_ten, t.cap_do_id AS bai_cap_id, cd.ten AS cap_ten,
-                       (SELECT COUNT(*) FROM bo_de x WHERE x.ma_goc_id = b.ma_goc_id AND x.trang_thai = 'da_dang') AS bai_dang,
+                       b.ma_goc_id AS bai_ma_goc, b.ten AS bai_ten, t.ten AS chu_de_ten, t.cap_do_id AS bai_cap_id, cd.ten AS cap_ten,
+                       (SELECT COUNT(*) FROM noi_dung_luyen_thi x WHERE x.ma_goc_id = b.ma_goc_id AND x.trang_thai = 'da_dang') AS bai_dang,
                        d.id AS tl_id, COALESCE(d.ten, d0.ten) AS tl_ten, d.trang_thai AS tl_trang_thai
                 FROM goi_y_lo_trinh g
-                LEFT JOIN bo_de b ON b.id = g.bo_de_id
-                LEFT JOIN bo_de t ON t.ma_goc_id = b.thua_id AND t.trang_thai = 'da_dang'
+                LEFT JOIN noi_dung_luyen_thi b ON b.id = g.bo_de_id
+                LEFT JOIN noi_dung_luyen_thi t ON t.ma_goc_id = b.chu_de_id AND t.trang_thai = 'da_dang'
                 LEFT JOIN cap_do cd ON cd.id = t.cap_do_id
                 LEFT JOIN tai_lieu d0 ON d0.id = g.tai_lieu_id
                 LEFT JOIN tai_lieu d ON d.ma_goc_id = d0.ma_goc_id AND d.trang_thai = 'da_dang'
@@ -287,8 +294,8 @@ def _saved(db: Session, luot_id: int) -> list[dict]:
     out = []
     for r in rows:
         if r["bo_de_id"]:
-            dich = {"loai": "bai", "ma_goc_id": int(r["bai_ma_goc"]), "ten": r["bai_ten"], "thua": r["thua_ten"],
-                    "cap": r["cap_ten"], "kha_dung": bool(r["bai_dang"])}
+            dich = {"loai": "bai", "ma_goc_id": int(r["bai_ma_goc"]), "ten": r["bai_ten"], "chu_de": r["chu_de_ten"],
+                    "cap": r["cap_ten"], "cap_do_id": r["bai_cap_id"], "kha_dung": bool(r["bai_dang"])}
         else:
             # Gợi ý cũ trỏ tới phiên bản đã thay: dẫn sang phiên bản đang đăng cùng mã gốc
             dich = {"loai": "tai_lieu", "id": int(r["tl_id"] or r["tai_lieu_id"]), "ten": r["tl_ten"],
@@ -358,29 +365,35 @@ def get_roadmap(db: Session, luot_id: int, uid: int) -> dict:
         targeted = [g for g in weak if g["lesson"] or g["material"]]
         reasons = _ask_ai(_prompt(exam, targeted, prev)) if targeted else {}
         try:
-            n = 0
-            for k, g in enumerate(targeted, start=1):
-                reason = clean_reason(reasons.get(f"N{k}")) or _template(g)
-                if g["lesson"]:
-                    n += 1
-                    db.execute(text("""INSERT INTO goi_y_lo_trinh (luot_lam_id, thu_tu, ky_nang, dang_cau, ly_do, bo_de_id)
-                                       VALUES (:l, :t, :k, :d, :r, :b)"""),
-                               {"l": luot_id, "t": n, "k": g["ky_nang"], "d": g["dang"], "r": reason, "b": g["lesson"]["bo_de_id"]})
-                    reason = None
-                if g["material"]:
-                    n += 1
-                    parts = "; ".join(g["phan_ten"]) or DANG_VI[g["dang"]]
-                    db.execute(text("""INSERT INTO goi_y_lo_trinh (luot_lam_id, thu_tu, ky_nang, dang_cau, ly_do, tai_lieu_id)
-                                       VALUES (:l, :t, :k, :d, :r, :tl)"""),
-                               {"l": luot_id, "t": n, "k": g["ky_nang"], "d": g["dang"],
-                                "r": reason or f"Đọc mục {parts} trong cẩm nang: cách làm, bẫy hay gặp và ví dụ có giải thích.",
-                                "tl": g["material"]["tai_lieu_id"]})
-            db.execute(text("UPDATE luot_lam SET goi_y_luc = NOW() WHERE id = :l AND goi_y_luc IS NULL"), {"l": luot_id})
+            # Khóa lượt trước khi chèn gợi ý. Yêu cầu đến sau sẽ đọc kết quả đã lưu.
+            claimed = db.execute(
+                text("UPDATE luot_lam SET goi_y_luc = NOW() WHERE id = :l AND goi_y_luc IS NULL"),
+                {"l": luot_id},
+            ).rowcount
+            if claimed:
+                n = 0
+                for k, g in enumerate(targeted, start=1):
+                    reason = clean_reason(reasons.get(f"N{k}")) or _template(g)
+                    if g["lesson"]:
+                        n += 1
+                        db.execute(text("""INSERT INTO goi_y_lo_trinh (luot_lam_id, thu_tu, ky_nang, dang_cau, ly_do, bo_de_id)
+                                           VALUES (:l, :t, :k, :d, :r, :b)"""),
+                                   {"l": luot_id, "t": n, "k": g["ky_nang"], "d": g["dang"], "r": reason, "b": g["lesson"]["bo_de_id"]})
+                        reason = None
+                    if g["material"]:
+                        n += 1
+                        parts = "; ".join(g["phan_ten"]) or DANG_VI[g["dang"]]
+                        db.execute(text("""INSERT INTO goi_y_lo_trinh (luot_lam_id, thu_tu, ky_nang, dang_cau, ly_do, tai_lieu_id)
+                                           VALUES (:l, :t, :k, :d, :r, :tl)"""),
+                                   {"l": luot_id, "t": n, "k": g["ky_nang"], "d": g["dang"],
+                                    "r": reason or f"Đọc mục {parts} trong cẩm nang: cách làm, bẫy hay gặp và ví dụ có giải thích.",
+                                    "tl": g["material"]["tai_lieu_id"]})
             db.commit()
         except IntegrityError as error:
             db.rollback()
+            # Tương thích dữ liệu cũ đã có gợi ý nhưng chưa có dấu thời gian.
             if getattr(getattr(error, "orig", None), "args", [None])[0] != 1062:
-                raise  # chỉ xử lý trùng khóa do yêu cầu song song
+                raise
     view = _view(db, uid, level, groups, prev_info, prev, _saved(db, luot_id), "co_goi_y")
     db.rollback()
     return view

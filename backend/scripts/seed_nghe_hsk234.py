@@ -6,14 +6,14 @@ Cần Giảng viên tiếng Trung rà soát từ vựng, độ khó và âm than
 Cách chạy (trong thư mục backend):  python scripts/seed_nghe_hsk234.py <email Giảng viên>
 
 Ánh xạ vào lộ trình hiện hành (mục 4.1):
-- Mỗi cấp một thửa Nghe; 3 "thửa" trong bộ câu thành Bài 1–3 của thửa đó (mỗi bài 5 câu).
-  Lý do: thửa chưa có Kiểm tra cuối thửa thì không thu hoạch được, nên thửa thứ 2, 3 sẽ bị khóa mãi.
-- Không tạo Bài 4 và Kiểm tra cuối thửa (bộ này không có câu cho phần đó): hai ô hiện "Sắp có".
+- Mỗi cấp một chủ đề Nghe; 3 "chủ đề" trong bộ câu thành Bài 1–3 của chủ đề đó (mỗi bài 5 câu).
+  Lý do: chủ đề chưa có Kiểm tra cuối chủ đề thì không thu hoạch được, nên chủ đề thứ 2, 3 sẽ bị khóa mãi.
+- Không tạo Bài 4 và Kiểm tra cuối chủ đề (bộ này không có câu cho phần đó): hai ô hiện "Sắp có".
 - Mã H2_NGHE_T01_C01… chỉ dùng để đặt tên tệp âm thanh, không phải id trong CSDL.
 - Câu chỉ dùng cho Ôn luyện. Học viên thấy câu hỏi và phương án tiếng Trung (HSK 2 có pinyin ở phương án);
   lời thoại, đáp án, nghĩa tiếng Việt, giải thích chỉ trả về sau khi kiểm tra (máy chủ đã xử lý).
 - Âm thanh: backend/uploads/practice/hsk234_nghe/<mã câu>.mp3; thiếu tệp nào thì dừng, không nạp gì.
-- Thửa cùng tên đã có ở cấp đó (Nghe) thì bỏ qua, không nạp trùng.
+- Chủ đề cùng tên đã có ở cấp đó (Nghe) thì bỏ qua, không nạp trùng.
 """
 import json
 import re
@@ -74,7 +74,7 @@ def main() -> int:
         print("Cách dùng: python scripts/seed_nghe_hsk234.py <email Giảng viên>")
         return 1
     data = json.loads(DATA.read_text(encoding="utf-8"))
-    questions = [q for t in data["thua"] for b in t["bai_luyen"] for q in b["cau_hoi"]]
+    questions = [q for t in data["chu_de"] for b in t["bai_luyen"] for q in b["cau_hoi"]]
     missing = [q["ma_cau"] for q in questions if not (BACKEND / "uploads" / AUDIO_DIR / f"{q['ma_cau']}.mp3").is_file()]
     if missing:
         print(f"✗ Thiếu {len(missing)}/{len(questions)} tệp âm thanh trong uploads/{AUDIO_DIR}, chưa nạp gì. Ví dụ: {missing[0]}.mp3")
@@ -94,13 +94,13 @@ def main() -> int:
                 print(f"✗ Chưa có cấp HSK{cap} trong bảng cap_do")
                 return 1
             name, goal = LANDS[cap]
-            if db.execute(text("SELECT 1 FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = 'nghe' AND ten = :t LIMIT 1"),
+            if db.execute(text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = 'nghe' AND ten = :t LIMIT 1"),
                           {"c": level_id, "t": name}).first():
                 print(f"· Bỏ qua Nghe HSK {cap} · {name} (đã có)")
                 continue
-            groups = sorted((t for t in data["thua"] if t["cap_hsk"] == cap), key=lambda t: t["thu_tu"])
+            groups = sorted((t for t in data["chu_de"] if t["cap_hsk"] == cap), key=lambda t: t["thu_tu"])
             try:
-                lessons = [(g["ten_thua"], [payload(q, level_id, cap) for b in g["bai_luyen"] for q in sorted(b["cau_hoi"], key=lambda x: x["thu_tu"])])
+                lessons = [(g["ten_chu_de"], [payload(q, level_id, cap) for b in g["bai_luyen"] for q in sorted(b["cau_hoi"], key=lambda x: x["thu_tu"])])
                            for g in groups]
             except (QuestionRuleError, ValueError) as error:
                 print(f"✗ HSK {cap}: {getattr(error, 'message', error)}. Chưa nạp gì.")
@@ -119,12 +119,12 @@ def main() -> int:
                     qid = create_question(db, item, uid)
                     publish_question(db, qid)
                     qids.append(qid)
-                lesson_id = path_service.create_lesson(db, SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=lesson_name,
+                lesson_id = path_service.create_lesson(db, SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=lesson_name,
                                                                            muc_tieu=None, tai_lieu_id=None), uid)
                 path_service.set_lesson_items(db, lesson_id, [SimpleNamespace(cau_hoi_id=q) for q in qids])
                 path_service.lesson_status(db, lesson_id, "dang")
             path_service.land_status(db, land_id, "dang")
-            print(f"→ Nghe HSK {cap} · {name}: {len(lessons)} bài × 5 câu, đã đăng (Bài 4 và Kiểm tra cuối thửa: Sắp có)")
+            print(f"→ Nghe HSK {cap} · {name}: {len(lessons)} bài × 5 câu, đã đăng (Bài 4 và Kiểm tra cuối chủ đề: Sắp có)")
         print("Xong.")
         return 0
     finally:

@@ -3,7 +3,7 @@
 - Một ô tìm nhận chữ Hán, pinyin (có/không thanh điệu, có/không dấu cách, ü gõ u hoặc v) hoặc nghĩa tiếng Việt
   (có/không dấu, đ = d). So khớp chuỗi con; nếu không có kết quả khớp thì thử "gần đúng" (sai 1–2 ký tự).
 - Xếp hạng: khớp trọn > khớp đầu > khớp một từ > chứa chuỗi > gần đúng; cấp thấp và từ ngắn lên trước.
-- Không tìm trong ngân hàng câu hỏi hay bài Ôn luyện (giữ cơ chế mở khóa theo thửa); không trả tài liệu.
+- Không tìm trong ngân hàng câu hỏi hay bài Ôn luyện (giữ cơ chế mở khóa theo chủ đề); không trả tài liệu.
 - Dữ liệu từ vựng nạp một lần rồi giữ trong bộ nhớ 60 giây (vài nghìn dòng), không truy vấn LIKE mỗi lần gõ.
 """
 import re

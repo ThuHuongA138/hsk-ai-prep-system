@@ -45,11 +45,11 @@ export default function PublicHomePage() {
             <span className="dot" style={{ left: "12%", top: "20%", background: "#FFD99B" }}></span><span className="dot" style={{ right: "14%", top: "58%", background: "#8BE6C9" }}></span><span className="dot" style={{ left: "22%", bottom: "12%", background: "#FF8A72" }}></span>
           </div>
           <div className="h-copy">
-            <h1 id="hero-title" className="enter" tabIndex="-1">Học HSK theo cách vui nhất, cùng Xiang!</h1>
+            <h1 id="hero-title" className="enter" tabIndex="-1">Luyện thi chứng chỉ HSK với AI</h1>
             <div className="h-btns enter d2">
-              <Link className="btn btn-xl" to="/dang-ky">Đăng ký & Đánh giá đầu vào</Link>
+              <Link className="btn btn-xl" to="/dang-ky">Đăng ký để bắt đầu</Link>
               <Link className="btn btn-xl plain" to="/dang-nhap">Đăng nhập</Link>
-              <p className="h-note">Đăng nhập để làm bài đánh giá 10 câu, xác định trình độ trước khi Ôn luyện & Thi thử.</p>
+              <p className="h-note">Đánh giá năng lực đầu vào, ôn luyện đúng điểm yếu theo trình độ HSK 1–4 và làm đề thi thử cùng trợ giảng AI.</p>
             </div>
           </div>
         </div>
@@ -76,10 +76,10 @@ export default function PublicHomePage() {
           </div>
           <div className="pk-grid" id="home-cats">
             {[
-              { n: 1, c: "#16B2AA", title: "Đánh giá thích ứng 10 câu", main: "Từ vựng · Đọc · Nghe · Viết", desc: "Tự tăng/hạ độ khó HSK 1–4 theo từng cặp câu thực tế" },
+              { n: 1, c: "#16B2AA", title: "Chọn điểm bắt đầu", main: "Nhập môn hoặc đánh giá đầu vào", desc: "Người đã học tiếng Trung làm 11 câu khảo sát để xác định cấp phù hợp." },
               { n: 2, c: "#EF6F57", title: "Chẩn đoán lỗ hổng thật", main: "Kèm câu bằng chứng cụ thể", desc: "Tách bạch tự làm đúng, đúng nhờ gợi ý và lỗi lặp lại" },
-              { n: 3, c: "#2F4F9A", title: "Bài phù hợp hôm nay", main: "Đề xuất 5 mức ưu tiên", desc: "Gợi ý 2 tầng & Hỏi Xiang hướng dẫn tư duy, không giải hộ" },
-              { n: 4, c: "#E0A030", title: "Thi thử đề ngẫu nhiên", main: "40–85 phút chuẩn HSK 3.0", desc: "Bảo mật danh sách đề, hệ thống tự cấp đề theo trình độ của bạn" },
+              { n: 3, c: "#2F4F9A", title: "Bài phù hợp hôm nay", main: "Tập trung đúng điểm yếu", desc: "Mở khóa Thi vượt chủ đề (10/10) cho phần đã vững và nhờ AI Xiang giải thích từng lỗi sai." },
+              { n: 4, c: "#E0A030", title: "Thi thử đề ngẫu nhiên", main: "35–80 phút theo cấp", desc: "Bảo mật danh sách đề, hệ thống tự cấp đề theo trình độ của bạn" },
             ].map((s) => (
               <div key={s.n} className="pk-card cat" style={{ "--c": s.c }} aria-label={`Bước ${s.n}: ${s.title}`}>
                 <div className="pk-top"><span className="lv-ic" style={{ "--c": s.c }}>{s.n}</span></div>
@@ -155,8 +155,8 @@ export default function PublicHomePage() {
         <div className="wrap feat-grid rev">
           <div className="feat-copy reveal">
             <h2 id="fx-title">Thi thử như phòng thi thật</h2>
-            <p>Đề thi được bảo mật trước giờ làm bài và cấp ngẫu nhiên theo trình độ đầu vào của bạn.</p>
-            <Link className="btn exam fx-btn" to="/dang-nhap">Đăng nhập để thi thử</Link>
+            <p>Mô phỏng chuẩn phòng thi HSK 3.0 với đồng hồ máy chủ, khóa phần thi một chiều và đề ngẫu nhiên — mở khóa ngay sau khi bạn hoàn thành lộ trình cấp độ.</p>
+            <Link className="btn exam fx-btn" to="/dang-ky">Đăng ký để bắt đầu lộ trình</Link>
           </div>
           <div className="feat-art reveal" aria-hidden="true">
             <div className="exam-art">
@@ -205,7 +205,7 @@ export default function PublicHomePage() {
         <div className="wrap feat-grid rev">
           <div className="feat-copy reveal">
             <h2 id="f4-title">Học đều, nhớ lâu</h2>
-            <p>Xiang nhắc bạn quay lại mỗi ngày và ôn đúng những câu còn quên.</p>
+            <p>Hoàn thành ít nhất 1 bài ôn luyện mỗi ngày để thắp sáng chuỗi ngày học liên tiếp và củng cố lại những câu còn sai trong Sổ tay.</p>
           </div>
           <div className="feat-art reveal" aria-hidden="true">
             <div className="streak">
@@ -221,9 +221,9 @@ export default function PublicHomePage() {
       {/* CTA */}
       <section className="h-cta" aria-labelledby="cta-title">
         <div className="wrap" style={{ textAlign: "center" }}>
-          <h2 id="cta-title" className="reveal">Sẵn sàng đánh giá trình độ HSK cùng Xiang?</h2>
+          <h2 id="cta-title" className="reveal">Bắt đầu luyện thi HSK ở cấp phù hợp</h2>
           <div className="reveal" style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "26px" }}>
-            <Link className="btn btn-xl" to="/dang-ky" style={{ width: "auto", padding: "0 32px" }}>Tạo tài khoản & Đánh giá ngay</Link>
+            <Link className="btn btn-xl" to="/dang-ky" style={{ width: "auto", padding: "0 32px" }}>Tạo tài khoản</Link>
             <Link className="btn btn-xl plain" to="/dang-nhap" style={{ width: "auto", padding: "0 32px" }}>Đã có tài khoản? Đăng nhập</Link>
           </div>
         </div>

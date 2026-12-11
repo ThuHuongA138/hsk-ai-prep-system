@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import Icon from "../../../shared/components/Icon.jsx";
 import { useRequest } from "../../../shared/api/useRequest.js";
@@ -34,27 +34,36 @@ const fold = (s) =>
 function Viewer({ item, token, onClose }) {
   const [url, setUrl] = useState(null);
   const [error, setError] = useState("");
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
-    let alive = true;
+    const controller = new AbortController();
     let made = null;
-    fetchMaterialUrl(token, item.id)
+    setUrl(null);
+    setError("");
+    fetchMaterialUrl(token, item.id, controller.signal)
       .then((u) => {
         made = u;
-        if (alive) setUrl(u);
+        if (!controller.signal.aborted) setUrl(u);
         else URL.revokeObjectURL(u);
       })
-      .catch((e) => alive && setError(e.message || "Không mở được tài liệu"));
-    const onKey = (e) => e.key === "Escape" && onClose();
+      .catch((e) => {
+        if (controller.signal.aborted || e?.name === "AbortError") return;
+        setError(e.message || "Không mở được tài liệu");
+      });
+    const onKey = (e) => e.key === "Escape" && onCloseRef.current?.();
     window.addEventListener("keydown", onKey);
     return () => {
-      alive = false;
+      controller.abort();
       window.removeEventListener("keydown", onKey);
       if (made) URL.revokeObjectURL(made);
     };
-  }, [item.id, token, onClose]);
+  }, [item.id, token]);
 
   const kind = KIND[item.loai_tep];
+  // Điện thoại/máy bảng không hiển thị PDF trong iframe (khung trắng) -> mở thẳng bằng trình xem PDF của trình duyệt
+  const touch = window.matchMedia("(pointer: coarse)").matches;
 
   return (
     <div
@@ -75,23 +84,32 @@ function Viewer({ item, token, onClose }) {
             </small>
           </div>
           {url && (
-            <a className="xc-btn xc-btn--plain xc-btn--sm" href={url} download={`${item.ten}.${item.loai_tep}`}>
-              Tải về
-            </a>
-          )}
-          {url && (
-            <a className="xc-btn xc-btn--plain xc-btn--sm" href={url} target="_blank" rel="noreferrer">
-              Mở tab mới
-            </a>
+            <div className="tl-view__acts">
+              <a className="xc-btn xc-btn--plain xc-btn--sm" href={url} download={`${item.ten}.${item.loai_tep}`}>
+                Tải về
+              </a>
+              <a className="xc-btn xc-btn--plain xc-btn--sm" href={url} target="_blank" rel="noreferrer">
+                Mở tab mới
+              </a>
+            </div>
           )}
           <button type="button" className="tl-view__close" onClick={onClose} aria-label="Đóng">
-            ✕
+            <Icon name="x" size={16} />
           </button>
         </header>
+        {item.mo_ta && <p className="tl-view__desc">{item.mo_ta}</p>}
         <div className="tl-view__body">
           {error && <p role="alert">{error}</p>}
           {!url && !error && <p className="xc-muted">Đang mở tài liệu...</p>}
-          {url && item.loai_tep === "pdf" && <iframe title={item.ten} src={url} />}
+          {url && item.loai_tep === "pdf" && !touch && <iframe title={item.ten} src={url} />}
+          {url && item.loai_tep === "pdf" && touch && (
+            <div className="tl-view__open">
+              <p>Trình duyệt điện thoại không xem PDF trong khung này.</p>
+              <a className="xc-btn" href={url} target="_blank" rel="noreferrer">
+                Mở tài liệu
+              </a>
+            </div>
+          )}
           {url && kind === "Ảnh" && <img src={url} alt={item.ten} />}
           {url && kind === "Âm thanh" && <audio src={url} controls autoPlay />}
         </div>
@@ -102,12 +120,14 @@ function Viewer({ item, token, onClose }) {
 
 export default function MaterialsPage() {
   const { token } = useAuth();
-  const { data, error, loading } = useRequest((signal) => listMaterials(token, signal), [token]);
+  const [reloadTick, setReloadTick] = useState(0);
+  const { data, error, loading } = useRequest((signal) => listMaterials(token, signal), [token, reloadTick]);
   const [cap, setCap] = useState("");
   const [skill, setSkill] = useState("");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(null);
-  const links = useRequest((signal) => listExternal(token, signal), [token]);
+  const links = useRequest((signal) => listExternal(token, signal), [token, reloadTick]);
+  const closeViewer = useCallback(() => setOpen(null), []);
 
   const items = data || [];
   const levels = useMemo(() => {
@@ -124,9 +144,13 @@ export default function MaterialsPage() {
   );
   const hasGeneral = items.some((t) => !t.cap_do_id);
   const capName = cap && cap !== "chung" ? (levels.find(([id]) => String(id) === cap)?.[1] || "").replace(/\s/g, "") : "";
-  const shownLinks = (links.data || []).filter(
-    (x) => (!capName || x.cap.includes(capName)) && (!skill || x.ky_nang.includes(skill))
-  );
+  const shownLinks = (links.data || []).filter((x) => {
+    if (cap === "chung") return false;
+    if (capName && !x.cap.includes(capName)) return false;
+    if (skill && !x.ky_nang.includes(skill)) return false;
+    if (q.trim() && !fold(`${x.ten} ${x.mo_ta}`).includes(fold(q.trim()))) return false;
+    return true;
+  });
   const hasFilter = Boolean(cap || skill || q.trim());
 
   function resetFilters() {
@@ -136,14 +160,20 @@ export default function MaterialsPage() {
   }
 
   return (
-    <section className="xc tl">
+    <section className="xc">
       <header className="xc-head">
-        <span className="xc-eyebrow">Thư viện học liệu HSK 1–4</span>
-        <h1>Tài liệu ôn tập</h1>
-        <p>Tổng hợp sổ tay từ vựng, cẩm nang ngữ pháp, mẹo làm bài Nghe – Đọc – Viết xem trực tiếp ngay trên web.</p>
+        <h1>Tài liệu tra cứu</h1>
+        <p>Tài liệu tổng hợp kiến thức HSK 1–4 để bạn tra cứu bất cứ lúc nào. Điều kiện mở Thi thử được tính từ tiến độ Ôn luyện.</p>
       </header>
 
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <div className="xc-empty" role="alert">
+          <p>{error}</p>
+          <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" onClick={() => setReloadTick((k) => k + 1)}>
+            Thử lại
+          </button>
+        </div>
+      )}
       {loading && <p className="xc-muted">Đang tải thư viện tài liệu...</p>}
       {data && !items.length && (
         <div className="xc-empty">
@@ -170,7 +200,7 @@ export default function MaterialsPage() {
                 />
                 {q && (
                   <button type="button" className="tl-search__clear" onClick={() => setQ("")} aria-label="Xóa từ khóa">
-                    ✕
+                    <Icon name="x" size={14} />
                   </button>
                 )}
               </div>
@@ -288,6 +318,8 @@ export default function MaterialsPage() {
         </>
       )}
 
+      {links.error && <p role="alert" className="xc-muted">{links.error}</p>}
+
       {shownLinks.length > 0 && (
         <div className="tl-links">
           <div className="tl-links__head">
@@ -308,7 +340,7 @@ export default function MaterialsPage() {
         </div>
       )}
 
-      {open && <Viewer item={open} token={token} onClose={() => setOpen(null)} />}
+      {open && <Viewer item={open} token={token} onClose={closeViewer} />}
     </section>
   );
 }

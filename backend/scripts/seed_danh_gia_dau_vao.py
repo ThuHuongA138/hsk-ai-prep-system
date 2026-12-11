@@ -1,11 +1,18 @@
-"""Nạp danh mục Nhóm kiến thức và Ngân hàng câu hỏi Đánh giá đầu vào 8 câu (HSK 1–4).
+"""Nạp bộ đề cố định 11 câu + 12 câu Adaptive Retest (4 HSK 1, 4 HSK 2, 4 HSK 3) cho Khảo sát đầu vào.
 
 - Chạy an toàn nhiều lần (idempotent): không tạo trùng câu hỏi nếu đã nạp.
-- Kiểm tra tệp âm thanh vật lý trên ổ đĩa (`backend/uploads/`) trước khi bật `dung_dau_vao = 1` và `da_kiem_tra_audio = 1` cho câu Nghe.
-- Bổ sung đầy đủ câu Dịch (`dich_cau` HSK 1–4) cho Câu 7 và câu Sắp xếp (`sap_xep` HSK 1–2) cho Câu 8.
+- Đề chính 11 câu (29 điểm, thứ tự cố định):
+  * HSK 1 (2 câu · 1đ/câu): Câu 1 Nghe, Câu 2 Đọc/Từ vựng
+  * HSK 2 (3 câu · 2đ/câu): Câu 3 Nghe, Câu 4 Đọc/Từ vựng, Câu 5 Viết (`sap_xep`)
+  * HSK 3 (3 câu · 3đ/câu): Câu 6 Nghe, Câu 7 Đọc/Từ vựng, Câu 8 Viết (`sap_xep`)
+  * HSK 4 (3 câu · 4đ/câu): Câu 9 Nghe, Câu 10 Đọc/Từ vựng, Câu 11 Viết (`sap_xep`)
+- Bộ Retest 12 câu (nạp sau để giữ thứ tự ưu tiên id/ma_goc_id sau đề chính 11 câu):
+  * Retest HSK 1 (4 câu): 2 Nghe + 2 Đọc/Từ vựng
+  * Retest HSK 2 (4 câu): 1 Nghe + 1 Đọc/Từ vựng + 2 Viết
+  * Retest HSK 3 (4 câu): 1 Nghe + 1 Đọc/Từ vựng + 2 Viết
 """
+import os
 from pathlib import Path
-import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -29,370 +36,409 @@ NHOM_KIEN_THUC = [
     ("lien_tu_quan_he", "Liên từ đối lập, nhân quả, giả thiết", "虽然…但是, 因为…所以, 如果…就, 不仅…而且, 无论…都"),
 ]
 
-TOPIC_PATTERNS = [
-    ("lien_tu_quan_he", re.compile(r"虽然|但是|因为|所以|如果|不仅|而且|无论|既然|尽管")),
-    ("cau_so_sanh_nhan_manh", re.compile(r"比|把|被|一样")),
-    ("tro_tu_dong_thai", re.compile(r"过|着|了")),
-    ("bo_ngu", re.compile(r"完|懂|清楚|起来|出去|进来|回去|得")),
-    ("thoi_gian_lich_hen", re.compile(r"点|分|月|号|日|星期|周|今天|明天|昨天|上午|下午|晚上|年|时候")),
-    ("vi_tri_phuong_huong", re.compile(r"上|下|里|外|前|后|左|右|旁边|中间|北|南|东|西|在")),
-    ("phu_dinh_nghi_van", re.compile(r"什么|谁|哪|怎么|多少|几|为什么|不|没|别")),
-    ("so_dem_luong_tu", re.compile(r"个|本|杯|件|张|条|岁|块|双|只|次")),
-    ("gia_dinh_nghe_nghiep", re.compile(r"爸爸|妈妈|哥哥|姐姐|弟弟|妹妹|老师|医生|学生|朋友|同学|丈夫|妻子")),
+# Đề chính cố định 11 câu (2–3–3–3)
+FIXED_PLACEMENT_PAPER: list[dict] = [
+    # HSK 1 (2 câu: Nghe, Đọc/TV)
+    {
+        "cap": "HSK1",
+        "ky_nang": "nghe",
+        "dang": "dien_chu",
+        "nhom": "thoi_gian_lich_hen",
+        "noi_dung": "我们明天上午九点见。",
+        "tep_audio": "audio/khao_sat/nghe_de_viet_hsk1_02.mp3",
+        "cau_hoi": "Hai người hẹn gặp lúc mấy giờ? Ghi cả giờ và buổi bằng tiếng Việt.",
+        "dich_nghia": "Mai chúng ta gặp lúc 9 giờ sáng.",
+        "tieu_chi": "Nêu đủ 9 giờ và buổi sáng.",
+        "giai_thich": "上午九点 là 9 giờ sáng. 上午 chỉ buổi sáng và 九点 là 9 giờ.",
+        "chap_nhan": ["9 giờ sáng", "chín giờ sáng", "9h sáng", "09:00", "lúc 9 giờ sáng",
+                      "sáng mai lúc 9 giờ", "9 giờ sáng mai"],
+    },
+    {
+        "cap": "HSK1",
+        "ky_nang": "doc",
+        "dang": "dien_chu",
+        "nhom": "gia_dinh_nghe_nghiep",
+        "noi_dung": "爸爸在医院工作。",
+        "pinyin": "bàba zài yīyuàn gōngzuò",
+        "cau_hoi": "Bố làm việc ở đâu? Trả lời ngắn bằng tiếng Việt.",
+        "dich_nghia": "Bố làm việc ở bệnh viện.",
+        "tieu_chi": "Nhận diện từ vựng nơi chốn HSK 1 (医院) và cấu trúc 在…工作.",
+        "giai_thich": "医院 (yīyuàn) là bệnh viện; 在医院工作 nghĩa là làm việc ở bệnh viện.",
+        "chap_nhan": ["bệnh viện", "ở bệnh viện", "tại bệnh viện", "nhà thương"],
+    },
+    # HSK 2 (3 câu: Nghe, Đọc/TV, Viết)
+    {
+        "cap": "HSK2",
+        "ky_nang": "nghe",
+        "dang": "dien_chu",
+        "nhom": "vi_tri_phuong_huong",
+        "noi_dung": "你的手机在桌子上。",
+        "tep_audio": "audio/khao_sat/nghe_hsk2_08.mp3",
+        "cau_hoi": "Chiếc điện thoại đang đặt ở đâu? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Điện thoại của bạn ở trên bàn.",
+        "tieu_chi": "Xác định vị trí đồ vật là ở trên bàn.",
+        "giai_thich": "桌子 (zhuōzi) là cái bàn, 在桌子上 nghĩa là ở trên bàn.",
+        "chap_nhan": ["trên bàn", "ở trên bàn", "trên cái bàn", "trên mặt bàn", "nằm trên bàn"],
+    },
+    {
+        "cap": "HSK2",
+        "ky_nang": "doc",
+        "dang": "dien_chu",
+        "nhom": "tro_tu_dong_thai",
+        "noi_dung": "我没坐过飞机。我坐过火车。",
+        "pinyin": "wǒ méi zuò guo fēijī. wǒ zuò guo huǒchē",
+        "cau_hoi": "Người nói đã từng đi bằng phương tiện gì? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Tôi chưa từng đi máy bay. Tôi đã từng đi tàu hỏa.",
+        "tieu_chi": "Phân biệt 没坐过 và 坐过 để xác định phương tiện là tàu hỏa.",
+        "giai_thich": "过 chỉ trải nghiệm đã có. 没坐过飞机 là chưa từng đi máy bay, còn 坐过火车 là đã từng đi tàu hỏa.",
+        "chap_nhan": ["tàu hỏa", "tàu hoả", "xe lửa", "đi tàu hỏa", "đi xe lửa",
+                      "đã từng đi tàu hỏa", "đã từng đi xe lửa", "bằng tàu hỏa", "bằng xe lửa"],
+    },
+    {
+        "cap": "HSK2",
+        "ky_nang": "viet",
+        "dang": "sap_xep",
+        "nhom": "cau_so_sanh_nhan_manh",
+        "lua_chon": ["我哥哥", "比", "我", "高", "很多"],
+        "dich_nghia": "Anh trai tôi cao hơn tôi rất nhiều.",
+        "tieu_chi": "Sắp xếp đúng cấu trúc so sánh chữ 比: A + 比 + B + Tính từ + Mức độ.",
+        "giai_thich": "Cấu trúc so sánh chữ 比: 我哥哥 (A) + 比 + 我 (B) + 高 + 很多.",
+        "chap_nhan": ["我哥哥比我高很多"],
+    },
+    # HSK 3 (3 câu: Nghe, Đọc/TV, Viết - không Pinyin ở Đọc & Viết)
+    {
+        "cap": "HSK3",
+        "ky_nang": "nghe",
+        "dang": "dien_chu",
+        "nhom": "bo_ngu",
+        "noi_dung": "这个问题太难了，我回答不了。",
+        "tep_audio": "audio/khao_sat/nghe_hsk3_10.mp3",
+        "cau_hoi": "Người nói không làm được việc gì? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Câu hỏi này khó quá, tôi không trả lời được.",
+        "tieu_chi": "Nêu được hành động không thể thực hiện là trả lời câu hỏi.",
+        "giai_thich": "回答不了 nghĩa là không thể trả lời. 不了 đi sau động từ biểu thị không thể thực hiện.",
+        "chap_nhan": ["trả lời", "trả lời câu hỏi", "trả lời câu này", "trả lời câu hỏi này",
+                      "không trả lời được", "không trả lời được câu hỏi", "không thể trả lời câu hỏi", "không trả lời nổi"],
+    },
+    {
+        "cap": "HSK3",
+        "ky_nang": "doc",
+        "dang": "dien_chu",
+        "nhom": "thoi_gian_lich_hen",
+        "noi_dung": "会议八点开始，小李八点半才到。他迟到了。",
+        "cau_hoi": "Trong câu trên, 迟到 nghĩa là gì? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Cuộc họp bắt đầu lúc 8 giờ, đến 8 giờ rưỡi Tiểu Lý mới tới. Anh ấy đến muộn.",
+        "tieu_chi": "Hiểu 迟到 là đến muộn / đến trễ.",
+        "giai_thich": "Tiểu Lý tới sau giờ bắt đầu cuộc họp. 迟到 (chídào) nghĩa là đến muộn.",
+        "chap_nhan": ["đến muộn", "đến trễ", "tới muộn", "tới trễ", "đi muộn", "đến muộn giờ", "đến trễ giờ"],
+    },
+    {
+        "cap": "HSK3",
+        "ky_nang": "viet",
+        "dang": "sap_xep",
+        "nhom": "cau_so_sanh_nhan_manh",
+        "lua_chon": ["他", "把", "手机", "忘在", "出租车上了"],
+        "dich_nghia": "Anh ấy để quên điện thoại trên xe taxi rồi.",
+        "tieu_chi": "Sắp xếp đúng cấu trúc câu chữ 把: S + 把 + O + V + Kết quả.",
+        "giai_thich": "Câu chữ 把 diễn tả tác động lên tân ngữ xác định: 他 + 把 + 手机 + 忘在 + 出租车上了.",
+        "chap_nhan": ["他把手机忘在出租车上了"],
+    },
+    # HSK 4 (3 câu: Nghe, Đọc/TV, Viết)
+    {
+        "cap": "HSK4",
+        "ky_nang": "nghe",
+        "dang": "dien_chu",
+        "nhom": "lien_tu_quan_he",
+        "noi_dung": "我本来打算坐地铁去机场，结果地铁停运了，只好打车。",
+        "tep_audio": "audio/khao_sat/nghe_de_viet_hsk4_10.mp3",
+        "cau_hoi": "Cuối cùng người nói đi sân bay bằng phương tiện gì? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Ban đầu tôi định đi tàu điện ngầm ra sân bay, nhưng tàu ngừng chạy nên đành đi taxi.",
+        "tieu_chi": "Xác định taxi là phương tiện thực tế người nói chọn sau chuyển ngoặt 本来…结果…只好.",
+        "giai_thich": "本来 nêu dự định ban đầu (tàu điện ngầm). 只好打车 cho biết cuối cùng người nói đành đi taxi.",
+        "chap_nhan": ["taxi", "đi taxi", "xe taxi", "bằng taxi", "bắt taxi", "gọi taxi", "đi bằng taxi"],
+    },
+    {
+        "cap": "HSK4",
+        "ky_nang": "doc",
+        "dang": "dien_chu",
+        "nhom": "lien_tu_quan_he",
+        "noi_dung": "无论明天下不下雨，比赛都会举行。",
+        "cau_hoi": "Nếu trời mưa thì trận đấu sẽ thế nào? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Dù ngày mai mưa hay không, trận đấu vẫn sẽ diễn ra.",
+        "tieu_chi": "Khẳng định trận đấu vẫn diễn ra khi trời mưa.",
+        "giai_thich": "无论…都… diễn tả kết quả không đổi dù điều kiện thay đổi; 举行 nghĩa là tổ chức, diễn ra.",
+        "chap_nhan": ["trận đấu vẫn diễn ra", "trận đấu vẫn được tổ chức", "trời mưa trận đấu vẫn diễn ra",
+                      "có mưa vẫn thi đấu", "dù mưa hay không trận đấu vẫn diễn ra", "vẫn diễn ra",
+                      "vẫn tổ chức", "vẫn thi đấu"],
+    },
+    {
+        "cap": "HSK4",
+        "ky_nang": "viet",
+        "dang": "sap_xep",
+        "nhom": "cau_so_sanh_nhan_manh",
+        "lua_chon": ["那场会议", "因为", "天气原因", "被", "推迟到", "下周一了"],
+        "dich_nghia": "Cuộc họp đó vì lý do thời tiết nên bị hoãn đến thứ Hai tuần sau rồi.",
+        "tieu_chi": "Sắp xếp đúng câu phức nguyên nhân + bị động chữ 被.",
+        "giai_thich": "Chủ ngữ chịu tác động (那场会议) + nguyên nhân (因为天气原因) + 被 + động từ kết quả (推迟到下周一了).",
+        "chap_nhan": [
+            "那场会议因为天气原因被推迟到下周一了",
+            "因为天气原因那场会议被推迟到下周一了",
+        ],
+    },
 ]
 
-DICH_CAU_SEED = [
-    # HSK 1
-    ("HSK1", "thoi_gian_lich_hen", "明天 上午 八 点 我们 见。", "míngtiān shàngwǔ bā diǎn wǒmen jiàn .",
-     "Sáng mai 8 giờ chúng ta gặp nhau.",
-     "Đạt đủ 3 ý: thời gian (sáng mai 8 giờ), chủ ngữ (chúng ta/chúng mình), hành động (gặp nhau).",
-     "Trong tiếng Trung, trạng ngữ thời gian (明天上午八点) đặt trước hoặc ngay sau chủ ngữ, trước động từ (见).",
-     ["8 giờ sáng mai chúng ta gặp nhau", "Sáng ngày mai lúc 8 giờ chúng mình gặp nhau"]),
-    ("HSK1", "gia_dinh_nghe_nghiep", "我 姐姐 在 医院 工作。", "wǒ jiějie zài yīyuàn gōngzuò .",
-     "Chị gái tôi làm việc ở bệnh viện.",
-     "Đạt đủ 3 ý: chủ ngữ (chị gái tôi), nơi chốn (ở bệnh viện), động từ (làm việc).",
-     "Cấu trúc 在 + địa điểm + động từ (在医院工作 = làm việc tại bệnh viện).",
-     ["Chị tôi làm việc tại bệnh viện", "Chị gái của tôi đi làm ở bệnh viện"]),
-    ("HSK1", "phu_dinh_nghi_van", "这 个 汉字 怎么 读？", "zhè ge hànzì zěnme dú ?",
-     "Chữ Hán này đọc thế nào?",
-     "Đạt đủ ý đối tượng (chữ Hán này) và câu hỏi cách thức (đọc như thế nào / đọc sao).",
-     "怎么 + động từ dùng để hỏi cách thực hiện hành động (怎么读 = đọc thế nào).",
-     ["Chữ Hán này đọc như thế nào", "Chữ tiếng Trung này đọc ra sao"]),
-    ("HSK1", "so_dem_luong_tu", "桌子上 有 三 本 汉语 书。", "zhuōzishàng yǒu sān běn hànyǔ shū .",
-     "Trên bàn có ba quyển sách tiếng Trung.",
-     "Đạt đủ vị trí (trên bàn), số lượng (ba quyển/cuốn) và danh từ (sách tiếng Trung/tiếng Hán).",
-     "Lượng từ của sách là 本 (běn); cấu trúc Vị trí + 有 + Số lượng + Danh từ.",
-     ["Ở trên bàn có 3 cuốn sách tiếng Hán", "Trên cái bàn có ba quyển sách tiếng Trung"]),
-    # HSK 2
-    ("HSK2", "tro_tu_dong_thai", "我 去 过 两 次 北京。", "wǒ qù guo liǎng cì Běijīng .",
-     "Tôi đã từng đi Bắc Kinh hai lần.",
-     "Dịch rõ trợ từ kinh nghiệm 过 (đã từng) và bổ ngữ tần suất 两次 (hai lần) tới Bắc Kinh.",
-     "Động từ + 过 biểu thị trải nghiệm đã từng xảy ra trong quá khứ.",
-     ["Tôi từng đến Bắc Kinh 2 lần", "Mình đã đi Bắc Kinh hai lần rồi"]),
-    ("HSK2", "cau_so_sanh_nhan_manh", "今天 的 天气 比 昨天 冷 一点儿。", "jīntiān de tiānqì bǐ zuótiān lěng yìdiǎnr .",
-     "Thời tiết hôm nay lạnh hơn hôm qua một chút.",
-     "Dịch đúng cấu trúc so sánh hơn (hôm nay so với hôm qua) và mức độ (lạnh hơn một chút).",
-     "A 比 B + tính từ + 一点儿 biểu thị A hơn B một chút.",
-     ["Hôm nay trời lạnh hơn hôm qua một chút", "Thời tiết ngày hôm nay hơi lạnh hơn ngày hôm qua"]),
-    ("HSK2", "bo_ngu", "你 听 懂 老师 说 的 话 了 吗？", "nǐ tīng dǒng lǎoshī shuō de huà le ma ?",
-     "Bạn đã nghe hiểu lời thầy giáo nói chưa?",
-     "Dịch đúng bổ ngữ kết quả 听懂 (nghe hiểu) và cụm định ngữ 老师说的话 (lời thầy/cô giáo nói).",
-     "听懂 là động từ + bổ ngữ kết quả (nghe và hiểu được).",
-     ["Cậu nghe hiểu những gì cô giáo nói chưa", "Bạn có nghe hiểu lời giáo viên nói không"]),
-    ("HSK2", "thoi_gian_lich_hen", "从 我 家 到 机场 要 一 个 小时。", "cóng wǒ jiā dào jīchǎng yào yí ge xiǎoshí .",
-     "Từ nhà tôi đến sân bay mất một tiếng đồng hồ.",
-     "Đạt đủ cấu trúc 从…到… (từ nhà tôi tới sân bay) và thời lượng (mất/cần 1 giờ/tiếng).",
-     "从 A 到 B biểu thị khoảng cách từ điểm A đến điểm B; 要 biểu thị thời gian cần thiết.",
-     ["Đi từ nhà tôi ra sân bay mất 1 giờ", "Từ nhà mình tới sân bay tốn một tiếng"]),
-    # HSK 3
-    ("HSK3", "cau_so_sanh_nhan_manh", "请 把 桌子上 的 笔记本电脑 拿 给 我。", "qǐng bǎ zhuōzishàng de bǐjìběndiànnǎo ná gěi wǒ .",
-     "Xin hãy lấy chiếc máy tính xách tay trên bàn đưa cho tôi.",
-     "Dịch đúng câu chữ 把: đối tượng xác định (máy tính xách tay/laptop trên bàn) và hành động (lấy đưa cho tôi).",
-     "Câu chữ 把 đưa tân ngữ xác định lên trước động từ: 把 + Tân ngữ + Động từ + Thành phần khác.",
-     ["Làm ơn đưa giúp tôi cái laptop ở trên bàn", "Hãy cầm chiếc máy tính xách tay trên bàn đưa cho tôi"]),
-    ("HSK3", "lien_tu_quan_he", "虽然 下 着 大 雨，但是 他 还是 准时 到 了。", "suīrán xià zhe dà yǔ , dànshì tā háishi zhǔnshí dào le .",
-     "Mặc dù trời đang mưa to nhưng anh ấy vẫn đến đúng giờ.",
-     "Dịch đủ cặp quan hệ nhượng bộ Mặc dù... nhưng..., trạng thái mưa to và kết quả vẫn đến đúng giờ.",
-     "Cấu trúc 虽然…但是… kết hợp phó từ 还是 nhấn mạnh sự việc không đổi dù có trở ngại.",
-     ["Tuy trời mưa lớn nhưng anh ấy vẫn tới đúng giờ", "Dù đang mưa to, anh ấy vẫn đến đúng giờ"]),
-    ("HSK3", "bo_ngu", "他 汉语 说 得 越 来 越 流利 了。", "tā hànyǔ shuō de yuè lái yuè liúlì le .",
-     "Anh ấy nói tiếng Trung ngày càng lưu loát.",
-     "Dịch đúng bổ ngữ mức độ 说得… và cấu trúc 越来越… (càng ngày càng trôi chảy/lưu loát).",
-     "Động từ + 得 + 越来越 + Tính từ diễn tả mức độ tăng dần theo thời gian.",
-     ["Tiếng Trung của anh ấy nói càng ngày càng trôi chảy", "Anh ấy nói tiếng Hán ngày một lưu loát hơn"]),
-    ("HSK3", "tro_tu_dong_thai", "会议 室 的 门 开 着，里面 没 有 人。", "huìyì shì de mén kāi zhe , lǐmiàn méi yǒu rén .",
-     "Cửa phòng họp đang mở, bên trong không có ai.",
-     "Dịch đúng trạng thái tĩnh 开着 (đang mở) và mệnh đề sau (bên trong không có người).",
-     "Động từ + 着 biểu thị sự duy trì của trạng thái (门开着 = cửa đang để mở).",
-     ["Cửa phòng họp mở nhưng ở trong không có người", "Cửa của phòng họp đang mở, bên trong chẳng có ai"]),
-    # HSK 4
-    ("HSK4", "lien_tu_quan_he", "无论 遇到 多 大 的 困难，我们 都 不 应该 放弃。", "wúlùn yùdào duō dà de kùnnan , wǒmen dōu bù yīnggāi fàngqì .",
-     "Cho dù gặp phải khó khăn lớn đến đâu, chúng ta cũng không nên từ bỏ.",
-     "Dịch đúng cấu trúc điều kiện bất kể 无论…都… (bất luận/dù gặp khó khăn lớn thế nào) và kết luận (không nên bỏ cuộc/từ bỏ).",
-     "无论…都… đi với từ nghi vấn phiếm chỉ (多大) diễn tả kết quả không đổi trong mọi tình huống.",
-     ["Bất kể gặp khó khăn lớn thế nào chúng ta đều không nên bỏ cuộc", "Dù gặp khó khăn lớn tới đâu mình cũng không được từ bỏ"]),
-    ("HSK4", "cau_so_sanh_nhan_manh", "那 本 小说 已经被 翻译 成 十 几 种 语言 了。", "nà běn xiǎoshuō yǐjīng bèi fānyì chéng shí jǐ zhǒng yǔyán le .",
-     "Cuốn tiểu thuyết đó đã được dịch sang hơn mười thứ tiếng rồi.",
-     "Dịch đúng thể bị động 被翻译成 (đã được dịch thành/sang) và số ước lượng 十几种语言 (hơn mười ngôn ngữ/thứ tiếng).",
-     "被 + Động từ + 成 biểu thị đối tượng được biến đổi/chuyển dịch sang trạng thái hay ngôn ngữ khác.",
-     ["Quyển tiểu thuyết kia đã được dịch ra mười mấy ngôn ngữ rồi", "Cuốn tiểu thuyết ấy đã được dịch sang hơn chục thứ tiếng"]),
-    ("HSK4", "lien_tu_quan_he", "养成 良好 的 阅读 习惯 不仅 能 丰富 知识，而且 有助于 提高 写作 能力。",
-     "yǎngchéng liánghǎo de yuèdú xíguàn bùjǐn néng fēngfù zhīshi , érqiě yǒuzhùyú tígāo xiězuò nénglì .",
-     "Hình thành thói quen đọc sách tốt không những làm phong phú kiến thức mà còn giúp nâng cao khả năng viết.",
-     "Dịch đủ chủ ngữ (rèn luyện/hình thành thói quen đọc tốt) và cặp tăng tiến 不仅…而且… (mở rộng kiến thức + giúp cải thiện kỹ năng viết).",
-     "不仅…而且… nối hai vế tăng tiến; 有助于 mang nghĩa có ích/giúp ích cho việc gì.",
-     ["Rèn thói quen đọc sách tốt không chỉ mở rộng kiến thức mà còn giúp cải thiện kỹ năng viết"]),
-    ("HSK4", "bo_ngu", "做 任何 决定 之前，你 最好 先 把 情况 了解 清楚。", "zuò rènhé juédìng zhīqián , nǐ zuìhǎo xiān bǎ qíngkuàng liǎojiě qīngchu .",
-     "Trước khi đưa ra bất kỳ quyết định nào, tốt nhất bạn nên tìm hiểu rõ tình hình trước.",
-     "Dịch đủ mốc thời gian (trước khi đưa ra bất cứ quyết định nào), lời khuyên 最好 (tốt nhất nên) và 了解清楚 (tìm hiểu rõ tình hình).",
-     "……之前 (trước khi...); 最好 (tốt nhất nên); 把 + Tân ngữ + Động từ + Bổ ngữ kết quả (了解清楚).",
-     ["Trước khi quyết định bất cứ việc gì, tốt nhất bạn hãy nắm rõ tình hình trước"]),
+# Ngân hàng 12 câu Adaptive Retest (4 HSK 1, 4 HSK 2, 4 HSK 3)
+RETEST_PLACEMENT_BANK: list[dict] = [
+    # Retest HSK 1: 2 Nghe + 2 Đọc/Từ vựng
+    {
+        "cap": "HSK1",
+        "ky_nang": "nghe",
+        "dang": "dien_chu",
+        "nhom": "gia_dinh_nghe_nghiep",
+        "noi_dung": "我有一个女儿。",
+        "tep_audio": "audio/khao_sat/nghe_hsk1_01.mp3",
+        "cau_hoi": "Người nói có một đứa con như thế nào? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Tôi có một đứa con gái.",
+        "tieu_chi": "Nghe hiểu từ 女儿 (con gái).",
+        "giai_thich": "女儿 (nǚ'ér) nghĩa là con gái.",
+        "chap_nhan": ["con gái", "một con gái", "một đứa con gái", "gái"],
+    },
+    {
+        "cap": "HSK1",
+        "ky_nang": "nghe",
+        "dang": "dien_chu",
+        "nhom": "chao_hoi_giao_tiep",
+        "noi_dung": "我想喝水。",
+        "tep_audio": "audio/khao_sat/nghe_hsk1_03.mp3",
+        "cau_hoi": "Người nói muốn uống gì? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Tôi muốn uống nước.",
+        "tieu_chi": "Nghe hiểu động từ 喝 và danh từ 水.",
+        "giai_thich": "想喝水 (xiǎng hē shuǐ) nghĩa là muốn uống nước.",
+        "chap_nhan": ["nước", "uống nước", "một chút nước", "nước uống"],
+    },
+    {
+        "cap": "HSK1",
+        "ky_nang": "doc",
+        "dang": "dien_chu",
+        "nhom": "chao_hoi_giao_tiep",
+        "noi_dung": "今天天气很好。",
+        "pinyin": "jīntiān tiānqì hěn hǎo",
+        "cau_hoi": "Thời tiết hôm nay như thế nào? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Hôm nay thời tiết rất đẹp.",
+        "tieu_chi": "Hiểu 天气很好 là thời tiết rất đẹp / rất tốt.",
+        "giai_thich": "天气 (tiānqì) là thời tiết, 很好 là rất đẹp / rất tốt.",
+        "chap_nhan": ["rất đẹp", "đẹp", "rất tốt", "tốt", "thời tiết rất đẹp", "trời rất đẹp", "trời đẹp"],
+    },
+    {
+        "cap": "HSK1",
+        "ky_nang": "doc",
+        "dang": "dien_chu",
+        "nhom": "gia_dinh_nghe_nghiep",
+        "noi_dung": "我妈妈喜欢吃苹果。",
+        "pinyin": "wǒ māma xǐhuan chī píngguǒ",
+        "cau_hoi": "Mẹ của người nói thích ăn loại quả gì? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Mẹ tôi thích ăn táo.",
+        "tieu_chi": "Nhận diện từ 苹果 (táo).",
+        "giai_thich": "苹果 (píngguǒ) là quả táo.",
+        "chap_nhan": ["táo", "quả táo", "trái táo", "ăn táo"],
+    },
+    # Retest HSK 2: 1 Nghe + 1 Đọc/Từ vựng + 2 Viết
+    {
+        "cap": "HSK2",
+        "ky_nang": "nghe",
+        "dang": "dien_chu",
+        "nhom": "tro_tu_dong_thai",
+        "noi_dung": "我已经吃过早饭了。",
+        "tep_audio": "audio/khao_sat/nghe_hsk2_05.mp3",
+        "cau_hoi": "Người nói đã ăn bữa nào rồi? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Tôi đã ăn sáng rồi.",
+        "tieu_chi": "Nghe hiểu 早饭 (bữa sáng).",
+        "giai_thich": "早饭 (zǎofàn) nghĩa là bữa sáng; 已经…过…了 diễn tả việc đã hoàn thành.",
+        "chap_nhan": ["bữa sáng", "ăn sáng", "cơm sáng", "đã ăn sáng", "đã ăn sáng rồi", "sáng"],
+    },
+    {
+        "cap": "HSK2",
+        "ky_nang": "doc",
+        "dang": "dien_chu",
+        "nhom": "lien_tu_quan_he",
+        "noi_dung": "因为下雨，所以我们没去公园。",
+        "pinyin": "yīnwèi xiàyǔ, suǒyǐ wǒmen méi qù gōngyuán",
+        "cau_hoi": "Vì trời mưa nên họ đã không đi đâu? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Vì trời mưa nên chúng tôi không đi công viên.",
+        "tieu_chi": "Hiểu cặp 因为…所以… và từ 公园 (công viên).",
+        "giai_thich": "公园 (gōngyuán) là công viên; 没去公园 là không đi công viên.",
+        "chap_nhan": ["công viên", "đi công viên", "đến công viên"],
+    },
+    {
+        "cap": "HSK2",
+        "ky_nang": "viet",
+        "dang": "sap_xep",
+        "nhom": "cau_so_sanh_nhan_manh",
+        "lua_chon": ["今天", "比", "昨天", "冷", "一点儿"],
+        "dich_nghia": "Hôm nay lạnh hơn hôm qua một chút.",
+        "tieu_chi": "Đúng cấu trúc so sánh chữ 比 kèm bổ ngữ số lượng 一点儿.",
+        "giai_thich": "今天 + 比 + 昨天 + 冷 + 一点儿.",
+        "chap_nhan": ["今天比昨天冷一点儿"],
+    },
+    {
+        "cap": "HSK2",
+        "ky_nang": "viet",
+        "dang": "sap_xep",
+        "nhom": "chao_hoi_giao_tiep",
+        "lua_chon": ["请", "你", "帮我", "关一下", "窗户"],
+        "dich_nghia": "Nhờ bạn đóng giúp tôi cửa sổ với.",
+        "tieu_chi": "Đúng câu cầu khiến lịch sự 请 + Chủ ngữ + 帮我 + Động từ + Tân ngữ.",
+        "giai_thich": "请 + 你 + 帮我 + 关一下 + 窗户.",
+        "chap_nhan": ["请你帮我关一下窗户"],
+    },
+    # Retest HSK 3: 1 Nghe + 1 Đọc/Từ vựng + 2 Viết
+    {
+        "cap": "HSK3",
+        "ky_nang": "nghe",
+        "dang": "dien_chu",
+        "nhom": "thoi_gian_lich_hen",
+        "noi_dung": "周末我打算带孩子去动物园。",
+        "tep_audio": "audio/khao_sat/nghe_hsk3_11.mp3",
+        "cau_hoi": "Cuối tuần người nói định đưa con đi đâu? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Cuối tuần tôi định đưa con đi sở thú.",
+        "tieu_chi": "Nghe hiểu 动物园 (sở thú / vườn bách thú).",
+        "giai_thich": "动物园 (dòngwùyuán) là sở thú / vườn bách thú.",
+        "chap_nhan": ["sở thú", "đi sở thú", "vườn bách thú", "đi vườn bách thú", "công viên động vật"],
+    },
+    {
+        "cap": "HSK3",
+        "ky_nang": "doc",
+        "dang": "dien_chu",
+        "nhom": "lien_tu_quan_he",
+        "noi_dung": "如果明天不下雨，我们就去爬山。",
+        "cau_hoi": "Nếu ngày mai không mưa thì họ dự định đi làm gì? Trả lời bằng tiếng Việt.",
+        "dich_nghia": "Nếu mai không mưa thì chúng tôi đi leo núi.",
+        "tieu_chi": "Hiểu câu điều kiện 如果…就… và cụm 去爬山 (đi leo núi).",
+        "giai_thich": "爬山 (páshān) nghĩa là leo núi.",
+        "chap_nhan": ["leo núi", "đi leo núi", "trèo núi", "đi trèo núi"],
+    },
+    {
+        "cap": "HSK3",
+        "ky_nang": "viet",
+        "dang": "sap_xep",
+        "nhom": "vi_tri_phuong_huong",
+        "lua_chon": ["我", "在超市", "买了", "一些", "水果"],
+        "dich_nghia": "Tôi đã mua một ít trái cây ở siêu thị.",
+        "tieu_chi": "Trật tự trạng ngữ địa điểm đặt trước động từ: S + 在 + Địa điểm + V + O.",
+        "giai_thich": "Trong tiếng Trung, địa điểm thực hiện hành động đứng trước động từ: 我 + 在超市 + 买了 + 一些 + 水果.",
+        "chap_nhan": ["我在超市买了一些水果"],
+    },
+    {
+        "cap": "HSK3",
+        "ky_nang": "viet",
+        "dang": "sap_xep",
+        "nhom": "thoi_gian_lich_hen",
+        "lua_chon": ["哥哥", "每天", "都", "锻炼", "身体"],
+        "dich_nghia": "Anh trai mỗi ngày đều tập thể dục.",
+        "tieu_chi": "Trạng ngữ thời gian và phó từ 都 đặt trước động từ.",
+        "giai_thich": "哥哥 + 每天 + 都 + 锻炼 + 身体.",
+        "chap_nhan": ["哥哥每天都锻炼身体"],
+    },
 ]
 
-SAP_XEP_HSK12_SEED = [
-    # HSK 1 (Câu 8 nhánh HSK 1)
-    ("HSK1", "thoi_gian_lich_hen", "Chiều nay bạn đi đâu?", ["今天", "下午", "你", "去", "哪儿"], ["今天下午你去哪儿"]),
-    ("HSK1", "gia_dinh_nghe_nghiep", "Bố tôi là bác sĩ ở bệnh viện.", ["我", "爸爸", "是", "医院", "的", "医生"], ["我爸爸是医院的医生"]),
-    ("HSK1", "so_dem_luong_tu", "Tôi muốn mua hai cốc trà nóng.", ["我", "想", "买", "两", "杯", "热茶"], ["我想买两杯热茶"]),
-    ("HSK1", "vi_tri_phuong_huong", "Con mèo nhỏ ở dưới cái ghế.", ["小猫", "在", "椅子", "下面"], ["小猫在椅子下面"]),
-    # HSK 2 (Câu 8 nhánh HSK 2)
-    ("HSK2", "thoi_gian_lich_hen", "Mỗi sáng tôi đều chạy bộ nửa tiếng.", ["我", "每天", "早上", "都", "跑步", "半个小时"], ["我每天早上都跑步半个小时"]),
-    ("HSK2", "cau_so_sanh_nhan_manh", "Dưa hấu hôm nay ngọt hơn hôm qua.", ["今天", "的", "西瓜", "比", "昨天", "甜"], ["今天的西瓜比昨天甜"]),
-    ("HSK2", "tro_tu_dong_thai", "Tôi chưa từng xem bộ phim Trung Quốc này.", ["我", "没", "看", "过", "这个", "中国电影"], ["我没看过这个中国电影"]),
-    ("HSK2", "bo_ngu", "Bài tập hôm nay tôi đã làm xong rồi.", ["今天", "的", "作业", "我", "做完", "了"], ["今天的作业我做完了"]),
-]
+
+def _fixed_question_id(db, item: dict, cap_id: int, nhom_id: int) -> int:
+    audio = item.get("tep_audio")
+    if audio and (not (UPLOADS_DIR / audio).is_file() or not (UPLOADS_DIR / audio).stat().st_size):
+        raise ValueError(f"Thiếu tệp nghe của đề khảo sát: {audio}")
+
+    dang = item["dang"]
+    stem = " / ".join(item["lua_chon"]) if dang == "sap_xep" else item["noi_dung"]
+    scored = dang in ("dich_cau", "viet_mo")
+    fields = {
+        "dang": dang,
+        "cap_do_id": cap_id,
+        "ky_nang": item["ky_nang"],
+        "nhom_kien_thuc_id": nhom_id,
+        "noi_dung": stem,
+        "pinyin": item.get("pinyin"),
+        "dich_nghia": item["dich_nghia"],
+        "tieu_chi_mo_ta": item.get("tieu_chi"),
+        "giai_thich": item["giai_thich"],
+        "goi_y": item.get("cau_hoi"),
+        "tep_audio": audio,
+        "loi_nghe": stem if audio else None,
+        "diem_toi_da": 10 if scored else None,
+        "nguong_dat": 6 if scored else None,
+    }
+    options = [
+        (role, order, value)
+        for role, values in (("lua_chon", item.get("lua_chon", [])), ("dap_an_chap_nhan", item["chap_nhan"]))
+        for order, value in enumerate(values, start=1)
+    ]
+    existing = db.execute(
+        text("""SELECT * FROM cau_hoi
+                WHERE cap_do_id = :cap_do_id AND dang = :dang AND noi_dung = :noi_dung
+                  AND dung_on_luyen = 0 AND dung_thi_thu = 0
+                  AND trang_thai = 'da_dang' AND cau_cha_id IS NULL
+                ORDER BY id"""),
+        fields,
+    ).mappings().all()
+    for row in existing:
+        if any(row[name] != value for name, value in fields.items()):
+            continue
+        stored_options = db.execute(
+            text("""SELECT vai_tro, thu_tu, noi_dung FROM lua_chon_va_dap_an
+                    WHERE cau_hoi_id = :id ORDER BY vai_tro, thu_tu"""),
+            {"id": row["id"]},
+        ).all()
+        if sorted(tuple(option) for option in stored_options) == sorted(options):
+            return int(row["id"])
+
+    qid = next_root_id(db, "cau_hoi")
+    columns = ", ".join(fields)
+    values = ", ".join(f":{name}" for name in fields)
+    db.execute(
+        text(f"""INSERT INTO cau_hoi
+                 (id, ma_goc_id, phien_ban, dung_on_luyen, dung_thi_thu, dung_dau_vao,
+                  nguon_noi_dung, trang_thai, {columns})
+                 VALUES (:id, :id, 1, 0, 0, 0, 'tu_soan', 'da_dang', {values})"""),
+        {**fields, "id": qid},
+    )
+    db.execute(
+        text("""INSERT INTO lua_chon_va_dap_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung)
+                VALUES (:id, :role, :order, 0, :answer)"""),
+        [{"id": qid, "role": role, "order": order, "answer": answer} for role, order, answer in options],
+    )
+    return qid
 
 
-def _infer_topic_code(text_blob: str) -> str:
-    for code, pat in TOPIC_PATTERNS:
-        if pat.search(text_blob):
-            return code
-    return "chao_hoi_giao_tiep"
+def seed_fixed_paper(db) -> tuple[list[int], list[int]]:
+    from app.modules.placement.services.placement_service import _load_fixed_paper, _load_retest_paper
+
+    db.execute(
+        text("""INSERT IGNORE INTO chu_diem_kien_thuc (ma, ten, mo_ta, trang_thai)
+                VALUES (:ma, :ten, :mo_ta, 'hoat_dong')"""),
+        [{"ma": ma, "ten": ten, "mo_ta": mo_ta} for ma, ten, mo_ta in NHOM_KIEN_THUC],
+    )
+    topics = dict(db.execute(text("SELECT ma,id FROM chu_diem_kien_thuc")).all())
+    levels = dict(db.execute(text("SELECT ma,id FROM cap_do WHERE trang_thai='da_dang'")).all())
+    fixed_ids = [_fixed_question_id(db, item, levels[item["cap"]], topics[item["nhom"]]) for item in FIXED_PLACEMENT_PAPER]
+    retest_ids = [_fixed_question_id(db, item, levels[item["cap"]], topics[item["nhom"]]) for item in RETEST_PLACEMENT_BANK]
+    db.execute(text("UPDATE cau_hoi SET dung_dau_vao = 0 WHERE dung_dau_vao = 1"))
+    db.execute(text("UPDATE cau_hoi SET dung_dau_vao = 1 WHERE id = :id"), [{"id": qid} for qid in [*fixed_ids, *retest_ids]])
+    issued = _load_fixed_paper(db)
+    if [item["id"] for item in issued] != fixed_ids:
+        raise ValueError("Đề thực tế không khớp 11 câu hoặc sai thứ tự đã soạn.")
+    for lv_order in (1, 2, 3):
+        retest_picked = _load_retest_paper(db, lv_order, set(fixed_ids))
+        if len(retest_picked) != 4:
+            raise ValueError(f"Retest HSK {lv_order} không đủ 4 câu.")
+    return [int(item["id"]) for item in issued], retest_ids
 
 
 def main() -> None:
-    db = SessionLocal()
-    try:
-        # 1. Nạp 10 nhóm kiến thức chuẩn
-        for ma, ten, mo_ta in NHOM_KIEN_THUC:
-            db.execute(
-                text("""
-                    INSERT INTO nhom_kien_thuc (ma, ten, mo_ta, trang_thai)
-                    VALUES (:ma, :ten, :mt, 'hoat_dong')
-                    ON DUPLICATE KEY UPDATE ten = VALUES(ten), mo_ta = VALUES(mo_ta)
-                """),
-                {"ma": ma, "ten": ten, "mt": mo_ta},
-            )
-        topic_ids = {
-            r["ma"]: int(r["id"])
-            for r in db.execute(text("SELECT id, ma FROM nhom_kien_thuc")).mappings().all()
-        }
-        cap_ids = {
-            r["ma"]: int(r["id"])
-            for r in db.execute(text("SELECT id, ma FROM cap_do")).mappings().all()
-        }
-
-        # 2. Thực thi Phần 1 (bù khoi_tao cho tài khoản thiếu) & Phần 4 (tắt dung_on_luyen câu Nghe thiếu tep_audio riêng)
-        db.execute(text("""
-            INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, ly_do, so_luong, tao_luc)
-            SELECT n.id, 'khoi_tao', n.nang_luong, n.tao_luc
-            FROM nguoi_dung n
-            WHERE n.nang_luong > 0
-              AND NOT EXISTS (SELECT 1 FROM nhat_ky_thuong t WHERE t.nguoi_dung_id = n.id AND t.ly_do = 'khoi_tao')
-        """))
-        db.execute(text("""
-            UPDATE cau_hoi q
-            SET q.dung_on_luyen = 0
-            WHERE q.ky_nang = 'nghe'
-              AND q.tep_audio IS NULL
-              AND q.dung_thi_thu = 1
-              AND NOT EXISTS (
-                SELECT 1 FROM bo_de_cau_hoi i JOIN bo_de b ON b.id = i.bo_de_id
-                WHERE i.cau_hoi_id = q.id AND b.loai IN ('bai', 'cuoi_thua')
-              )
-        """))
-
-        # 3. Gắn nhom_kien_thuc_id cho các câu hỏi hiện có chưa được gắn nhóm
-        untagged = db.execute(
-            text("""
-                SELECT id, dang, COALESCE(noi_dung, '') AS noi_dung, COALESCE(loi_nghe, '') AS loi_nghe
-                FROM cau_hoi
-                WHERE dang <> 'ngu_lieu' AND nhom_kien_thuc_id IS NULL
-            """)
-        ).mappings().all()
-        for r in untagged:
-            code = _infer_topic_code(f"{r['noi_dung']} {r['loi_nghe']}")
-            db.execute(
-                text("UPDATE cau_hoi SET nhom_kien_thuc_id = :nid WHERE id = :id"),
-                {"nid": topic_ids[code], "id": r["id"]},
-            )
-
-        # 4. Bật dung_dau_vao = 1 cho các câu khách quan chất lượng cao đang có sẵn trong ngân hàng HSK 1–4
-        for cap_ma, cap_id in cap_ids.items():
-            # Từ vựng (chon_mot)
-            tv_ids = db.execute(
-                text("""
-                    SELECT id FROM cau_hoi
-                    WHERE cap_do_id = :c AND ky_nang = 'tu_vung' AND dang = 'chon_mot'
-                      AND cau_cha_id IS NULL AND trang_thai = 'da_dang'
-                    ORDER BY id LIMIT 20
-                """),
-                {"c": cap_id},
-            ).scalars().all()
-            if tv_ids:
-                for qid in tv_ids:
-                    db.execute(text("UPDATE cau_hoi SET dung_dau_vao = 1 WHERE id = :id"), {"id": int(qid)})
-
-            # Đọc (chon_mot / dung_sai không phụ thuộc hình thiếu)
-            doc_rows = db.execute(
-                text("""
-                    SELECT id, tep_hinh FROM cau_hoi
-                    WHERE cap_do_id = :c AND ky_nang = 'doc' AND dang IN ('chon_mot', 'dung_sai')
-                      AND cau_cha_id IS NULL AND trang_thai = 'da_dang'
-                    ORDER BY (dang = 'chon_mot') DESC, id LIMIT 25
-                """),
-                {"c": cap_id},
-            ).mappings().all()
-            picked_doc = 0
-            for r in doc_rows:
-                if r["tep_hinh"] and not (UPLOADS_DIR / r["tep_hinh"]).is_file():
-                    continue
-                db.execute(text("UPDATE cau_hoi SET dung_dau_vao = 1 WHERE id = :id"), {"id": int(r["id"])})
-                picked_doc += 1
-                if picked_doc >= 15:
-                    break
-
-            # Nghe (bắt buộc có tệp âm thanh thật trên ổ đĩa!)
-            nghe_rows = db.execute(
-                text("""
-                    SELECT id, tep_audio FROM cau_hoi
-                    WHERE cap_do_id = :c AND ky_nang = 'nghe' AND dang IN ('chon_mot', 'dung_sai')
-                      AND cau_cha_id IS NULL AND trang_thai = 'da_dang' AND tep_audio IS NOT NULL
-                    ORDER BY id
-                """),
-                {"c": cap_id},
-            ).mappings().all()
-            picked_nghe = 0
-            for r in nghe_rows:
-                if (UPLOADS_DIR / r["tep_audio"]).is_file():
-                    db.execute(
-                        text("UPDATE cau_hoi SET dung_dau_vao = 1, da_kiem_tra_audio = 1 WHERE id = :id"),
-                        {"id": int(r["id"])},
-                    )
-                    picked_nghe += 1
-                    if picked_nghe >= 15:
-                        break
-
-            # Viết sắp xếp câu có sẵn (HSK 3, HSK 4)
-            sx_ids = db.execute(
-                text("""
-                    SELECT id FROM cau_hoi
-                    WHERE cap_do_id = :c AND ky_nang = 'viet' AND dang = 'sap_xep'
-                      AND cau_cha_id IS NULL AND trang_thai = 'da_dang'
-                    ORDER BY id LIMIT 15
-                """),
-                {"c": cap_id},
-            ).scalars().all()
-            for qid in sx_ids:
-                db.execute(text("UPDATE cau_hoi SET dung_dau_vao = 1 WHERE id = :id"), {"id": int(qid)})
-
-        # 5. Nạp 16 câu Dịch câu (Câu 7: HSK 1–4) nếu chưa tồn tại
-        inserted_dich = 0
-        for cap_ma, nhom_ma, noi_dung, pinyin, dich_nghia, tieu_chi, giai_thich, chap_nhan in DICH_CAU_SEED:
-            exists = db.execute(
-                text("SELECT id FROM cau_hoi WHERE dang = 'dich_cau' AND noi_dung = :nd LIMIT 1"),
-                {"nd": noi_dung},
-            ).scalar_one_or_none()
-            if exists:
-                continue
-            new_id = next_root_id(db, "cau_hoi")
-            db.execute(
-                text("""
-                    INSERT INTO cau_hoi (
-                        id, ma_goc_id, phien_ban, dang, cap_do_id, ky_nang, nhom_kien_thuc_id,
-                        dung_on_luyen, dung_thi_thu, dung_dau_vao,
-                        noi_dung, pinyin, dich_nghia, tieu_chi_mo_ta, giai_thich,
-                        diem_toi_da, nguong_dat, nguon_noi_dung, trang_thai
-                    ) VALUES (
-                        :id, :id, 1, 'dich_cau', :cap, 'viet', :nhom,
-                        0, 0, 1,
-                        :nd, :py, :dn, :tc, :gt,
-                        10.00, 6.00, 'tu_soan', 'da_dang'
-                    )
-                """),
-                {
-                    "id": new_id,
-                    "cap": cap_ids[cap_ma],
-                    "nhom": topic_ids[nhom_ma],
-                    "nd": noi_dung,
-                    "py": pinyin,
-                    "dn": dich_nghia,
-                    "tc": tieu_chi,
-                    "gt": giai_thich,
-                },
-            )
-            for idx, ans in enumerate(chap_nhan, start=1):
-                db.execute(
-                    text("""
-                        INSERT INTO phuong_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung)
-                        VALUES (:q, 'dap_an_chap_nhan', :t, 0, :nd)
-                    """),
-                    {"q": new_id, "t": idx, "nd": ans},
-                )
-            inserted_dich += 1
-
-        # 6. Nạp 8 câu Sắp xếp từ cho HSK 1 & HSK 2 (Câu 8 nhánh HSK 1–2) nếu chưa tồn tại
-        inserted_sx = 0
-        for cap_ma, nhom_ma, nghia_vi, pieces, accepted in SAP_XEP_HSK12_SEED:
-            stem = " / ".join(pieces)
-            exists = db.execute(
-                text("SELECT id FROM cau_hoi WHERE dang = 'sap_xep' AND ky_nang = 'viet' AND dich_nghia = :dn LIMIT 1"),
-                {"dn": nghia_vi},
-            ).scalar_one_or_none()
-            if exists:
-                continue
-            new_id = next_root_id(db, "cau_hoi")
-            db.execute(
-                text("""
-                    INSERT INTO cau_hoi (
-                        id, ma_goc_id, phien_ban, dang, cap_do_id, ky_nang, nhom_kien_thuc_id,
-                        dung_on_luyen, dung_thi_thu, dung_dau_vao,
-                        noi_dung, dich_nghia, giai_thich, nguon_noi_dung, trang_thai
-                    ) VALUES (
-                        :id, :id, 1, 'sap_xep', :cap, 'viet', :nhom,
-                        1, 0, 1,
-                        :nd, :dn, :gt, 'tu_soan', 'da_dang'
-                    )
-                """),
-                {
-                    "id": new_id,
-                    "cap": cap_ids[cap_ma],
-                    "nhom": topic_ids[nhom_ma],
-                    "nd": stem,
-                    "dn": nghia_vi,
-                    "gt": f"Trật tự chuẩn: {accepted[0]} ({nghia_vi})",
-                },
-            )
-            for idx, piece in enumerate(pieces, start=1):
-                db.execute(
-                    text("""
-                        INSERT INTO phuong_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung)
-                        VALUES (:q, 'lua_chon', :t, 0, :nd)
-                    """),
-                    {"q": new_id, "t": idx, "nd": piece},
-                )
-            for idx, acc in enumerate(accepted, start=1):
-                db.execute(
-                    text("""
-                        INSERT INTO phuong_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung)
-                        VALUES (:q, 'dap_an_chap_nhan', :t, 0, :nd)
-                    """),
-                    {"q": new_id, "t": idx, "nd": acc},
-                )
-            inserted_sx += 1
-
-        db.commit()
-
-        # In bảng đối chiếu số câu đánh giá đầu vào theo từng cấp × kỹ năng × dạng câu
-        print(f"SEED_DONE: +{inserted_dich} dich_cau, +{inserted_sx} sap_xep HSK1-2")
-        summary = db.execute(
-            text("""
-                SELECT c.ma, q.ky_nang, q.dang, COUNT(*) AS so_cau_dau_vao
-                FROM cau_hoi q JOIN cap_do c ON c.id = q.cap_do_id
-                WHERE q.dung_dau_vao = 1 AND q.trang_thai = 'da_dang' AND q.cau_cha_id IS NULL
-                GROUP BY c.ma, q.ky_nang, q.dang
-                ORDER BY c.thu_tu, q.ky_nang, q.dang
-            """)
-        ).mappings().all()
-        for r in summary:
-            print(" ", dict(r))
-        lech = db.execute(text("SELECT COUNT(*) FROM v_doi_soat_nang_luong WHERE so_du_luu <> so_du_tinh")).scalar_one()
-        print("DOI_SOAT_NANG_LUONG_LECH:", lech)
-    except Exception:
-        db.rollback()
-        raise
-    finally:
-        db.close()
+    if (os.getenv("DB_HOST") or "localhost") not in ("localhost", "127.0.0.1", "::1"):
+        raise SystemExit("Chỉ nạp đề vào CSDL cục bộ.")
+    with SessionLocal.begin() as db:
+        fixed_ids, retest_ids = seed_fixed_paper(db)
+    print(f"Đã nạp 11 câu khảo sát chính: {fixed_ids}")
+    print(f"Đã nạp 12 câu Adaptive Retest: {retest_ids}")
 
 
 if __name__ == "__main__":

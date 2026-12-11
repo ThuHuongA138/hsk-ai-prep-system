@@ -22,7 +22,7 @@
 .xc-head .sp-top2 h1 { font-size: clamp(32px, 4.6vw, 52px); }
 
 /* ---------- Bản đồ ở chế độ sáng: không khung, ô nổi trên nền be
-   Màu theo trạng thái (không theo thửa): Đang mở = san hô, Đã xong = xanh ngọc, Thu hoạch = vàng, Chưa mở = xám ---------- */
+   Màu theo trạng thái (không theo chủ đề): Đang mở = san hô, Đã xong = xanh ngọc, Thu hoạch = vàng, Chưa mở = xám ---------- */
 html:not([data-theme="dark"]) .sp-board { --field: var(--bg, #E4E1DB); background: none; border: 0; box-shadow: none; padding: 6px 0 10px; overflow: visible; }
 html:not([data-theme="dark"]) .sp-path__edge { stroke: #B7D3B4; }
 html:not([data-theme="dark"]) .sp-path__road { stroke: #E2C796; }
@@ -49,7 +49,7 @@ html:not([data-theme="dark"]) .sp-node.is-current .sp-node__top { box-shadow: 0 
   html:not([data-theme="dark"]) .sp-node.is-current .sp-node__top { animation-name: sp-glow-l; }
 }
 html:not([data-theme="dark"]) .sp-node:focus-visible .sp-node__top { outline-color: #2A958E; }
-/* Biển thửa, trang trí, sông */
+/* Biển chủ đề, trang trí, sông */
 html:not([data-theme="dark"]) .sp-sign.is-dim { background: linear-gradient(#B29A7E, #A08668); color: #FFF8EE; box-shadow: 0 6px 0 #7A6349; }
 html:not([data-theme="dark"]) .sp-sign.is-dim small { color: #F3E3CB; }
 html:not([data-theme="dark"]) .sp-xiang { filter: drop-shadow(0 8px 8px rgba(60,50,30,.22)); }
@@ -61,11 +61,13 @@ html:not([data-theme="dark"]) .sp-bridge { top: -2px; height: 38px; }
 html:not([data-theme="dark"]) .sp-empty p { background: #F3F1EC; border-color: #BDB6AB; color: #434D58; }
 html:not([data-theme="dark"]) .sp-road { background: linear-gradient(90deg, #B7D3B4 0 5px, #E2C796 5px 25px, #B7D3B4 25px); }
 
-/* ---------- Vượt đến thửa: nút trên biển thửa khóa, nhãn "Đã vượt", ô Đã vượt (tím) ---------- */
+/* ---------- Vượt đến chủ đề: nút trên biển chủ đề khóa, nhãn "Đã vượt", ô Đã vượt (tím) ---------- */
 .xc .sp-skip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 14px; border: 0; border-radius: 999px;
   background: #FFF8EE; color: #5B3E8F; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
 .xc .sp-skip:hover { background: #FFFFFF; }
 .xc .sp-skip:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+.sp-skip-locked { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(0,0,0,.18); color: #FFF8EE; font-size: 12px; font-weight: 700; }
 .sp-sign__tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-style: normal;
   font-size: 12px; font-weight: 800; background: rgba(255,255,255,.22); color: #FFF4E2; }
 .sp-node.st-da_vuot .sp-node__top { background: linear-gradient(#A98BDB, #8D6CC9); box-shadow: 0 8px 0 #63469A; color: #FFFFFF; }

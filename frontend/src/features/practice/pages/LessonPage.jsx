@@ -21,7 +21,6 @@ import {
   checkAnswer,
   getLessonAttempt,
   markLessonSolutionViewed,
-  openLessonHint,
   startLesson,
 } from "../api/practiceApi.js";
 import "../styles/practice.css";
@@ -61,16 +60,33 @@ export default function LessonPage() {
     [token, luotId, navigate]
   );
 
+  function stopLessonAudio() {
+    if (lessonAudio) {
+      lessonAudio.pause();
+      lessonAudio = null;
+    }
+  }
+
   useEffect(() => {
     const controller = new AbortController();
+    stopLessonAudio();
     setData(null);
+    setError("");
     setShown(null);
+    setSkipNote("");
+    setChatOpen(false);
+    setExitOpen(false);
+    setEnergyOpen(false);
+    setSkipOpen(false);
     setRevealAnswer(false);
     setWordFlipped(false);
     setPick(null);
     setText("");
     load(controller.signal).catch((err) => err?.name !== "AbortError" && setError(err?.message || "Không tải được bài"));
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      stopLessonAudio();
+    };
   }, [load]);
 
   const mapUrl = data ? `/hoc-vien/on-luyen/${skillSlug(data.bai.ky_nang)}?cap=${data.bai.cap_do_id}` : "/hoc-vien/on-luyen";
@@ -91,6 +107,7 @@ export default function LessonPage() {
     }
     setBusy(true);
     setError("");
+    stopLessonAudio();
     setSkipOpen(false);
     setSkipNote("");
     setRevealAnswer(false);
@@ -119,7 +136,13 @@ export default function LessonPage() {
         setText("");
         setShown(null);
         setChatOpen(false);
-        if (res.ket_thuc) await load();
+        if (res.ket_thuc) {
+          try {
+            await load();
+          } catch (loadErr) {
+            setError(loadErr?.message || "Chưa tổng kết được bài, bạn thử tải lại nhé.");
+          }
+        }
         return;
       }
       setShown(current.thu_tu);
@@ -131,46 +154,38 @@ export default function LessonPage() {
   }
 
   async function next() {
+    if (busy) return;
+    stopLessonAudio();
     setPick(null);
     setText("");
     setShown(null);
     setRevealAnswer(false);
     setWordFlipped(false);
     setChatOpen(false);
-    if (data.xong) {
+    setError("");
+    window.scrollTo(0, 0);
+    if (data?.xong) {
       setBusy(true);
       try {
         await load();
+      } catch (err) {
+        setError(err?.message || "Chưa tổng kết được bài, bạn bấm Thử lại nhé.");
       } finally {
         setBusy(false);
       }
     }
   }
 
-  async function handleOpenHint() {
-    if (!current || busy || !current.cho_phep_goi_y || (current.muc_goi_y || 0) >= 2) return;
-    setBusy(true);
-    setError("");
-    try {
-      const res = await openLessonHint(token, luotId, current.cau_hoi.id);
-      setData((d) => ({
-        ...d,
-        cau_hoi: d.cau_hoi.map((i) =>
-          i.thu_tu === current.thu_tu ? { ...i, muc_goi_y: res.muc_goi_y, goi_y_da_mo: res.goi_y_da_mo } : i
-        ),
-      }));
-    } catch (err) {
-      setError(err?.message || "Chưa mở được gợi ý");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function restart() {
     setBusy(true);
     setError("");
+    stopLessonAudio();
+    let abandoned = false;
     try {
-      if (data.trang_thai === "dang_lam") await abandonAttempt(token, luotId);
+      if (data.trang_thai === "dang_lam") {
+        await abandonAttempt(token, luotId);
+        abandoned = true;
+      }
       const res = await startLesson(token, data.bai.ma_goc_id);
       setExitOpen(false);
       navigate(`/on-luyen/bai/${res.luot_id}`, { replace: true });
@@ -179,6 +194,7 @@ export default function LessonPage() {
       setError(msg);
       setExitOpen(false);
       if (/năng lượng/i.test(msg)) setEnergyOpen(true);
+      else if (abandoned) navigate(mapUrl, { replace: true });
     } finally {
       setBusy(false);
     }
@@ -186,8 +202,15 @@ export default function LessonPage() {
 
   useEffect(() => {
     function onKey(e) {
-      if (!current || exitOpen || energyOpen || skipOpen || ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.key === "Escape") {
+        if (skipOpen) setSkipOpen(false);
+        else if (exitOpen) setExitOpen(false);
+        else if (energyOpen) setEnergyOpen(false);
+        return;
+      }
+      if (!current || busy || exitOpen || energyOpen || skipOpen || ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
       if (e.key === "Enter") {
+        if (e.target.closest?.("button, a, [role='button']")) return;
         e.preventDefault();
         if (shown != null) next();
         else if (pick != null) submit(false);
@@ -202,8 +225,8 @@ export default function LessonPage() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const shell = (body, footer) => (
-    <div className="xg xc sl" data-theme={theme}>
+  const shell = (body) => (
+    <div className="xg xc sl sl-lesson" data-theme={theme}>
       <div className="sl-wrap">
         <header className="sl-top">
           <button
@@ -251,9 +274,10 @@ export default function LessonPage() {
             )
           )}
         </header>
-        <main className="sl-main">{body}</main>
+        <main className="sl-main">
+          {body}
+        </main>
       </div>
-      {footer}
       {energyOpen && (
         <div
           className="xt-dialog sl-dialog"
@@ -280,15 +304,25 @@ export default function LessonPage() {
         </div>
       )}
       {skipOpen && (
-        <div className="xt-dialog sl-dialog" role="dialog" aria-modal="true" aria-labelledby="sl-skip">
+        <div
+          className="xt-dialog sl-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sl-skip"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSkipOpen(false);
+          }}
+        >
           <div className="xt-dialog__box">
             <h2 id="sl-skip">Bỏ qua câu này?</h2>
             <p>
               Câu bỏ qua tính là chưa đạt
               {data?.tieu_hao
                 ? ` và bị trừ 1 năng lượng (đang ${data.nang_luong}/${data.nang_luong_toi_da})`
-                : " (ôn lại nên không trừ năng lượng)"}
-              . Câu không lưu vào Sổ tay và không xem được đáp án.
+                : data?.mien_nang_luong
+                  ? " (HSK 1 miễn năng lượng)"
+                  : " (ôn lại nên không trừ năng lượng)"}
+              . Câu không lưu vào Sổ tay câu sai và không xem được đáp án.
             </p>
             <div className="sl-dialog__acts">
               <button type="button" className="xc-btn xc-btn--sm" onClick={() => setSkipOpen(false)} autoFocus>
@@ -302,7 +336,15 @@ export default function LessonPage() {
         </div>
       )}
       {exitOpen && (
-        <div className="xt-dialog sl-dialog" role="dialog" aria-modal="true" aria-labelledby="sl-exit">
+        <div
+          className="xt-dialog sl-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sl-exit"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setExitOpen(false);
+          }}
+        >
           <div className="xt-dialog__box">
             <h2 id="sl-exit">Rời bài?</h2>
             <p>
@@ -328,7 +370,7 @@ export default function LessonPage() {
   if (error && !data) return shell(<p role="alert">{error}</p>);
   if (!data) return shell(<p className="xc-muted">Đang tải bài...</p>);
 
-  const meta = `${data.bai.loai === "cuoi_thua" ? "Kiểm tra cuối thửa" : `Bài ${data.bai.vi_tri}`} · ${data.bai.ten}`;
+  const meta = `${data.bai.loai === "cuoi_chu_de" ? "Kiểm tra cuối chủ đề" : `Bài ${data.bai.vi_tri}`} · ${data.bai.ten}`;
 
   if (data.trang_thai === "da_nop" && data.ket_qua) {
     const r = data.ket_qua;
@@ -338,7 +380,7 @@ export default function LessonPage() {
           {r.dat ? "好" : "再"}
         </span>
         <p className="sl-meta">
-          {data.bai.thua} · {meta}
+          {data.bai.chu_de} · {meta}
         </p>
         <h1>{r.dat ? "Đạt rồi!" : r.so_cau_cho_cham ? "Chờ chấm" : "Chưa đạt"}</h1>
         <p className="sl-score">
@@ -349,12 +391,12 @@ export default function LessonPage() {
         </p>
         {r.dat && data.muc_dich !== "on_lai" && (
           <p className="sl-gain">
-            {r.kn_nhan ? `+${r.kn_nhan} KN` : "Bài này đã nhận KN trước đó"}
+            {r.kn_nhan ? `+${r.kn_nhan} điểm kinh nghiệm` : "Bài này đã nhận điểm kinh nghiệm trước đó"}
             {r.nang_luong_thuong ? ` · +${r.nang_luong_thuong} Năng lượng` : ""} ·{" "}
-            {data.bai.loai === "cuoi_thua" ? "Đã thu hoạch thửa, mở thửa kế" : "Đã mở ô kế"}
+            {data.bai.loai === "cuoi_chu_de" ? "Đã hoàn thành chủ đề và mở chủ đề tiếp theo" : "Đã mở ô kế"}
           </p>
         )}
-        {data.muc_dich === "on_lai" && <p className="sl-gain">Ôn lại: không tốn năng lượng, không cộng KN.</p>}
+        {data.muc_dich === "on_lai" && <p className="sl-gain">Ôn lại: không tốn năng lượng, không cộng điểm kinh nghiệm.</p>}
         {r.so_cau_cho_cham > 0 && (
           <p className="sl-gain">
             {r.so_cau_cho_cham} câu Viết chưa chấm tự động được, Giảng viên sẽ chấm. Các câu này không bị tính sai và không trừ
@@ -363,7 +405,7 @@ export default function LessonPage() {
         )}
         {r.cau_can_on.length > 0 && (
           <div className="sl-review">
-            <b>Câu cần ôn (đã lưu vào Sổ tay)</b>
+            <b>Câu cần ôn (đã lưu vào Sổ tay câu sai)</b>
             <ul>
               {r.cau_can_on.map((c) => (
                 <li key={c.thu_tu}>
@@ -375,7 +417,7 @@ export default function LessonPage() {
         )}
         {r.cau_bo_qua?.length > 0 && (
           <div className="sl-review">
-            <b>Câu đã bỏ qua (tính chưa đạt, không lưu vào Sổ tay)</b>
+            <b>Câu đã bỏ qua (tính chưa đạt, không lưu vào Sổ tay câu sai)</b>
             <ul>
               {r.cau_bo_qua.map((c) => (
                 <li key={c.thu_tu}>
@@ -406,14 +448,46 @@ export default function LessonPage() {
     );
   }
 
-  if (!current) return shell(<p className="xc-muted">Đang tổng kết...</p>);
+  if (!current) {
+    return shell(
+      error ? (
+        <div className="sl-done">
+          <p role="alert">{error}</p>
+          <div className="sl-cards__nav">
+            <button
+              type="button"
+              className="xc-btn"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setError("");
+                try {
+                  await load();
+                } catch (err) {
+                  setError(err?.message || "Chưa tổng kết được bài, bạn thử lại nhé.");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Thử tổng kết lại
+            </button>
+            <button type="button" className="xc-btn xc-btn--plain" onClick={() => navigate(mapUrl, { replace: true })}>
+              Về bản đồ
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="xc-muted">Đang tổng kết...</p>
+      )
+    );
+  }
 
   const q = current.cau_hoi;
   const fb = shown != null ? current.ket_qua : null;
   const chosen = fb ? current.tra_loi?.phuong_an_chon_id : pick;
   const right = fb?.dap_an_id;
-  const allowTutor = data.bai.loai === "bai";
-  const canAskXiang = allowTutor && Boolean(fb) && !fb.bo_qua && !fb.cho_cham;
+  const canAskXiang = data.bai.loai === "bai" && Boolean(fb) && !fb.bo_qua && !fb.cho_cham;
   const isOpenWriting = q.dang === "viet_mo" || q.dang === "dich_cau";
   const hasAnswer = CHOICE.includes(q.dang) ? pick != null : Boolean(text.trim());
   const canSpeakStem =
@@ -472,7 +546,7 @@ export default function LessonPage() {
   }
 
   const footer = fb?.cho_cham ? (
-    <footer className="sl-foot sl-foot--fb" role="status">
+    <footer className="sl-foot sl-foot--fb is-pending" role="status">
       <div className="sl-foot__in">
         <span className="sl-badge" aria-hidden="true">…</span>
         <div className="sl-fb">
@@ -510,7 +584,7 @@ export default function LessonPage() {
             </>
           ) : (
             <>
-              {(fb.nhan_xet || fb.goi_mo) && <p>{fb.nhan_xet || fb.goi_mo}</p>}
+              {(fb.nhan_xet || fb.ly_do_sua) && <p>{fb.nhan_xet || fb.ly_do_sua}</p>}
               {!fb.bo_qua && !revealAnswer ? (
                 <button
                   type="button"
@@ -559,10 +633,12 @@ export default function LessonPage() {
                   ? `−1 năng lượng · còn ${data.nang_luong}/${data.nang_luong_toi_da}. `
                   : data.tieu_hao
                   ? "Năng lượng đang 0, không trừ thêm. "
+                  : data.mien_nang_luong
+                  ? "HSK 1 miễn năng lượng. "
                   : "Ôn lại không trừ năng lượng. "}
                 {fb.bo_qua
-                  ? "Câu này không lưu vào Sổ tay. Bạn sẽ gặp lại trong các bài học tiếp theo."
-                  : "Câu đã lưu vào Sổ tay."}
+                  ? "Câu này không lưu vào Sổ tay câu sai. Bạn sẽ gặp lại trong các bài học tiếp theo."
+                  : "Câu đã lưu vào Sổ tay câu sai."}
               </p>
             </>
           )}
@@ -613,11 +689,6 @@ export default function LessonPage() {
           {meta} · Câu {current.thu_tu}/{items.length}
           {data.muc_dich === "on_lai" ? " · Ôn lại" : q.thu_thach_lam_lai ? " · Làm lại (ẩn Pinyin chống học vẹt)" : ""}
         </p>
-        {allowTutor && !fb && current.cho_phep_goi_y && (current.muc_goi_y || 0) < 2 && (
-          <button type="button" className="sl-hint-btn" onClick={handleOpenHint} disabled={busy}>
-            <Icon name="spark" size={14} /> {(current.muc_goi_y || 0) === 0 ? "Gợi ý (1/2)" : "Gợi ý (2/2)"}
-          </button>
-        )}
       </div>
 
       <h1>{instruction(q, data.bai.ky_nang)}</h1>
@@ -637,7 +708,7 @@ export default function LessonPage() {
       )}
 
       {(q.tep_audio || current.ngu_lieu?.tep_audio) && (
-        <audio className="sl-audio" controls src={mediaUrl(q.tep_audio || current.ngu_lieu.tep_audio)} />
+        <audio key={q.id} className="sl-audio" controls src={mediaUrl(q.tep_audio || current.ngu_lieu.tep_audio)} />
       )}
 
       {((q.noi_dung && !isPieceList(q.noi_dung)) || q.tep_hinh) &&
@@ -794,16 +865,7 @@ export default function LessonPage() {
         />
       )}
 
-      {current.goi_y_da_mo?.length > 0 && !fb && (
-        <div className="sl-hints" role="region" aria-label="Gợi ý">
-          {current.goi_y_da_mo.map((hint, idx) => (
-            <div key={idx} className="sl-hint-box">
-              <b>Gợi ý {idx + 1}:</b>
-              {hint}
-            </div>
-          ))}
-        </div>
-      )}
+      {footer}
 
       {canAskXiang && chatOpen && (
         <XiangChat
@@ -815,7 +877,6 @@ export default function LessonPage() {
           onClose={() => setChatOpen(false)}
         />
       )}
-    </div>,
-    footer
+    </div>
   );
 }

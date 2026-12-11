@@ -17,7 +17,11 @@ from app.modules.questions.repositories.question_rows import (
     delete_question_row,
 )
 from app.modules.questions.services.errors import ConflictError, NotFoundError
-from app.modules.questions.services.question_rules import QuestionRuleError, validate_question
+from app.modules.questions.services.question_rules import (
+    QuestionRuleError,
+    resolve_audio_verified_flag,
+    validate_question,
+)
 
 
 def _parent_values(q) -> dict:
@@ -51,7 +55,7 @@ def _check_group(db: Session, q) -> None:
         return
     if q.dang == "ngu_lieu":
         raise QuestionRuleError("Ngữ liệu chung không gắn nhóm kiến thức; gắn ở từng câu đơn")
-    ok = db.execute(text("SELECT EXISTS(SELECT 1 FROM nhom_kien_thuc WHERE id = :id AND trang_thai = 'hoat_dong')"),
+    ok = db.execute(text("SELECT EXISTS(SELECT 1 FROM chu_diem_kien_thuc WHERE id = :id AND trang_thai = 'hoat_dong')"),
                     {"id": group}).scalar_one()
     if not ok:
         raise QuestionRuleError("Nhóm kiến thức không tồn tại hoặc đã ẩn")
@@ -105,7 +109,11 @@ def update_question_content(db: Session, cau_hoi_id: int, q, nguoi_tao_id: int) 
 
 
 def _edit_draft(db: Session, row: dict, q, old_children: dict, nguoi_tao_id: int) -> int:
-    update_question(db, row["id"], _parent_values(q))
+    parent_vals = _parent_values(q)
+    parent_vals["da_kiem_tra_audio"] = resolve_audio_verified_flag(
+        row.get("tep_audio"), parent_vals.get("tep_audio"), bool(row.get("da_kiem_tra_audio"))
+    )
+    update_question(db, row["id"], parent_vals)
     replace_options(db, row["id"], q.phuong_an, q.dap_an_chap_nhan)
 
     kept = {child.id for child in q.cau_con if child.id is not None}
@@ -120,7 +128,12 @@ def _edit_draft(db: Session, row: dict, q, old_children: dict, nguoi_tao_id: int
 
     for child in q.cau_con:
         if child.id is not None:
-            update_question(db, child.id, _child_values(child))
+            old_child = old_children[child.id]
+            child_vals = _child_values(child)
+            child_vals["da_kiem_tra_audio"] = resolve_audio_verified_flag(
+                old_child.get("tep_audio"), child_vals.get("tep_audio"), bool(old_child.get("da_kiem_tra_audio"))
+            )
+            update_question(db, child.id, child_vals)
             replace_options(db, child.id, child.phuong_an, child.dap_an_chap_nhan)
         else:
             child_id = insert_question(db, _child_values(child), None, 1, row["id"], nguoi_tao_id)

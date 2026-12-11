@@ -122,6 +122,15 @@
   background: var(--teal-soft);
   border-color: color-mix(in srgb, var(--teal) 35%, var(--line));
 }
+.nb-missions li.is-claimed {
+  opacity: 0.78;
+}
+.nb-missions.is-compact {
+  padding: 14px 16px;
+}
+.nb-missions.is-compact .nb-missions__sub {
+  margin-bottom: 8px;
+}
 .nb-mi {
   display: inline-grid;
   place-items: center;
@@ -150,7 +159,7 @@
 }
 .nb-note { margin: 10px 0 0; font-weight: 700; color: var(--teal-ink); font-size: 14px; }
 
-/* Thanh tab lọc kiểu khay nổi trắng (đồng bộ thanh HSK 1–4 ở Bản đồ thửa) */
+/* Thanh tab lọc kiểu khay nổi trắng (đồng bộ thanh HSK 1–4 ở Bản đồ chủ đề) */
 .nb-tabs {
   display: inline-flex;
   align-self: flex-start;

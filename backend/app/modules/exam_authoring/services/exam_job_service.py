@@ -510,7 +510,7 @@ def list_jobs(lecturer_id: int) -> list[dict]:
     if not JOB_DIR.is_dir():
         return []
     rows = []
-    for path in sorted(JOB_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:30]:
+    for path in sorted(JOB_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
         try:
             job = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
@@ -520,11 +520,14 @@ def list_jobs(lecturer_id: int) -> list[dict]:
         status = job["trang_thai"]
         if status == "dang_chay" and job["id"] not in _RUNNING:
             status = "gian_doan"
+        cards = job.get("the") or []
         total_need = sum(p["so_cau"] for p in BLUEPRINT.get(job.get("level", 1), BLUEPRINT[1])["phan"])
-        have_q = sum(c.get("so_cau", 1) for c in job.get("the", []))
+        have_q = sum(c.get("so_cau", 1) for c in cards)
         rows.append({"id": job["id"], "cap": job["cap"], "chu_de": job.get("chu_de"), "trang_thai": status,
-                     "tao_luc": job.get("tao_luc"), "so_muc": len(job["the"]), "so_cau": have_q,
+                     "tao_luc": job.get("tao_luc"), "so_muc": len(cards), "so_cau": have_q,
                      "tong_cau": total_need, "bo_de_id": job.get("bo_de_id")})
+        if len(rows) >= 30:
+            break
     return rows
 
 

@@ -1,8 +1,8 @@
 """Nạp bổ sung Từ vựng chuẩn HSK 3–4 kèm câu ví dụ và Lộ trình Ôn luyện Từ vựng HSK 3–4.
 
-- HSK 3: Bổ sung ví dụ cho các từ chưa có ví dụ + thêm 2 thửa mới (40 từ HSK 3 chuẩn + 60 câu ôn luyện có gợi ý 2 bậc).
+- HSK 3: Bổ sung ví dụ cho các từ chưa có ví dụ + thêm 2 chủ đề mới (40 từ HSK 3 chuẩn + 60 câu ôn luyện có gợi ý 2 bậc).
 - HSK 4: Thêm 120 từ vựng HSK 4 cốt lõi (đầy đủ chữ Hán, Pinyin, nghĩa Việt, câu ví dụ + Pinyin + dịch nghĩa)
-  và 4 thửa Ôn luyện Từ vựng HSK 4 (mỗi thửa 4 bài × 5 câu + 1 bài Kiểm tra cuối thửa × 10 câu = 120 câu ôn luyện).
+  và 4 chủ đề Ôn luyện Từ vựng HSK 4 (mỗi chủ đề 4 bài × 5 câu + 1 bài Kiểm tra cuối chủ đề × 10 câu = 120 câu ôn luyện).
 - An toàn khi chạy lại nhiều lần (idempotent).
 """
 from pathlib import Path
@@ -83,7 +83,7 @@ HSK3_EXISTING_EXAMPLES = {
     "成绩": ("经过努力，她的汉语成绩提高了很多。", "Jīngguò nǔlì, tā de Hànyǔ chéngjì tígāo le hěn duō.", "Nhờ nỗ lực, thành tích tiếng Hán của cô ấy đã nâng cao rất nhiều."),
 }
 
-# 2 thửa mới cho HSK 3 Từ vựng (40 từ)
+# 2 chủ đề mới cho HSK 3 Từ vựng (40 từ)
 HSK3_NEW_LANDS = [
     {
         "ten": "Giao tiếp, công việc và kế hoạch",
@@ -157,7 +157,7 @@ HSK3_NEW_LANDS = [
     },
 ]
 
-# 4 thửa cho HSK 4 Từ vựng (80 từ gắn bài ôn) + 40 từ mở rộng tra cứu = 120 từ HSK 4
+# 4 chủ đề cho HSK 4 Từ vựng (80 từ gắn bài ôn) + 40 từ mở rộng tra cứu = 120 từ HSK 4
 HSK4_LANDS = [
     {
         "ten": "Sự nghiệp, phỏng vấn và công sở",
@@ -387,7 +387,7 @@ def ensure_word(db, level: int, uid: int, han: str, py: str, nghia: str, vd_cau:
 
 def seed_vocab_land(db, uid: int, level: int, land: dict, nhom_map: dict, stats: dict) -> None:
     exists = db.execute(
-        text("SELECT 1 FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = 'tu_vung' AND ten = :t LIMIT 1"),
+        text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = 'tu_vung' AND ten = :t LIMIT 1"),
         {"c": level, "t": land["ten"]},
     ).first()
     if exists:
@@ -452,7 +452,7 @@ def seed_vocab_land(db, uid: int, level: int, land: dict, nhom_map: dict, stats:
             stats["created_questions"] += 1
         lessons_qids.append((lesson_name, qids))
 
-    # 10 câu Kiểm tra cuối thửa: kết hợp điền từ vào chỗ trống câu tiếng Trung & chọn từ theo nghĩa
+    # 10 câu Kiểm tra cuối chủ đề: kết hợp điền từ vào chỗ trống câu tiếng Trung & chọn từ theo nghĩa
     final_qids = []
     pick_indices = [0, 2, 4, 6, 8, 11, 13, 15, 17, 19]
     for k, idx in enumerate(pick_indices):
@@ -495,17 +495,17 @@ def seed_vocab_land(db, uid: int, level: int, land: dict, nhom_map: dict, stats:
         SimpleNamespace(cap_do_id=level, ky_nang="tu_vung", ten=land["ten"], muc_tieu=land["muc_tieu"]),
         uid,
     )
-    for pos, (lname, qids) in enumerate(lessons_qids + [("Kiểm tra cuối thửa", final_qids)], start=1):
+    for pos, (lname, qids) in enumerate(lessons_qids + [("Kiểm tra cuối chủ đề", final_qids)], start=1):
         lesson_id = path_service.create_lesson(
             db,
-            SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=lname, muc_tieu=None, tai_lieu_id=None),
+            SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=lname, muc_tieu=None, tai_lieu_id=None),
             uid,
         )
         path_service.set_lesson_items(db, lesson_id, [SimpleNamespace(cau_hoi_id=q) for q in qids])
         path_service.lesson_status(db, lesson_id, "dang")
     path_service.land_status(db, land_id, "dang")
     stats["created_lands"] += 1
-    print(f"→ Đã đăng Từ vựng HSK {level} · {land['ten']} (4 bài + 1 cuối thửa = 30 câu)")
+    print(f"→ Đã đăng Từ vựng HSK {level} · {land['ten']} (4 bài + 1 cuối chủ đề = 30 câu)")
 
 
 def main() -> int:
@@ -516,7 +516,7 @@ def main() -> int:
             text("SELECT u.id FROM nguoi_dung u JOIN vai_tro v ON v.id = u.vai_tro_id WHERE v.ma = 'giang_vien' ORDER BY u.id DESC LIMIT 1")
         ).scalar_one()
         levels = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM cap_do")).all()}
-        nhom_map = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM nhom_kien_thuc")).all()}
+        nhom_map = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM chu_diem_kien_thuc")).all()}
 
         # 1. Bổ sung ví dụ cho các từ HSK 3 hiện có nếu đang trống
         for han, (vc, vp, vn) in HSK3_EXISTING_EXAMPLES.items():
@@ -527,11 +527,11 @@ def main() -> int:
             stats["updated_examples"] += int(res.rowcount or 0)
         db.commit()
 
-        # 2. Nạp 2 thửa mới cho HSK 3 Từ vựng
+        # 2. Nạp 2 chủ đề mới cho HSK 3 Từ vựng
         for land in HSK3_NEW_LANDS:
             seed_vocab_land(db, uid, levels["HSK3"], land, nhom_map, stats)
 
-        # 3. Nạp 4 thửa cho HSK 4 Từ vựng (80 từ + 120 câu)
+        # 3. Nạp 4 chủ đề cho HSK 4 Từ vựng (80 từ + 120 câu)
         for land in HSK4_LANDS:
             seed_vocab_land(db, uid, levels["HSK4"], land, nhom_map, stats)
 
@@ -541,7 +541,7 @@ def main() -> int:
         db.commit()
 
         print(f"HOÀN TẤT TỪ VỰNG: +{stats['created_words']} từ mới, +{stats['updated_examples']} ví dụ bổ sung, "
-              f"+{stats['created_lands']} thửa, +{stats['created_questions']} câu ôn luyện.")
+              f"+{stats['created_lands']} chủ đề, +{stats['created_questions']} câu ôn luyện.")
         return 0
     finally:
         db.close()

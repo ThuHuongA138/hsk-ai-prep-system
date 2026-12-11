@@ -12,7 +12,7 @@ from app.modules.questions.schemas.question_payload import SKILLS, _clean_text
 from app.security.require_lecturer import require_lecturer
 
 router = APIRouter(prefix="/giang-vien")
-_LAND_404 = "Không tìm thấy thửa"
+_LAND_404 = "Không tìm thấy chủ đề"
 _LESSON_404 = "Không tìm thấy bài"
 
 
@@ -31,6 +31,7 @@ class _Texts(BaseModel):
 class LandIn(_Texts):
     cap_do_id: int = Field(..., ge=1)
     ky_nang: Literal[SKILLS]
+    loai_chu_de: Literal["chinh", "bo_tro"] = "chinh"
 
 
 class LandUpdateIn(_Texts):
@@ -38,8 +39,8 @@ class LandUpdateIn(_Texts):
 
 
 class LessonIn(_Texts):
-    thua_id: int = Field(..., ge=1)
-    vi_tri: int = Field(..., ge=1, le=5)  # 1–4 = bài, 5 = kiểm tra cuối thửa
+    chu_de_id: int = Field(..., ge=1)
+    vi_tri: int = Field(..., ge=1, le=5)  # 1–4 = bài, 5 = kiểm tra cuối chủ đề
     tai_lieu_id: int | None = Field(None, ge=1)
 
 
@@ -53,37 +54,37 @@ def get_path(cap_do_id: int = Query(..., ge=1), ky_nang: Literal[SKILLS] = Query
     return svc.get_path(db, cap_do_id, ky_nang)
 
 
-@router.post("/thua", status_code=status.HTTP_201_CREATED)
+@router.post("/chu-de", status_code=status.HTTP_201_CREATED)
 def post_land(body: LandIn, db: Session = Depends(get_db), lecturer: dict = Depends(require_lecturer)):
-    return {"id": run_service(lambda: svc.create_land(db, body, lecturer["ma_nguoi_dung"])), "message": "Đã tạo thửa nháp"}
+    return {"id": run_service(lambda: svc.create_land(db, body, lecturer["ma_nguoi_dung"])), "message": "Đã tạo chủ đề nháp"}
 
 
-@router.put("/thua/{bo_de_id}")
+@router.put("/chu-de/{bo_de_id}")
 def put_land(body: LandUpdateIn, bo_de_id: int = Path(..., ge=1), db: Session = Depends(get_db),
              lecturer: dict = Depends(require_lecturer)):
     saved = run_service(lambda: svc.update_land(db, bo_de_id, body, lecturer["ma_nguoi_dung"]), _LAND_404)
-    return {"id": saved, "message": "Đã lưu thửa" if saved == bo_de_id else "Đã tạo phiên bản nháp mới của thửa"}
+    return {"id": saved, "message": "Đã lưu chủ đề" if saved == bo_de_id else "Đã tạo phiên bản nháp mới của chủ đề"}
 
 
-@router.post("/thua/{bo_de_id}/vi-tri")
+@router.post("/chu-de/{bo_de_id}/vi-tri")
 def post_land_move(huong: Literal["len", "xuong"] = Query(...), bo_de_id: int = Path(..., ge=1),
                    db: Session = Depends(get_db), _lecturer: dict = Depends(require_lecturer)):
     run_service(lambda: svc.move_land(db, bo_de_id, huong), _LAND_404)
-    return {"message": "Đã đổi thứ tự thửa"}
+    return {"message": "Đã đổi thứ tự chủ đề"}
 
 
-@router.post("/thua/{bo_de_id}/{action_name}")
+@router.post("/chu-de/{bo_de_id}/{action_name}")
 def post_land_status(action_name: Literal["dang", "an", "hien"], bo_de_id: int = Path(..., ge=1),
                      db: Session = Depends(get_db), _lecturer: dict = Depends(require_lecturer)):
     run_service(lambda: svc.land_status(db, bo_de_id, action_name), _LAND_404)
-    return {"message": {"dang": "Đã đăng thửa", "an": "Đã ẩn thửa", "hien": "Đã hiện lại thửa"}[action_name]}
+    return {"message": {"dang": "Đã đăng chủ đề", "an": "Đã ẩn chủ đề", "hien": "Đã hiện lại chủ đề"}[action_name]}
 
 
-@router.delete("/thua/{bo_de_id}")
+@router.delete("/chu-de/{bo_de_id}")
 def delete_land(bo_de_id: int = Path(..., ge=1), db: Session = Depends(get_db),
                 _lecturer: dict = Depends(require_lecturer)):
     run_service(lambda: svc.delete_land(db, bo_de_id), _LAND_404)
-    return {"message": "Đã xóa thửa nháp"}
+    return {"message": "Đã xóa chủ đề nháp"}
 
 
 @router.post("/bai-on", status_code=status.HTTP_201_CREATED)

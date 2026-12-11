@@ -9,6 +9,7 @@ Luồng: Giảng viên nhập yêu cầu -> AI soạn lô bản nháp + tự g�
 """
 import json
 from concurrent.futures import ThreadPoolExecutor
+import re
 
 from pydantic import ValidationError
 from sqlalchemy import text
@@ -41,6 +42,13 @@ REVIEW_PROMPT = (
     "Bạn là giám khảo phản biện đề HSK. Soát từng câu và chỉ nêu lỗi THẬT SỰ có, bằng tiếng Việt, ngắn gọn. "
     "Chỉ trả JSON hợp lệ."
 )
+PINYIN_RULE = (
+    "HSK 1–2: bắt buộc kèm Pinyin có dấu thanh cho chữ Hán hiển thị trong câu hỏi. "
+    "Để Pinyin của đề bài vào trường pinyin riêng. Với phương án trắc nghiệm bằng chữ Hán, "
+    "dùng dạng 你好 [nǐ hǎo]. HSK 3 trở lên: để pinyin trống và không chèn Pinyin vào văn bản. "
+    "Chỉ ghi nội dung của phương án, bỏ nhãn A., B., C., D. vì giao diện tự đánh nhãn."
+)
+OPTION_PREFIX = re.compile(r"^[A-D]\.\s*")
 
 _SHAPES = {
     "chon_mot": '"noi_dung": "đề bài", "phuong_an": ["A", "B", "C"], "dap_an_dung": 1  (số thứ tự phương án đúng, từ 1; 3-4 phương án)',
@@ -111,7 +119,7 @@ def _level_name(db: Session, cap_do_id: int) -> str:
 
 
 def _groups(db: Session) -> list[dict]:
-    rows = db.execute(text("SELECT id, ma, ten FROM nhom_kien_thuc WHERE trang_thai = 'hoat_dong' ORDER BY ten")).mappings().all()
+    rows = db.execute(text("SELECT id, ma, ten FROM chu_diem_kien_thuc WHERE trang_thai = 'hoat_dong' ORDER BY ten")).mappings().all()
     return [dict(r) for r in rows]
 
 
@@ -180,7 +188,7 @@ def _build_payload(req: AiDraftIn, raw: dict, groups: list[dict]) -> dict:
         options = _str_list(raw.get("phuong_an"), max_items=6)
         correct = raw.get("dap_an_dung")
         correct = correct if isinstance(correct, int) and not isinstance(correct, bool) else 0
-        payload["phuong_an"] = [{"noi_dung": o, "tep_hinh": None, "la_dap_an_dung": i == correct}
+        payload["phuong_an"] = [{"noi_dung": OPTION_PREFIX.sub("", o), "tep_hinh": None, "la_dap_an_dung": i == correct}
                                 for i, o in enumerate(options, start=1)]
     elif req.dang == "dung_sai":
         right = raw.get("dap_an_dung") if isinstance(raw.get("dap_an_dung"), bool) else None
@@ -229,7 +237,10 @@ def _merge_revision(original: dict, revised: dict, groups: list[dict]) -> dict:
             content = _text(o.get("noi_dung") if isinstance(o, dict) else o, 1000)
             if content:
                 correct = bool(o.get("la_dap_an_dung")) if isinstance(o, dict) and dang == "chon_mot" else False
-                options.append({"noi_dung": content, "tep_hinh": None, "la_dap_an_dung": correct})
+                options.append({
+                    "noi_dung": OPTION_PREFIX.sub("", content) if dang == "chon_mot" else content,
+                    "tep_hinh": None, "la_dap_an_dung": correct,
+                })
         merged["phuong_an"] = options
     elif dang == "dung_sai" and isinstance(revised.get("phuong_an"), list) and len(revised["phuong_an"]) == 2:
         first = revised["phuong_an"][0]
@@ -265,6 +276,7 @@ def _review(payloads: list[dict], level: str) -> list[list[str] | None]:
         "Soát các câu sau theo 5 tiêu chí: (1) đáp án đúng có thật sự duy nhất và đúng không, "
         "(2) có phương án gây tranh cãi hoặc hai phương án cùng đúng không, (3) từ vựng/ngữ pháp có vượt cấp không, "
         "(4) gợi ý có làm lộ đáp án không, (5) chữ Hán, pinyin, nghĩa tiếng Việt có sai không.\n"
+        f"Báo thiếu hoặc thừa Pinyin theo quy tắc sau. {PINYIN_RULE}\n"
         f"Câu (JSON): {json.dumps([_review_view(p, level) for p in payloads], ensure_ascii=False)}\n"
         'Trả JSON: {"ket_qua": [{"stt": 1, "van_de": ["mô tả lỗi"]}]} — câu không có lỗi để "van_de": [].'
     )
@@ -297,6 +309,7 @@ def _generate_batch(req: AiDraftIn, level: str, groups: list[dict], count: int, 
         f"Soạn {count} câu hỏi {level}, kỹ năng {SKILL_VI[req.ky_nang]}, dạng \"{DANG_LABELS[req.dang]}\", "
         f"chủ đề: {topic}.{extra}{listening}{split}{_groups_hint(groups)}\n"
         "- Mỗi câu khác nhau, độ khó vừa với cấp đã nêu.\n"
+        f"- {PINYIN_RULE}\n"
         f'Trả về JSON: {{"cau_hoi": [{{ {_SHAPES[req.dang]}, {_COMMON} }}]}}'
     )
     data = _ask_json(SYSTEM_PROMPT, [{"role": "user", "content": prompt}])
@@ -356,7 +369,7 @@ def _bank_summary(db: Session, cap_do_id: int | None, ky_nang: str | None) -> tu
         GROUP BY 1, 2, 3"""), params).mappings().all()
     by_group = db.execute(text(f"""
         SELECT n.ma, n.ten, COUNT(q.id) AS so_cau
-        FROM nhom_kien_thuc n
+        FROM chu_diem_kien_thuc n
         LEFT JOIN (SELECT q.id, q.nhom_kien_thuc_id {base}) q ON q.nhom_kien_thuc_id = n.id
         WHERE n.trang_thai = 'hoat_dong' GROUP BY n.id, n.ma, n.ten"""), params).mappings().all()
     levels = db.execute(text("SELECT id, ten FROM cap_do ORDER BY thu_tu")).mappings().all()
@@ -430,6 +443,7 @@ def chat_about_draft(db: Session, body: AiChatIn) -> dict:
         "Nếu giảng viên yêu cầu sửa, trả bản sửa ĐẦY ĐỦ trong cau_hoi_sua với các trường: noi_dung, pinyin, dich_nghia, "
         "giai_thich, goi_y, goi_y_2, loi_nghe (nếu là câu Nghe), phuong_an [{noi_dung, la_dap_an_dung}], "
         "dap_an_chap_nhan [..], tu_bat_buoc, tieu_chi_mo_ta, nhom_ma. Không đổi dạng câu, cấp, kỹ năng. "
+        f"{PINYIN_RULE}\n"
         'Trả JSON: {"tra_loi": "câu trả lời ngắn cho giảng viên", "cau_hoi_sua": {...} hoặc null}'
     )
     messages = [{"role": "user", "content": instruction}]

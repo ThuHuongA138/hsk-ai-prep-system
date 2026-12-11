@@ -41,7 +41,7 @@ def list_reports(tab: Literal["moi", "dang", "xong", "tat_ca"] = "moi", trang: i
                  so_dong: int = Query(20, ge=1, le=100), db: Session = Depends(get_db),
                  _lecturer: dict = Depends(require_lecturer)):
     base = f"""
-        FROM bao_loi b
+        FROM bao_loi_va_phuc_khao b
         JOIN cau_tra_loi a ON a.id = b.cau_tra_loi_id
         JOIN cau_hoi q ON q.id = a.cau_hoi_id
         LEFT JOIN cau_hoi p ON p.id = q.cau_cha_id
@@ -71,7 +71,7 @@ def list_reports(tab: Literal["moi", "dang", "xong", "tat_ca"] = "moi", trang: i
 
 def _lock(db: Session, bao_loi_id: int) -> dict:
     row = db.execute(
-        text("""SELECT id, cau_tra_loi_id, nguoi_xu_ly_id, nhan_luc, xu_ly_luc FROM bao_loi
+        text("""SELECT id, cau_tra_loi_id, nguoi_xu_ly_id, nhan_luc, xu_ly_luc FROM bao_loi_va_phuc_khao
                 WHERE id = :id AND loai = 'noi_dung' FOR UPDATE"""),
         {"id": bao_loi_id},
     ).mappings().first()
@@ -93,7 +93,7 @@ def claim(bao_loi_id: int = Path(..., ge=1), db: Session = Depends(get_db), lect
         if row["nguoi_xu_ly_id"] and row["nguoi_xu_ly_id"] != uid:
             db.rollback()
             raise ConflictError("Báo lỗi đang do giảng viên khác xử lý")
-        db.execute(text("UPDATE bao_loi SET nguoi_xu_ly_id = :u, nhan_luc = COALESCE(nhan_luc, NOW()) WHERE id = :id"),
+        db.execute(text("UPDATE bao_loi_va_phuc_khao SET nguoi_xu_ly_id = :u, nhan_luc = COALESCE(nhan_luc, NOW()) WHERE id = :id"),
                    {"u": uid, "id": bao_loi_id})
         db.commit()
     run_service(action, _NOT_FOUND)
@@ -115,7 +115,7 @@ def resolve(body: ResolveIn, bao_loi_id: int = Path(..., ge=1), db: Session = De
             raise ConflictError("Báo lỗi đang do giảng viên khác xử lý")
         db.execute(
             text("""
-                UPDATE bao_loi SET nguoi_xu_ly_id = :u, nhan_luc = COALESCE(nhan_luc, NOW()), xu_ly_luc = NOW(),
+                UPDATE bao_loi_va_phuc_khao SET nguoi_xu_ly_id = :u, nhan_luc = COALESCE(nhan_luc, NOW()), xu_ly_luc = NOW(),
                        ket_luan = :kl, phan_hoi = :ph
                 WHERE id = :id
             """),

@@ -1,7 +1,10 @@
 /* Quản trị viên: dùng chung kiểu lv-* của khu Giảng viên */
 .ad-grid { grid-template-columns: minmax(0, 3fr) 120px 110px 110px 260px; }
 .ad-log-grid { grid-template-columns: 130px 110px minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.6fr); }
-@media (max-width: 900px) { .ad-grid, .ad-log-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) {
+  .ad-grid, .ad-log-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-log-grid .lv-cell-text { grid-column: 1 / -1; }
+}
 .ad-role { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .ad-role--1 { background: var(--teal-soft); color: var(--teal-ink); }
 .ad-role--3 { background: var(--exam-soft); color: var(--exam); }
@@ -32,7 +35,7 @@ div.lv-stat.lv-stat--icon { grid-template-columns: auto 1fr; }
 .ad-drawer { position: fixed; inset: 0; z-index: 55; background: rgba(15, 20, 30, .35); display: flex; justify-content: flex-end; }
 .ad-drawer__panel { width: min(440px, 100%); height: 100%; overflow-y: auto; padding: 20px; background: var(--surface); border-left: 1px solid var(--line);
   display: flex; flex-direction: column; gap: 14px; color: var(--ink); }
-.ad-drawer__head { display: flex; align-items: center; justify-content: space-between; }
+.ad-drawer__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ad-drawer__head h2 { margin: 0; font-size: 20px; }
 .ad-profile { display: flex; align-items: center; gap: 12px; }
 .ad-profile div { display: flex; flex-direction: column; }

@@ -97,3 +97,4 @@ a.card:hover { border-color: var(--color-primary); }
   font-weight: 600;
 }
 .back-link { display: inline-block; margin-bottom: var(--space-3); }
+.auth-restoring { padding: 24px; text-align: center; }

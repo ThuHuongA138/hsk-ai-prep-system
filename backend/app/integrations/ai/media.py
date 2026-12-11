@@ -28,9 +28,7 @@ from app.integrations.ai.config import (
     is_real_openai_endpoint,
     resolve_stt_mode,
     resolve_vision_model,
-    stt_ready,
     tts_ready,
-    vision_ready,
 )
 from app.modules.practice.services.pinyin_guide import (
     enforce_gemini_tone_consistency,
@@ -501,7 +499,7 @@ def evaluate_pronunciation_audio(
         audio_b64 = base64.b64encode(audio).decode()
 
         prompt = (
-            f"Bạn là giáo viên luyện phát âm & thanh điệu tiếng Trung cực kỳ tinh tai và trung thực cho người Việt.\n"
+            f"Bạn là trợ giảng luyện phát âm & thanh điệu tiếng Trung tận tâm, tinh tai và trung thực cho người Việt.\n"
             f"Học viên đang tập nói mẫu: «{target_han}» (Pinyin chuẩn: {target_pinyin}).\n"
             "Hãy NGHE THẬT KỸ cao độ (pitch) thực tế trong đoạn ghi âm đính kèm — TUYỆT ĐỐI KHÔNG tự đoán theo từ mẫu:\n"
             "1. Xác định chính xác Pinyin CÓ DẤU THANH đúng với những gì bạn nghe được vào `pinyin_nghe_duoc` và chữ tương ứng vào `nghe_duoc`.\n"
@@ -513,7 +511,7 @@ def evaluate_pronunciation_audio(
             "   - `tot`: CHỈ chọn khi đúng phụ âm + vần VÀ `dung_thanh_dieu` = `true`.\n"
             "   - `can_cai_thien`: nghe đúng âm cơ bản nhưng sai thanh điệu (vd đọc `bá` thay vì `bà`), thanh điệu mờ hoặc đọc hơi nhanh.\n"
             "   - `thu_lai`: đọc sang âm khác hẳn hoặc bản ghi im lặng/nhiễu.\n"
-            "4. Viết `nhan_xet` bằng giọng điệu bạn bè gần gũi, nhẹ nhàng khích lệ (2 câu ngắn, dùng 'nhé/nha', không gắt gỏng); chỉ thẳng thanh điệu vừa đọc bị lệch hướng nào và cách chỉnh. Khi nhắc chữ tiếng Trung viết bằng CHỮ HÁN (ví dụ 爸, 对不起), KHÔNG viết âm bồi.\n"
+            "4. Viết `nhan_xet` bằng giọng điệu vui vẻ, lịch sự, nhẹ nhàng khích lệ (2 câu ngắn, tự nhiên, tôn trọng người học, không khô khan hay gắt gỏng và không khen tâng bốc thái quá); chỉ rõ thanh điệu vừa đọc bị lệch hướng nào và cách chỉnh. Khi nhắc chữ tiếng Trung viết bằng CHỮ HÁN (ví dụ 爸, 对不起), KHÔNG viết âm bồi.\n"
             'Chỉ trả JSON hợp lệ: {"muc": "tot|can_cai_thien|thu_lai", "dung_thanh_dieu": true, "pinyin_nghe_duoc": "...", "nghe_duoc": "...", "diem_tot": "...", "can_cai_thien": "...", "nhan_xet": "..."}'
         )
 
@@ -566,75 +564,6 @@ def evaluate_pronunciation_audio(
     except Exception as exc:
         logging.getLogger(__name__).exception("Whisper/STT nghe ghi âm thất bại")
         return {"loi_ai": str(exc)}
-
-
-def answer_study_voice_question(audio: bytes, filename: str, context: str) -> dict | None:
-    """Nghe câu hỏi bằng giọng nói tiếng Việt của học viên và trả lời trực tiếp theo ngữ cảnh bài học."""
-    mode, model = resolve_stt_mode()
-    if not (mode and model) or not audio:
-        return None
-    cfg = current_ai_config()
-    client = get_ai_client().with_options(timeout=MEDIA_TIMEOUT_SECONDS)
-    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else "wav"
-    fmt = ext if ext in ("wav", "mp3", "ogg", "m4a", "webm") else "wav"
-    mime_map = {"wav": "audio/wav", "mp3": "audio/mp3", "ogg": "audio/ogg", "m4a": "audio/mp4", "webm": "audio/webm"}
-    audio_b64 = base64.b64encode(audio).decode()
-
-    prompt = (
-        "Bạn là Xiang, cô bạn đồng hành học tiếng Trung siêu thân thiện, hơi lầy lội và hài hước duyên dáng cho người Việt.\n"
-        "Hãy NGHE câu hỏi trong đoạn ghi âm của học viên và trả lời trực tiếp, thông minh theo đúng ngữ cảnh đang học:\n"
-        f"{context}\n\n"
-        "Quy tắc:\n"
-        "- Chép lại câu hỏi bạn nghe được vào `cau_hoi`.\n"
-        "- Trả lời vào `tra_loi` (2–3 câu tiếng Việt ngắn gọn, vui vẻ hài hước tự nhiên như bạn thân cổ vũ; đổi cách nói sáng tạo theo đúng từ đang học, KHÔNG lặp đi lặp lại cùng một câu cửa miệng 'úi giời', tuyệt đối không chê bai hay lên lớp).\n"
-        "- Nếu học viên bảo KHÓ NGHE, NGHE KHÔNG HIỂU hoặc hỏi cách đọc: ĐỪNG trả lời chung chung bảo nghe lại! Hãy ví von ngay chữ đang học nghe gần giống chữ/âm nào trong tiếng Việt (dựa vào Gợi ý âm gần tiếng Việt, ví dụ 爸 đọc gần giống như 'ba' hoặc 'pà' nhưng môi bật gọn và hạ giọng mạnh xuống), kèm cách đặt môi/lưỡi ngắn gọn.\n"
-        "- Khi nhắc chữ tiếng Trung cần phát âm mẫu hãy viết bằng CHỮ HÁN (hệ thống tự đọc giọng bản xứ); nếu ví von âm tiếng Việt thì viết tự nhiên dạng chữ Việt (như 'ba', 'pà', 'ma').\n"
-        'Chỉ trả JSON hợp lệ: {"cau_hoi": "...", "tra_loi": "..."}'
-    )
-
-    if mode == "gemini_chat":
-        for cand_model in list(dict.fromkeys([m for m in (model, "gemini-2.5-flash") if m])):
-            try:
-                raw_native = _gemini_native_audio_json(cfg, cand_model, prompt, audio_b64, mime_map.get(fmt, "audio/wav"))
-                parsed = _extract_json_dict(raw_native or "")
-                if parsed and parsed.get("tra_loi"):
-                    return {
-                        "cau_hoi": str(parsed.get("cau_hoi") or "").strip()[:300],
-                        "tra_loi": str(parsed.get("tra_loi") or "").strip()[:500],
-                    }
-            except Exception:
-                pass
-            if fmt in ("wav", "mp3"):
-                try:
-                    response = client.with_options(timeout=18, max_retries=0).chat.completions.create(
-                        model=cand_model,
-                        messages=[{
-                            "role": "user",
-                            "content": [
-                                {"type": "text", "text": prompt},
-                                {"type": "input_audio", "input_audio": {"data": audio_b64, "format": fmt}},
-                            ],
-                        }],
-                    )
-                    raw = (response.choices[0].message.content or "").strip() if response.choices else ""
-                    parsed = _extract_json_dict(raw)
-                    if parsed and parsed.get("tra_loi"):
-                        return {
-                            "cau_hoi": str(parsed.get("cau_hoi") or "").strip()[:300],
-                            "tra_loi": str(parsed.get("tra_loi") or "").strip()[:500],
-                        }
-                except Exception:
-                    pass
-        return None
-
-    try:
-        response = client.audio.transcriptions.create(model=model, file=(filename, audio), language="vi")
-        heard = (getattr(response, "text", "") or "").strip()
-        if not heard:
-            return None
-        return {"cau_hoi": heard, "tra_loi": ""}
-    except Exception:
-        return None
 
 
 def transcribe(audio: bytes, filename: str) -> str:

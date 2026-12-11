@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import { sendReport } from "../api/reportsApi.js";
@@ -29,8 +29,17 @@ export default function ReportQuestionButton({ luotId, cauHoiId, writing = false
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState({ done: false, message: "", error: "" });
 
+  useEffect(() => {
+    setOpen(false);
+    setKind(writing ? REGRADE[0] : KINDS[0][0]);
+    setText("");
+    setBusy(false);
+    setState({ done: false, message: "", error: "" });
+  }, [luotId, cauHoiId, writing]);
+
   async function submit(e) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setState({ done: false, message: "", error: "" });
     try {

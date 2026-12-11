@@ -69,11 +69,6 @@ def check(body: CheckIn, luot_id: int = Path(..., ge=1), db: Session = Depends(g
     return run_service(lambda: lesson_service.check_answer(db, luot_id, student["ma_nguoi_dung"], body), _ATTEMPT_404)
 
 
-@router.post("/luot/{luot_id}/goi-y")
-def open_hint(body: HintIn, luot_id: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_student)):
-    return run_service(lambda: lesson_service.open_hint(db, luot_id, student["ma_nguoi_dung"], body.cau_hoi_id), _ATTEMPT_404)
-
-
 @router.post("/luot/{luot_id}/xem-loi-giai")
 def mark_solution_viewed(body: HintIn, luot_id: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_student)):
     return run_service(lambda: lesson_service.mark_solution_viewed(db, luot_id, student["ma_nguoi_dung"], body.cau_hoi_id), _ATTEMPT_404)
@@ -84,13 +79,13 @@ def abandon(luot_id: int = Path(..., ge=1), db: Session = Depends(get_db), stude
     run_service(lambda: lesson_service.abandon(db, luot_id, student["ma_nguoi_dung"]), _ATTEMPT_404)
 
 
-# ---------- Vượt đến thửa (mục 4.2) ----------
-_LAND_404 = "Không tìm thấy thửa"
+# ---------- Vượt đến chủ đề (mục 4.2) ----------
+_LAND_404 = "Không tìm thấy chủ đề"
 
 
-@router.post("/vuot/{thua_ma_goc}/bat-dau")
-def start_skip(thua_ma_goc: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_placed_student)):
-    return {"luot_id": run_service(lambda: skip_service.start_skip(db, thua_ma_goc, student["ma_nguoi_dung"]), _LAND_404)}
+@router.post("/vuot/{chu_de_ma_goc}/bat-dau")
+def start_skip(chu_de_ma_goc: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_placed_student)):
+    return {"luot_id": run_service(lambda: skip_service.start_skip(db, chu_de_ma_goc, student["ma_nguoi_dung"]), _LAND_404)}
 
 
 @router.post("/cap/{cap_do_id}/{ky_nang}/{loai}/bat-dau")

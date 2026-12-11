@@ -16,10 +16,10 @@ const TABS = [
 const STATE = { can_on: "Cần ôn", cho_on_lai: "Chờ ôn lại", da_cung_co: "Đã củng cố" };
 const LATIN = /[A-Za-zÀ-ỹ]/;
 const fmtDate = (d) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString("vi-VN") : "—");
-const today = new Date().toLocaleDateString("en-CA");
 
-// Sổ tay câu sai (mục 5.3): danh sách + ôn tối đa 10 câu, không cần năng lượng
+// Sổ tay câu sai (mục 5.3): danh sách + ôn tối đa 5 câu/lượt, không cần năng lượng
 export default function NotebookPage() {
+  const today = new Date().toLocaleDateString("en-CA");
   const { token } = useAuth();
   const navigate = useNavigate();
   const [tab, setTab] = useState("");
@@ -48,7 +48,7 @@ export default function NotebookPage() {
     <section className="xc nb">
       <header className="xc-head">
         <h1>Sổ tay câu sai</h1>
-        <p>Câu làm sai hoặc bỏ trống ở bài Ôn luyện, kiểm tra cuối thửa và kiểm tra vượt được tự lưu ở đây. Câu sai Thi thử xem lại trong Lịch sử thi. Ôn Sổ tay không tốn năng lượng.</p>
+        <p>Câu làm sai hoặc bỏ trống ở bài Ôn luyện, kiểm tra cuối chủ đề và kiểm tra vượt được tự lưu ở đây. Câu sai Thi thử xem lại trong Lịch sử thi. Ôn Sổ tay câu sai không tốn năng lượng.</p>
       </header>
 
       <div className="nb-top">
@@ -60,20 +60,15 @@ export default function NotebookPage() {
             <span><b>{d?.da_cung_co ?? "–"}</b>Đã củng cố</span>
           </div>
           <button type="button" className="xc-btn" disabled={busy || !pending} onClick={review}>
-            <Icon name="replay" /> {pending ? `Ôn ngay (tối đa ${Math.min(5, pending)} câu)` : "Chưa có câu cần ôn"}
+            <Icon name="replay" /> {pending ? "Ôn câu sai trong Sổ tay câu sai" : "Chưa có câu cần ôn"}
           </button>
-          <p className="nb-hint">Đúng lần đầu → Chờ ôn lại (hẹn hôm sau). Đúng khi đến hạn → Đã củng cố, +1 KN. Sai → Cần ôn.</p>
-          {data?.hoi_nang_luong && (
-            <p className="nb-hint">
-              Hồi năng lượng hôm nay: <b>{data.hoi_nang_luong.da_dung}/{data.hoi_nang_luong.toi_da}</b> lượt (ôn đạt từ 80% được +1).
-            </p>
-          )}
+          <p className="nb-hint">Đúng lần đầu → Chờ ôn lại (hẹn hôm sau). Đúng khi đến hạn → Đã củng cố, +1 điểm kinh nghiệm. Sai → Cần ôn.</p>
           {error && <p role="alert">{error}</p>}
         </div>
         <DailyMissions />
       </div>
 
-      <nav className="nb-tabs" aria-label="Lọc Sổ tay">
+      <nav className="nb-tabs" aria-label="Lọc Sổ tay câu sai">
         {TABS.map((t) => (
           <button key={t.v} type="button" className={tab === t.v ? "is-on" : ""} aria-pressed={tab === t.v} onClick={() => setTab(t.v)}>{t.label}</button>
         ))}
@@ -82,7 +77,7 @@ export default function NotebookPage() {
       {loadError && <p role="alert">{loadError}</p>}
       {loading && <p className="xc-muted">Đang tải...</p>}
       {data && data.cau.length === 0 && (
-        <div className="xc-empty"><p>{tab ? "Không có câu nào ở mục này." : "Sổ tay đang trống. Câu làm sai ở Ôn luyện sẽ tự vào đây."}</p></div>
+        <div className="xc-empty"><p>{tab ? "Không có câu nào ở mục này." : "Sổ tay câu sai đang trống. Câu làm sai ở Ôn luyện sẽ tự vào đây."}</p></div>
       )}
       {data && data.cau.length > 0 && (
         <ul className="nb-list">

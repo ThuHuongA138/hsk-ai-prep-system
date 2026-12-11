@@ -16,7 +16,6 @@ from sqlalchemy import text
 
 from app.database.session import engine
 from app.modules.mistake_notebook.services import notebook_service as nb
-from app.modules.practice.services import level_test_service as lts
 
 
 class KhanRulesTest(unittest.TestCase):
@@ -37,27 +36,28 @@ class KhanRulesTest(unittest.TestCase):
         """Câu gốc ôn được (đang đăng, chấm tự động, thuộc bài Ôn luyện) mà học viên chưa có trong Sổ tay."""
         rows = self.db.execute(text(f"""
             SELECT DISTINCT q.ma_goc_id FROM cau_hoi q
-            JOIN bo_de_cau_hoi i ON i.cau_hoi_id = q.id JOIN bo_de b ON b.id = i.bo_de_id
-            WHERE b.loai IN ('bai', 'cuoi_thua') AND q.trang_thai = 'da_dang' AND q.dang IN {nb.GRADABLE}
-              AND NOT EXISTS(SELECT 1 FROM so_tay s WHERE s.nguoi_dung_id = :u AND s.cau_hoi_goc_id = q.ma_goc_id)
+            JOIN noi_dung_luyen_thi_cau_hoi i ON i.cau_hoi_id = q.id JOIN noi_dung_luyen_thi b ON b.id = i.bo_de_id
+            WHERE b.loai IN ('bai', 'cuoi_chu_de') AND q.trang_thai = 'da_dang' AND q.dang IN {nb.GRADABLE}
+              AND NOT EXISTS(SELECT 1 FROM so_tay_cau_sai s WHERE s.nguoi_dung_id = :u AND s.cau_hoi_goc_id = q.ma_goc_id)
             LIMIT {n}"""), {"u": self.uid}).scalars().all()
         if len(rows) < n:
             self.skipTest("Không đủ câu hỏi để thử")
         return [int(r) for r in rows]
 
     def _note(self, root, state):
-        self.db.execute(text("""INSERT INTO so_tay (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
+        self.db.execute(text("""INSERT INTO so_tay_cau_sai (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
                                 VALUES (:u, :g, :t, CURDATE(), NOW())"""), {"u": self.uid, "g": root, "t": state})
 
     def _review_answer(self, root, answered_at="NOW()"):
         qid = self.db.execute(text("SELECT id FROM cau_hoi WHERE ma_goc_id = :g ORDER BY phien_ban DESC LIMIT 1"),
                               {"g": root}).scalar()
-        luot = int(self.db.execute(text("""INSERT INTO luot_lam (nguoi_dung_id, loai_boc_cau, trang_thai)
-                                           VALUES (:u, 'so_tay', 'dang_lam')"""), {"u": self.uid}).lastrowid)
+        luot = int(self.db.execute(text(f"""
+            INSERT INTO luot_lam (nguoi_dung_id, loai_boc_cau, trang_thai, nop_luc, ly_do_nop)
+            VALUES (:u, 'so_tay', 'da_nop', {answered_at}, 'nop_tay')"""), {"u": self.uid}).lastrowid)
         ans = int(self.db.execute(text(f"""
             INSERT INTO cau_tra_loi (luot_lam_id, cau_hoi_id, thu_tu, seed_xao, trang_thai_thao_tac, xac_nhan_luc)
             VALUES (:l, :q, 1, 1, 'da_tra_loi', {answered_at})"""), {"l": luot, "q": qid}).lastrowid)
-        self.db.execute(text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
+        self.db.execute(text("""INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
                                 VALUES (:a, 1, 'code', 'hoan_tat', 0, 1)"""), {"a": ans})
         return luot, ans
 
@@ -78,25 +78,10 @@ class KhanRulesTest(unittest.TestCase):
     def test_xiang_help_before_answer_does_not_count(self):
         (root,) = self._free_roots(1)
         _, earlier = self._review_answer(root, "NOW() - INTERVAL 10 MINUTE")  # lượt trước trong ngày
-        h = int(self.db.execute(text("INSERT INTO hoi_thoai (cau_tra_loi_id) VALUES (:a)"), {"a": earlier}).lastrowid)
-        self.db.execute(text("""INSERT INTO tin_nhan (hoi_thoai_id, vai, noi_dung, trang_thai, tao_luc)
-                                VALUES (:h, 'xiang', 'giải thích', 'xong', NOW() - INTERVAL 5 MINUTE)"""), {"h": h})
+        self.db.execute(text("""INSERT INTO tin_nhan_hoi_xiang (cau_tra_loi_id, vai, noi_dung, tao_luc)
+                                VALUES (:a, 'xiang', 'giải thích', NOW() - INTERVAL 5 MINUTE)"""), {"a": earlier})
         luot, _ = self._review_answer(root)
         self.assertEqual(nb.self_correct_count(self.db, self.uid, luot), 0)
-
-    def test_level_test_one_try_per_day_including_abandoned(self):
-        cap = self.db.execute(text("SELECT id FROM cap_do ORDER BY thu_tu DESC LIMIT 1")).scalar()
-        params = {"u": self.uid, "c": cap}
-        self.db.execute(text("""DELETE FROM luot_lam WHERE nguoi_dung_id = :u AND loai_boc_cau = 'bat_dau_cap'
-                                AND cap_do_id = :c AND ky_nang = 'doc'"""), params)
-        self.assertFalse(lts._tried_today(self.db, self.uid, "bat_dau_cap", cap, "doc"))
-        self.db.execute(text("""INSERT INTO luot_lam (nguoi_dung_id, loai_boc_cau, cap_do_id, ky_nang, trang_thai, bat_dau_luc)
-                                VALUES (:u, 'bat_dau_cap', :c, 'doc', 'da_bo', NOW() - INTERVAL 1 DAY)"""), params)
-        self.assertFalse(lts._tried_today(self.db, self.uid, "bat_dau_cap", cap, "doc"))  # hôm qua không tính
-        self.db.execute(text("""INSERT INTO luot_lam (nguoi_dung_id, loai_boc_cau, cap_do_id, ky_nang, trang_thai)
-                                VALUES (:u, 'bat_dau_cap', :c, 'doc', 'da_bo')"""), params)
-        self.assertTrue(lts._tried_today(self.db, self.uid, "bat_dau_cap", cap, "doc"))
-
 
 if __name__ == "__main__":
     unittest.main()

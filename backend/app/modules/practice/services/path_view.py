@@ -1,10 +1,10 @@
-"""Bản đồ Ôn luyện của Học viên (mục 4.1): Kỹ năng → Cấp → Thửa → 5 ô.
+"""Bản đồ Ôn luyện của Học viên (mục 4.1): Kỹ năng → Cấp → Chủ đề → 5 ô.
     
-- Chỉ hiện thửa/bài đang đăng. Thửa chưa có bài đăng → "Chưa xuất bản", không tạo tiến độ giả.
-- Mở khóa: thửa đầu mở; thửa sau mở khi kiểm tra cuối thửa trước đạt. Trong thửa, ô sau mở khi ô trước đạt.
+- Chỉ hiện chủ đề/bài đang đăng. Chủ đề chưa có bài đăng → "Chưa xuất bản", không tạo tiến độ giả.
+- Mở khóa: bài chưa xuất bản không chặn lộ trình. Chủ đề sau mở khi đạt bài cuối chủ đề trước hoặc đạt mọi bài đã đăng nếu chưa có bài cuối.
 - Đạt = lượt đã nộp có mọi câu đúng (5/5, 10/10). Tiến độ tính theo bài gốc (mọi phiên bản).
-- Vượt đến thửa: đạt kiểm tra vượt tới thửa T → các thửa trước T hiện "Đã vượt" (quyền bỏ qua, không phải đã học), T mở.
-- Cấp mở sẵn: cả 4 kỹ năng (kể cả Viết) mở từ cấp đầu HSK 1 cùng các cấp ≤ cấp Đánh giá đầu vào. Cấp khác mở khi đạt
+- Vượt đến chủ đề: đạt kiểm tra vượt tới chủ đề T → các chủ đề trước T hiện "Đã vượt" (quyền bỏ qua, không phải đã học), T mở.
+- Mở các cấp có bài của kỹ năng từ HSK 1 đến cấp Đánh giá đầu vào. Kỹ năng Viết có bài từ HSK 2. Cấp khác mở khi đạt
   "Bắt đầu cấp L" (mở L) hoặc "Vượt chặng L" (mở L+1), riêng từng kỹ năng (mục 4.2).
 """
 from datetime import timedelta
@@ -12,10 +12,30 @@ from datetime import timedelta
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.modules.mock_tests.services.readiness import SOURCE as PREP_SOURCE
+from app.modules.placement.services.adaptive_rules import SKIP_PLACEMENT_NOTE, evaluate_placement_level
+
 SKILLS = ("nghe", "doc", "tu_vung", "viet")
-START_ORDER = {"nghe": 1, "doc": 1, "tu_vung": 1, "viet": 1}
-LESSON_SIZE = {"bai": 5, "cuoi_thua": 10}
-STUDY_WORDS_PER_LESSON = 8
+START_ORDER = {"nghe": 1, "doc": 1, "tu_vung": 1, "viet": 2}
+LESSON_SIZE = {"bai": 5, "cuoi_chu_de": 10}
+SUPPLEMENTAL_QUESTIONS_FROM = """
+    FROM noi_dung_luyen_thi t
+    JOIN noi_dung_luyen_thi b ON b.chu_de_id = t.ma_goc_id AND b.trang_thai = 'da_dang' AND b.loai IN ('bai', 'cuoi_chu_de')
+    JOIN noi_dung_luyen_thi_cau_hoi i ON i.bo_de_id = b.id AND NOT i.la_cau_vi_du
+    JOIN cau_hoi q ON q.id = i.cau_hoi_id
+    JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = q.ma_goc_id AND x.trang_thai = 'da_dang'
+                              ORDER BY x.phien_ban DESC LIMIT 1)
+    LEFT JOIN cau_hoi cha ON cha.id = p.cau_cha_id
+    WHERE t.loai = 'chu_de' AND t.loai_chu_de = 'bo_tro' AND t.trang_thai = 'da_dang'
+      AND t.cap_do_id = COALESCE(p.cap_do_id, cha.cap_do_id) AND t.ky_nang = COALESCE(p.ky_nang, cha.ky_nang)
+      AND p.dang IN ('chon_mot', 'dung_sai', 'chon_bo_chung', 'sap_xep', 'dien_chu')
+      AND NOT EXISTS (
+          SELECT 1 FROM cau_hoi x JOIN noi_dung_luyen_thi_cau_hoi j ON j.cau_hoi_id = x.id
+          JOIN noi_dung_luyen_thi bai ON bai.id = j.bo_de_id AND bai.trang_thai = 'da_dang'
+          JOIN noi_dung_luyen_thi chu_de ON chu_de.ma_goc_id = bai.chu_de_id AND chu_de.trang_thai = 'da_dang'
+            AND chu_de.loai = 'chu_de' AND chu_de.loai_chu_de = 'chinh'
+          WHERE x.ma_goc_id = p.ma_goc_id
+      )"""
 ENERGY_BY_ORDER = {1: 5, 2: 6, 3: 8, 4: 10}
 ENERGY_TIERS = [
     {"cap": "HSK 1", "thu_tu": 1, "tran": 5},
@@ -46,7 +66,7 @@ def assessed_level_order(db: Session, uid: int, lv: list[dict] | None = None) ->
     cap_id = db.execute(
         text("""
             SELECT k.cap_de_xuat_id
-            FROM ket_qua_dau_vao k
+            FROM ket_qua_xep_cap_dau_vao k
             JOIN luot_lam l ON l.id = k.luot_lam_id
             WHERE l.nguoi_dung_id = :u
               AND l.loai_boc_cau = 'danh_gia_dau_vao'
@@ -61,6 +81,59 @@ def assessed_level_order(db: Session, uid: int, lv: list[dict] | None = None) ->
     return 1
 
 
+def placement_jump_locks(db: Session, uid: int, lv: list[dict] | None = None) -> tuple[int, set[str]]:
+    """Trả về `(cấp_khảo_sát_thu_tu, tập_kỹ_nang_bị_khóa_nút_vượt)` tại cấp khởi điểm từ Khảo sát đầu vào."""
+    if not uid or db is None:
+        return 1, set()
+    row = db.execute(
+        text("""
+            SELECT l.id AS luot_id, k.cap_de_xuat_id, k.ghi_chu_gioi_han
+            FROM ket_qua_xep_cap_dau_vao k
+            JOIN luot_lam l ON l.id = k.luot_lam_id
+            WHERE l.nguoi_dung_id = :u
+              AND l.loai_boc_cau = 'danh_gia_dau_vao'
+              AND k.trang_thai_phan_tich = 'xong'
+              AND k.cap_de_xuat_id IS NOT NULL
+            ORDER BY l.id DESC LIMIT 1
+        """),
+        {"u": uid},
+    ).mappings().first()
+    if row is None:
+        return 1, set()
+
+    ans_rows = db.execute(
+        text("""
+            SELECT a.thu_tu, a.trang_thai_thao_tac, q.ky_nang, q.dang, q.nguong_dat,
+                   c.thu_tu AS cap_thu_tu, v.diem
+            FROM cau_tra_loi a
+            JOIN cau_hoi q ON q.id = a.cau_hoi_id
+            JOIN cap_do c ON c.id = q.cap_do_id
+            LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
+            WHERE a.luot_lam_id = :l
+            ORDER BY a.thu_tu
+        """),
+        {"l": int(row["luot_id"])},
+    ).mappings().all()
+
+    if not ans_rows:
+        skipped = SKIP_PLACEMENT_NOTE in (row["ghi_chu_gioi_han"] or "") or True
+        res = evaluate_placement_level([], skipped_survey=skipped)
+        return int(res["cap_de_xuat_thu_tu"]), set(res["ky_nang_khoa_vuot"])
+
+    outcomes = []
+    for r in ans_rows:
+        pass_mark = float(r["nguong_dat"] or 6.0) if r["dang"] in ("viet_mo", "dich_cau") else 1.0
+        outcomes.append({
+            "thu_tu": int(r["thu_tu"]),
+            "ky_nang": r["ky_nang"],
+            "trang_thai_thao_tac": r["trang_thai_thao_tac"],
+            "dung": r["diem"] is not None and float(r["diem"]) >= pass_mark,
+            "cap_thuc_te_thu_tu": int(r["cap_thu_tu"] or 1),
+        })
+    res = evaluate_placement_level(outcomes)
+    return int(res["cap_de_xuat_thu_tu"]), set(res["ky_nang_khoa_vuot"])
+
+
 def practiced_skill_orders(db: Session, uid: int, lv: list[dict]) -> dict[str, set[int]]:
     """Cấp × kỹ năng học viên đã từng làm bài Ôn luyện: luôn giữ mở để không khóa ngược bài đang học dở."""
     out: dict[str, set[int]] = {sk: set() for sk in SKILLS}
@@ -68,7 +141,12 @@ def practiced_skill_orders(db: Session, uid: int, lv: list[dict]) -> dict[str, s
         return out
     order_by_id = {int(l["id"]): int(l["thu_tu"]) for l in lv}
     for cap_id, sk in db.execute(
-        text("""SELECT DISTINCT v.cap_do_id, v.ky_nang FROM luot_lam l JOIN v_bai_on v ON v.id = l.bo_de_id
+        text("""SELECT DISTINCT t.cap_do_id, t.ky_nang
+                FROM luot_lam l
+                JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id AND b.loai IN ('bai', 'cuoi_chu_de')
+                JOIN noi_dung_luyen_thi t ON t.ma_goc_id = b.chu_de_id
+                 AND t.loai = 'chu_de'
+                 AND t.phien_ban = (SELECT MAX(x.phien_ban) FROM noi_dung_luyen_thi x WHERE x.ma_goc_id = b.chu_de_id)
                 WHERE l.nguoi_dung_id = :u"""),
         {"u": uid},
     ).all():
@@ -120,7 +198,7 @@ def _mock_exam_stats(db: Session, uid: int, lv: list[dict]) -> tuple[set[int], d
                      END
                    ) AS tong_ty_le
             FROM luot_lam l
-            JOIN bo_de b ON b.id = l.bo_de_id
+            JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             -- Theo câu trả lời của lượt (mỗi câu tính điểm có đúng 1 dòng, đã gắn phiên bản lúc bắt đầu),
             -- không theo bo_de_cau_hoi: câu đã sửa/ẩn sau khi soạn đề sẽ không khớp mã và bị tính nhầm là chờ chấm
             JOIN cau_tra_loi a ON a.luot_lam_id = l.id
@@ -129,10 +207,11 @@ def _mock_exam_stats(db: Session, uid: int, lv: list[dict]) -> tuple[set[int], d
             LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
             WHERE l.nguoi_dung_id = :u
               AND b.loai = 'de_thi'
+              AND COALESCE(b.nguon,'') <> :prep_source
               AND l.trang_thai = 'da_nop'
             GROUP BY l.id, b.cap_do_id, COALESCE(q.ky_nang, p.ky_nang)
         """),
-        {"u": uid},
+        {"u": uid, "prep_source": PREP_SOURCE},
     ).mappings().all()
 
     by_attempt: dict[int, dict] = {}
@@ -165,76 +244,23 @@ def _mock_exam_stats(db: Session, uid: int, lv: list[dict]) -> tuple[set[int], d
     return passed_orders, best_by_order
 
 
-def study_level_progress(db: Session, uid: int, lv: list[dict]) -> tuple[set[int], dict[int, dict]]:
-    """Tiến độ hoàn thành trang Học bài theo từng cấp (nhóm từ vựng xuất bản theo từng bài 8 từ).
-    Trả về `(tập_thứ_tự_cấp_hoàn_thành_100%, chi_tiết_tiến_độ_theo_thứ_tự_cấp)`."""
-    if not lv:
-        return set(), {}
-    order_by_id = {int(l["id"]): int(l["thu_tu"]) for l in lv}
-    word_counts = {
-        int(r["cap_do_id"]): int(r["so_tu"])
-        for r in db.execute(
-            text("SELECT cap_do_id, COUNT(*) AS so_tu FROM tu_vung WHERE trang_thai = 'xuat_ban' GROUP BY cap_do_id")
-        ).mappings().all()
-    }
-    done_by_cap: dict[int, set[int]] = {}
-    if uid:
-        for r in db.execute(
-            text("""SELECT cap_do_id, vi_tri_hien_tai FROM luot_lam
-                    WHERE nguoi_dung_id = :u AND loai_boc_cau = 'on_ho_tro'
-                      AND ky_nang = 'tu_vung' AND trang_thai = 'da_nop' AND cap_do_id IS NOT NULL"""),
-            {"u": uid},
-        ).mappings().all():
-            cid = int(r["cap_do_id"])
-            pos = int(r["vi_tri_hien_tai"] or 0)
-            if pos >= 1:
-                done_by_cap.setdefault(cid, set()).add(pos)
-
-    completed_orders: set[int] = set()
-    progress_by_order: dict[int, dict] = {}
-    for l in lv:
-        cid = int(l["id"])
-        ord_no = order_by_id[cid]
-        so_tu = word_counts.get(cid, 0)
-        tong_bai = (so_tu + STUDY_WORDS_PER_LESSON - 1) // STUDY_WORDS_PER_LESSON if so_tu > 0 else 0
-        valid_done = {p for p in done_by_cap.get(cid, set()) if 1 <= p <= tong_bai}
-        da_hoc = len(valid_done)
-        pct = round(100 * da_hoc / tong_bai) if tong_bai > 0 else 0
-        progress_by_order[ord_no] = {"da_hoc": da_hoc, "tong_bai": tong_bai, "phan_tram": pct, "so_tu": so_tu}
-        if tong_bai > 0 and da_hoc >= tong_bai:
-            completed_orders.add(ord_no)
-    return completed_orders, progress_by_order
-
-
 def _compute_proficiency_state(db: Session, uid: int, lv: list[dict]) -> dict:
-    """Tính toán tập trung Trình độ HSK chính thức của học viên (1..4):
-    - Khởi điểm từ cấp Đánh giá đầu vào 10 câu (`L0`).
-    - Thăng từ cấp `L` lên `L+1` khi đạt 1 trong 3 cột mốc:
-        (1) Đạt chuẩn kỳ Thi thử HSK ở cấp `L` (`tong_diem >= diem_dat_thi`), HOẶC
-        (2) Mở khóa vượt cấp đủ cả 4/4 kỹ năng (`nghe, doc, tu_vung, viet`) lên `L+1`, HOẶC
-        (3) Hoàn thành 100% bài học ở cấp `L` trên trang Học bài.
-    """
+    """Giữ cấp đã được cấp trước đây và thăng cấp khi Thi thử đạt chuẩn."""
     base_order = assessed_level_order(db, uid, lv)
-    raw_skill_orders: dict[str, set[int]] = {}
-    id_to_order = {int(l["id"]): int(l["thu_tu"]) for l in lv}
-
     practiced = practiced_skill_orders(db, uid, lv)
-    for skill in SKILLS:
-        # Trình độ khảo sát HSK L mở HSK 1..L cho cả 4 kỹ năng (K3) + cấp đã từng học
-        s_orders = {int(l["thu_tu"]) for l in lv if int(l["thu_tu"]) <= base_order} | practiced[skill]
-        passed = level_tests(db, uid, skill)
-        for cid in passed["bat_dau_cap"]:
-            if int(cid) in id_to_order:
-                s_orders.add(id_to_order[int(cid)])
-        for i, level in enumerate(lv):
-            if int(level["id"]) in passed["vuot_chang"] and i + 1 < len(lv):
-                s_orders.add(int(lv[i + 1]["thu_tu"]))
-        raw_skill_orders[skill] = s_orders
-
     passed_exam_orders, best_exam_by_order = _mock_exam_stats(db, uid, lv)
-    study_completed_orders, study_progress_by_order = study_level_progress(db, uid, lv)
 
-    cur_order = base_order
+    # Các lần tăng trần năng lượng đã ghi nhận là bằng chứng cấp đã từng được cấp.
+    recorded_ceiling = ENERGY_BY_ORDER[1] + int(db.execute(
+        text("""SELECT COALESCE(SUM(so_luong), 0) FROM nhat_ky_nang_luong_kinh_nghiem
+                WHERE nguoi_dung_id = :u AND ly_do = 'thang_cap_nl'"""),
+        {"u": uid},
+    ).scalar_one() or 0) if uid else ENERGY_BY_ORDER[1]
+    cur_order = max(
+        (int(l["thu_tu"]) for l in lv if max_energy_for_order(l["thu_tu"]) <= recorded_ceiling),
+        default=base_order,
+    )
+    cur_order = max(base_order, cur_order)
     sorted_orders = [int(l["thu_tu"]) for l in lv]
     # CHỦ ĐÍCH THIẾT KẾ (không phải lỗi): điều kiện dùng `>=` vì đỗ Thi thử HSK L nghĩa là
     # đã vượt qua cả các cấp thấp hơn (< L). Ví dụ đỗ HSK 3 => coi như đã qua HSK 1, HSK 2.
@@ -243,38 +269,33 @@ def _compute_proficiency_state(db: Session, uid: int, lv: list[dict]) -> dict:
     for idx, ord_no in enumerate(sorted_orders):
         if ord_no < cur_order or idx + 1 >= len(sorted_orders):
             continue
-        next_ord = sorted_orders[idx + 1]
         exam_passed = any(p >= ord_no for p in passed_exam_orders)
-        all_skills_unlocked = all(next_ord in raw_skill_orders[sk] for sk in SKILLS)
-        study_finished = ord_no in study_completed_orders
-        if exam_passed or all_skills_unlocked or study_finished:
-            cur_order = next_ord
-            for sk in SKILLS:  # Thăng trình độ chung: mở trọn HSK 1..cấp mới cho mọi kỹ năng
-                raw_skill_orders[sk] |= {o for o in sorted_orders if o <= next_ord}
+        if exam_passed:
+            cur_order = sorted_orders[idx + 1]
         else:
             break
 
+    open_orders = {order for order in sorted_orders if order <= cur_order}
     return {
         "cur_order": cur_order,
-        "skill_orders": raw_skill_orders,
+        "skill_orders": {skill: open_orders | practiced[skill] for skill in SKILLS},
         "passed_exam_orders": passed_exam_orders,
         "best_exam_by_order": best_exam_by_order,
-        "study_progress_by_order": study_progress_by_order,
     }
 
 
 def opened_levels(db: Session, uid: int, skill: str, lv: list[dict] | None = None) -> set[int]:
-    """Tập hợp ID các cấp được mở khóa của học viên ở kỹ năng `skill`:
-    - Sau Đánh giá đầu vào: mở HSK 1..trình độ khảo sát cho mọi kỹ năng.
-    - Cộng thêm cấp đã từng học, cấp mở bằng Bắt đầu cấp / Vượt chặng của riêng kỹ năng đó,
-      và trọn HSK 1..cấp mới mỗi khi thăng trình độ chung (Thi thử đạt chuẩn hoặc vượt cấp đủ 4 kỹ năng).
-    """
+    """Các cấp đã mở qua khảo sát, Thi thử hoặc tiến độ học được giữ từ trước."""
     lv = lv if lv is not None else levels(db)
     if not lv:
         return set()
-    state = _compute_proficiency_state(db, uid, lv)
-    allowed_orders = state["skill_orders"].get(skill, set()) | {START_ORDER.get(skill, 1)}
-    return {int(l["id"]) for l in lv if int(l["thu_tu"]) in allowed_orders}
+    # Danh sách riêng của kỹ năng Viết bắt đầu từ HSK 2, nhưng trình độ chung vẫn xét từ HSK 1.
+    all_levels = lv if int(lv[0]["thu_tu"]) == 1 else levels(db)
+    state = _compute_proficiency_state(db, uid, all_levels)
+    allowed_orders = state["skill_orders"].get(skill, set())
+    return {int(l["id"]) for l in lv if int(l["thu_tu"]) in allowed_orders
+            and int(l["thu_tu"]) >= START_ORDER[skill]
+            and (int(l["thu_tu"]) < 3 or int(l["thu_tu"]) <= state["cur_order"])}
 
 
 def current_proficiency(db: Session, uid: int, lv: list[dict] | None = None) -> dict | None:
@@ -305,20 +326,30 @@ def current_proficiency(db: Session, uid: int, lv: list[dict] | None = None) -> 
         "diem_thi_cao_nhat": best_cur,
         "cap_tiep_theo": next_lv["ten"] if next_lv else None,
         "so_ky_nang_vuot_cap": skills_at_next,
-        # Cấp đã mở theo từng kỹ năng (có thể cao hơn trình độ chung nhờ Bắt đầu cấp / Vượt chặng)
+        # Giữ quyền HSK 2 của kỹ năng đã từng học ở cấp đó.
         "mo_theo_ky_nang": {
-            sk: [l["ten"] for l in lv if int(l["thu_tu"]) in (state["skill_orders"].get(sk, set()) | {START_ORDER.get(sk, 1)})]
+            sk: [l["ten"] for l in lv if int(l["thu_tu"]) in state["skill_orders"].get(sk, set())
+                 and int(l["thu_tu"]) >= START_ORDER[sk]
+                 and (int(l["thu_tu"]) < 3 or int(l["thu_tu"]) <= cur_ord)]
             for sk in SKILLS
         },
         "tong_ky_nang": len(SKILLS),
-        "tien_do_hoc_bai": state.get("study_progress_by_order", {}).get(cur_ord, {"da_hoc": 0, "tong_bai": 0, "phan_tram": 0, "so_tu": 0}),
         "quy_tac_thang_cap": (
-            f"Hoàn thành 100% bài học ở {chosen['ten']}, hoặc thi thử đạt ≥ {diem_dat}/{diem_toi_da} điểm, "
-            f"hoặc vượt cấp đủ {len(SKILLS)}/{len(SKILLS)} kỹ năng để mở khóa {next_lv['ten']}."
+            f"Hoàn thành 100% Ôn luyện {chosen['ten']} rồi Thi thử đạt ≥ {diem_dat}/{diem_toi_da} điểm để mở khóa {next_lv['ten']}."
             if next_lv
             else "Bạn đã mở khóa trọn vẹn cấp độ cao nhất trên hệ thống (HSK 4)."
         ),
     }
+
+
+def review_progress(db: Session, uid: int, cap_do_id: int) -> dict:
+    progress = {"tong_bai": 0, "da_dat": 0, "da_vuot": 0}
+    for skill in SKILLS:
+        lessons = summarize(build_map(db, uid, cap_do_id, skill))
+        progress["tong_bai"] += lessons["so_bai"]
+        progress["da_dat"] += lessons["da_xong"]
+        progress["da_vuot"] += lessons["da_vuot"]
+    return progress
 
 
 def lesson_progress(db: Session, uid: int, lesson_roots: list[int]) -> dict[int, dict]:
@@ -340,7 +371,7 @@ def lesson_progress(db: Session, uid: int, lesson_roots: list[int]) -> dict[int,
                      END
                    ) AS dung
             FROM luot_lam l
-            JOIN bo_de b ON b.id = l.bo_de_id
+            JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             LEFT JOIN cau_tra_loi a ON a.luot_lam_id = l.id
             LEFT JOIN cau_hoi q ON q.id = a.cau_hoi_id
             LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
@@ -362,12 +393,12 @@ def lesson_progress(db: Session, uid: int, lesson_roots: list[int]) -> dict[int,
 
 
 def skip_targets(db: Session, uid: int) -> set[int]:
-    """Thửa gốc mà Học viên đã đạt kiểm tra vượt tới (đã áp dụng quyền)."""
+    """Chủ đề gốc mà Học viên đã đạt kiểm tra vượt tới (đã áp dụng quyền)."""
     if not uid:
         return set()
     rows = db.execute(
-        text("""SELECT DISTINCT t.ma_goc_id FROM luot_lam l JOIN bo_de t ON t.id = l.thua_dich_id
-                WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'vuot_thua' AND l.trang_thai = 'da_nop'
+        text("""SELECT DISTINCT t.ma_goc_id FROM luot_lam l JOIN noi_dung_luyen_thi t ON t.id = l.chu_de_dich_id
+                WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'vuot_chu_de' AND l.trang_thai = 'da_nop'
                   AND l.ap_dung_luc IS NOT NULL"""),
         {"u": uid},
     ).all()
@@ -375,12 +406,13 @@ def skip_targets(db: Session, uid: int) -> set[int]:
 
 
 def land_offset(db: Session, cap_do_id: int, skill: str) -> int:
-    """Số thửa đang đăng có bài của cùng kỹ năng ở các cấp thấp hơn → đánh số thửa liên tục qua các cấp."""
+    """Số chủ đề đang đăng có bài của cùng kỹ năng ở các cấp thấp hơn → đánh số chủ đề liên tục qua các cấp."""
     return int(db.execute(
-        text("""SELECT COUNT(*) FROM bo_de t JOIN cap_do c ON c.id = t.cap_do_id
-                WHERE t.loai = 'thua' AND t.ky_nang = :k AND t.trang_thai = 'da_dang' AND c.trang_thai = 'da_dang'
+        text("""SELECT COUNT(*) FROM noi_dung_luyen_thi t JOIN cap_do c ON c.id = t.cap_do_id
+                WHERE t.loai = 'chu_de' AND t.loai_chu_de = 'chinh' AND t.ky_nang = :k
+                  AND t.trang_thai = 'da_dang' AND c.trang_thai = 'da_dang'
                   AND c.thu_tu < (SELECT thu_tu FROM cap_do WHERE id = :c)
-                  AND EXISTS(SELECT 1 FROM bo_de b WHERE b.thua_id = t.ma_goc_id AND b.loai IN ('bai', 'cuoi_thua')
+                  AND EXISTS(SELECT 1 FROM noi_dung_luyen_thi b WHERE b.chu_de_id = t.ma_goc_id AND b.loai IN ('bai', 'cuoi_chu_de')
                              AND b.trang_thai = 'da_dang')"""),
         {"k": skill, "c": cap_do_id},
     ).scalar_one())
@@ -402,8 +434,8 @@ def level_passed_over(db: Session, uid: int, cap_do_id: int, skill: str) -> bool
 
 def build_map(db: Session, uid: int, cap_do_id: int, skill: str) -> list[dict]:
     lands = [dict(r) for r in db.execute(
-        text("""SELECT id, ma_goc_id, ten, muc_tieu, vi_tri FROM bo_de
-                WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = :k AND trang_thai = 'da_dang'
+        text("""SELECT id, ma_goc_id, ten, muc_tieu, vi_tri FROM noi_dung_luyen_thi
+                WHERE loai = 'chu_de' AND loai_chu_de = 'chinh' AND cap_do_id = :c AND ky_nang = :k AND trang_thai = 'da_dang'
                 ORDER BY vi_tri IS NULL, vi_tri, id"""),
         {"c": cap_do_id, "k": skill},
     ).mappings().all()]
@@ -411,13 +443,13 @@ def build_map(db: Session, uid: int, cap_do_id: int, skill: str) -> list[dict]:
     for land in lands:
         lessons_by_land[land["ma_goc_id"]] = [dict(r) for r in db.execute(
             text("""SELECT b.id, b.ma_goc_id, b.loai, b.vi_tri, b.ten, b.muc_tieu,
-                           (SELECT COUNT(*) FROM bo_de_cau_hoi i WHERE i.bo_de_id = b.id) AS so_cau
-                    FROM bo_de b WHERE b.thua_id = :t AND b.loai IN ('bai', 'cuoi_thua') AND b.trang_thai = 'da_dang'
+                           (SELECT COUNT(*) FROM noi_dung_luyen_thi_cau_hoi i WHERE i.bo_de_id = b.id) AS so_cau
+                    FROM noi_dung_luyen_thi b WHERE b.chu_de_id = :t AND b.loai IN ('bai', 'cuoi_chu_de') AND b.trang_thai = 'da_dang'
                     ORDER BY b.vi_tri"""),
             {"t": land["ma_goc_id"]},
         ).mappings().all()]
     progress = lesson_progress(db, uid, [l["ma_goc_id"] for ls in lessons_by_land.values() for l in ls])
-    # Vượt đến thửa (mục 4.2): đạt kiểm tra vượt tới thửa T → mọi thửa trước T là "Đã vượt"
+    # Vượt đến chủ đề (mục 4.2): đạt kiểm tra vượt tới chủ đề T → mọi chủ đề trước T là "Đã vượt"
     skipped_to = skip_targets(db, uid)
     roots = [land["ma_goc_id"] for land in lands]
     skip_until = max((roots.index(g) for g in skipped_to if g in roots), default=0)
@@ -425,7 +457,7 @@ def build_map(db: Session, uid: int, cap_do_id: int, skill: str) -> list[dict]:
         skip_until = len(lands)
 
     result, open_land = [], True
-    number = land_offset(db, cap_do_id, skill)  # số thứ tự thửa liên tục theo kỹ năng (thửa chưa có bài không đánh số)
+    number = land_offset(db, cap_do_id, skill)  # số thứ tự chủ đề liên tục theo kỹ năng (chủ đề chưa có bài không đánh số)
     for li, land in enumerate(lands):
         lessons = lessons_by_land[land["ma_goc_id"]]
         skipped = li < skip_until
@@ -433,13 +465,12 @@ def build_map(db: Session, uid: int, cap_do_id: int, skill: str) -> list[dict]:
         for pos in range(1, 6):
             lesson = next((l for l in lessons if l["vi_tri"] == pos), None)
             if lesson is None:
-                slots.append({"vi_tri": pos, "loai": "cuoi_thua" if pos == 5 else "bai", "trang_thai": "chua_xuat_ban"})
-                prev_ok = False
+                slots.append({"vi_tri": pos, "loai": "cuoi_chu_de" if pos == 5 else "bai", "trang_thai": "chua_xuat_ban"})
                 continue
             p = progress.get(lesson["ma_goc_id"], {})
             if p.get("dat"):
                 state = "da_xong"
-            elif skipped:  # thửa đã vượt: mọi ô chưa xong đều "Đã vượt", kể cả ô đang làm dở (vẫn làm tiếp được)
+            elif skipped:  # chủ đề đã vượt: mọi ô chưa xong đều "Đã vượt", kể cả ô đang làm dở (vẫn làm tiếp được)
                 state = "da_vuot"
             elif not prev_ok:
                 state = "khoa"
@@ -455,7 +486,12 @@ def build_map(db: Session, uid: int, cap_do_id: int, skill: str) -> list[dict]:
                 "luot_dang_lam": p.get("luot_dang_lam"),
             })
             prev_ok = bool(p.get("dat")) or skipped
-        harvested = bool(slots) and slots[4]["trang_thai"] == "da_xong"
+        final_state = slots[-1]["trang_thai"]
+        harvested = final_state == "da_xong" or (
+            final_state == "chua_xuat_ban"
+            and bool(lessons)
+            and all(slot["trang_thai"] in ("da_xong", "chua_xuat_ban") for slot in slots)
+        )
         if lessons:
             number += 1
         result.append({
@@ -463,34 +499,53 @@ def build_map(db: Session, uid: int, cap_do_id: int, skill: str) -> list[dict]:
             "so_thu_tu": number if lessons else None,
             "mo": open_land or skipped, "co_bai": bool(lessons), "thu_hoach": harvested, "da_vuot": skipped, "o": slots,
         })
-        open_land = harvested or li + 1 <= skip_until  # thửa kế là thửa bị vượt hoặc chính thửa đích
+        open_land = harvested or (open_land and not lessons) or li + 1 <= skip_until
     return result
+
+
+def topic_skip_locked(db: Session, uid: int, level: dict, skill: str, lands: list[dict]) -> bool:
+    base_order, locked_skills = placement_jump_locks(db, uid)
+    if int(level["thu_tu"]) != base_order or skill not in locked_skills:
+        return False
+    first_topic = next((land for land in lands if land["co_bai"]), None)
+    return first_topic is None or any(
+        slot["trang_thai"] not in ("da_xong", "chua_xuat_ban") for slot in first_topic["o"]
+    )
 
 
 def summarize(lands: list[dict]) -> dict:
     lessons = [o for land in lands for o in land["o"] if o["trang_thai"] != "chua_xuat_ban"]
     nxt = None
-    # Bài tiếp theo = ô chưa xong đầu tiên ở thửa đang mở xa nhất (đã vượt tới thửa sau thì Xiang đứng ở thửa sau),
-    # không lùi về các ô còn lại của thửa đã vượt.
+    # Bài tiếp theo = ô chưa xong đầu tiên ở chủ đề đang mở xa nhất (đã vượt tới chủ đề sau thì Xiang đứng ở chủ đề sau),
+    # không lùi về các ô còn lại của chủ đề đã vượt.
     for land in reversed(lands):
         if not land["mo"] or land.get("da_vuot"):
             continue
         for o in land["o"]:
             if o["trang_thai"] in ("dang_lam", "chua_dat", "chua_hoc"):
-                nxt = {"thua": land["ten"], **{k: o[k] for k in ("ma_goc_id", "ten", "vi_tri", "loai", "trang_thai")}}
+                nxt = {
+                    "chu_de": land["ten"],
+                    **{k: o[k] for k in ("ma_goc_id", "ten", "vi_tri", "loai", "trang_thai")},
+                    "luot_dang_lam": o.get("luot_dang_lam"),
+                }
                 break
         if nxt:
             break
-    return {"so_bai": len(lessons), "da_xong": sum(1 for o in lessons if o["trang_thai"] == "da_xong"), "bai_tiep": nxt}
+    return {
+        "so_bai": len(lessons),
+        "da_xong": sum(o["trang_thai"] == "da_xong" for o in lessons),
+        "da_vuot": sum(o["trang_thai"] == "da_vuot" for o in lessons),
+        "bai_tiep": nxt,
+    }
 
 
 def streak_days(db: Session, uid: int) -> int:
-    """Chuỗi ngày học liên tiếp (mục 8 NV.docx): ngày có hoàn tất (da_nop) ít nhất một hoạt động học/thi/đánh giá
-    mà trong lượt đó học viên thực sự trả lời ít nhất 1 câu (trang_thai_thao_tac = 'da_tra_loi')."""
+    """Tính ngày có lượt học hoặc thi đã nộp và có câu trả lời, trừ khảo sát đầu vào."""
     today = db.execute(text("SELECT CURDATE()")).scalar_one()
     days = [r[0] for r in db.execute(
         text("""SELECT DISTINCT DATE(l.nop_luc) AS d FROM luot_lam l
                 WHERE l.nguoi_dung_id = :u AND l.trang_thai = 'da_nop' AND l.nop_luc IS NOT NULL
+                  AND COALESCE(l.loai_boc_cau, '') <> 'danh_gia_dau_vao'
                   AND EXISTS(SELECT 1 FROM cau_tra_loi a WHERE a.luot_lam_id = l.id
                              AND (a.trang_thai_thao_tac = 'da_tra_loi'
                                   OR a.phuong_an_chon_id IS NOT NULL OR a.van_ban IS NOT NULL))
@@ -520,7 +575,7 @@ def sync_user_energy(
     max_e: int | None = None,
     auto_commit: bool = False,
 ) -> tuple[int, int]:
-    """Đồng bộ bình năng lượng của học viên (giữ cân bằng tuyệt đối với `v_doi_soat_nang_luong`):
+    """Đồng bộ bình năng lượng của học viên (giữ cân bằng tuyệt đối giữa số dư và sổ cái `nhat_ky_thuong` - `cau_tra_loi`):
     1) Mở rộng bình năng lượng (`thang_cap_nl`) ngay khi học viên thăng lên cấp HSK mới (5 -> 6 -> 8 -> 10).
     2) Tự động hồi đầy bình năng lượng (`hoi_ngay`) vào đầu ngày mới nếu chưa bị trừ năng lượng nào trong hôm nay.
     """
@@ -528,7 +583,7 @@ def sync_user_energy(
     cur = int(db.execute(text("SELECT nang_luong FROM nguoi_dung WHERE id = :u"), {"u": uid}).scalar_one())
     granted_up = int(
         db.execute(
-            text("SELECT COALESCE(SUM(so_luong), 0) FROM nhat_ky_thuong WHERE nguoi_dung_id = :u AND ly_do = 'thang_cap_nl'"),
+            text("SELECT COALESCE(SUM(so_luong), 0) FROM nhat_ky_nang_luong_kinh_nghiem WHERE nguoi_dung_id = :u AND ly_do = 'thang_cap_nl'"),
             {"u": uid},
         ).scalar_one()
     )
@@ -537,7 +592,7 @@ def sync_user_energy(
     need_daily = False
     if not need_up and cur < target_max:
         has_daily = db.execute(
-            text("SELECT 1 FROM nhat_ky_thuong WHERE nguoi_dung_id = :u AND ly_do = 'hoi_ngay' AND tao_luc >= CURDATE() LIMIT 1"),
+            text("SELECT 1 FROM nhat_ky_nang_luong_kinh_nghiem WHERE nguoi_dung_id = :u AND ly_do = 'hoi_ngay' AND tao_luc >= CURDATE() LIMIT 1"),
             {"u": uid},
         ).first()
         if not has_daily:
@@ -553,7 +608,7 @@ def sync_user_energy(
     cur = int(db.execute(text("SELECT nang_luong FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid}).scalar_one())
     granted_up = int(
         db.execute(
-            text("SELECT COALESCE(SUM(so_luong), 0) FROM nhat_ky_thuong WHERE nguoi_dung_id = :u AND ly_do = 'thang_cap_nl'"),
+            text("SELECT COALESCE(SUM(so_luong), 0) FROM nhat_ky_nang_luong_kinh_nghiem WHERE nguoi_dung_id = :u AND ly_do = 'thang_cap_nl'"),
             {"u": uid},
         ).scalar_one()
     )
@@ -564,7 +619,7 @@ def sync_user_energy(
         add_up = max(0, min(target_max - cur, target_max - prev_ceiling))
         if add_up > 0:
             db.execute(
-                text("INSERT INTO nhat_ky_thuong (nguoi_dung_id, ly_do, so_luong) VALUES (:u, 'thang_cap_nl', :n)"),
+                text("INSERT INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, ly_do, so_luong) VALUES (:u, 'thang_cap_nl', :n)"),
                 {"u": uid, "n": add_up},
             )
             db.execute(
@@ -576,7 +631,7 @@ def sync_user_energy(
 
     if cur < target_max:
         has_daily = db.execute(
-            text("SELECT 1 FROM nhat_ky_thuong WHERE nguoi_dung_id = :u AND ly_do = 'hoi_ngay' AND tao_luc >= CURDATE() LIMIT 1"),
+            text("SELECT 1 FROM nhat_ky_nang_luong_kinh_nghiem WHERE nguoi_dung_id = :u AND ly_do = 'hoi_ngay' AND tao_luc >= CURDATE() LIMIT 1"),
             {"u": uid},
         ).first()
         spent_today = db.execute(
@@ -587,7 +642,7 @@ def sync_user_energy(
         if not has_daily and spent_today is None:
             add_day = target_max - cur
             ins = db.execute(
-                text("INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, ly_do, so_luong) VALUES (:u, 'hoi_ngay', :n)"),
+                text("INSERT IGNORE INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, ly_do, so_luong) VALUES (:u, 'hoi_ngay', :n)"),
                 {"u": uid, "n": add_day},
             )
             if ins.rowcount:
@@ -609,7 +664,7 @@ def energy_and_kn(db: Session, uid: int) -> dict:
     energy, max_e = sync_user_energy(db, uid, max_e=max_e, auto_commit=True)
     kn = int(
         db.execute(
-            text("SELECT COALESCE(SUM(so_luong), 0) FROM nhat_ky_thuong WHERE nguoi_dung_id = :u AND ly_do LIKE 'kn\\_%'"),
+            text("SELECT COALESCE(SUM(so_luong), 0) FROM nhat_ky_nang_luong_kinh_nghiem WHERE nguoi_dung_id = :u AND ly_do LIKE 'kn\\_%'"),
             {"u": uid},
         ).scalar_one()
     )
@@ -639,20 +694,23 @@ def overview(db: Session, uid: int) -> dict:
             continue
         s = summarize(build_map(db, uid, level["id"], skill))
         skills.append({"ky_nang": skill, "cap_do": {"id": level["id"], "ten": level["ten"]}, **s})
-    return {**energy_and_kn(db, uid), "ky_nang": skills}
+    stats = energy_and_kn(db, uid)
+    level = stats["trinh_do"]
+    review = review_progress(db, uid, level["id"]) if level else None
+    return {
+        **stats, "ky_nang": skills,
+        "tien_do_on_luyen": review,
+    }
 
 
 def skill_levels(db: Session, skill: str) -> list[dict]:
-    """Cấp có kỹ năng này: Viết chỉ từ HSK 3 trở lên, các kỹ năng khác từ HSK 1."""
+    """Các cấp có kỹ năng này."""
     return [l for l in levels(db) if l["thu_tu"] >= START_ORDER[skill]]
 
 
 def skill_path(db: Session, uid: int, skill: str, cap_do_id: int | None) -> dict:
-    from app.modules.practice.services import level_test_service  # tránh vòng import
-
     lv = skill_levels(db, skill)
     opened = opened_levels(db, uid, skill, lv)
-    passed = level_tests(db, uid, skill)
     tabs = []
     for level in lv:
         is_open = level_open(level, skill, opened)
@@ -667,21 +725,21 @@ def skill_path(db: Session, uid: int, skill: str, cap_do_id: int | None) -> dict
     chosen_open = bool(chosen) and level_open(chosen, skill, opened)
     if chosen_open:
         lands = build_map(db, uid, chosen["id"], skill)
-    else:  # cấp chưa mở: vẫn cho xem trước các thửa, mọi ô khóa
-        lands = [locked_preview(land) for land in build_map(db, 0, chosen["id"], skill)] if chosen else []
-    test = None
-    lands_for_test = lands if chosen_open else []
-    if chosen:
-        test = (level_test_service.stage_info(db, uid, skill, chosen, lv, lands_for_test, passed) if chosen_open
-                else level_test_service.start_info(db, uid, skill, chosen, lv))
+    elif chosen:
+        lands = [locked_preview(land) for land in build_map(db, 0, chosen["id"], skill)]
+    else:
+        lands = []
+    vuot_bi_khoa = chosen_open and topic_skip_locked(db, uid, chosen, skill, lands)
     return {
-        **energy_and_kn(db, uid), "ky_nang": skill, "cap_do": chosen and {"id": chosen["id"], "ten": chosen["ten"], "mo": chosen_open},
-        "cap": tabs, "thua": lands, "kiem_tra_cap": test,
-        **({"bai_tiep": summarize(lands)["bai_tiep"]} if lands and chosen_open else {"bai_tiep": None}),
+        **energy_and_kn(db, uid), "ky_nang": skill,
+        "cap_do": chosen and {"id": chosen["id"], "ten": chosen["ten"], "thu_tu": chosen["thu_tu"], "mo": chosen_open},
+        "cap": tabs, "chu_de": lands, "kiem_tra_cap": None,
+        "vuot_bi_khoa": vuot_bi_khoa,
+        "bai_tiep": summarize(lands)["bai_tiep"] if lands and chosen_open else None,
     }
 
 
 def locked_preview(land: dict) -> dict:
-    """Thửa của cấp chưa mở: giữ tên/mục tiêu để xem trước, mọi ô khóa, không có tiến độ."""
+    """Chủ đề của cấp chưa mở: giữ tên/mục tiêu để xem trước, mọi ô khóa, không có tiến độ."""
     slots = [o if o["trang_thai"] == "chua_xuat_ban" else {**o, "trang_thai": "khoa", "luot_dang_lam": None} for o in land["o"]]
     return {**land, "mo": False, "da_vuot": False, "thu_hoach": False, "o": slots}

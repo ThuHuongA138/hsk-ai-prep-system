@@ -1,10 +1,10 @@
-"""Mở rộng Lộ trình Ôn luyện Thửa 2 cho Nghe (HSK 1–4) và Viết (HSK 4).
+"""Mở rộng Lộ trình Ôn luyện Chủ đề 2 cho Nghe (HSK 1–4) và Viết (HSK 4).
 
-- Bổ sung Thửa 2 (4 bài × 5 câu + 1 Kiểm tra cuối thửa × 10 câu = 30 lượt câu/thửa, trong đó 25 câu biên soạn mới tinh)
+- Bổ sung Chủ đề 2 (4 bài × 5 câu + 1 Kiểm tra cuối chủ đề × 10 câu = 30 lượt câu/chủ đề, trong đó 25 câu biên soạn mới tinh)
   cho Nghe HSK 1, Nghe HSK 2, Nghe HSK 3, Nghe HSK 4 và Viết HSK 4.
 - Tổng hợp song song 100 tệp âm thanh đối thoại đa giọng đọc (男 / 女 / 问) chuẩn phổ thông cho Nghe HSK 1–4.
 - Tự động gắn `tai_lieu_id` tương ứng (theo cấp + kỹ năng) cho các bài mới.
-- Đưa toàn bộ 16/16 ô (cấp × kỹ năng) đạt ≥ 2 thửa đã đăng, mở khóa tính năng "Vượt đến thửa" trên mọi kỹ năng.
+- Đưa toàn bộ 16/16 ô (cấp × kỹ năng) đạt ≥ 2 chủ đề đã đăng, mở khóa tính năng "Vượt đến chủ đề" trên mọi kỹ năng.
 - An toàn khi chạy lại nhiều lần (idempotent).
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -43,14 +43,14 @@ def mc(opts: list[str], answer: int) -> list[dict]:
 def land_exists(db, level_id: int, skill: str, name: str) -> bool:
     return bool(
         db.execute(
-            text("SELECT 1 FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = :k AND ten = :t LIMIT 1"),
+            text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = :k AND ten = :t LIMIT 1"),
             {"c": level_id, "k": skill, "t": name},
         ).first()
     )
 
 
 def seed_listening_lands(db, uid: int, levels: dict[str, int], nhom_map: dict[str, int]) -> tuple[int, int]:
-    listen_file = DATA_DIR / "lo_trinh_nghe_thua2_hsk1234.json"
+    listen_file = DATA_DIR / "lo_trinh_nghe_chu_de2_hsk1234.json"
     data = json.loads(listen_file.read_text(encoding="utf-8"))
     pending_lands = []
     audio_jobs = []
@@ -66,8 +66,8 @@ def seed_listening_lands(db, uid: int, levels: dict[str, int], nhom_map: dict[st
             assert len(b["items"]) == 5, f"Bài {b['ten']} phải có 5 câu"
             for it in b["items"]:
                 audio_jobs.append((cap, it))
-        assert len(land["cuoi_thua_moi"]) == 5, f"Nghe HSK {cap} cuối thửa mới phải có 5 câu"
-        for it in land["cuoi_thua_moi"]:
+        assert len(land["cuoi_chu_de_moi"]) == 5, f"Nghe HSK {cap} cuối chủ đề mới phải có 5 câu"
+        for it in land["cuoi_chu_de_moi"]:
             audio_jobs.append((cap, it))
         pending_lands.append((cap, level_id, land))
 
@@ -127,7 +127,7 @@ def seed_listening_lands(db, uid: int, levels: dict[str, int], nhom_map: dict[st
             lesson_rows.append((b["ten"], qids))
             all_lesson_qids.extend(qids)
 
-        new_final_qids = [save_q(it) for it in land["cuoi_thua_moi"]]
+        new_final_qids = [save_q(it) for it in land["cuoi_chu_de_moi"]]
         review_picks = [all_lesson_qids[idx] for idx in (0, 4, 8, 12, 16)]
         final_10 = new_final_qids + review_picks
 
@@ -136,26 +136,26 @@ def seed_listening_lands(db, uid: int, levels: dict[str, int], nhom_map: dict[st
             SimpleNamespace(cap_do_id=level_id, ky_nang="nghe", ten=land["ten"], muc_tieu=land["muc_tieu"]),
             uid,
         )
-        for pos, (lname, qids) in enumerate(lesson_rows + [("Kiểm tra cuối thửa", final_10)], start=1):
+        for pos, (lname, qids) in enumerate(lesson_rows + [("Kiểm tra cuối chủ đề", final_10)], start=1):
             lid = path_service.create_lesson(
                 db,
-                SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=lname, muc_tieu=None, tai_lieu_id=None),
+                SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=lname, muc_tieu=None, tai_lieu_id=None),
                 uid,
             )
             path_service.set_lesson_items(db, lid, [SimpleNamespace(cau_hoi_id=q) for q in qids])
             path_service.lesson_status(db, lid, "dang")
         path_service.land_status(db, land_id, "dang")
         lands_added += 1
-        print(f"→ Đã đăng Nghe HSK {cap} · Thửa 2: {land['ten']} (4 bài + 1 cuối thửa = 30 lượt câu)")
+        print(f"→ Đã đăng Nghe HSK {cap} · Chủ đề 2: {land['ten']} (4 bài + 1 cuối chủ đề = 30 lượt câu)")
 
     return lands_added, qs_added
 
 
 def seed_writing_hsk4_land2(db, uid: int, level_id: int, nhom_map: dict[str, int]) -> tuple[int, int]:
-    write_file = DATA_DIR / "lo_trinh_viet_thua2_hsk4.json"
+    write_file = DATA_DIR / "lo_trinh_viet_chu_de2_hsk4.json"
     land = json.loads(write_file.read_text(encoding="utf-8"))
     existing_land = db.execute(
-        text("SELECT id, ma_goc_id, trang_thai FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = 'viet' AND ten = :t ORDER BY id DESC LIMIT 1"),
+        text("SELECT id, ma_goc_id, trang_thai FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = 'viet' AND ten = :t ORDER BY id DESC LIMIT 1"),
         {"c": level_id, "t": land["ten"]},
     ).mappings().first()
     if existing_land and existing_land["trang_thai"] == "da_dang":
@@ -220,8 +220,8 @@ def seed_writing_hsk4_land2(db, uid: int, level_id: int, nhom_map: dict[str, int
         lesson_rows.append((b["ten"], qids))
         all_lesson_qids.extend(qids)
 
-    assert len(land["cuoi_thua_moi"]) == 5, "Viết HSK 4 cuối thửa mới phải có 5 câu"
-    new_final_qids = [save_write_q(it) for it in land["cuoi_thua_moi"]]
+    assert len(land["cuoi_chu_de_moi"]) == 5, "Viết HSK 4 cuối chủ đề mới phải có 5 câu"
+    new_final_qids = [save_write_q(it) for it in land["cuoi_chu_de_moi"]]
     review_picks = [all_lesson_qids[idx] for idx in (0, 4, 8, 11, 15)]
     final_10 = new_final_qids + review_picks
 
@@ -236,9 +236,9 @@ def seed_writing_hsk4_land2(db, uid: int, level_id: int, nhom_map: dict[str, int
         )
         land_root = land_id
 
-    for pos, (lname, qids) in enumerate(lesson_rows + [(f"Kiểm tra cuối thửa: {land['ten']}", final_10)], start=1):
+    for pos, (lname, qids) in enumerate(lesson_rows + [(f"Kiểm tra cuối chủ đề: {land['ten']}", final_10)], start=1):
         existing_slot = db.execute(
-            text("SELECT id, trang_thai FROM bo_de WHERE thua_id = :g AND vi_tri = :v ORDER BY id DESC LIMIT 1"),
+            text("SELECT id, trang_thai FROM noi_dung_luyen_thi WHERE chu_de_id = :g AND vi_tri = :v ORDER BY id DESC LIMIT 1"),
             {"g": land_root, "v": pos},
         ).mappings().first()
         if existing_slot and existing_slot["trang_thai"] == "da_dang":
@@ -248,14 +248,14 @@ def seed_writing_hsk4_land2(db, uid: int, level_id: int, nhom_map: dict[str, int
             if existing_slot
             else path_service.create_lesson(
                 db,
-                SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=lname, muc_tieu=None, tai_lieu_id=None),
+                SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=lname, muc_tieu=None, tai_lieu_id=None),
                 uid,
             )
         )
         path_service.set_lesson_items(db, lid, [SimpleNamespace(cau_hoi_id=q) for q in qids])
         path_service.lesson_status(db, lid, "dang")
     path_service.land_status(db, land_id, "dang")
-    print(f"→ Đã đăng Viết HSK 4 · Thửa 2: {land['ten']} (4 bài + 1 cuối thửa = 30 lượt câu)")
+    print(f"→ Đã đăng Viết HSK 4 · Chủ đề 2: {land['ten']} (4 bài + 1 cuối chủ đề = 30 lượt câu)")
     return 1, qs_added
 
 
@@ -266,26 +266,26 @@ def main() -> int:
             text("SELECT u.id FROM nguoi_dung u JOIN vai_tro v ON v.id = u.vai_tro_id WHERE v.ma = 'giang_vien' ORDER BY u.id DESC LIMIT 1")
         ).scalar_one()
         levels = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM cap_do")).all()}
-        nhom_map = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM nhom_kien_thuc")).all()}
+        nhom_map = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM chu_diem_kien_thuc")).all()}
 
         l1, q1 = seed_listening_lands(db, uid, levels, nhom_map)
         l2, q2 = seed_writing_hsk4_land2(db, uid, levels["HSK4"], nhom_map)
 
         # Liên kết tai_lieu_id tương ứng (cùng cấp + kỹ năng) cho các bài ôn luyện mới
         linked = db.execute(text("""
-            UPDATE bo_de b
-            JOIN bo_de thua ON thua.ma_goc_id = b.thua_id AND thua.loai = 'thua'
+            UPDATE noi_dung_luyen_thi b
+            JOIN noi_dung_luyen_thi chu_de ON chu_de.ma_goc_id = b.chu_de_id AND chu_de.loai = 'chu_de'
             JOIN (
                 SELECT cap_do_id, ky_nang, MAX(id) AS tl_id
                 FROM tai_lieu
                 WHERE trang_thai = 'da_dang' AND cap_do_id IS NOT NULL AND ky_nang IS NOT NULL
                 GROUP BY cap_do_id, ky_nang
-            ) tl ON tl.cap_do_id = thua.cap_do_id AND tl.ky_nang = thua.ky_nang
+            ) tl ON tl.cap_do_id = chu_de.cap_do_id AND tl.ky_nang = chu_de.ky_nang
             SET b.tai_lieu_id = tl.tl_id
-            WHERE b.loai IN ('bai', 'cuoi_thua') AND b.tai_lieu_id IS NULL
+            WHERE b.loai IN ('bai', 'cuoi_chu_de') AND b.tai_lieu_id IS NULL
         """)).rowcount
         db.commit()
-        print(f"HOÀN TẤT LỘ TRÌNH BỔ SUNG: +{l1 + l2} thửa mới, +{q1 + q2} câu hỏi mới, gắn học liệu cho {linked} bài.")
+        print(f"HOÀN TẤT LỘ TRÌNH BỔ SUNG: +{l1 + l2} chủ đề mới, +{q1 + q2} câu hỏi mới, gắn học liệu cho {linked} bài.")
         return 0
     finally:
         db.close()

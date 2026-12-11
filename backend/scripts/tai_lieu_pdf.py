@@ -149,10 +149,10 @@ WRITING_GUIDES = {
                 "Câu tồn hiện chỉ vị trí: Địa điểm + phương vị từ + 有 + Số lượng + Danh từ — 桌子上有两本书 (Trên bàn có hai cuốn sách).",
             ]),
             ("5. Lộ trình luyện kỹ năng Ghép câu & Điền chữ 7 ngày", [
-                "Ngày 1–2: Luyện Thửa 1 (Chào hỏi, giới thiệu tên, gia đình & nghề nghiệp) — chú ý vị trí 在 + địa điểm.",
-                "Ngày 3–4: Luyện Thửa 2 (Giờ giấc, ngày tháng, phương vị từ 上/下/里/前/后 và mua sắm).",
+                "Ngày 1–2: Luyện Chủ đề 1 (Chào hỏi, giới thiệu tên, gia đình & nghề nghiệp) — chú ý vị trí 在 + địa điểm.",
+                "Ngày 3–4: Luyện Chủ đề 2 (Giờ giấc, ngày tháng, phương vị từ 上/下/里/前/后 và mua sắm).",
                 "Ngày 5: Ôn lại các câu Điền chữ Hán hay nhầm nét: 没关系, 不客气, 下午, 请坐, 写汉字.",
-                "Ngày 6–7: Hoàn thành Kiểm tra cuối thửa đạt 10/10 để nắm chắc nền tảng lên HSK 2.",
+                "Ngày 6–7: Hoàn thành Kiểm tra cuối chủ đề đạt 10/10 để nắm chắc nền tảng lên HSK 2.",
             ]),
         ],
     },

@@ -33,7 +33,7 @@ def post_verify_email(body: VerifyEmailRequest, db: Session = Depends(get_db)):
             status_code=status.HTTP_410_GONE,
             detail={
                 "ma_loi": "TOKEN_HET_HAN",
-                "thong_bao": "Liên kết xác minh đã hết hạn hoặc đã được thay bằng liên kết mới. Hãy đăng nhập và bấm Gửi lại thư xác minh.",
+                "thong_bao": "Liên kết xác minh đã hết hạn hoặc đã được thay bằng liên kết mới. Hãy quay lại trang đăng nhập để yêu cầu gửi lại liên kết xác minh.",
             },
         )
     except TokenAlreadyUsedError:

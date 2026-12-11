@@ -13,14 +13,14 @@ export default function Footer() {
               <span className="face"><img src={xiangFace} alt="" /></span>
               <span>Xiang<b>lingo</b></span>
             </Link>
-            <p style={{ marginTop: "14px", opacity: 0.8, maxWidth: "30ch" }}>Luyện thi HSK cho người Việt.</p>
+            <p className="foot-desc">Nền tảng học và luyện thi tiếng Trung HSK dành cho người Việt.</p>
           </div>
           <div>
-            <h4>Phạm vi đào tạo</h4>
+            <h4>Hệ thống học tập</h4>
             <ul>
-              <li><span>Chứng chỉ HSK 1 – HSK 4</span></li>
+              <li><span>Đánh giá năng lực đầu vào</span></li>
               <li><span>Từ vựng · Nghe · Đọc · Viết</span></li>
-              <li><span>Trợ giảng AI Xiang cá nhân hóa</span></li>
+              <li><span>Thi thử &amp; Trợ giảng AI Xiang</span></li>
             </ul>
           </div>
           <div>
@@ -31,7 +31,10 @@ export default function Footer() {
             </ul>
           </div>
         </div>
-        <div className="foot-note"><span>Cấu trúc đề &amp; từ vựng theo chuẩn HSK 3.0 mới nhất.</span></div>
+        <div className="foot-note">
+          <span>Xianglingo — Hệ thống hỗ trợ học và luyện thi tiếng Trung HSK.</span>
+          <span>Lộ trình học tập cá nhân hóa cùng AI</span>
+        </div>
       </div>
     </footer>
   );

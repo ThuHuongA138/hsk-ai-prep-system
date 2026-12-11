@@ -1,6 +1,6 @@
-"""Lượt làm bài Ôn luyện (mục 4.1, 4.3, 4.4, 4.6 & bổ sung gợi ý phân tầng / ghi 3 chiều dữ liệu học).
+"""Lượt làm bài Ôn luyện (mục 4.1, 4.3, 4.4, 4.6).
 
-- Vai trò: Xử lý mở bài học/kiểm tra cuối thửa, mở gợi ý 2 tầng, kiểm tra từng câu, trừ năng lượng, ghi Sổ tay và cộng KN.
+- Vai trò: Xử lý mở bài học/kiểm tra cuối chủ đề, kiểm tra từng câu, trừ năng lượng, ghi Sổ tay và cộng KN.
 - Luồng dữ liệu: `student_practice.py` -> `lesson_service.py` -> `grading` (chấm đúng/sai) -> ghi `luot_lam`, `cau_tra_loi`, `ket_qua_cham`, `so_tay`, `nhat_ky_thuong`.
 - Xử lý ngoại lệ: Chặn ô khóa, chặn hết năng lượng ở lượt tiêu hao, chặn gửi câu sai thứ tự, chống cộng lặp KN / trừ lặp khi bấm đúp.
 """
@@ -23,28 +23,16 @@ from app.modules.grading import (
 from app.modules.practice.services import path_view
 
 CONSUMING = ("hoc_moi", "lam_lai")
-KN = {"bai": ("kn_bai", 10), "cuoi_thua": ("kn_cuoi_thua", 20)}
-
-_FALLBACK_HINT_1 = {
-    "nghe": "Hãy nghe lại từ khóa chỉ thời gian, địa điểm hoặc động từ chính trong câu.",
-    "doc": "Chú ý chủ ngữ, động từ chính và từ hỏi trong câu trước khi đối chiếu đáp án.",
-    "tu_vung": "Đọc kỹ âm tiết pinyin và ngữ cảnh để phân biệt các từ gần nghĩa.",
-    "viet": "Xác định cấu trúc Chủ ngữ + Trạng ngữ thời gian/địa điểm + Động từ + Tân ngữ.",
-}
-_FALLBACK_HINT_2 = {
-    "sap_xep": "Tìm chủ ngữ đứng đầu câu, đặt trạng ngữ chỉ thời gian/nơi chốn trước động từ chính.",
-    "dien_chu": "Kiểm tra loại từ còn thiếu ở chỗ trống (động từ, lượng từ hay trợ từ ngữ khí).",
-}
-
+KN = {"bai": ("kn_bai", 10), "cuoi_chu_de": ("kn_cuoi_chu_de", 20)}
 
 def _lesson_scope(db: Session, ma_goc_id: int) -> dict:
     row = db.execute(
-        text("""SELECT b.id, b.ma_goc_id, b.loai, b.vi_tri, b.ten, b.thua_id,
-                       t.ten AS ten_thua, t.cap_do_id, t.ky_nang, c.ten AS ten_cap_do, c.thu_tu AS cap_thu_tu
-                FROM bo_de b
-                JOIN bo_de t ON t.ma_goc_id = b.thua_id AND t.trang_thai = 'da_dang'
+        text("""SELECT b.id, b.ma_goc_id, b.loai, b.vi_tri, b.ten, b.chu_de_id,
+                       t.ten AS ten_chu_de, t.cap_do_id, t.ky_nang, c.ten AS ten_cap_do, c.thu_tu AS cap_thu_tu
+                FROM noi_dung_luyen_thi b
+                JOIN noi_dung_luyen_thi t ON t.ma_goc_id = b.chu_de_id AND t.trang_thai = 'da_dang'
                 JOIN cap_do c ON c.id = t.cap_do_id
-                WHERE b.ma_goc_id = :g AND b.loai IN ('bai', 'cuoi_thua') AND b.trang_thai = 'da_dang'"""),
+                WHERE b.ma_goc_id = :g AND b.loai IN ('bai', 'cuoi_chu_de') AND b.trang_thai = 'da_dang'"""),
         {"g": ma_goc_id},
     ).mappings().first()
     if row is None:
@@ -66,22 +54,15 @@ def _slot_state(db: Session, uid: int, lesson: dict) -> dict:
 def out_of_energy_message(db: Session, uid: int, max_energy: int) -> str:
     """Gợi ý cách hồi năng lượng đúng với tình trạng thật của học viên, không chỉ vào chỗ không còn tác dụng."""
     from app.modules.mistake_notebook.services.notebook_service import (
-        GRADABLE, PRACTICE_ONLY, RECOVERY_DAILY_LIMIT, recoveries_today,
+        RECOVERY_DAILY_LIMIT, recoveries_today, reviewable_count,
     )
 
     left = max(0, RECOVERY_DAILY_LIMIT - recoveries_today(db, uid))
-    # Cùng điều kiện với start_review: chỉ câu thuộc bài Ôn luyện, còn bản đang đăng và chấm tự động được
-    has_notes = db.execute(text(f"""
-        SELECT 1 FROM so_tay s
-        JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = s.cau_hoi_goc_id AND x.trang_thai = 'da_dang'
-                                  ORDER BY x.phien_ban DESC LIMIT 1)
-        WHERE s.nguoi_dung_id = :u AND s.trang_thai IN ('can_on', 'cho_on_lai') AND p.dang IN {GRADABLE}
-          AND {PRACTICE_ONLY} LIMIT 1"""), {"u": uid}).first() is not None
     head = f"Hết năng lượng (0/{max_energy})."
-    if left and has_notes:
-        return (f"{head} Vào Sổ tay câu sai, ôn đạt từ 80% để hồi ngay +1 năng lượng "
+    if left and reviewable_count(db, uid):
+        return (f"{head} Vào Sổ tay câu sai, ôn củng cố điểm yếu và tự làm đúng từ 80% để hồi +1 năng lượng "
                 f"(hôm nay còn {left}/{RECOVERY_DAILY_LIMIT} lượt), hoặc nhận thưởng Nhiệm vụ ngày.")
-    reason = "Hôm nay bạn đã dùng hết lượt hồi năng lượng từ Sổ tay." if not left else "Sổ tay chưa có câu cần ôn."
+    reason = "Hôm nay bạn đã dùng hết lượt hồi năng lượng từ Sổ tay câu sai." if not left else "Chưa có câu củng cố điểm yếu có thể ôn ngay."
     return (f"{head} {reason} Hãy nhận thưởng Nhiệm vụ ngày nếu còn; năng lượng sẽ hồi đầy vào ngày mai. "
             "Trong lúc chờ, bạn vẫn ôn lại các bài đã học (không tốn năng lượng).")
 
@@ -92,11 +73,11 @@ def start_lesson(db: Session, ma_goc_id: int, uid: int) -> int:
         energy, max_energy = path_view.sync_user_energy(db, uid, auto_commit=False)
         lesson = _lesson_scope(db, ma_goc_id)
         slot = _slot_state(db, uid, lesson)
-        if slot["trang_thai"] == "khoa":
-            raise ConflictError("Ô này chưa mở. Hãy hoàn thành ô trước.")
         if slot.get("luot_dang_lam"):
             db.commit()
             return int(slot["luot_dang_lam"])
+        if slot["trang_thai"] == "khoa":
+            raise ConflictError("Ô này chưa mở. Hãy hoàn thành ô trước.")
         purpose = {"da_xong": "on_lai", "da_vuot": "on_lai", "chua_dat": "lam_lai"}.get(slot["trang_thai"], "hoc_moi")
         # HSK 1 (cap_thu_tu <= 1): miễn năng lượng để người mới thoải mái ôn luyện, không bị kẹt.
         if purpose in CONSUMING and int(lesson.get("cap_thu_tu") or 1) >= 2 and energy <= 0:
@@ -127,12 +108,14 @@ def start_lesson(db: Session, ma_goc_id: int, uid: int) -> int:
 def _lock(db: Session, luot_id: int, uid: int) -> dict:
     row = db.execute(
         text("""SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.muc_dich, l.trang_thai, l.vi_tri_hien_tai, l.bat_dau_luc,
-                       b.ma_goc_id, b.loai,
-                       (SELECT c.thu_tu FROM bo_de t JOIN cap_do c ON c.id = t.cap_do_id
-                        WHERE t.ma_goc_id = b.thua_id
-                        ORDER BY (t.trang_thai = 'da_dang') DESC, t.phien_ban DESC LIMIT 1) AS cap_thu_tu
-                FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
-                WHERE l.id = :id AND b.loai IN ('bai', 'cuoi_thua') FOR UPDATE"""),
+                       b.ma_goc_id, b.loai, c.thu_tu AS cap_thu_tu
+                FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
+                LEFT JOIN noi_dung_luyen_thi t ON t.id = (
+                    SELECT x.id FROM noi_dung_luyen_thi x WHERE x.ma_goc_id = b.chu_de_id AND x.loai = 'chu_de'
+                    ORDER BY (x.trang_thai = 'da_dang') DESC, x.phien_ban DESC LIMIT 1
+                )
+                LEFT JOIN cap_do c ON c.id = t.cap_do_id
+                WHERE l.id = :id AND b.loai IN ('bai', 'cuoi_chu_de') FOR UPDATE"""),
         {"id": luot_id},
     ).mappings().first()
     if row is None or row["nguoi_dung_id"] != uid:
@@ -142,7 +125,7 @@ def _lock(db: Session, luot_id: int, uid: int) -> dict:
 
 def _answers(db: Session, luot_id: int) -> list[dict]:
     rows = db.execute(
-        text("""SELECT a.id, a.cau_hoi_id, a.thu_tu, a.seed_xao, a.trang_thai_thao_tac, a.muc_goi_y,
+        text("""SELECT a.id, a.cau_hoi_id, a.thu_tu, a.seed_xao, a.trang_thai_thao_tac,
                        a.phuong_an_chon_id, a.van_ban, a.xac_nhan_luc, a.xem_loi_giai_luc,
                        a.phien_ban_luu, a.nang_luong_tru, v.diem, v.nhan_xet, v.cau_sua, v.ly_do_sua
                 FROM cau_tra_loi a LEFT JOIN v_ket_qua_hien_hanh v ON v.cau_tra_loi_id = a.id
@@ -150,40 +133,6 @@ def _answers(db: Session, luot_id: int) -> list[dict]:
         {"l": luot_id},
     ).mappings().all()
     return [dict(r) for r in rows]
-
-
-# Từ hỏi trong đề tiếng Trung -> gợi ý bám đúng điều đề hỏi (thứ tự: cụm dài trước cụm ngắn)
-_QUESTION_WORD_HINTS = (
-    (("怎么样",), "Đề hỏi về tính chất, tình trạng (怎么样): chú ý tính từ đứng sau 很 / 不."),
-    (("几点", "什么时候", "星期", "几月", "几号", "哪天", "哪年"), "Đề hỏi về thời gian: chú ý giờ, ngày, thứ (点、号、星期、今天、明天…)."),
-    (("哪国",), "Đề hỏi về quốc tịch: chú ý tên nước đi trước 人 (中国人、美国人…)."),
-    (("哪儿", "哪里", "在哪"), "Đề hỏi về địa điểm: chú ý từ chỉ nơi chốn sau 在 / 去 (学校、商店、家、上面、下面…)."),
-    (("怎么",), "Đề hỏi về cách thức: chú ý động từ hoặc phương tiện đi sau 坐 / 开…"),
-    (("名字",), "Đề hỏi về tên: chú ý tên riêng đứng sau 叫 hoặc 是."),
-    (("谁", "什么人"), "Đề hỏi về người: chú ý tên người, quan hệ hoặc nghề nghiệp (朋友、老师、医生、学生…)."),
-    (("几", "多少"), "Đề hỏi về số lượng: chú ý con số và lượng từ đi kèm (个、口、岁、块、本…)."),
-    (("什么",), "Đề hỏi về sự vật / việc làm: chú ý danh từ hoặc động từ đứng sau động từ chính trong câu trả lời."),
-    (("吗",), "Đề hỏi có / không: chú ý từ khẳng định hoặc phủ định (是/不是、会/不会、有/没有、不)."),
-)
-
-
-def _question_hint(q: dict) -> str | None:
-    """Gợi ý dựng từ chính câu hỏi khi người soạn chưa viết gợi ý: nói đề đang hỏi gì, không lộ đáp án."""
-    stem = (q.get("noi_dung") or "").replace(" ", "")
-    if not stem:
-        return None
-    who = "người nam" if "男的" in stem else ("người nữ" if "女的" in stem else None)
-    for words, hint in _QUESTION_WORD_HINTS:
-        if any(w in stem for w in words):
-            return f"{hint} Nghe kỹ câu trả lời của {who}." if who and q.get("ky_nang") == "nghe" else hint
-    return None
-
-
-def _hint_texts(q: dict, skill: str) -> tuple[str, str]:
-    h1 = ((q.get("goi_y") or "").strip() or (_question_hint(q) if skill in ("nghe", "doc") else None)
-          or _FALLBACK_HINT_1.get(skill, "Đọc kỹ yêu cầu câu hỏi và đối chiếu từng từ khóa."))
-    h2 = (q.get("goi_y_2") or "").strip() or _FALLBACK_HINT_2.get(q["dang"], "Loại trừ các phương án sai ngữ cảnh hoặc sai loại từ trước khi chọn.")
-    return h1, h2
 
 
 def _pass_mark(q: dict) -> float:
@@ -205,6 +154,7 @@ def _grade_open_writing(q: dict, options: dict, student_text: str) -> tuple[floa
     if ai_ready():
         prompt = (
             f"Đề bài ({q['dang']}): {q.get('noi_dung') or ''}\n"
+            f"Mô tả tranh (nếu có): {q.get('mo_ta_hinh') or ''}\n"
             f"Từ bắt buộc (nếu có): {must_word}\n"
             f"Đáp án/nghĩa tham chiếu: {ref_ans or ' / '.join(accepted)}\n"
             f"Tiêu chí (0..{max_score:g}, đạt từ {threshold:g}): {rubric}\n"
@@ -250,7 +200,6 @@ def _feedback(q: dict, options: dict, answer: dict, energy_cut: int, word: dict 
             "giai_thich": None,
             "dich_nghia": None,
             "loi_nghe": None,
-            "goi_mo": None,
             "diem": 0,
             "diem_toi_da": float(q.get("diem_toi_da") or 1.0),
             "nhan_xet": None,
@@ -260,13 +209,12 @@ def _feedback(q: dict, options: dict, answer: dict, energy_cut: int, word: dict 
             "tu_vung": None,
         }
 
-    h1, _ = _hint_texts(q, q.get("ky_nang") or "doc")
     pending = q["dang"] in ("viet_mo", "dich_cau") and answer.get("diem") is None
     if pending:  # chờ Giảng viên chấm: chưa kết luận đúng/sai nên chưa hiện đáp án
         return {
             "dung": False, "bo_qua": False, "cho_cham": True,
             "dap_an_id": None, "dap_an_chap_nhan": [], "giai_thich": None, "dich_nghia": None, "loi_nghe": None,
-            "goi_mo": None, "diem": None, "diem_toi_da": float(q.get("diem_toi_da") or 1.0),
+            "diem": None, "diem_toi_da": float(q.get("diem_toi_da") or 1.0),
             "nhan_xet": PENDING_NOTE, "cau_sua": None, "ly_do_sua": None,
             "nang_luong_tru": energy_cut, "tu_vung": None,
         }
@@ -279,7 +227,6 @@ def _feedback(q: dict, options: dict, answer: dict, energy_cut: int, word: dict 
         "giai_thich": q["giai_thich"],
         "dich_nghia": q["dich_nghia"],
         "loi_nghe": q["loi_nghe"],
-        "goi_mo": answer.get("ly_do_sua") or h1,
         "diem": float(answer["diem"]) if answer.get("diem") is not None else 0.0,
         "diem_toi_da": float(q.get("diem_toi_da") or 1.0),
         "nhan_xet": answer.get("nhan_xet"),
@@ -295,7 +242,7 @@ def _word(db: Session, tu_vung_id: int | None) -> dict | None:
         return None
     row = db.execute(
         text("""SELECT id, chu_han, pinyin, nghia, vd_cau, vd_pinyin, vd_nghia, vd_audio FROM tu_vung
-                WHERE id = :id AND trang_thai = 'xuat_ban'"""),
+                WHERE id = :id"""),
         {"id": tu_vung_id},
     ).mappings().first()
     return dict(row) if row else None
@@ -341,15 +288,15 @@ def _summary(db: Session, attempt: dict, lesson_row: dict, answers: list[dict], 
     reason, _ = KN[lesson_row["loai"]]
     if passed:
         got = db.execute(
-            text("""SELECT so_luong FROM nhat_ky_thuong
+            text("""SELECT so_luong FROM nhat_ky_nang_luong_kinh_nghiem
                     WHERE nguoi_dung_id = :u AND luot_lam_id = :l AND ly_do = :r LIMIT 1"""),
             {"u": attempt["nguoi_dung_id"], "l": attempt["id"], "r": reason},
         ).scalar_one_or_none()
         kn = int(got or 0)
-        if lesson_row["loai"] == "cuoi_thua":
+        if lesson_row["loai"] == "cuoi_chu_de":
             got_nl = db.execute(
-                text("""SELECT so_luong FROM nhat_ky_thuong
-                        WHERE nguoi_dung_id = :u AND luot_lam_id = :l AND ly_do = 'thuong_cuoi_thua' LIMIT 1"""),
+                text("""SELECT so_luong FROM nhat_ky_nang_luong_kinh_nghiem
+                        WHERE nguoi_dung_id = :u AND luot_lam_id = :l AND ly_do = 'thuong_cuoi_chu_de' LIMIT 1"""),
                 {"u": attempt["nguoi_dung_id"], "l": attempt["id"]},
             ).scalar_one_or_none()
             nl_thuong = int(got_nl or 0)
@@ -381,26 +328,24 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
     attempt = _lock(db, luot_id, uid)
     db.commit()
     lesson_row = db.execute(
-        text("SELECT id, ma_goc_id, loai, vi_tri, ten, thua_id FROM bo_de WHERE id = :id"),
+        text("""SELECT b.id, b.ma_goc_id, b.loai, b.vi_tri, b.ten, b.chu_de_id
+                FROM noi_dung_luyen_thi b
+                WHERE b.id = :id"""),
         {"id": attempt["bo_de_id"]},
     ).mappings().one()
     land = db.execute(
         text("""SELECT t.ten, t.cap_do_id, t.ky_nang, c.ten AS ten_cap_do, c.thu_tu AS cap_thu_tu
-                FROM bo_de t JOIN cap_do c ON c.id = t.cap_do_id
+                FROM noi_dung_luyen_thi t JOIN cap_do c ON c.id = t.cap_do_id
                 WHERE t.ma_goc_id = :g ORDER BY (t.trang_thai = 'da_dang') DESC, t.phien_ban DESC LIMIT 1"""),
-        {"g": lesson_row["thua_id"]},
+        {"g": lesson_row["chu_de_id"]},
     ).mappings().one()
     _, questions, options = load_items(db, attempt["bo_de_id"], luot_id, resolve=True)
     answers = _answers(db, luot_id)
-    allow_hints = lesson_row["loai"] == "bai"  # Kiểm tra cuối thửa tắt gợi ý & Hỏi Xiang khi đang làm (AT23)
     items = []
     for a in answers:
         q = questions[a["cau_hoi_id"]]
         parent = questions[q["cau_cha_id"]] if q["cau_cha_id"] else None
         confirmed = a["xac_nhan_luc"] is not None
-        muc_goi_y = int(a.get("muc_goi_y") or 0)
-        h1, h2 = _hint_texts(q, land["ky_nang"])
-        opened_hints = ([h1] if muc_goi_y >= 1 else []) + ([h2] if muc_goi_y >= 2 else [])
         is_retry_challenge = (
             attempt["muc_dich"] == "lam_lai"
             and not confirmed
@@ -430,9 +375,6 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
             ]
         items.append({
             "thu_tu": a["thu_tu"],
-            "muc_goi_y": muc_goi_y,
-            "cho_phep_goi_y": allow_hints and not confirmed,
-            "goi_y_da_mo": opened_hints if allow_hints else [],
             "cau_hoi": {
                 "id": q["id"],
                 "dang": q["dang"],
@@ -443,7 +385,6 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
                 "tep_hinh": q["tep_hinh"],
                 "tep_audio": q["tep_audio"],
                 "mo_ta_hinh": q["mo_ta_hinh"],
-                "goi_y": opened_hints[-1] if opened_hints else None,  # Chỉ hiện gợi ý sau khi học viên chủ động bấm mở
                 "nghia_cau": q["dich_nghia"] if q["dang"] == "sap_xep" else None,
                 "tu_bat_buoc": q["tu_bat_buoc"],
             },
@@ -469,7 +410,7 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
             "ten": lesson_row["ten"],
             "loai": lesson_row["loai"],
             "vi_tri": lesson_row["vi_tri"],
-            "thua": land["ten"],
+            "chu_de": land["ten"],
             "ky_nang": land["ky_nang"],
             "cap_do_id": land["cap_do_id"],
             "ten_cap_do": land["ten_cap_do"],
@@ -477,40 +418,9 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
             "mien_nang_luong": free_energy,
         },
         "cau_hoi": items,
-        "the_tu": [],
         "ket_qua": _summary(db, attempt, lesson_row, answers, questions) if attempt["trang_thai"] == "da_nop" else None,
         **path_view.energy_and_kn(db, uid),
     }
-
-
-def open_hint(db: Session, luot_id: int, uid: int, cau_hoi_id: int) -> dict:
-    """Mở tuần tự Gợi ý mức 1 rồi mức 2 cho câu đang làm của bài Ôn luyện thường (không trừ điểm, lưu vào muc_goi_y)."""
-    try:
-        attempt = _lock(db, luot_id, uid)
-        if attempt["trang_thai"] != "dang_lam":
-            raise ConflictError("Lượt làm bài đã kết thúc")
-        if attempt["loai"] != "bai":
-            raise ConflictError("Bài kiểm tra cuối thửa không hỗ trợ mở gợi ý")
-        answers = _answers(db, luot_id)
-        answer = next((a for a in answers if a["cau_hoi_id"] == cau_hoi_id), None)
-        if answer is None:
-            raise RuleError("Câu hỏi không thuộc lượt này")
-        if answer["xac_nhan_luc"] is not None:
-            raise ConflictError("Câu này đã kiểm tra xong")
-        _, questions, _ = load_items(db, attempt["bo_de_id"], luot_id, resolve=True)
-        q = questions[cau_hoi_id]
-        skill = q.get("ky_nang") or "doc"
-        h1, h2 = _hint_texts(q, skill)
-        cur = int(answer.get("muc_goi_y") or 0)
-        nxt = min(2, cur + 1)
-        if nxt != cur:
-            db.execute(text("UPDATE cau_tra_loi SET muc_goi_y = :m WHERE id = :id"), {"m": nxt, "id": answer["id"]})
-        db.commit()
-        opened = ([h1] if nxt >= 1 else []) + ([h2] if nxt >= 2 else [])
-        return {"muc_goi_y": nxt, "goi_y_da_mo": opened}
-    except Exception:
-        db.rollback()
-        raise
 
 
 def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
@@ -584,7 +494,7 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
             # Câu Viết/Dịch không vào: lượt ôn Sổ tay chỉ chấm tự động được, câu sẽ kẹt "Cần ôn" mãi.
             if not is_skipped and q["dang"] not in ("viet_mo", "dich_cau"):
                 db.execute(
-                    text("""INSERT INTO so_tay (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
+                    text("""INSERT INTO so_tay_cau_sai (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
                             VALUES (:u, :g, 'can_on', CURDATE(), NOW())
                             ON DUPLICATE KEY UPDATE trang_thai = 'can_on', han_on = CURDATE(), cap_nhat_luc = NOW()"""),
                     {"u": uid, "g": q["ma_goc_id"]},
@@ -604,7 +514,7 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
             },
         )
         db.execute(
-            text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, nhan_xet, cau_sua, ly_do_sua)
+            text("""INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, nhan_xet, cau_sua, ly_do_sua)
                     VALUES (:a, 1, :ng, :st, :pbl, :d, :nx, :cs, :ld)"""),
             {
                 "a": answer["id"], "ng": nguon_cham, "st": "loi" if pending else "hoan_tat", "pbl": new_pbl,
@@ -630,17 +540,17 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
             if passed:
                 reason, amount = KN[attempt["loai"]]
                 db.execute(
-                    text("""INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, luot_lam_id, ly_do, so_luong, bo_de_goc_id)
+                    text("""INSERT IGNORE INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, luot_lam_id, ly_do, so_luong, bo_de_goc_id)
                             VALUES (:u, :l, :r, :n, :g)"""),
                     {"u": uid, "l": luot_id, "r": reason, "n": amount, "g": attempt["ma_goc_id"]},
                 )
-                if attempt["loai"] == "cuoi_thua" and attempt["muc_dich"] in CONSUMING:
+                if attempt["loai"] == "cuoi_chu_de" and attempt["muc_dich"] in CONSUMING:
                     db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
                     cur_e, max_e = path_view.sync_user_energy(db, uid, auto_commit=False)
                     if cur_e < max_e:
                         ins_e = db.execute(
-                            text("""INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, luot_lam_id, ly_do, so_luong)
-                                    VALUES (:u, :l, 'thuong_cuoi_thua', 1)"""),
+                            text("""INSERT IGNORE INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, luot_lam_id, ly_do, so_luong)
+                                    VALUES (:u, :l, 'thuong_cuoi_chu_de', 1)"""),
                             {"u": uid, "l": luot_id},
                         )
                         if ins_e.rowcount:

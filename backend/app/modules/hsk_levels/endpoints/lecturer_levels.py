@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.database.integrity import is_duplicate_key
 from app.database.session import get_db
-from app.modules.common.service_errors import ConflictError, NotFoundError, RuleError, run_service
+from app.modules.common.service_errors import ConflictError, NotFoundError, run_service
 from app.security.require_lecturer import require_lecturer
 
 router = APIRouter(prefix="/giang-vien/cap-do")
@@ -49,7 +49,7 @@ class LevelIn(BaseModel):
 _SELECT = """
     SELECT c.id, c.ma, c.ten, c.thu_tu, c.diem_toi_da_thi, c.diem_dat_thi, c.trang_thai, c.tao_luc,
            (SELECT COUNT(*) FROM cau_hoi q WHERE q.cap_do_id = c.id) AS so_cau_hoi,
-           (SELECT COUNT(*) FROM bo_de b WHERE b.cap_do_id = c.id) AS so_bo_de,
+           (SELECT COUNT(*) FROM noi_dung_luyen_thi b WHERE b.cap_do_id = c.id) AS so_bo_de,
            (SELECT COUNT(*) FROM tu_vung t WHERE t.cap_do_id = c.id) AS so_tu_vung,
            (SELECT COUNT(*) FROM tai_lieu d WHERE d.cap_do_id = c.id) AS so_tai_lieu
     FROM cap_do c

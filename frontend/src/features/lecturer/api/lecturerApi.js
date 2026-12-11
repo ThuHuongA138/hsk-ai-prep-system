@@ -15,8 +15,7 @@ export const listQuestions = (token, params, signal) =>
 export const getQuestion = (token, id, signal) => http.get(`/api/giang-vien/cau-hoi/${id}`, { token, signal });
 export const createQuestion = (token, body) => http.post("/api/giang-vien/cau-hoi", body, { token });
 // Soạn câu với AI: AI soạn + tự soát lỗi; Giảng viên trao đổi, sửa và duyệt
-// Chất lượng câu hỏi (dữ liệu làm bài thật) và kiểm tra trùng lặp
-export const getItemQuality = (token, params, signal) => http.get(`/api/giang-vien/chat-luong-cau-hoi${query(params)}`, { token, signal });
+// Kiểm tra trùng lặp khi soạn câu
 export const checkSimilar = (token, body) => http.post("/api/giang-vien/cau-hoi-trung", body, { token });
 // Trợ lý AI của Giảng viên (khung hỏi đáp ở mọi trang)
 export const askLecturerAssistant = (token, body) => http.post("/api/giang-vien/tro-ly-ai", body, { token });
@@ -166,11 +165,11 @@ export async function fetchMaterialBlobUrl(token, id) {
 
 // Lộ trình Ôn luyện
 export const getPath = (token, params, signal) => http.get(`/api/giang-vien/lo-trinh${query(params)}`, { token, signal });
-export const createLand = (token, body) => http.post("/api/giang-vien/thua", body, { token });
-export const updateLand = (token, id, body) => http.put(`/api/giang-vien/thua/${id}`, body, { token });
-export const moveLand = (token, id, huong) => http.post(`/api/giang-vien/thua/${id}/vi-tri${query({ huong })}`, undefined, { token });
-export const landAction = (token, id, action) => http.post(`/api/giang-vien/thua/${id}/${action}`, undefined, { token });
-export const deleteLand = (token, id) => http.delete(`/api/giang-vien/thua/${id}`, { token });
+export const createLand = (token, body) => http.post("/api/giang-vien/chu-de", body, { token });
+export const updateLand = (token, id, body) => http.put(`/api/giang-vien/chu-de/${id}`, body, { token });
+export const moveLand = (token, id, huong) => http.post(`/api/giang-vien/chu-de/${id}/vi-tri${query({ huong })}`, undefined, { token });
+export const landAction = (token, id, action) => http.post(`/api/giang-vien/chu-de/${id}/${action}`, undefined, { token });
+export const deleteLand = (token, id) => http.delete(`/api/giang-vien/chu-de/${id}`, { token });
 export const createLesson = (token, body) => http.post("/api/giang-vien/bai-on", body, { token });
 export const getLesson = (token, id, signal) => http.get(`/api/giang-vien/bai-on/${id}`, { token, signal });
 export const updateLesson = (token, id, body) => http.put(`/api/giang-vien/bai-on/${id}`, body, { token });

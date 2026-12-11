@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../auth/context/AuthContext.jsx";
@@ -15,15 +15,29 @@ export default function LecturerExamListPage() {
   const { token } = useAuth();
   const levels = useLevels();
   const [params] = useSearchParams();
-  const [filters, setFilters] = useState({ cap_do_id: "", trang_thai: params.get("trang_thai") || "", q: "" });
+  const urlStatus = params.get("trang_thai") || "";
+  const [filters, setFilters] = useState({ cap_do_id: "", trang_thai: urlStatus, q: "" });
+  useEffect(() => {
+    setFilters((f) => (f.trang_thai === urlStatus ? f : { ...f, trang_thai: urlStatus }));
+  }, [urlStatus]);
   const [search, setSearch] = useState("");
+  const [composing, setComposing] = useState(false);
+  const searchTerm = search.trim();
+  const pendingSearch = !composing && searchTerm !== filters.q;
+  useEffect(() => {
+    if (!pendingSearch) return undefined;
+    const timer = setTimeout(() => setFilters((f) => ({ ...f, q: searchTerm })), 250);
+    return () => clearTimeout(timer);
+  }, [pendingSearch, searchTerm]);
+
   const [reloadKey, setReloadKey] = useState(0);
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState({ type: "", text: "" });
   const { data, error, loading } = useRequest(
-    (signal) => listExams(token, filters, signal),
+    (signal) => listExams(token, { ...filters, trang_thai: filters.trang_thai === "all" ? "" : filters.trang_thai }, signal),
     [token, JSON.stringify(filters), reloadKey],
   );
+  const exams = filters.trang_thai ? data : data?.filter((exam) => exam.trang_thai !== "da_an");
 
   async function act(exam, action) {
     if (action === "xoa" && !window.confirm("Xóa đề nháp này?")) return;
@@ -54,16 +68,23 @@ export default function LecturerExamListPage() {
       </div>
 
       <div className="lv-filters">
-        <form className="lv-searchbox" role="search" onSubmit={(e) => { e.preventDefault(); setFilters((f) => ({ ...f, q: search.trim() })); }}>
+        <form className="lv-searchbox" role="search" onSubmit={(e) => {
+          e.preventDefault();
+          if (!composing) setFilters((f) => ({ ...f, q: searchTerm }));
+        }}>
           <Icon name="search" />
-          <input type="search" placeholder="Tìm theo tên hoặc mã đề" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Tìm đề" />
+          <input type="search" placeholder="Tìm theo tên hoặc mã đề" value={search} maxLength={100}
+            aria-label="Tìm đề" onChange={(e) => setSearch(e.target.value)}
+            onCompositionStart={() => setComposing(true)}
+            onCompositionEnd={(e) => { setSearch(e.currentTarget.value); setComposing(false); }} />
         </form>
         <select aria-label="Cấp độ" value={filters.cap_do_id} onChange={(e) => setFilters((f) => ({ ...f, cap_do_id: e.target.value }))}>
           <option value="">Mọi cấp</option>
           {levels.map((l) => <option key={l.ma_cap_do} value={l.ma_cap_do}>{l.ten_cap_do}</option>)}
         </select>
         <select aria-label="Trạng thái" value={filters.trang_thai} onChange={(e) => setFilters((f) => ({ ...f, trang_thai: e.target.value }))}>
-          <option value="">Mọi trạng thái</option>
+          <option value="">Đang đăng và nháp</option>
+          <option value="all">Mọi trạng thái</option>
           {Object.entries(STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </div>
@@ -75,9 +96,9 @@ export default function LecturerExamListPage() {
         <div className="lv-tr lv-tr--head lv-e-grid" aria-hidden="true">
           <span>Đề thi</span><span>Cấp</span><span>Số câu</span><span>Thời lượng</span><span>Trạng thái</span><span />
         </div>
-        {loading && <p className="lv-empty">Đang tải…</p>}
-        {!loading && data?.length === 0 && <p className="lv-empty">Chưa có đề nào.</p>}
-        {!loading && data?.map((exam) => (
+        {(pendingSearch || loading) && <p className="lv-empty">{pendingSearch ? "Đang tìm…" : "Đang tải…"}</p>}
+        {!pendingSearch && !loading && exams?.length === 0 && <p className="lv-empty">Chưa có đề nào khớp bộ lọc.</p>}
+        {!pendingSearch && !loading && exams?.map((exam) => (
           <div className="lv-tr lv-e-grid" key={exam.id}>
             <div className="lv-cell-main">
               <span className="lv-cell-icon"><Icon name="timer" /></span>

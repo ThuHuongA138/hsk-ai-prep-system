@@ -32,6 +32,14 @@ frontend/frontend_dump.txt
 .codegraph/
 *.sql
 !xianglingo_schema.sql
+!/backend/scripts/2026_12_10_them_kho_bo_tro.sql
+!/backend/scripts/2026_12_11_giam_21_bang.sql
+!/backend/scripts/2026_12_11_chuan_hoa_3nf_20_bang.sql
+!/backend/scripts/2026_12_11_bo_muc_tieu_phut.sql
+!/backend/scripts/2026_12_11_dong_bo_hsk2_bo_nguoi_tao_nhom.sql
+!/backend/scripts/2026_12_11_doi_ten_chu_diem_kien_thuc.sql
+!/backend/scripts/2026_12_11_doi_ten_noi_dung_luyen_thi.sql
+!/backend/scripts/2026_12_11_doi_ten_bang_nghiep_vu.sql
 
 # Tai lieu ca nhan / ban xuat Word tam
 _tai_lieu_hoc_rieng/

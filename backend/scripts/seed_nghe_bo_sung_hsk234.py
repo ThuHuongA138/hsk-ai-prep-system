@@ -1,8 +1,8 @@
-"""Hoàn thiện Bài 4 và Kiểm tra cuối thửa (vị trí 4 & 5) cho các thửa Nghe HSK 2, HSK 3, HSK 4.
+"""Hoàn thiện Bài 4 và Kiểm tra cuối chủ đề (vị trí 4 & 5) cho các chủ đề Nghe HSK 2, HSK 3, HSK 4.
 
-Trước đây mỗi thửa Nghe HSK 2–4 chỉ có Bài 1–3 (15 câu), khiến học viên không thể làm Kiểm tra cuối thửa để
-thu hoạch thửa hoặc mở Vượt chặng. Kịch bản này tạo thêm 10 câu Nghe mới/cấp (tổng 30 tệp âm thanh đa giọng thật)
-kèm Gợi ý 2 mức, đăng Bài 4 (5 câu mới) và Kiểm tra cuối thửa (5 câu mới + 5 câu tổng hợp từ Bài 1–3 = 10 câu).
+Trước đây mỗi chủ đề Nghe HSK 2–4 chỉ có Bài 1–3 (15 câu), khiến học viên không thể làm Kiểm tra cuối chủ đề để
+thu hoạch chủ đề hoặc mở Vượt chặng. Kịch bản này tạo thêm 10 câu Nghe mới/cấp (tổng 30 tệp âm thanh đa giọng thật)
+kèm Gợi ý 2 mức, đăng Bài 4 (5 câu mới) và Kiểm tra cuối chủ đề (5 câu mới + 5 câu tổng hợp từ Bài 1–3 = 10 câu).
 An toàn khi chạy lại nhiều lần (idempotent).
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -382,26 +382,26 @@ def main() -> int:
             text("SELECT u.id FROM nguoi_dung u JOIN vai_tro v ON v.id = u.vai_tro_id WHERE v.ma = 'giang_vien' ORDER BY u.id DESC LIMIT 1")
         ).scalar_one()
         levels = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM cap_do")).all()}
-        nhom_map = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM nhom_kien_thuc")).all()}
+        nhom_map = {m: int(i) for m, i in db.execute(text("SELECT ma, id FROM chu_diem_kien_thuc")).all()}
 
-        # Thu thập danh sách câu cần tạo âm thanh cho các thửa còn thiếu vị trí 4 hoặc 5
+        # Thu thập danh sách câu cần tạo âm thanh cho các chủ đề còn thiếu vị trí 4 hoặc 5
         tasks = []
         for cap, cfg in SUPPLEMENTS.items():
             level_id = levels[f"HSK{cap}"]
             land = db.execute(
                 text("""
-                    SELECT id, ma_goc_id FROM bo_de
-                    WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = 'nghe' AND ten = :t
+                    SELECT id, ma_goc_id FROM noi_dung_luyen_thi
+                    WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = 'nghe' AND ten = :t
                     ORDER BY phien_ban DESC LIMIT 1
                 """),
                 {"c": level_id, "t": cfg["land_name"]},
             ).mappings().first()
             if not land:
-                print(f"✗ Không tìm thấy thửa Nghe HSK {cap} · {cfg['land_name']}")
+                print(f"✗ Không tìm thấy chủ đề Nghe HSK {cap} · {cfg['land_name']}")
                 continue
             slots = {
                 int(x) for x in db.execute(
-                    text("SELECT vi_tri FROM bo_de WHERE thua_id = :g AND loai IN ('bai', 'cuoi_thua')"),
+                    text("SELECT vi_tri FROM noi_dung_luyen_thi WHERE chu_de_id = :g AND loai IN ('bai', 'cuoi_chu_de')"),
                     {"g": land["ma_goc_id"]},
                 ).scalars().all()
             }
@@ -411,7 +411,7 @@ def main() -> int:
             tasks.append((cap, level_id, dict(land), slots, cfg))
 
         if not tasks:
-            print("Mọi thửa Nghe HSK 2–4 đã đủ 5 vị trí.")
+            print("Mọi chủ đề Nghe HSK 2–4 đã đủ 5 vị trí.")
             return 0
 
         # Tạo âm thanh song song bằng giọng đọc đa nhân vật (男 / 女 / 问)
@@ -442,8 +442,8 @@ def main() -> int:
                 int(x) for x in db.execute(
                     text("""
                         SELECT i.cau_hoi_id
-                        FROM bo_de b JOIN bo_de_cau_hoi i ON i.bo_de_id = b.id
-                        WHERE b.thua_id = :g AND b.trang_thai = 'da_dang'
+                        FROM noi_dung_luyen_thi b JOIN noi_dung_luyen_thi_cau_hoi i ON i.bo_de_id = b.id
+                        WHERE b.chu_de_id = :g AND b.trang_thai = 'da_dang'
                         ORDER BY b.vi_tri, i.thu_tu
                     """),
                     {"g": land["ma_goc_id"]},
@@ -478,7 +478,7 @@ def main() -> int:
                 l4_qids = [save_item(it) for it in cfg["lesson4_items"]]
                 l4_id = path_service.create_lesson(
                     db,
-                    SimpleNamespace(thua_id=land["id"], vi_tri=4, ten=cfg["lesson4_name"], muc_tieu=None, tai_lieu_id=None),
+                    SimpleNamespace(chu_de_id=land["id"], vi_tri=4, ten=cfg["lesson4_name"], muc_tieu=None, tai_lieu_id=None),
                     uid,
                 )
                 path_service.set_lesson_items(db, l4_id, [SimpleNamespace(cau_hoi_id=q) for q in l4_qids])
@@ -487,17 +487,17 @@ def main() -> int:
 
             if 5 not in slots:
                 f_new_qids = [save_item(it) for it in cfg["final_new_items"]]
-                # Kết hợp 5 câu tiêu biểu từ Bài 1–3 + 5 câu mới tinh cho Kiểm tra cuối thửa (10 câu không trùng)
+                # Kết hợp 5 câu tiêu biểu từ Bài 1–3 + 5 câu mới tinh cho Kiểm tra cuối chủ đề (10 câu không trùng)
                 review_picks = [existing_qids[idx] for idx in (0, 3, 6, 9, 12) if idx < len(existing_qids)]
                 final_10 = f_new_qids + review_picks[: 10 - len(f_new_qids)]
                 l5_id = path_service.create_lesson(
                     db,
-                    SimpleNamespace(thua_id=land["id"], vi_tri=5, ten="Kiểm tra cuối thửa", muc_tieu=None, tai_lieu_id=None),
+                    SimpleNamespace(chu_de_id=land["id"], vi_tri=5, ten="Kiểm tra cuối chủ đề", muc_tieu=None, tai_lieu_id=None),
                     uid,
                 )
                 path_service.set_lesson_items(db, l5_id, [SimpleNamespace(cau_hoi_id=q) for q in final_10])
                 path_service.lesson_status(db, l5_id, "dang")
-                print(f"→ Đã đăng Nghe HSK {cap} · Vị trí 5: Kiểm tra cuối thửa ({len(final_10)} câu)")
+                print(f"→ Đã đăng Nghe HSK {cap} · Vị trí 5: Kiểm tra cuối chủ đề ({len(final_10)} câu)")
 
         print("HOÀN TẤT BỔ SUNG NGHE HSK 2–4!")
         return 0

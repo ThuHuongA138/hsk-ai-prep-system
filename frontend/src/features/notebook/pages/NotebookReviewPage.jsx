@@ -48,9 +48,19 @@ export default function NotebookReviewPage() {
 
   useEffect(() => {
     const controller = new AbortController();
+    setData(null);
+    setError("");
+    setPick(null);
+    setText("");
+    setShown(null);
+    setRevealAnswer(false);
+    setChatOpen(false);
+    setExitOpen(false);
     getNotebookReview(token, luotId, controller.signal)
-      .then(setData)
-      .catch((err) => err?.name !== "AbortError" && setError(err?.message || "Không tải được lượt ôn"));
+      .then((res) => {
+        if (!controller.signal.aborted) setData(res);
+      })
+      .catch((err) => !controller.signal.aborted && err?.name !== "AbortError" && setError(err?.message || "Không tải được lượt ôn"));
     return () => controller.abort();
   }, [token, luotId]);
 
@@ -136,8 +146,13 @@ export default function NotebookReviewPage() {
 
   useEffect(() => {
     function onKey(e) {
-      if (!current || exitOpen || ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.key === "Escape" && exitOpen) {
+        setExitOpen(false);
+        return;
+      }
+      if (!current || busy || exitOpen || ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
       if (e.key === "Enter") {
+        if (e.target.closest?.("button, a, [role='button']")) return;
         e.preventDefault();
         if (shown != null) next();
         else if (pick != null) submit(false);
@@ -158,11 +173,11 @@ export default function NotebookReviewPage() {
         <header className="sl-top">
           <button
             type="button"
-            className="sl-x"
-            aria-label="Thoát"
+            className="xc-btn xc-btn--plain xc-btn--sm"
+            aria-label="Về Sổ tay câu sai"
             onClick={() => (data && !finished && doneCount > 0 ? setExitOpen(true) : navigate(BACK))}
           >
-            <Icon name="x" />
+            <Icon name="arrowLeft" size={16} /> Sổ tay câu sai
           </button>
           <span
             className="sl-progress"
@@ -175,7 +190,7 @@ export default function NotebookReviewPage() {
             <i style={{ width: `${items.length ? (100 * doneCount) / items.length : 0}%` }} />
           </span>
           <span className="sl-tag">
-            <Icon name="book" size={14} /> Ôn Sổ tay · không tốn năng lượng
+            <Icon name="book" size={14} /> {data?.loai === "on_ho_tro" ? "Ôn củng cố điểm yếu" : "Ôn câu sai"} · không tốn năng lượng
           </span>
         </header>
         <main className="sl-main">{body}</main>
@@ -209,7 +224,7 @@ export default function NotebookReviewPage() {
   if (finished) {
     const right = items.filter((i) => i.ket_qua.dung).length;
     const firm = items.filter((i) => i.ket_qua.dung && i.ket_qua.trang_thai_moi === "da_cung_co").length;
-    // KN củng cố chỉ cộng lần đầu mỗi câu: chỉ báo số KN máy chủ thật sự cộng trong lượt này
+    // điểm kinh nghiệm củng cố chỉ cộng lần đầu mỗi câu: chỉ báo số điểm kinh nghiệm máy chủ thật sự cộng trong lượt này
     const kn = items.filter((i) => i.ket_qua.kn_cung_co).length;
     const pct = items.length ? Math.round((100 * right) / items.length) : 0;
     const recovered = data.ket_qua?.nang_luong_hoi || 0;
@@ -220,19 +235,19 @@ export default function NotebookReviewPage() {
         <span className="sl-seal hz" aria-hidden="true">
           复
         </span>
-        <p className="sl-meta">Ôn Sổ tay · {items.length} câu</p>
+        <p className="sl-meta">{data.loai === "on_ho_tro" ? "Ôn củng cố điểm yếu" : "Ôn Sổ tay câu sai"} · {items.length} câu</p>
         <h1>Xong lượt ôn!</h1>
         <p className="sl-score">
           <b>
             {right}/{items.length}
           </b>{" "}
-          câu đúng ({pct}%){firm ? ` · ${firm} câu đã củng cố${kn ? ` (+${kn} KN)` : ""}` : ""}
+          câu đúng ({pct}%){firm ? ` · ${firm} câu đã củng cố${kn ? ` (+${kn} điểm kinh nghiệm)` : ""}` : ""}
         </p>
         {recovered > 0 ? (
           <p className="sl-gain">+{recovered} năng lượng hồi phục (đạt từ 80% câu đúng)!</p>
         ) : noEnergyReason === "het_luot" ? (
           <p className="sl-note" style={{ fontWeight: 700 }}>
-            Hôm nay bạn đã dùng hết {data.ket_qua.gioi_han_hoi_ngay || 3} lượt hồi năng lượng từ Sổ tay. Ngày mai quay lại nhé!
+            Hôm nay bạn đã dùng hết {data.ket_qua.gioi_han_hoi_ngay || 3} lượt hồi năng lượng từ Sổ tay câu sai. Ngày mai quay lại nhé!
           </p>
         ) : noEnergyReason === "day" ? (
           <p className="sl-note" style={{ fontWeight: 700 }}>
@@ -245,16 +260,16 @@ export default function NotebookReviewPage() {
           </p>
         ) : pct < 80 ? (
           <p className="sl-note" style={{ color: "var(--coral-ink)", fontWeight: 700 }}>
-            Đạt từ 80% câu đúng trong một lượt ôn Sổ tay sẽ tự hồi ngay +1 khi bình năng lượng chưa đầy (tối đa 3 lần mỗi ngày).
+            Đạt từ 80% câu đúng trong một lượt ôn Sổ tay câu sai sẽ tự hồi ngay +1 khi bình năng lượng chưa đầy (tối đa 3 lần mỗi ngày).
           </p>
         ) : null}
-        <p className="sl-note">Câu sai giữ ở trạng thái Cần ôn; câu đúng lần đầu được hẹn ôn lại ngày mai.</p>
+        <p className="sl-note">Câu làm sai được lưu vào Sổ tay câu sai. Khi làm đúng lần đầu, câu đó được hẹn ôn lại vào ngày mai.</p>
         <div className="nb-result-missions">
           <DailyMissions compact />
         </div>
         <div className="sl-done__acts">
           <button type="button" className="xc-btn xc-btn--plain" onClick={() => navigate(BACK)}>
-            Về Sổ tay
+            Về Sổ tay câu sai
           </button>
           <button type="button" className="xc-btn" onClick={() => navigate("/hoc-vien/on-luyen")}>
             Quay lại Ôn luyện
@@ -317,8 +332,8 @@ export default function NotebookReviewPage() {
           )}
           {fb.trang_thai_moi && (
             <p className="sl-fb__vi">
-              Sổ tay: {STATE[fb.trang_thai_moi]}
-              {fb.kn_cung_co ? " · +1 KN" : ""}
+              Sổ tay câu sai: {STATE[fb.trang_thai_moi]}
+              {fb.kn_cung_co ? " · +1 điểm kinh nghiệm" : ""}
             </p>
           )}
           {fb.dung && fb.chua_tinh === "tro_giup" && (
@@ -371,7 +386,7 @@ export default function NotebookReviewPage() {
         </div>
       )}
       {(q.tep_audio || current.ngu_lieu?.tep_audio) && (
-        <audio className="sl-audio" controls src={mediaUrl(q.tep_audio || current.ngu_lieu.tep_audio)} />
+        <audio key={q.id} className="sl-audio" controls src={mediaUrl(q.tep_audio || current.ngu_lieu.tep_audio)} />
       )}
       {((q.noi_dung && !isPieceList(q.noi_dung)) || q.tep_hinh) && (
         <div className={`sl-stem${q.noi_dung && !LATIN.test(q.noi_dung) && q.noi_dung.length <= 4 ? " sl-stem--word" : ""}`}>
@@ -426,7 +441,7 @@ export default function NotebookReviewPage() {
           maxLength={200}
           aria-label="Câu trả lời"
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && text.trim() && submit(false)}
+          onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent?.isComposing && text.trim() && submit(false)}
         />
       )}
       {fb && !fb.bo_qua && chatOpen && (

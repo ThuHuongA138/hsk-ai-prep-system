@@ -1,3 +1,5 @@
+import HanziText from "../../../shared/components/HanziText.jsx";
+import { splitOption } from "../../../shared/utils/format.js";
 import { DANG_LABELS, mediaUrl, optionLetter } from "../utils/labels.js";
 
 function Media({ q, hideAudio = false }) {
@@ -9,16 +11,21 @@ function Media({ q, hideAudio = false }) {
   );
 }
 
-function Options({ options, correctIndex }) {
+function Options({ options, correctIndex, stripLabels, showPinyin }) {
   if (!options?.length) return null;
   return (
     <ol className="lv-preview__options">
-      {options.map((o, i) => (
-        <li key={i} className={o.la_dap_an_dung || correctIndex === i + 1 ? "is-correct" : undefined}>
-          <strong>{optionLetter(i)}.</strong> {o.noi_dung && <span className="zh">{o.noi_dung}</span>}
-          {o.tep_hinh && <img src={mediaUrl(o.tep_hinh)} alt={`Phương án ${optionLetter(i)}`} />}
-        </li>
-      ))}
+      {options.map((o, i) => {
+        const content = stripLabels ? (o.noi_dung || "").replace(/^[A-D]\.\s*/, "") : o.noi_dung;
+        const { text, pinyin } = showPinyin === undefined ? { text: content } : splitOption(content);
+        return (
+          <li key={i} className={o.la_dap_an_dung || correctIndex === i + 1 ? "is-correct" : undefined}>
+            <strong>{optionLetter(i)}.</strong>{" "}
+            {showPinyin && pinyin ? <HanziText text={text} pinyin={pinyin} /> : text && <span className="zh">{text}</span>}
+            {o.tep_hinh && <img src={mediaUrl(o.tep_hinh)} alt={`Phương án ${optionLetter(i)}`} />}
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -43,7 +50,7 @@ function AnswerLine({ q }) {
   return null;
 }
 
-export default function QuestionPreview({ q, number, hideAudio = false }) {
+export default function QuestionPreview({ q, number, hideAudio = false, showPinyin }) {
   return (
     <div className="lv-preview">
       <p className="lv-preview__head">
@@ -51,9 +58,10 @@ export default function QuestionPreview({ q, number, hideAudio = false }) {
         <span className="lv-muted">{DANG_LABELS[q.dang]}</span>
       </p>
       {q.noi_dung && <p className="zh lv-preview__text">{q.noi_dung}</p>}
+      {showPinyin && q.pinyin && <p className="lv-preview__note">{q.pinyin}</p>}
       <Media q={q} hideAudio={hideAudio} />
       {q.loi_nghe && <p className="lv-preview__note">Lời nghe: <span className="zh">{q.loi_nghe}</span></p>}
-      {q.dang !== "chon_bo_chung" && <Options options={q.phuong_an} />}
+      {q.dang !== "chon_bo_chung" && <Options options={q.phuong_an} stripLabels={q.dang === "chon_mot"} showPinyin={showPinyin} />}
       <AnswerLine q={q} />
       {q.giai_thich && <p className="lv-preview__note">Giải thích: {q.giai_thich}</p>}
       {q.goi_y && <p className="lv-preview__note">Gợi ý 1: {q.goi_y}</p>}

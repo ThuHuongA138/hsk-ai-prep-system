@@ -19,7 +19,15 @@ const SUGGESTIONS_RIGHT = [
 
 // Bỏ ký hiệu markdown đơn giản (**đậm**, # tiêu đề) để hiện chữ thuần
 function plain(text) {
-  return text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "");
+  return String(text || "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "");
+}
+
+// Giới hạn payload gửi lên backend (<= 20 lượt, mỗi lượt <= 2000 ký tự) để tránh HTTP 422
+function toApiTurns(history) {
+  return history.slice(-20).map((m) => ({
+    vai: m.vai,
+    noi_dung: String(m.noi_dung || "").slice(0, 2000),
+  }));
 }
 
 // Khung Hỏi Xiang cho 1 câu hỏi sau khi đã kiểm tra/nộp bài.
@@ -31,23 +39,46 @@ export default function XiangChat({ luotId, cauHoiId, isCorrect = null, defaultO
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const listRef = useRef(null);
+  const reqGenRef = useRef(0);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      reqGenRef.current += 1;
+    };
+  }, []);
+
+  useEffect(() => {
+    reqGenRef.current += 1;
+    setMessages([]);
+    setDraft("");
+    setError("");
+    setBusy(false);
+  }, [luotId, cauHoiId]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
 
   async function send(history) {
+    const gen = ++reqGenRef.current;
+    setMessages(history);
     setBusy(true);
     setError("");
+    const payload = toApiTurns(history);
     try {
       const fn = customAsk || sendFn;
-      const res = fn ? await fn(token, cauHoiId, history) : await askXiang(token, luotId, cauHoiId, history);
-      setMessages([...history, { vai: "xiang", noi_dung: res.tra_loi }]);
+      const res = fn ? await fn(token, cauHoiId, payload) : await askXiang(token, luotId, cauHoiId, payload);
+      if (!mountedRef.current || gen !== reqGenRef.current) return;
+      setMessages([...history, { vai: "xiang", noi_dung: String(res?.tra_loi || "") }]);
     } catch (err) {
+      if (!mountedRef.current || gen !== reqGenRef.current) return;
       setMessages(history);
       setError(err?.message || "Xiang chưa trả lời được, bạn thử lại nhé");
     } finally {
-      setBusy(false);
+      if (mountedRef.current && gen === reqGenRef.current) setBusy(false);
     }
   }
 
@@ -55,7 +86,11 @@ export default function XiangChat({ luotId, cauHoiId, isCorrect = null, defaultO
     const question = text.trim();
     if (!question || busy) return;
     setDraft("");
-    send([...messages, { vai: "hoc_vien", noi_dung: question.slice(0, 500) }]);
+    const base =
+      messages.length > 0 && messages[messages.length - 1].vai === "hoc_vien"
+        ? messages.slice(0, -1)
+        : messages;
+    send([...base, { vai: "hoc_vien", noi_dung: question.slice(0, 500) }]);
   }
 
   const lastIsQuestion = messages.length > 0 && messages[messages.length - 1].vai === "hoc_vien";

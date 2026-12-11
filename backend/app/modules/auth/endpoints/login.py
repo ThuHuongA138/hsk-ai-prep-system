@@ -10,6 +10,7 @@ from app.modules.auth.schemas.login_response import LoginResponse
 from app.modules.auth.services import login_throttle
 from app.modules.auth.services.authenticate_user import (
     AccountLockedError,
+    EmailNotVerifiedError,
     InvalidCredentialsError,
     authenticate_user,
 )
@@ -44,6 +45,17 @@ def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Tài khoản đã bị khóa",
+        )
+    except EmailNotVerifiedError:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "ma_loi": "EMAIL_CHUA_XAC_MINH",
+                "thong_bao": (
+                    "Email của bạn chưa được xác minh. Hãy mở liên kết xác minh trong hộp thư "
+                    "(kiểm tra cả mục Spam) hoặc gửi lại liên kết bên dưới."
+                ),
+            },
         )
     login_throttle.reset(email_key)
     return LoginResponse(

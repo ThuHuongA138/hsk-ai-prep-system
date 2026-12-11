@@ -64,15 +64,15 @@ def main() -> int:
             return 1
         result = db.execute(
             text("""
-                INSERT INTO nguoi_dung (vai_tro_id, email, ho_ten, mat_khau_bam, trang_thai, nang_luong)
-                VALUES (:vai_tro, :email, :ho_ten, :mat_khau_bam, 'hoat_dong', :nang_luong)
+                INSERT INTO nguoi_dung (vai_tro_id, email, ho_ten, mat_khau_bam, trang_thai, email_xac_minh_luc, nang_luong)
+                VALUES (:vai_tro, :email, :ho_ten, :mat_khau_bam, 'hoat_dong', NOW(), :nang_luong)
             """),
             {"vai_tro": int(role), "email": email, "ho_ten": ho_ten,
              "mat_khau_bam": mat_khau_bam, "nang_luong": INITIAL_ENERGY},
         )
         # Giữ đối soát năng lượng khớp như tài khoản tự đăng ký
         db.execute(
-            text("INSERT INTO nhat_ky_thuong (nguoi_dung_id, ly_do, so_luong) VALUES (:id, 'khoi_tao', :n)"),
+            text("INSERT INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, ly_do, so_luong) VALUES (:id, 'khoi_tao', :n)"),
             {"id": result.lastrowid, "n": INITIAL_ENERGY},
         )
         db.commit()

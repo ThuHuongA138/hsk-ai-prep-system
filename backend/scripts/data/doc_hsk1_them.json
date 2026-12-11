@@ -1,7 +1,7 @@
 {
  "cap": "HSK1",
  "ky_nang": "doc",
- "thua": [
+ "chu_de": [
   {
    "ten": "Ăn uống và mua sắm",
    "muc_tieu": "Đọc hiểu câu ngắn về gọi món, đồ uống và mua bán",
@@ -447,7 +447,7 @@
      ]
     }
    ],
-   "cuoi_thua": [
+   "cuoi_chu_de": [
     {
      "dang": "chon_mot",
      "noi_dung": "你 想 吃 （　）？",
@@ -1105,7 +1105,7 @@
      ]
     }
    ],
-   "cuoi_thua": [
+   "cuoi_chu_de": [
     {
      "dang": "chon_mot",
      "noi_dung": "今天 （　） 很 冷。",
@@ -1763,7 +1763,7 @@
      ]
     }
    ],
-   "cuoi_thua": [
+   "cuoi_chu_de": [
     {
      "dang": "chon_mot",
      "noi_dung": "我 的 杯子 在 （　）？",
@@ -2421,7 +2421,7 @@
      ]
     }
    ],
-   "cuoi_thua": [
+   "cuoi_chu_de": [
     {
      "dang": "chon_mot",
      "noi_dung": "我 （　） 学校 学习。",

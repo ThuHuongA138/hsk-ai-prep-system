@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import xiangFace from "../../../assets/images/xiang/home/xiang_face.webp";
+import Icon from "../../../shared/components/Icon.jsx";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
-import { startLesson } from "../../practice/api/practiceApi.js";
-import { fetchMaterialUrl } from "../../study_materials/api/materialsApi.js";
+import { skillSlug } from "../../practice/utils/skills.js";
+import { openMaterialInTab } from "../../study_materials/api/materialsApi.js";
 import { getRoadmap } from "../api/roadmapApi.js";
 import "../styles/roadmap.css";
 
@@ -16,6 +17,7 @@ const DANG = {
   sap_xep: "Sắp xếp câu",
   dien_chu: "Điền chữ",
   viet_mo: "Viết đoạn",
+  dich_cau: "Dịch câu",
 };
 
 function Trend({ now, before }) {
@@ -57,9 +59,7 @@ function Bars({ groups }) {
 
 export default function RoadmapCard({ luotId, onJumpQuestion = null }) {
   const { token } = useAuth();
-  const navigate = useNavigate();
   const [state, setState] = useState({ loading: true, data: null, error: "" });
-  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -83,28 +83,11 @@ export default function RoadmapCard({ luotId, onJumpQuestion = null }) {
     document.getElementById(`q-${no}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  async function openLesson(maGoc) {
-    if (busy) return;
-    setBusy(true);
-    setNotice("");
-    try {
-      const res = await startLesson(token, maGoc);
-      navigate(`/on-luyen/bai/${res.luot_id}`);
-    } catch (err) {
-      setNotice(err?.message || "Không mở được bài ôn");
-      setBusy(false);
-    }
-  }
-
   async function openMaterial(id) {
     setNotice("");
-    const tab = window.open("", "_blank");
     try {
-      const url = await fetchMaterialUrl(token, id);
-      if (tab) tab.location.href = url;
-      else window.location.href = url;
+      await openMaterialInTab(token, id);
     } catch (err) {
-      tab?.close();
       setNotice(err?.message || "Không mở được tài liệu");
     }
   }
@@ -157,11 +140,11 @@ export default function RoadmapCard({ luotId, onJumpQuestion = null }) {
 
                   {g.ghi_chu_cap && (
                     <p className="rm-level">
-                      <span>💡 {g.ghi_chu_cap}</span>
+                      <span><Icon name="info" size={14} /> {g.ghi_chu_cap}</span>
                       {g.mo_cap && (
                         <>
                           {" "}
-                          <Link to={`/hoc-vien/on-luyen/${g.mo_cap.ky_nang}?cap=${g.mo_cap.cap_do_id}`}>
+                          <Link to={`/hoc-vien/on-luyen/${skillSlug(g.mo_cap.ky_nang)}?cap=${g.mo_cap.cap_do_id}`}>
                             Mở cấp này →
                           </Link>
                         </>
@@ -192,42 +175,35 @@ export default function RoadmapCard({ luotId, onJumpQuestion = null }) {
                         </div>
                       </li>
                     )}
-                    {g.buoc.map((s) => (
+                    {g.buoc.map((s) => s.dich.loai === "bai" ? (
+                      <li key={s.thu_tu} className="rm-step">
+                        <p className="rm-step__why">{s.ly_do}</p>
+                        <Link
+                          className="xbtn xbtn--sm rm-step__go"
+                          to={`/hoc-vien/on-luyen/${skillSlug(g.ky_nang)}?${new URLSearchParams({
+                            ...(s.dich.cap_do_id && { cap: s.dich.cap_do_id }),
+                            ...(s.dich.kha_dung && { bai: s.dich.ma_goc_id }),
+                          })}`}
+                        >
+                          Ôn luyện →
+                        </Link>
+                      </li>
+                    ) : (
                       <li key={s.thu_tu} className="rm-step">
                         <div className="rm-step__body">
                           <p className="rm-step__why">{s.ly_do}</p>
                           <p className="rm-step__name">
-                            {s.dich.loai === "bai" ? (
-                              <>
-                                Bài luyện tập đề xuất: <b>{s.dich.thua} · {s.dich.ten}</b>
-                                {s.dich.cap ? ` (${s.dich.cap})` : ""}
-                              </>
-                            ) : (
-                              <>
-                                Tài liệu ôn tập: <b>{s.dich.ten}</b>
-                              </>
-                            )}
+                            Tài liệu ôn tập: <b>{s.dich.ten}</b>
                           </p>
                         </div>
                         {s.dich.kha_dung ? (
-                          s.dich.loai === "bai" ? (
-                            <button
-                              type="button"
-                              className="xbtn xbtn--sm rm-step__go"
-                              disabled={busy}
-                              onClick={() => openLesson(s.dich.ma_goc_id)}
-                            >
-                              Luyện ngay →
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              className="xbtn xbtn--ghost xbtn--sm rm-step__go"
-                              onClick={() => openMaterial(s.dich.id)}
-                            >
-                              Mở tài liệu
-                            </button>
-                          )
+                          <button
+                            type="button"
+                            className="xbtn xbtn--ghost xbtn--sm rm-step__go"
+                            onClick={() => openMaterial(s.dich.id)}
+                          >
+                            Mở tài liệu
+                          </button>
                         ) : (
                           <span className="rm-step__off">Đang cập nhật</span>
                         )}
@@ -269,7 +245,7 @@ export default function RoadmapCard({ luotId, onJumpQuestion = null }) {
           )}
           {data.goi_y.length > 0 && (
             <p className="lv-help rm-foot">
-              Sau khi hoàn thành các bài luyện tập ưu tiên trên, hãy thử sức lại một đề mới — Xiang sẽ đối chiếu sự tiến bộ của từng nhóm kỹ năng so với lần này.
+              Sau khi ôn lại kiến thức, hãy thử sức với đề mới để xem từng kỹ năng đã tiến bộ ra sao.
             </p>
           )}
         </>

@@ -40,11 +40,11 @@ export default function GoogleLinkForm({ credential, onLinked, onCancel, onGoFor
     <form onSubmit={handleSubmit} noValidate>
       <h1>Liên kết tài khoản Google</h1>
       <p>
-        Email Google của bạn đã có tài khoản HSK AI. Nhập mật khẩu của tài khoản HSK AI để xác nhận
+        Email Google của bạn đã có tài khoản Xianglingo. Nhập mật khẩu của tài khoản Xianglingo để xác nhận
         và liên kết. Sau khi liên kết, bạn đăng nhập được bằng cả mật khẩu và Google.
       </p>
 
-      <label htmlFor="link-password">Mật khẩu tài khoản HSK AI</label>
+      <label htmlFor="link-password">Mật khẩu tài khoản Xianglingo</label>
       <input
         id="link-password"
         type="password"

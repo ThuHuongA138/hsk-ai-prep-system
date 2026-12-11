@@ -30,8 +30,9 @@ def get_notebook(trang_thai: Literal["can_on", "cho_on_lai", "da_cung_co"] | Non
 
 
 @router.post("/so-tay/on")
-def start_review(db: Session = Depends(get_db), student: dict = Depends(require_student)):
-    return {"luot_id": run_service(lambda: svc.start_review(db, student["ma_nguoi_dung"]))}
+def start_review(che_do: Literal["so_tay", "on_ho_tro"] | None = Query(None),
+                 db: Session = Depends(get_db), student: dict = Depends(require_student)):
+    return {"luot_id": run_service(lambda: svc.start_review(db, student["ma_nguoi_dung"], che_do))}
 
 
 @router.get("/so-tay/luot/{luot_id}")

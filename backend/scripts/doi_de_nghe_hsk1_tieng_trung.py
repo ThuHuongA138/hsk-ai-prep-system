@@ -54,7 +54,7 @@ STEMS = {
 
 def main() -> int:
     data = json.loads(DATA.read_text(encoding="utf-8"))
-    items = [c for lesson in data["bai"] for c in lesson["cau"]] + data["cuoi_thua"]
+    items = [c for lesson in data["bai"] for c in lesson["cau"]] + data["cuoi_chu_de"]
     changed_json = 0
     for c in items:
         if c["noi_dung"] in STEMS:

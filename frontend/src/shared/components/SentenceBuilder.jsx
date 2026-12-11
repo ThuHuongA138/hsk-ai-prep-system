@@ -62,15 +62,27 @@ export default function SentenceBuilder({ pieces, extra = [], prompt = null, val
     return list.map((p) => [rnd(), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
   }, [pieces, extra.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
   const byId = useMemo(() => Object.fromEntries(all.map((p) => [p.id, p])), [all]);
-  const [order, setOrder] = useState(() => restore(all, answered ?? value) || []);
-  useEffect(() => { setOrder(restore(all, answered ?? value) || []); }, [all]); // eslint-disable-line react-hooks/exhaustive-deps
+  const externalValue = answered ?? value;
+  const [order, setOrder] = useState(() => restore(all, externalValue) || []);
+  useEffect(() => {
+    setOrder((prev) => {
+      const currentText = prev.filter((id) => byId[id]).map((id) => byId[id].noi_dung).join("");
+      if (cleanPunct(currentText) === cleanPunct(externalValue) && prev.every((id) => byId[id])) {
+        return prev;
+      }
+      return restore(all, externalValue) || [];
+    });
+  }, [all, byId, externalValue]);
+
+  const safeOrder = order.filter((id) => Boolean(byId[id]));
 
   function update(next) {
-    setOrder(next);
-    onChange?.(next.map((id) => byId[id].noi_dung).join(""));
+    const valid = next.filter((id) => Boolean(byId[id]));
+    setOrder(valid);
+    onChange?.(valid.map((id) => byId[id].noi_dung).join(""));
   }
 
-  const shownText = disabled && answered && order.length === 0 ? answered : null; // câu đã nộp không dựng lại được từ mảnh
+  const shownText = disabled && answered && safeOrder.length === 0 ? answered : null; // câu đã nộp không dựng lại được từ mảnh
   return (
     <div className={`sb${disabled ? " is-off" : ""}`}>
       {prompt && (
@@ -81,18 +93,18 @@ export default function SentenceBuilder({ pieces, extra = [], prompt = null, val
       )}
       <div className="sb-line" aria-label="Câu đang ghép" aria-live="polite">
         {shownText && <span className="sb-chip hz">{shownText}</span>}
-        {order.map((id, i) => (
+        {safeOrder.map((id, i) => (
           <button key={id} type="button" className="sb-chip hz" disabled={disabled}
-            onClick={() => update(order.filter((x) => x !== id))} aria-label={`Bỏ mảnh ${byId[id].noi_dung}, vị trí ${i + 1}`}>
+            onClick={() => update(safeOrder.filter((x) => x !== id))} aria-label={`Bỏ mảnh ${byId[id].noi_dung}, vị trí ${i + 1}`}>
             {byId[id].noi_dung}
           </button>
         ))}
       </div>
       <div className="sb-pool" aria-label="Các mảnh">
-        {all.map((p) => (order.includes(p.id) || disabled
+        {all.map((p) => (safeOrder.includes(p.id) || disabled
           ? <span key={p.id} className="sb-chip sb-chip--used hz" aria-hidden="true">{p.noi_dung}</span>
           : (
-            <button key={p.id} type="button" className="sb-chip hz" onClick={() => update([...order, p.id])}>
+            <button key={p.id} type="button" className="sb-chip hz" onClick={() => update([...safeOrder, p.id])}>
               {p.noi_dung}
             </button>
           )))}

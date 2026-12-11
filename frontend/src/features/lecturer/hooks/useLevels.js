@@ -8,5 +8,5 @@ export function useLevels() {
   const { data } = useRequest((signal) => listLevelsAdmin(token, signal), [token]);
   return (data || [])
     .filter((l) => l.trang_thai !== "da_an")
-    .map((l) => ({ ma_cap_do: l.id, ten_cap_do: l.ten, trang_thai: l.trang_thai }));
+    .map((l) => ({ ma_cap_do: l.id, ten_cap_do: l.ten, thu_tu: l.thu_tu, trang_thai: l.trang_thai }));
 }

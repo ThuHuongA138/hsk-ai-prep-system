@@ -18,6 +18,7 @@ from app.integrations.ai import XIANG_JSON_SYSTEM_PROMPT, ai_ready, json_complet
 from app.modules.common.service_errors import ConflictError, NotFoundError, RuleError
 from app.modules.common.sql_helpers import in_params
 from app.modules.grading import is_correct, load_set_items as load_items, normalize_answer_text
+from app.modules.mock_tests.services import readiness
 from app.modules.mock_tests.services.content import (
     exam_version,
     shape_passage,
@@ -26,23 +27,47 @@ from app.modules.mock_tests.services.content import (
 from app.modules.practice.services import path_view
 
 _STANDARD_SPECS = {
-    1: {"so_cau": 40, "thoi_luong_phut": 40, "ky_nang": ["nghe", "doc"]},
-    2: {"so_cau": 60, "thoi_luong_phut": 60, "ky_nang": ["nghe", "doc", "viet"]},
-    3: {"so_cau": 70, "thoi_luong_phut": 85, "ky_nang": ["nghe", "doc", "viet"]},
-    4: {"so_cau": 70, "thoi_luong_phut": 85, "ky_nang": ["nghe", "doc", "viet"]},
+    1: {"so_cau": 40, "thoi_luong_phut": 35, "ky_nang": ["nghe", "doc"], "phut_tung_phan": {"nghe": 15, "doc": 20}},
+    2: {"so_cau": 60, "thoi_luong_phut": 55, "ky_nang": ["nghe", "doc", "viet"], "phut_tung_phan": {"nghe": 20, "doc": 25, "viet": 10}},
+    3: {"so_cau": 70, "thoi_luong_phut": 78, "ky_nang": ["nghe", "doc", "viet"], "phut_tung_phan": {"nghe": 28, "doc": 30, "viet": 20}},
+    4: {"so_cau": 70, "thoi_luong_phut": 80, "ky_nang": ["nghe", "doc", "viet"], "phut_tung_phan": {"nghe": 25, "doc": 30, "viet": 25}},
 }
+_TIMED_EXAM_SOURCE = "HSK 3.0 · Băng Nghe đồng bộ"
+_TIMED_SOURCES = {_TIMED_EXAM_SOURCE, readiness.SOURCE}
 
 
 def _remaining_seconds_sql() -> str:
     return "TIMESTAMPDIFF(SECOND, NOW(), l.bat_dau_luc + INTERVAL b.thoi_luong_phut MINUTE)"
 
 
+def _section_clock(exam: dict, remaining: int) -> tuple[str, int, int] | None:
+    """Các mốc cố định tính từ giờ bắt đầu lượt thi, kể cả khi người dùng rời trang."""
+    level = exam.get("thu_tu_cap")
+    if exam.get("nguon") == readiness.SOURCE:
+        timings = readiness.MINUTES.get(level, {})
+    elif exam.get("nguon") == _TIMED_EXAM_SOURCE:
+        timings = _STANDARD_SPECS.get(level, {}).get("phut_tung_phan", {})
+    else:
+        return None
+    total = sum(timings.values())
+    if not total or exam["thoi_luong_phut"] != total:
+        return None
+    elapsed = total * 60 - remaining
+    end = 0
+    for skill, minutes in timings.items():
+        duration = minutes * 60
+        end += duration
+        if elapsed < end:
+            return skill, duration, min(duration, end - elapsed)
+    return skill, duration, 0
+
+
 def _lock_attempt(db: Session, luot_id: int, uid: int) -> dict:
     row = db.execute(
         text(f"""
             SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.trang_thai, l.bat_dau_luc, l.nop_luc, l.ly_do_nop,
-                   l.vi_tri_hien_tai, {_remaining_seconds_sql()} AS con_lai_giay
-            FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
+                   l.vi_tri_hien_tai, b.nguon, {_remaining_seconds_sql()} AS con_lai_giay
+            FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             WHERE l.id = :id AND b.loai = 'de_thi' FOR UPDATE
         """),
         {"id": luot_id},
@@ -129,7 +154,7 @@ def _close_expired_attempts(db: Session, uid: int) -> None:
     expired_rows = db.execute(
         text(f"""
             SELECT l.id, l.bo_de_id
-            FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
+            FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             WHERE l.nguoi_dung_id = :u AND b.loai = 'de_thi' AND l.trang_thai = 'dang_lam'
               AND {_remaining_seconds_sql()} <= 0
         """),
@@ -144,7 +169,7 @@ def _close_expired_attempts(db: Session, uid: int) -> None:
             db.commit()
 
 
-def _valid_exams_for_level(db: Session, cap_do_id: int) -> list[dict]:
+def _valid_exams_for_level(db: Session, cap_do_id: int, *, preparation=False) -> list[dict]:
     """Lọc các bộ đề chuẩn HSK hợp lệ của cấp (`da_dang`, `thoi_luong_phut > 0`, có câu tính điểm và đủ audio Nghe)."""
     rows = db.execute(
         text("""
@@ -157,18 +182,19 @@ def _valid_exams_for_level(db: Session, cap_do_id: int) -> list[dict]:
                              AND b.tep_audio_chung IS NULL
                              AND COALESCE(q.tep_audio, p.tep_audio) IS NULL
                             THEN 1 ELSE 0 END) AS so_nghe_thieu_audio
-            FROM bo_de b
+            FROM noi_dung_luyen_thi b
             JOIN cap_do cd ON cd.id = b.cap_do_id AND cd.trang_thai = 'da_dang'
-            LEFT JOIN bo_de_cau_hoi i ON i.bo_de_id = b.id
+            LEFT JOIN noi_dung_luyen_thi_cau_hoi i ON i.bo_de_id = b.id
             LEFT JOIN cau_hoi q ON q.id = i.cau_hoi_id
             LEFT JOIN cau_hoi p ON p.id = q.cau_cha_id
             WHERE b.loai = 'de_thi'
               AND b.trang_thai = 'da_dang'
               AND b.cap_do_id = :cap
+              AND (COALESCE(b.nguon,'') = :prep_source) = :preparation
               AND b.thoi_luong_phut > 0
             GROUP BY b.id, b.ma_goc_id, b.cap_do_id, b.thoi_luong_phut, b.tep_audio_chung
         """),
-        {"cap": cap_do_id},
+        {"cap": cap_do_id, "prep_source": readiness.SOURCE, "preparation": preparation},
     ).mappings().all()
     valid = []
     for r in rows:
@@ -202,6 +228,19 @@ def _resolve_current_proficiency_level(db: Session, uid: int, levels: list[dict]
 
 # ---------------- Phòng chờ Thi thử chuẩn HSK iBT & Cấp đề ngẫu nhiên (AT17, AT18) ----------------
 
+def _exam_lock_reason(db: Session, uid: int, level: dict) -> str | None:
+    review = path_view.review_progress(db, uid, int(level["id"]))
+    if not review["tong_bai"]:
+        return f"{level['ten']} chưa có bài Ôn luyện đã xuất bản."
+    completed = review["da_dat"] + review["da_vuot"]
+    if completed < review["tong_bai"]:
+        return (
+            f"Đã hoàn thành {completed}/{review['tong_bai']} bài Ôn luyện {level['ten']}. "
+            f"Còn {review['tong_bai'] - completed} bài cần hoàn thành để mở Thi thử."
+        )
+    return None
+
+
 def get_exam_lobby(db: Session, uid: int) -> dict:
     """Trả thông tin phòng chờ Thi thử bảo mật: không hiện danh sách HSK 1–4 và không tiết lộ tên cấp trước khi thi."""
     try:
@@ -229,9 +268,9 @@ def get_exam_lobby(db: Session, uid: int) -> dict:
 
     open_row = db.execute(
         text(f"""
-            SELECT l.id AS luot_id, b.thoi_luong_phut, {_remaining_seconds_sql()} AS con_lai_giay
+            SELECT l.id AS luot_id, b.thoi_luong_phut, b.nguon, {_remaining_seconds_sql()} AS con_lai_giay
             FROM luot_lam l
-            JOIN bo_de b ON b.id = l.bo_de_id
+            JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             WHERE l.nguoi_dung_id = :u AND b.loai = 'de_thi' AND l.trang_thai = 'dang_lam'
             ORDER BY l.id DESC LIMIT 1
         """),
@@ -244,10 +283,19 @@ def get_exam_lobby(db: Session, uid: int) -> dict:
             "luot_id": int(open_row["luot_id"]),
             "thoi_luong_phut": int(open_row["thoi_luong_phut"]),
             "con_lai_giay": int(open_row["con_lai_giay"]),
+            "on_tong_hop": open_row["nguon"] == readiness.SOURCE,
         }
 
     valid_exams = _valid_exams_for_level(db, cid)
-    std = _STANDARD_SPECS.get(thu_tu, {"so_cau": 40, "thoi_luong_phut": 40, "ky_nang": ["nghe", "doc"]})
+    review_lock = _exam_lock_reason(db, uid, cur_lv)
+    prep = None
+    if not review_lock and thu_tu in readiness.MINUTES:
+        prep = readiness.status(db, uid, cur_lv)
+        prep.update(phut_tung_phan=readiness.MINUTES[thu_tu], diem_dat_tung_ky_nang=readiness.PASS_PER_SKILL,
+                    co_de=bool(_valid_exams_for_level(db, cid, preparation=True)))
+    exam_lock = None if valid_exams else "Hiện chưa có bộ đề thi thử phù hợp cho trình độ của bạn."
+    lock_reason = None if active_exam else (review_lock or exam_lock)
+    std = _STANDARD_SPECS.get(thu_tu, _STANDARD_SPECS[1])
     sample = valid_exams[0] if valid_exams else None
     skills = (
         [k for k in ("nghe", "doc", "viet") if sample and sample[f"so_{k}"] > 0]
@@ -255,19 +303,22 @@ def get_exam_lobby(db: Session, uid: int) -> dict:
     )
     db.rollback()
     return {
-        "san_sang_thi": len(valid_exams) > 0 or active_exam is not None,
+        "san_sang_thi": lock_reason is None,
+        "ly_do_khoa": lock_reason,
         "so_cau_chuan": sample["so_cau"] if sample else std["so_cau"],
         "thoi_luong_phut": sample["thoi_luong_phut"] if sample else std["thoi_luong_phut"],
+        "phut_tung_phan": std["phut_tung_phan"],
         "ky_nang": skills or std["ky_nang"],
         "diem_toi_da_thi": int(cur_lv["diem_toi_da_thi"]),
         "diem_dat_thi": int(cur_lv["diem_dat_thi"]),
         "ten_trinh_do_hien_tai": cur_lv["ten"],
         "ten_cap_tiep_theo": next_lv["ten"] if next_lv else None,
         "luot_dang_lam": active_exam,
+        "on_tong_hop": prep,
     }
 
 
-def start_random_exam(db: Session, uid: int) -> dict:
+def start_random_exam(db: Session, uid: int, *, preparation=False) -> dict:
     """Tự động rút 1 đề thi thử ngẫu nhiên hợp lệ theo đúng trình độ hiện tại của học viên (AT17, AT18)."""
     _close_expired_attempts(db, uid)
     try:
@@ -277,7 +328,7 @@ def start_random_exam(db: Session, uid: int) -> dict:
         open_row = db.execute(
             text(f"""
                 SELECT l.id, {_remaining_seconds_sql()} AS con_lai_giay
-                FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
+                FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
                 WHERE l.nguoi_dung_id = :u AND b.loai = 'de_thi' AND l.trang_thai = 'dang_lam'
                 ORDER BY l.id DESC LIMIT 1
             """),
@@ -295,25 +346,37 @@ def start_random_exam(db: Session, uid: int) -> dict:
         ]
         cur_lv = _resolve_current_proficiency_level(db, uid, levels)
         cap_do_id = int(cur_lv["id"])
+        reason = _exam_lock_reason(db, uid, cur_lv)
+        if reason:
+            raise ConflictError(reason)
+        if preparation and int(cur_lv["thu_tu"]) in readiness.MINUTES:
+            prep = readiness.status(db, uid, cur_lv)
+            if prep["cho_cham"] and not prep["dat"]:
+                raise ConflictError("Bài Ôn tổng hợp gần nhất đang chờ chấm Viết.")
 
         # AT17: Chọn ngẫu nhiên 1 đề hợp lệ của trình độ hiện tại, ưu tiên đề chưa từng nộp (`da_nop`)
-        valid_exams = _valid_exams_for_level(db, cap_do_id)
+        valid_exams = _valid_exams_for_level(db, cap_do_id, preparation=preparation)
         if not valid_exams:
-            raise ConflictError("Hiện chưa có bộ đề thi thử phù hợp cho trình độ của bạn.")
+            raise ConflictError("Chưa có bài Ôn tổng hợp phù hợp." if preparation else "Hiện chưa có bộ đề thi thử phù hợp cho trình độ của bạn.")
 
-        done_roots = set(
+        done_roots = list(
             int(x)
             for x in db.execute(
                 text("""
-                    SELECT DISTINCT b.ma_goc_id
-                    FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
+                    SELECT b.ma_goc_id
+                    FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
                     WHERE l.nguoi_dung_id = :u AND b.loai = 'de_thi' AND b.cap_do_id = :cap AND l.trang_thai = 'da_nop'
+                    GROUP BY b.ma_goc_id ORDER BY MAX(l.id) DESC
                 """),
                 {"u": uid, "cap": cap_do_id},
             ).scalars().all()
         )
         unseen = [e for e in valid_exams if e["ma_goc_id"] not in done_roots]
-        chosen = random.SystemRandom().choice(unseen if unseen else valid_exams)
+        pool = unseen or valid_exams
+        if preparation and not unseen and done_roots and len(pool) > 1:
+            last_prep = next((root for root in done_roots if any(e["ma_goc_id"] == root for e in pool)), None)
+            pool = [e for e in pool if e["ma_goc_id"] != last_prep]
+        chosen = random.SystemRandom().choice(pool)
 
         items, _, _ = load_items(db, chosen["id"], resolve=True)
         scored = [i for i in items if not i["la_cau_vi_du"]]
@@ -345,7 +408,7 @@ def start_random_exam(db: Session, uid: int) -> dict:
 def _mask_exam_during_session(exam: dict) -> dict:
     """Trong lúc đang thi: ẩn hoàn toàn mã đề gốc VÀ tên cấp HSK (A2)."""
     masked = dict(exam)
-    masked["ten"] = "Kỳ thi thử năng lực Hán ngữ"
+    masked["ten"] = "Ôn tổng hợp" if exam.get("nguon") == readiness.SOURCE else "Kỳ thi thử năng lực Hán ngữ"
     masked["ten_cap_do"] = ""
     masked["ma_de"] = "Đề ngẫu nhiên bảo mật"
     masked.pop("cap_do_id", None)
@@ -356,7 +419,8 @@ def _mask_exam_during_session(exam: dict) -> dict:
 def _mask_exam_after_submit(exam: dict) -> dict:
     """Sau khi nộp bài: hiển thị cấp độ HSK trên Phiếu điểm nhưng vẫn ẩn mã đề ngân hàng."""
     masked = dict(exam)
-    masked["ten"] = f"Bài thi thử {exam['ten_cap_do']}"
+    label = "Ôn tổng hợp" if exam.get("nguon") == readiness.SOURCE else "Bài thi thử"
+    masked["ten"] = f"{label} {exam['ten_cap_do']}"
     masked["ma_de"] = "Đề ngẫu nhiên"
     return masked
 
@@ -399,7 +463,7 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
         text(f"""
             SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.trang_thai, l.vi_tri_hien_tai,
                    {_remaining_seconds_sql()} AS con_lai_giay
-            FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
+            FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             WHERE l.id = :id AND b.loai = 'de_thi'
         """),
         {"id": luot_id},
@@ -442,14 +506,25 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
             "cau_hoi": data,
             "tra_loi": {"phuong_an_chon_id": answer["phuong_an_chon_id"], "van_ban": answer["van_ban"]} if answer else None,
         })
-    ordered_skills, cur_skill, locked_past = _section_state(items, attempt["vi_tri_hien_tai"])
+    position = attempt["vi_tri_hien_tai"]
+    ordered_skills, cur_skill, locked_past = _section_state(items, position)
+    clock = _section_clock(raw_exam, int(attempt["con_lai_giay"]))
+    if clock:
+        skill, _, _ = clock
+        if skill != cur_skill:
+            position = next(item["so_cau"] for item in items if item["ky_nang"] == skill and not item["la_cau_vi_du"])
+        cur_skill = skill
+        locked_past = ordered_skills[:ordered_skills.index(skill)]
     max_audio_plays = 1 if int(raw_exam.get("thu_tu_cap") or 1) >= 3 else 2
     db.rollback()
     return {
         "id": luot_id,
         "trang_thai": "dang_lam",
         "con_lai_giay": int(attempt["con_lai_giay"]),
-        "vi_tri_hien_tai": attempt["vi_tri_hien_tai"],
+        "con_lai_phan_giay": clock[2] if clock else None,
+        "thoi_luong_phan_giay": clock[1] if clock else None,
+        "on_tong_hop": raw_exam["nguon"] == readiness.SOURCE,
+        "vi_tri_hien_tai": position,
         "ky_nang_hien_tai": cur_skill,
         "cac_phan_da_khoa": locked_past,
         "so_luot_nghe_toi_da": max_audio_plays,
@@ -476,7 +551,13 @@ def save_answer(db: Session, luot_id: int, uid: int, body) -> dict:
 
         # Kiểm tra khóa phần thi một chiều chuẩn HSK máy tính (严禁跨区)
         items, _, _ = load_items(db, int(attempt["bo_de_id"]), luot_id, resolve=True)
-        _, cur_skill, locked_past = _section_state(items, attempt["vi_tri_hien_tai"])
+        ordered_skills, cur_skill, locked_past = _section_state(items, attempt["vi_tri_hien_tai"])
+        clock = None
+        if attempt.get("nguon") in _TIMED_SOURCES:
+            clock = _section_clock(exam_version(db, attempt["bo_de_id"]), int(attempt["con_lai_giay"]))
+        if clock:
+            cur_skill = clock[0]
+            locked_past = ordered_skills[:ordered_skills.index(cur_skill)]
         target_item = next((it for it in items if not it["la_cau_vi_du"] and int(it["cau_hoi_id"]) == body.cau_hoi_id), None)
         if target_item is None:
             raise RuleError("Câu hỏi không thuộc bài thi này")
@@ -499,7 +580,7 @@ def save_answer(db: Session, luot_id: int, uid: int, body) -> dict:
             if body.phuong_an_chon_id is not None:
                 owner = answer["cau_cha_id"] if answer["dang"] == "chon_bo_chung" else body.cau_hoi_id
                 ok = db.execute(
-                    text("SELECT 1 FROM phuong_an WHERE id = :o AND cau_hoi_id = :q AND vai_tro = 'lua_chon'"),
+                    text("SELECT 1 FROM lua_chon_va_dap_an WHERE id = :o AND cau_hoi_id = :q AND vai_tro = 'lua_chon'"),
                     {"o": body.phuong_an_chon_id, "q": owner},
                 ).first()
                 if not ok:
@@ -523,7 +604,7 @@ def save_answer(db: Session, luot_id: int, uid: int, body) -> dict:
         if body.vi_tri and int(body.vi_tri) in valid_cur_nos:
             db.execute(text("UPDATE luot_lam SET vi_tri_hien_tai = :v WHERE id = :id"), {"v": int(body.vi_tri), "id": luot_id})
         db.commit()
-        return {"con_lai_giay": int(attempt["con_lai_giay"])}
+        return {"con_lai_giay": int(attempt["con_lai_giay"]), "con_lai_phan_giay": clock[2] if clock else None}
     except Exception:
         db.rollback()
         raise
@@ -535,8 +616,17 @@ def advance_section(db: Session, luot_id: int, uid: int) -> dict:
         attempt = _lock_attempt(db, luot_id, uid)
         if attempt["trang_thai"] != "dang_lam":
             raise ConflictError("Bài thi đã nộp")
+        if attempt.get("nguon") in _TIMED_SOURCES:
+            raise RuleError("Hệ thống tự chuyển phần khi hết thời gian của phần hiện tại.")
         if attempt["con_lai_giay"] <= 0:
-            raise ConflictError("Đã hết giờ làm bài")
+            bo_de_id = int(attempt["bo_de_id"])
+            db.rollback()
+            graded_map = _prepare_writing_grades(db, bo_de_id, luot_id)
+            attempt2 = _lock_attempt(db, luot_id, uid)
+            if attempt2["trang_thai"] == "dang_lam":
+                _submit_locked(db, attempt2, "het_gio", graded_map)
+                db.commit()
+            raise ConflictError("Đã hết giờ, bài được nộp tự động")
 
         items, _, _ = load_items(db, int(attempt["bo_de_id"]), luot_id, resolve=True)
         answers = _answers(db, luot_id)
@@ -608,32 +698,32 @@ def _submit_locked(
                 # Không chấm tự động được, hoặc bài làm được lưu/sửa trong lúc AI đang chấm (chưa chấm bản hiện tại):
                 # chờ Giảng viên chấm (trang Chấm bài Viết, tab "AI chấm lỗi"), không ghi 0 điểm
                 db.execute(
-                    text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu)
+                    text("""INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu)
                             VALUES (:a, 1, :ng, 'loi', :pbl)"""),
                     {"a": ans_id, "ng": "ai" if ai_ready() else "code", "pbl": pbl},
                 )
             elif txt:
                 sc, nx, cs, ld, ng = grade
                 db.execute(
-                    text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, nhan_xet, cau_sua, ly_do_sua)
+                    text("""INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, nhan_xet, cau_sua, ly_do_sua)
                             VALUES (:a, 1, :ng, 'hoan_tat', :pbl, :d, :nx, :cs, :ld)"""),
                     {"a": ans_id, "ng": ng, "pbl": pbl, "d": sc, "nx": nx, "cs": cs, "ld": ld},
                 )
             else:
                 db.execute(
-                    text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
+                    text("""INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
                             VALUES (:a, 1, 'code', 'hoan_tat', :pbl, 0)"""),
                     {"a": ans_id, "pbl": pbl},
                 )
             continue
         db.execute(
-            text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
+            text("""INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
                     VALUES (:a, 1, 'code', 'hoan_tat', :pbl, :d)"""),
             {"a": answer["id"], "pbl": pbl, "d": 1 if correct else 0},
         )
 
     db.execute(
-        text("""UPDATE luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
+        text("""UPDATE luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
                 SET l.trang_thai = 'da_nop',
                     l.nop_luc = CASE WHEN :r = 'het_gio'
                                      THEN LEAST(NOW(), l.bat_dau_luc + INTERVAL b.thoi_luong_phut MINUTE)
@@ -644,13 +734,13 @@ def _submit_locked(
     )
 
 
-def submit_attempt(db: Session, luot_id: int, uid: int, het_gio: bool = False, thu_bai_vi_pham: bool = False) -> dict:
-    """Nộp bài Thi thử: chặn nộp tay khi còn câu trống (AT19); cho phép cưỡng chế thu bài khi hết giờ hoặc vi phạm rời màn hình đủ 3 lần (AT20, AT21, AT41)."""
+def submit_attempt(db: Session, luot_id: int, uid: int, het_gio: bool = False) -> dict:
+    """Nộp bài Thi thử: chặn nộp tay khi còn câu trống (AT19); cho phép cưỡng chế thu bài khi hết giờ."""
     snap = db.execute(
         text(f"""
-            SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.trang_thai, l.ly_do_nop,
+            SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.trang_thai, l.ly_do_nop, b.nguon,
                    {_remaining_seconds_sql()} AS con_lai_giay
-            FROM luot_lam l JOIN bo_de b ON b.id = l.bo_de_id
+            FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             WHERE l.id = :id AND b.loai = 'de_thi'
         """),
         {"id": luot_id},
@@ -661,9 +751,16 @@ def submit_attempt(db: Session, luot_id: int, uid: int, het_gio: bool = False, t
         db.rollback()
         return {"trang_thai": snap["trang_thai"], "ly_do_nop": snap["ly_do_nop"]}
 
-    is_timeout = int(snap["con_lai_giay"] or 0) <= 0 or (het_gio and int(snap["con_lai_giay"] or 0) <= 5)
+    remaining = int(snap["con_lai_giay"] or 0)
+    timed = snap.get("nguon") in _TIMED_SOURCES
+    is_timeout = remaining <= 0 or (not timed and het_gio and remaining <= 5)
+    if timed and not is_timeout:
+        exam = exam_version(db, int(snap["bo_de_id"]))
+        clock = _section_clock(exam, remaining)
+        if clock and (het_gio or remaining > clock[2]):
+            raise RuleError("Vui lòng đợi mở phần cuối hoặc hết giờ toàn bài để nộp bài.")
 
-    if not is_timeout and not thu_bai_vi_pham:
+    if not is_timeout and not timed:
         items, _, _ = load_items(db, int(snap["bo_de_id"]), luot_id, resolve=True)
         answers = _answers(db, luot_id)
         missing_numbers = []
@@ -694,9 +791,8 @@ def submit_attempt(db: Session, luot_id: int, uid: int, het_gio: bool = False, t
         if attempt["trang_thai"] != "dang_lam":
             db.commit()
             return {"trang_thai": attempt["trang_thai"], "ly_do_nop": attempt["ly_do_nop"]}
-        timed_out = attempt["con_lai_giay"] <= 0 or (het_gio and attempt["con_lai_giay"] <= 5)
-        # Thu bài vì chuyển tab đủ 3 lần: ghi đúng lý do 'vi_pham' để lịch sử/Giảng viên phân biệt với nộp tay
-        final_reason = "het_gio" if timed_out else ("vi_pham" if thu_bai_vi_pham else "nop_tay")
+        timed_out = attempt["con_lai_giay"] <= 0 or (not timed and het_gio and attempt["con_lai_giay"] <= 5)
+        final_reason = "het_gio" if timed_out else "nop_tay"
         _submit_locked(db, attempt, final_reason, graded_map)
         db.commit()
         return {"trang_thai": "da_nop", "ly_do_nop": final_reason}
@@ -714,8 +810,8 @@ def _current_results(db: Session, answer_ids: list[int]) -> dict[int, dict]:
     rows = db.execute(
         text(f"""
             SELECT k.cau_tra_loi_id, k.lan, k.nguon, k.trang_thai, k.diem, k.nhan_xet, k.cau_sua, k.ly_do_sua
-            FROM ket_qua_cham k
-            JOIN (SELECT cau_tra_loi_id, MAX(lan) AS lan FROM ket_qua_cham WHERE cau_tra_loi_id IN ({marks}) GROUP BY cau_tra_loi_id) m
+            FROM ket_qua_cham_cau_tra_loi k
+            JOIN (SELECT cau_tra_loi_id, MAX(lan) AS lan FROM ket_qua_cham_cau_tra_loi WHERE cau_tra_loi_id IN ({marks}) GROUP BY cau_tra_loi_id) m
               ON m.cau_tra_loi_id = k.cau_tra_loi_id AND m.lan = k.lan
         """),
         params,
@@ -762,13 +858,16 @@ def score_attempt(db: Session, attempt: dict, items, questions, answers) -> dict
         skill_list.append(s)
     raw_total = sum(100 * s["tong_ty_le"] / s["so_cau"] for s in skills.values() if s["so_cau"])
     scale = exam["diem_toi_da_thi"] / (100 * len(skills)) if skills else 0
-    total = raw_total * scale
+    total = round(raw_total * scale, 2)
+    preparation = exam.get("nguon") == readiness.SOURCE
+    passed = all(s["diem"] >= readiness.PASS_PER_SKILL for s in skill_list) if preparation else total >= exam["diem_dat_thi"]
     return {
         "ky_nang": skill_list,
-        "tong_diem": round(total, 2),
+        "tong_diem": total,
         "diem_toi_da": exam["diem_toi_da_thi"],
         "diem_dat": exam["diem_dat_thi"],
-        "dat": pending == 0 and total >= exam["diem_dat_thi"],
+        "dat": bool(skill_list) and pending == 0 and passed,
+        "diem_dat_tung_ky_nang": readiness.PASS_PER_SKILL if preparation else None,
         "so_cau_cho_cham": pending,
     }
 
@@ -815,6 +914,12 @@ def get_result(db: Session, luot_id: int, uid: int) -> dict:
             }
         shaped.append(entry)
     diem_info = score_attempt(db, attempt, items, questions, answers)
+    if exam["nguon"] == readiness.SOURCE:
+        return {
+            "id": luot_id, "de": exam, "bat_dau_luc": attempt["bat_dau_luc"], "nop_luc": attempt["nop_luc"],
+            "ly_do_nop": attempt["ly_do_nop"], "diem": diem_info, "on_tong_hop": True,
+            "cau_hoi": shaped, "ngu_lieu": passages,
+        }
     all_lvs = path_view.levels(db)
     exam_ord = int(exam.get("thu_tu_cap") or 1)
     next_lv = next((lv for lv in all_lvs if int(lv["thu_tu"]) > exam_ord), None)
@@ -825,6 +930,7 @@ def get_result(db: Session, luot_id: int, uid: int) -> dict:
         "cap_tiep_theo": next_lv["ten"] if next_lv else None,
         "diem_con_thieu": max(0.0, round(float(diem_info["diem_dat"]) - float(diem_info["tong_diem"]), 2)),
         "trinh_do_hien_tai": cur_prof["ten"] if cur_prof else exam["ten_cap_do"],
+        "trinh_do_hien_tai_id": cur_prof["id"] if cur_prof else None,
     }
     return {
         "id": luot_id, "de": exam, "bat_dau_luc": attempt["bat_dau_luc"], "nop_luc": attempt["nop_luc"],
@@ -845,12 +951,13 @@ def history(db: Session, uid: int) -> list[dict]:
             SELECT l.id, l.bo_de_id, l.trang_thai, l.bat_dau_luc, l.nop_luc, l.ly_do_nop,
                    b.cap_do_id, cd.ten AS ten_cap_do, {_remaining_seconds_sql()} AS con_lai_giay
             FROM luot_lam l
-            JOIN bo_de b ON b.id = l.bo_de_id
+            JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             JOIN cap_do cd ON cd.id = b.cap_do_id
             WHERE l.nguoi_dung_id = :u AND b.loai = 'de_thi'
+              AND COALESCE(b.nguon,'') <> :prep_source
             ORDER BY l.bat_dau_luc DESC LIMIT 100
         """),
-        {"u": uid},
+        {"u": uid, "prep_source": readiness.SOURCE},
     ).mappings().all()
     out = []
     for r in rows:

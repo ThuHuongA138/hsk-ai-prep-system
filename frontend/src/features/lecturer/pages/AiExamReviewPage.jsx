@@ -33,7 +33,10 @@ const KIND_LABEL = {
   doc_doan_2cau: "Đọc – đoạn 2 câu hỏi", doc_sap_xep_doan: "Đọc – sắp xếp 3 câu", viet_sap_xep: "Viết – sắp xếp thành câu",
   viet_dien_chu: "Viết – viết chữ theo pinyin", viet_tranh: "Viết – xem tranh viết câu",
 };
-const DOT = { do: "🔴", vang: "🟡", xanh: "🟢" };
+const DOT_LABEL = { do: "Thiếu tệp/lỗi", vang: "Cần lưu ý", xanh: "Qua kiểm tra" };
+function Pip({ color }) {
+  return <span className={`ae-pip ae-pip--${color}`} title={DOT_LABEL[color] || ""} aria-hidden="true" />;
+}
 
 function Progress({ job }) {
   const step = job.buoc;
@@ -70,11 +73,24 @@ export default function AiExamReviewPage() {
 
   // ---------------------------------------------------------------- tải & theo dõi tiến trình
   useEffect(() => {
+    setJob(null);
+    setError("");
+    setFilter("can_xem");
+    setWorking({});
+    setMedia({});
+    setAsks({});
+    setInfo({ ten: "", ma_de: "", thoi_luong_phut: "" });
+    setPauses({});
+    setApproving(false);
+  }, [id]);
+
+  useEffect(() => {
     let timer;
     const ctrl = new AbortController();
     async function tick() {
       try {
         const data = await getExamJob(token, id, ctrl.signal);
+        if (ctrl.signal.aborted) return;
         setJob(data);
         if (data.trang_thai === "dang_chay") timer = setTimeout(tick, 3000);
       } catch (err) {
@@ -103,7 +119,7 @@ export default function AiExamReviewPage() {
 
   // ---------------------------------------------------------------- thao tác
   async function act(key, label, fn) {
-    setWorking((w) => ({ ...w, [key]: label }));
+    setWorking((w) => ({ ...w, [key]: label || "Đang xử lý" }));
     setError("");
     try {
       const data = await fn();
@@ -113,7 +129,11 @@ export default function AiExamReviewPage() {
       setError(err?.message || "Thao tác chưa thành công");
       return null;
     } finally {
-      setWorking((w) => ({ ...w, [key]: undefined }));
+      setWorking((w) => {
+        const next = { ...w };
+        delete next[key];
+        return next;
+      });
     }
   }
 
@@ -170,6 +190,7 @@ export default function AiExamReviewPage() {
   if (!job) return <section className="lv-page"><p className="lv-help">Đang tải…</p></section>;
 
   const back = <Link to="/giang-vien/bo-de/ai" className="lv-back"><Icon name="back" size={18} /> Tạo đề với AI</Link>;
+  const anyBusy = approving || Object.values(working).some(Boolean);
   if (job.trang_thai === "dang_chay") return <section className="lv-page">{back}<Progress job={job} /></section>;
   if (job.trang_thai === "gian_doan" || job.trang_thai === "loi") {
     return (
@@ -178,8 +199,8 @@ export default function AiExamReviewPage() {
         <div className="lv-card">
           <h2 className="lv-ai__title">{job.trang_thai === "loi" ? "AI gặp lỗi khi soạn đề" : "Phiên soạn đề bị gián đoạn"}</h2>
           <p>{job.loi || "Máy chủ đã khởi động lại giữa chừng."} Phần đã làm vẫn được giữ.</p>
-          <button type="button" className="xbtn" onClick={() => act("job", "", async () => { await resumeExamJob(token, id); return getExamJob(token, id); })}>
-            <Icon name="replay" /> Chạy tiếp
+          <button type="button" className="xbtn" disabled={anyBusy} onClick={() => act("job", "Đang chạy tiếp", async () => { await resumeExamJob(token, id); return getExamJob(token, id); })}>
+            <Icon name="replay" /> {working.job ? "Đang khởi động lại…" : "Chạy tiếp"}
           </button>
         </div>
       </section>
@@ -197,7 +218,6 @@ export default function AiExamReviewPage() {
   const hasContinuousTape = Boolean(job.am_thanh?.duong_dan);
   const needsAutoComplete = !done && (haveTotal < total || reds > 0 || (listenParts.length > 0 && !hasContinuousTape));
   const shown = (cards) => (filter === "can_xem" ? cards.filter((c) => !c.da_xem && !c.duyet) : cards);
-  const anyBusy = Object.values(working).some(Boolean);
 
   return (
     <section className="lv-page ae-review">
@@ -206,23 +226,23 @@ export default function AiExamReviewPage() {
         <div className="lv-page__intro">
           <h1>Duyệt đề {job.cap}{job.chu_de ? ` · ${job.chu_de}` : ""}</h1>
           <p>
-            <span className="ae-count">📋 Cấu trúc: {haveTotal}/{total} câu chuẩn {job.cap}</span>
-            <span className="ae-count">{DOT.do} {job.dem.do} thiếu tệp/lỗi</span>
-            <span className="ae-count">{DOT.vang} {job.dem.vang} cần lưu ý</span>
-            <span className="ae-count">{DOT.xanh} {job.dem.xanh} qua hết kiểm tra</span>
-            <span className="ae-count">✔ {job.the.length - notOk.length}/{job.the.length} mục đã Đạt</span>
+            <span className="ae-count"><Icon name="doc" size={14} /> Cấu trúc: {haveTotal}/{total} câu chuẩn {job.cap}</span>
+            <span className="ae-count"><Pip color="do" /> {job.dem.do} thiếu tệp/lỗi</span>
+            <span className="ae-count"><Pip color="vang" /> {job.dem.vang} cần lưu ý</span>
+            <span className="ae-count"><Pip color="xanh" /> {job.dem.xanh} qua hết kiểm tra</span>
+            <span className="ae-count"><Icon name="check" size={14} /> {job.the.length - notOk.length}/{job.the.length} mục đã Đạt</span>
           </p>
         </div>
         {!done && (
           <div className="lv-actions">
             {job.dem.xanh > 0 && (
               <button type="button" className="xbtn xbtn--ghost" disabled={anyBusy}
-                onClick={() => act("all-green", "", () => markJobGreen(token, id, null, false))}>
-                <Icon name="check" /> Đạt mục {DOT.xanh}
+                onClick={() => act("all-green", "Đang đánh dấu mục xanh", () => markJobGreen(token, id, null, false))}>
+                <Icon name="check" /> Đạt mục <Pip color="xanh" />
               </button>
             )}
             <button type="button" className="xbtn" disabled={anyBusy || notOk.filter((c) => c.den !== "do").length === 0}
-              onClick={() => act("all-valid", "", () => markJobGreen(token, id, null, true))}>
+              onClick={() => act("all-valid", "Đang đánh dấu các mục hợp lệ", () => markJobGreen(token, id, null, true))}>
               <Icon name="check" /> Đạt tất cả mục hợp lệ
             </button>
           </div>
@@ -238,7 +258,7 @@ export default function AiExamReviewPage() {
             {listenParts.length > 0 && !hasContinuousTape && "chưa ghép xong băng Nghe liên tiếp."}
           </div>
           <button type="button" className="xbtn" disabled={anyBusy}
-            onClick={() => act("resume-fill", "", async () => { await resumeExamJob(token, id); return getExamJob(token, id); })}>
+            onClick={() => act("resume-fill", "Đang bù câu và ghép băng Nghe", async () => { await resumeExamJob(token, id); return getExamJob(token, id); })}>
             <Icon name="spark" /> Tự động bù đủ câu, hình ảnh & ghép băng Nghe liên tiếp
           </button>
         </div>
@@ -296,9 +316,9 @@ export default function AiExamReviewPage() {
                   </label>
                 ))}
                 <button type="button" className="xbtn xbtn--ghost" disabled={anyBusy}
-                  onClick={() => act("tape", "", () => assembleJobAudio(token, id,
+                  onClick={() => act("tape", "Đang ghép lại băng Nghe", () => assembleJobAudio(token, id,
                     Object.fromEntries(Object.entries(pauses).map(([k, v]) => [k, Number(v) || 10]))))}>
-                  <Icon name="replay" /> {working.tape !== undefined ? "Đang ghép…" : "Ghép lại băng Nghe"}
+                  <Icon name="replay" /> {working.tape ? "Đang ghép…" : "Ghép lại băng Nghe"}
                 </button>
               </div>
             </details>
@@ -326,7 +346,7 @@ export default function AiExamReviewPage() {
                     onClick={() => { if (filter === "can_xem" && (c.da_xem || c.duyet)) setFilter("tat_ca"); }}
                     className={`ae-dot ae-dot--${c.den}${c.da_xem || c.duyet ? " is-ok" : ""}`}
                     title={c.so_cau > 1 ? `Câu ${qNum} (thuộc cụm Câu ${c.so}–${c.so + c.so_cau - 1})` : `Câu ${qNum}`}>
-                    {qNum}{c.da_xem || c.duyet ? "✓" : ""}
+                    {qNum}{(c.da_xem || c.duyet) && <Icon name="check" size={12} />}
                   </a>
                 );
               }),
@@ -349,15 +369,16 @@ export default function AiExamReviewPage() {
                   </div>
                   {!done && all.some((c) => c.den === "xanh" && !c.da_xem) && (
                     <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={anyBusy}
-                      onClick={() => act(`p${p.phan}`, "", () => markJobGreen(token, id, p.phan))}>
-                      Đạt các mục {DOT.xanh} của phần này
+                      onClick={() => act(`p${p.phan}`, "Đang đánh dấu mục xanh", () => markJobGreen(token, id, p.phan))}>
+                      Đạt các mục <Pip color="xanh" /> của phần này
                     </button>
                   )}
                 </div>
                 {cards.length === 0 && <p className="lv-help">Phần này đã Đạt hết.</p>}
                 <ol className="ae-list">
                   {cards.map((c) => {
-                    const busy = working[c.key];
+                    const cardBusyMsg = working[c.key];
+                    const cardBusy = Boolean(cardBusyMsg || working["all-green"] || working["all-valid"] || working["resume-fill"] || working[`p${p.phan}`] || approving);
                     const last = (c.trao_doi || []).filter((t) => t.vai_tro === "ai").slice(-1)[0];
                     const actions = done || c.duyet ? null : (
                       <div className="ae-review__actions">
@@ -366,39 +387,40 @@ export default function AiExamReviewPage() {
                             <Icon name="play" size={14} /> Nghe từ câu {c.so} trên băng chung
                           </button>
                         )}
-                        <button type="button" className={`xbtn xbtn--sm${c.da_xem ? " xbtn--ghost" : ""}`} disabled={Boolean(busy) || (c.den === "do" && !c.da_xem)}
-                          onClick={() => act(c.key, "", () => markJobItem(token, id, c.key, !c.da_xem))}>
+                        <button type="button" className={`xbtn xbtn--sm${c.da_xem ? " xbtn--ghost" : ""}`} disabled={cardBusy || (c.den === "do" && !c.da_xem)}
+                          onClick={() => act(c.key, "Đang cập nhật", () => markJobItem(token, id, c.key, !c.da_xem))}>
                           <Icon name="check" size={14} /> {c.da_xem ? "Bỏ Đạt" : "Đạt"}
                         </button>
                         <form className="ae-ask" onSubmit={(e) => { e.preventDefault(); sendFix(c.key); }}>
-                          <input value={asks[c.key] || ""} maxLength={1000} disabled={Boolean(busy)} aria-label={`Nhờ AI sửa câu ${c.so}`}
+                          <input value={asks[c.key] || ""} maxLength={1000} disabled={cardBusy} aria-label={`Nhờ AI sửa câu ${c.so}`}
                             placeholder="Nhờ AI sửa: vd “đáp án B cũng đúng, đổi B”, “tranh C giống tranh A quá”"
                             onChange={(e) => setAsks((a) => ({ ...a, [c.key]: e.target.value }))} />
-                          <button type="submit" className="xbtn xbtn--ghost xbtn--sm" disabled={Boolean(busy) || !(asks[c.key] || "").trim()}>
+                          <button type="submit" className="xbtn xbtn--ghost xbtn--sm" disabled={cardBusy || !(asks[c.key] || "").trim()}>
                             <Icon name="spark" size={14} /> Sửa
                           </button>
                         </form>
-                        <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={Boolean(busy)}
+                        <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={cardBusy}
                           onClick={() => act(c.key, "AI đang soạn lại", () => redoJobItem(token, id, c.key))}>
                           <Icon name="replay" size={14} /> Làm lại
                         </button>
-                        {busy && <span className="ae-busy">{busy}… (30–90 giây)</span>}
+                        {cardBusyMsg && <span className="ae-busy">{cardBusyMsg}… (30–90 giây)</span>}
                         {last && <p className="lv-ai__msg lv-ai__msg--ai"><b>AI:</b> {last.noi_dung}</p>}
                       </div>
                     );
                     return (
-                      <div key={c.key} id={`muc-${c.key}`} className={`ae-wrap ae-wrap--${c.den}${c.da_xem ? " is-ok" : ""}`}>
-                        <AiPartCard card={c} from={c.so} label={`${DOT[c.den]} ${KIND_LABEL[c.muc.kieu]}${c.da_xem ? " · Đã Đạt" : ""}`}
-                          media={media[c.key] || {}} busy={Boolean(busy)}
-                          onRegen={(path) => regen(c.key, path)} onUpload={(path, file) => upload(c.key, path, file)}
-                          review={{
-                            red: c.ly_do_do,
-                            yellow: c.ly_do_vang,
-                            actions,
-                            locked: done,
-                            continuousTape: p.ky_nang === "nghe" && hasContinuousTape,
-                          }} />
-                      </div>
+                      <AiPartCard key={c.key} card={c} from={c.so}
+                        wrapId={`muc-${c.key}`}
+                        wrapClassName={`ae-wrap ae-wrap--${c.den}${c.da_xem ? " is-ok" : ""}`}
+                        label={<><Pip color={c.den} /> {KIND_LABEL[c.muc.kieu]}{c.da_xem ? " · Đã Đạt" : ""}</>}
+                        media={media[c.key] || {}} busy={cardBusy}
+                        onRegen={(path) => regen(c.key, path)} onUpload={(path, file) => upload(c.key, path, file)}
+                        review={{
+                          red: c.ly_do_do,
+                          yellow: c.ly_do_vang,
+                          actions,
+                          locked: done,
+                          continuousTape: p.ky_nang === "nghe" && hasContinuousTape,
+                        }} />
                     );
                   })}
                 </ol>

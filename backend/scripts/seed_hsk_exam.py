@@ -78,7 +78,7 @@ def main() -> int:
         if level is None:
             print(f"✗ Chưa có cấp {exam['level']} trong bảng cap_do")
             return 1
-        if db.execute(text("SELECT 1 FROM bo_de WHERE ma_de = :m"), {"m": exam["code"]}).first():
+        if db.execute(text("SELECT 1 FROM noi_dung_luyen_thi WHERE ma_de = :m"), {"m": exam["code"]}).first():
             print(f"✗ Đề {exam['code']} đã có, không nạp lại")
             return 1
         db.rollback()

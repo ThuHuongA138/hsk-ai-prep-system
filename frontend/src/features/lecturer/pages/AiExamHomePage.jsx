@@ -43,20 +43,31 @@ export default function AiExamHomePage() {
   const [form, setForm] = useState({ cap_do_id: "", chu_de: "", yeu_cau: "" });
   const [blueprint, setBlueprint] = useState(null);
   const [jobs, setJobs] = useState([]);
+  const [loadingJobs, setLoadingJobs] = useState(true);
   const [ready, setReady] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!form.cap_do_id && levels.length) {
-      setForm((f) => ({ ...f, cap_do_id: location.state?.cap_do_id ?? levels[0].ma_cap_do }));
+    if (!levels.length) return;
+    const requested = location.state?.cap_do_id;
+    if (requested) {
+      setForm((f) => ({ ...f, cap_do_id: requested }));
+    } else {
+      setForm((f) => (f.cap_do_id ? f : { ...f, cap_do_id: levels[0].ma_cap_do }));
     }
-  }, [levels]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [levels, location.state?.cap_do_id]);
 
   function load(signal) {
+    setLoadingJobs(true);
     return listExamJobs(token, signal)
-      .then((data) => { setJobs(data.phien || []); setReady(data.san_sang); })
-      .catch((err) => { if (err.name !== "AbortError") setError(err?.message || "Không tải được danh sách"); });
+      .then((data) => {
+        if (signal?.aborted) return;
+        setJobs(data.phien || []);
+        setReady(data.san_sang);
+      })
+      .catch((err) => { if (err.name !== "AbortError") setError(err?.message || "Không tải được danh sách"); })
+      .finally(() => { if (!signal?.aborted) setLoadingJobs(false); });
   }
 
   useEffect(() => {
@@ -214,7 +225,7 @@ export default function AiExamHomePage() {
 
       <section className="lv-card" aria-label="Các phiên soạn đề AI">
         <h2 className="lv-ai__title">Các bộ đề AI đã tạo</h2>
-        {jobs.length === 0 ? <p className="lv-help">Chưa có phiên soạn đề nào. Bấm nút tạo bộ đề ở trên để bắt đầu.</p> : (
+        {loadingJobs && jobs.length === 0 ? <p className="lv-help">Đang tải danh sách…</p> : jobs.length === 0 ? <p className="lv-help">Chưa có phiên soạn đề nào. Bấm nút tạo bộ đề ở trên để bắt đầu.</p> : (
           <ul className="ae-jobs">
             {jobs.map((j) => (
               <li key={j.id}>

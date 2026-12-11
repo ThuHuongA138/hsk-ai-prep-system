@@ -16,8 +16,8 @@ def _attempt(db: Session, luot_id: int, uid: int) -> dict:
     row = db.execute(
         text("""SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.trang_thai, b.loai, c.ten AS ten_cap_do
                 FROM luot_lam l
-                JOIN bo_de b ON b.id = l.bo_de_id
-                LEFT JOIN bo_de t ON t.ma_goc_id = b.thua_id AND t.trang_thai = 'da_dang'
+                JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
+                LEFT JOIN noi_dung_luyen_thi t ON t.ma_goc_id = b.chu_de_id AND t.trang_thai = 'da_dang'
                 LEFT JOIN cap_do c ON c.id = COALESCE(b.cap_do_id, t.cap_do_id)
                 WHERE l.id = :id"""),
         {"id": luot_id},
@@ -46,7 +46,7 @@ def _option_text(o: dict, label: str) -> str:
 
 def build_context(db: Session, uid: int, luot_id: int, cau_hoi_id: int) -> str:
     attempt = _attempt(db, luot_id, uid)
-    practice = attempt["loai"] in ("bai", "cuoi_thua")
+    practice = attempt["loai"] in ("bai", "cuoi_chu_de")
     if practice is False and attempt["loai"] != "de_thi":
         raise NotFoundError()
 
@@ -55,9 +55,9 @@ def build_context(db: Session, uid: int, luot_id: int, cau_hoi_id: int) -> str:
         raise ConflictError("Hãy bấm Kiểm tra trước khi hỏi Xiang về câu này")
     if practice and answer.get("trang_thai_thao_tac") == "bo_qua":
         raise ConflictError("Câu đã bỏ qua không mở Hỏi Xiang để tránh lộ đáp án")
-    # Kiểm tra cuối thửa là bài kiểm tra: chỉ mở Hỏi Xiang sau khi nộp cả bài (quy tắc AT23), giống giao diện
-    if attempt["loai"] == "cuoi_thua" and attempt["trang_thai"] != "da_nop":
-        raise ConflictError("Hỏi Xiang mở sau khi nộp bài kiểm tra cuối thửa")
+    # Kiểm tra cuối chủ đề là bài kiểm tra: chỉ mở Hỏi Xiang sau khi nộp cả bài (quy tắc AT23), giống giao diện
+    if attempt["loai"] == "cuoi_chu_de" and attempt["trang_thai"] != "da_nop":
+        raise ConflictError("Hỏi Xiang mở sau khi nộp bài kiểm tra cuối chủ đề")
     if not practice and attempt["trang_thai"] != "da_nop":
         raise ConflictError("Hỏi Xiang mở sau khi nộp bài thi")
 

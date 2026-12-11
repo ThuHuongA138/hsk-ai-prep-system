@@ -29,7 +29,7 @@ export default function LevelUpDialog({ rank, onClose }) {
         <p className="lvup__eyebrow">Lên bậc mới!</p>
         <p className="lvup__zh">{rank.zh}</p>
         <h2>Chúc mừng! Bạn đã đạt bậc <span>{rank.ten}</span></h2>
-        <p className="lvup__sub">{rank.next ? `Tiếp theo: ${rank.next.ten} (còn ${rank.con_thieu} KN)` : "Bạn đã đạt danh hiệu cao nhất của Xianglingo."}</p>
+        <p className="lvup__sub">{rank.next ? `Tiếp theo: ${rank.next.ten} (còn ${rank.con_thieu} điểm kinh nghiệm)` : "Bạn đã đạt danh hiệu cao nhất của Xianglingo."}</p>
         <button type="button" className="lvup__btn" onClick={onClose} autoFocus>Tiếp tục</button>
       </div>
     </div>,

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import HanziText from "../../../shared/components/HanziText.jsx";
 import SentenceBuilder from "../../../shared/components/SentenceBuilder.jsx";
@@ -291,20 +291,53 @@ function TextAnswer({ item, mode, onText, disabled, multiline }) {
   const saved = item.tra_loi?.van_ban || "";
   const [value, setValue] = useState(saved);
   const [pasteWarn, setPasteWarn] = useState(false);
-  useEffect(() => setValue(saved), [saved]);
+  const qId = item.cau_hoi.id;
+  const itemRef = useRef(item);
+  const onTextRef = useRef(onText);
+  const valueRef = useRef(value);
+  const savedRef = useRef(saved);
+  const pasteTimerRef = useRef(null);
+  itemRef.current = item;
+  onTextRef.current = onText;
+  valueRef.current = value;
+  savedRef.current = saved;
 
-  // Tự động lưu nháp thời gian thực sau 600ms khi gõ chữ Hán để hết giờ 00:00 đột ngột vẫn không mất chữ
+  // Chỉ đồng bộ lại từ `saved` khi đổi sang câu khác hoặc sang chế độ xem kết quả (tránh xóa chữ đang gõ khi PUT lỗi)
   useEffect(() => {
-    if (mode !== "do" || disabled || value === saved) return undefined;
-    const t = setTimeout(() => onText(item, value), 600);
+    setValue(saved);
+  }, [qId, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => () => {
+    if (pasteTimerRef.current) clearTimeout(pasteTimerRef.current);
+  }, []);
+
+  // Tự động lưu nháp sau 600ms (không phụ thuộc tham chiếu `onText`/`item` thay đổi theo nhịp đồng hồ 1s)
+  useEffect(() => {
+    if (mode !== "do" || disabled || value === savedRef.current) return undefined;
+    const t = setTimeout(() => {
+      onTextRef.current?.(itemRef.current, value);
+    }, 600);
     return () => clearTimeout(t);
-  }, [value, saved, mode, disabled, item, onText]);
+  }, [value, mode, disabled]);
+
+  // Lưu ngay lập tức trước khi nộp bài (hết giờ 00:00 hoặc bấm Nộp bài)
+  useEffect(() => {
+    if (mode !== "do") return undefined;
+    const flush = () => {
+      if (valueRef.current !== savedRef.current) {
+        onTextRef.current?.(itemRef.current, valueRef.current);
+      }
+    };
+    window.addEventListener("xianglingo:flush-exam-draft", flush);
+    return () => window.removeEventListener("xianglingo:flush-exam-draft", flush);
+  }, [mode]);
 
   function blockPasteOrDrop(e) {
     if (mode !== "do") return;
     e.preventDefault();
     setPasteWarn(true);
-    setTimeout(() => setPasteWarn(false), 4000);
+    if (pasteTimerRef.current) clearTimeout(pasteTimerRef.current);
+    pasteTimerRef.current = setTimeout(() => setPasteWarn(false), 4000);
   }
 
   const Tag = multiline ? "textarea" : "input";

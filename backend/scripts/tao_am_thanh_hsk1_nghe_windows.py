@@ -98,7 +98,7 @@ def main() -> int:
     engine.setProperty("rate", RATE)
 
     data = json.loads(DATA.read_text(encoding="utf-8"))
-    items = [c for lesson in data["bai"] for c in lesson["cau"]] + data["cuoi_thua"]
+    items = [c for lesson in data["bai"] for c in lesson["cau"]] + data["cuoi_chu_de"]
     overwrite = "--ghi-de" in sys.argv[1:]
     made = skipped = 0
     with tempfile.TemporaryDirectory() as tmp:

@@ -424,7 +424,7 @@ def main() -> int:
         level = int(db.execute(text("SELECT id FROM cap_do WHERE ma = 'HSK1'")).scalar_one())
 
         for cfg in EXAMS_HSK1:
-            if db.execute(text("SELECT 1 FROM bo_de WHERE ma_de = :m"), {"m": cfg["code"]}).first():
+            if db.execute(text("SELECT 1 FROM noi_dung_luyen_thi WHERE ma_de = :m"), {"m": cfg["code"]}).first():
                 print(f"· Bỏ qua {cfg['ten']} ({cfg['code']}): đã tồn tại")
                 continue
 

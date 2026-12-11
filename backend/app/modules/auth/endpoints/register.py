@@ -1,9 +1,9 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database.named_lock import LockNotAcquiredError
 from app.database.session import get_db
-from app.modules.auth.schemas.login_response import LoginResponse
 from app.modules.auth.schemas.register_request import RegisterRequest
 from app.modules.auth.services.enforce_request_limit import RateLimitedError
 from app.modules.auth.services.register_user import (
@@ -12,12 +12,16 @@ from app.modules.auth.services.register_user import (
     register_user,
 )
 from app.security.client_ip import get_client_ip
-from app.security.token_issuer import issue_access_token
 
 router = APIRouter()
 
 
-@router.post("/auth/register", response_model=LoginResponse, status_code=status.HTTP_201_CREATED)
+class RegisterResponse(BaseModel):
+    email: str
+    message: str
+
+
+@router.post("/auth/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED)
 def register(
     body: RegisterRequest,
     request: Request,
@@ -41,7 +45,12 @@ def register(
     except LockNotAcquiredError:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Hệ thống đang bận, vui lòng thử lại")
 
-    # Đăng ký xong đăng nhập luôn; thư xác minh gửi nền, xác minh sau
     background_tasks.add_task(deliver_verification_email, **result["gui_email"])
-    user = result["user"]
-    return LoginResponse(access_token=issue_access_token(db, user["ma_nguoi_dung"]), user=user)
+    email = result["user"]["email"]
+    return RegisterResponse(
+        email=email,
+        message=(
+            f"Đăng ký thành công. Chúng tôi đã gửi liên kết xác minh tới {email}. "
+            "Hãy mở liên kết trong hộp thư (kiểm tra cả mục Spam) rồi đăng nhập để vào học."
+        ),
+    )

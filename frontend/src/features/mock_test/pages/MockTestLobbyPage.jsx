@@ -4,14 +4,14 @@
  * - Đầy đủ bước Kiểm tra thiết bị âm thanh (试音), 6 quy chế phòng thi chuẩn HSK thật,
  *   và ô tích cam kết bắt buộc trước khi mở khóa nút "Bắt đầu thi thử".
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useRequest } from "../../../shared/api/useRequest.js";
 import Icon from "../../../shared/components/Icon.jsx";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import "../../../shared/styles/catalog.css";
-import { getExamLobby, startRandomExam } from "../api/mockTestApi.js";
+import { getExamLobby, startRandomExam, startReadiness } from "../api/mockTestApi.js";
 import "../styles/mockTest.css";
 
 const SKILL_VI = { nghe: "Nghe hiểu (听力)", doc: "Đọc hiểu (阅读)", viet: "Viết (书写)" };
@@ -48,13 +48,19 @@ export default function MockTestLobbyPage() {
   const [agreedRules, setAgreedRules] = useState(false);
   const [testingSound, setTestingSound] = useState(false);
   const [notice, setNotice] = useState("");
+  const soundTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (soundTimerRef.current) clearTimeout(soundTimerRef.current);
+  }, []);
 
   function handleAudioTest() {
     if (testingSound) return;
     setTestingSound(true);
     try {
       playSpeakerTestTone();
-      setTimeout(() => {
+      if (soundTimerRef.current) clearTimeout(soundTimerRef.current);
+      soundTimerRef.current = setTimeout(() => {
         setAudioChecked(true);
         setTestingSound(false);
       }, 650);
@@ -64,28 +70,26 @@ export default function MockTestLobbyPage() {
     }
   }
 
-  async function handleStart() {
-    if (starting) return;
+  async function handleStart(preparation = false) {
+    if (starting || (!preparation && !data?.san_sang_thi)) return;
     if (data?.luot_dang_lam) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
       navigate(`/thi-thu/lam-bai/${data.luot_dang_lam.luot_id}`);
       return;
     }
-    if (!agreedRules) return;
+    if (!preparation && !agreedRules) return;
     setStarting(true);
     setNotice("");
     try {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-      const res = await startRandomExam(token);
+      const res = await (preparation ? startReadiness(token) : startRandomExam(token));
       navigate(`/thi-thu/lam-bai/${res.luot_id}`);
     } catch (err) {
-      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-      setNotice(err?.message || "Hiện chưa mở được bài thi thử, bạn vui lòng thử lại sau.");
+      setNotice(err?.message || "Chưa mở được bài. Vui lòng thử lại.");
       setStarting(false);
     }
   }
 
   const activeExam = data?.luot_dang_lam;
+  const prep = data?.on_tong_hop;
   const skillsText = (data?.ky_nang ?? ["nghe", "doc"]).map((k) => SKILL_VI[k] || k).join(" → ");
 
   return (
@@ -100,13 +104,19 @@ export default function MockTestLobbyPage() {
           </div>
           <h1>Phòng thi thử HSK trực tuyến</h1>
           <p>
-            Hệ thống tự động rút ngẫu nhiên 1 bộ đề bảo mật tương ứng với trình độ hiện tại của bạn ngay khi mở đề.
-            Toàn bộ quy trình điều hướng, khóa phần thi và phát âm thanh tuân thủ nghiêm ngặt chuẩn thi HSK trên máy tính (HSK iBT).
+            Hệ thống cấp đề ngẫu nhiên theo trình độ hiện tại. Bài thi có băng nghe, đồng hồ đếm ngược và khóa phần đã nộp.
           </p>
         </header>
 
         {loading && <p className="xc-muted">Đang kiểm tra trạng thái phòng thi…</p>}
         {error && <p role="alert">{error}</p>}
+        {data?.ly_do_khoa && (
+          <div className="ibt-upgrade-note" role="status">
+            <strong>Thi thử đang khóa</strong>
+            <span>{data.ly_do_khoa}</span>
+            <Link to="/hoc-vien/on-luyen">Tiếp tục ôn luyện</Link>
+          </div>
+        )}
 
         {data && (
           <div className="ibt-lobby__grid">
@@ -136,6 +146,13 @@ export default function MockTestLobbyPage() {
                   <dt>Trình tự phần thi</dt>
                   <dd>{skillsText}</dd>
                 </div>
+              {!activeExam && data.phut_tung_phan && (
+                <div>
+                  <dt>Thời gian tham khảo từng phần</dt>
+                  <dd>{Object.entries(data.phut_tung_phan).map(([skill, minutes]) =>
+                    `${SKILL_VI[skill] || skill} ${minutes} phút`).join(" · ")}</dd>
+                </div>
+              )}
                 <div>
                   <dt>Điểm chuẩn xét Đạt</dt>
                   <dd>
@@ -148,7 +165,7 @@ export default function MockTestLobbyPage() {
                 </div>
               </dl>
 
-              {data.ten_cap_tiep_theo ? (
+              {data.san_sang_thi && data.ten_cap_tiep_theo ? (
                 <div className="ibt-upgrade-note">
                   <strong>
                     Quy định nâng trình độ từ {data.ten_trinh_do_hien_tai} lên {data.ten_cap_tiep_theo}
@@ -191,7 +208,7 @@ export default function MockTestLobbyPage() {
             <div className="ibt-rules-card">
               {activeExam ? (
                 <div className="ibt-resume-alert">
-                  <strong>Đang có ca thi chưa nộp bài</strong>
+                  <strong>{activeExam.on_tong_hop ? "Đang làm bài Ôn tổng hợp" : "Đang có ca thi chưa nộp bài"}</strong>
                   <p>
                     Đồng hồ máy chủ vẫn đang chạy (còn khoảng{" "}
                     <b>{Math.max(1, Math.ceil(activeExam.con_lai_giay / 60))} phút</b>). Bấm nút bên dưới để quay lại đúng câu và phần thi đang làm dở.
@@ -228,15 +245,7 @@ export default function MockTestLobbyPage() {
                 <li>
                   <Icon name="check" />
                   <span>
-                    <b>Điều kiện nộp bài & Thu bài tự động:</b> Chuyển phần hoặc nộp bài sớm yêu cầu hoàn thành đủ các câu tính điểm; khi đồng hồ chạm <b>00:00</b> hệ thống tự thu bài ngay lập tức.
-                  </span>
-                </li>
-                <li>
-                  <Icon name="check" />
-                  <span>
-                    <b>Giám sát phòng thi & Chống gian lận:</b> Bài thi tự bật chế độ <b>Toàn màn hình</b>, khóa nút Back,
-                    chặn sao chép đề và chặn dán văn bản vào bài Viết. Nếu chuyển sang tab khác / thu nhỏ cửa sổ đủ{" "}
-                    <b>3 lần (切屏)</b>, hệ thống sẽ <b>tự động lập biên bản và thu bài ngay lập tức</b>.
+                    <b>Thu bài tự động:</b> Hết giờ từng kỹ năng, hệ thống khóa phần vừa làm và mở phần kế tiếp. Hết giờ phần cuối, hệ thống nộp bài.
                   </span>
                 </li>
               </ul>
@@ -244,7 +253,29 @@ export default function MockTestLobbyPage() {
               {notice && <p role="alert">{notice}</p>}
 
               <div className="ibt-start-box">
-                {!activeExam && (
+                {!activeExam && prep?.co_de && !prep.dat && (
+                  <>
+                    <h3>Ôn tổng hợp {data.ten_trinh_do_hien_tai} (tùy chọn)</h3>
+                    <p>
+                      Đạt {prep.diem_dat_tung_ky_nang}/100 ở từng kỹ năng.
+                      {" "}{Object.entries(prep.phut_tung_phan).map(([skill, minutes]) => (
+                        (SKILL_VI[skill] || skill) + " " + minutes + " phút"
+                      )).join(" · ")}
+                    </p>
+                    {prep.luot_gan_nhat && (
+                      <Link to={"/thi-thu/ket-qua/" + prep.luot_gan_nhat}>Xem kết quả Ôn tổng hợp gần nhất</Link>
+                    )}
+                    {prep.cho_cham ? (
+                      <p role="status">Bài gần nhất đang chờ chấm Viết.</p>
+                    ) : (
+                      <button type="button" className="xc-btn xc-btn--block xc-btn--exam" disabled={starting}
+                        onClick={() => handleStart(true)}>
+                        {starting ? "Đang mở bài…" : prep.luot_gan_nhat ? "Làm lại Ôn tổng hợp" : "Bắt đầu Ôn tổng hợp"}
+                      </button>
+                    )}
+                  </>
+                )}
+                {!activeExam && data.san_sang_thi && (
                   <label className="ibt-agree-row">
                     <input
                       type="checkbox"
@@ -261,15 +292,15 @@ export default function MockTestLobbyPage() {
                   type="button"
                   className={`xc-btn xc-btn--block ${activeExam ? "xc-btn--coral" : "xc-btn--exam"}`}
                   disabled={starting || !data.san_sang_thi || (!activeExam && !agreedRules)}
-                  onClick={handleStart}
+                  onClick={() => handleStart()}
                 >
                   {starting
                     ? "Đang mở niêm phong đề thi…"
                     : activeExam
-                      ? "Quay lại phòng thi đang làm"
+                      ? activeExam.on_tong_hop ? "Tiếp tục Ôn tổng hợp" : "Quay lại phòng thi đang làm"
                       : data.san_sang_thi
                         ? "Bắt đầu thi thử"
-                        : "Chưa có bộ đề phù hợp"}{" "}
+                        : "Thi thử đang khóa"}{" "}
                   <Icon name="arrow" />
                 </button>
               </div>

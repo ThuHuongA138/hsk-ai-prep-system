@@ -1,4 +1,4 @@
-"""Giảng viên soạn đề thi thử (bo_de.loai = 'de_thi').
+"""Giảng viên soạn đề thi thử (noi_dung_luyen_thi.loai = 'de_thi').
 
 Phiên bản: bản nháp sửa trực tiếp; đề đã đăng muốn sửa thì tạo bản nháp mới (sao chép danh sách câu).
 Đăng bản mới thì bản đang dùng cũ chuyển đã ẩn; lượt đang làm vẫn giữ phiên bản đã ghim.
@@ -153,7 +153,7 @@ def publish_exam(db: Session, bo_de_id: int) -> None:
         has_listen = db.execute(
             text("""
                 SELECT EXISTS(
-                    SELECT 1 FROM bo_de_cau_hoi i
+                    SELECT 1 FROM noi_dung_luyen_thi_cau_hoi i
                     JOIN cau_hoi q ON q.id = i.cau_hoi_id
                     LEFT JOIN cau_hoi p ON p.id = q.cau_cha_id
                     WHERE i.bo_de_id = :id AND i.la_cau_vi_du = 0 AND COALESCE(q.ky_nang, p.ky_nang) = 'nghe'

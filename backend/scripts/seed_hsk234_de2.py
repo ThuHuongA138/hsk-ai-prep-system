@@ -795,7 +795,7 @@ def build_h41002() -> dict:
 
 def import_exam_data(db, lecturer_id: int, data: dict) -> None:
     exam = data["exam"]
-    if db.execute(text("SELECT 1 FROM bo_de WHERE ma_de = :m"), {"m": exam["code"]}).first():
+    if db.execute(text("SELECT 1 FROM noi_dung_luyen_thi WHERE ma_de = :m"), {"m": exam["code"]}).first():
         print(f"· Bỏ qua {exam['ten']} ({exam['code']}): đã tồn tại")
         return
 

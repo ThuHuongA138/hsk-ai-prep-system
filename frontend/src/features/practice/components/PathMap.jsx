@@ -7,7 +7,7 @@ const OFFSETS = [0, -78, 0, 78, 0]; // vị trí ngang của ô 1–5 (đường
 const STEP = 96;
 const TOP = 40;
 const STATE_TEXT = {
-  chua_hoc: "Chưa học", dang_lam: "Đang làm dở", chua_dat: "Chưa đạt", da_xong: "Đã xong", da_vuot: "Đã vượt", khoa: "Chưa mở",
+  chua_hoc: "Chưa học", dang_lam: "Đang làm dở", chua_dat: "Chưa đạt", da_xong: "Đã đạt", da_vuot: "Đã vượt", khoa: "Chưa mở",
 };
 
 function Sprout() {
@@ -35,15 +35,15 @@ function actionLabel(slot) {
   return "Bắt đầu";
 }
 
-function ruleText(slot) {
-  const need = slot.loai === "cuoi_thua" ? "10 câu, đúng cả 10 mới qua thửa." : "5 câu, đúng hết mới qua ô.";
-  if (slot.trang_thai === "da_xong") return "Đã xong. Ôn lại không tốn năng lượng và không cộng KN.";
-  if (slot.trang_thai === "da_vuot") return "Bạn đã vượt qua bài này bằng kiểm tra. Học lại không tốn năng lượng.";
+function ruleText(slot, freeEnergy) {
+  const need = slot.loai === "cuoi_chu_de" ? "10 câu, đúng cả 10 mới qua chủ đề." : "5 câu, đúng hết mới qua ô.";
+  if (slot.trang_thai === "da_xong") return "Ôn lại không tốn năng lượng và không cộng điểm kinh nghiệm.";
+  if (slot.trang_thai === "da_vuot") return "Bài đã tính vào tiến độ mở Thi thử. Ôn lại không tốn năng lượng.";
   if (slot.trang_thai === "dang_lam") return `${need} Bạn đang làm dở, các câu đã kiểm tra được giữ nguyên.`;
-  return `${need} Sai hoặc bỏ qua −1 năng lượng.`;
+  return freeEnergy ? `${need} HSK 1 miễn năng lượng.` : `${need} Sai hoặc bỏ qua −1 năng lượng.`;
 }
 
-export default function PathMap({ lands, currentId, onStart, onSkip, busy, lockText }) {
+export default function PathMap({ lands, currentId, onStart, onSkip, skipLocked = false, busy, lockText, freeEnergy = false }) {
   const [open, setOpen] = useState(null);
   const boardRef = useRef(null);
 
@@ -69,13 +69,18 @@ export default function PathMap({ lands, currentId, onStart, onSkip, busy, lockT
         return (
           <div key={land.ma_goc_id} className={`sp-land${land.mo ? "" : " is-locked"}`}>
             <div className={`sp-sign${land.mo && land.co_bai ? "" : " is-dim"}${land.thu_hoach ? " is-done" : ""}`}>
-              <small>{land.so_thu_tu ? `Thửa ${land.so_thu_tu}` : "Sắp có"}</small>
+              <small>{land.so_thu_tu ? `Chủ đề ${land.so_thu_tu}` : "Sắp có"}</small>
               <b>{land.ten}</b>
               {land.muc_tieu && <span>{land.muc_tieu}</span>}
               {land.da_vuot && <em className="sp-sign__tag"><Icon name="bolt" size={13} />Đã vượt</em>}
-              {onSkip && li > 0 && !land.mo && land.co_bai && (
+              {skipLocked && li > 0 && !land.mo && land.co_bai && (
+                <span className="sp-skip-locked">
+                  <Icon name="lock" size={14} /> Đạt tất cả bài trong Chủ đề 1 để mở Vượt 10/10
+                </span>
+              )}
+              {!skipLocked && onSkip && li > 0 && !land.mo && land.co_bai && (
                 <button type="button" className="sp-skip" disabled={busy} onClick={() => onSkip(land)}>
-                  <Icon name="bolt" size={15} />Vượt tới thửa này
+                  <Icon name="bolt" size={15} />Vượt tới chủ đề này
                 </button>
               )}
             </div>
@@ -89,7 +94,7 @@ export default function PathMap({ lands, currentId, onStart, onSkip, busy, lockT
                 {li % 2 === 0 ? <Reeds side="right" /> : <Reeds side="left" />}
                 {land.o.map((slot, i) => {
                   const [x, y] = points[i];
-                  const big = slot.loai === "cuoi_thua";
+                  const big = slot.loai === "cuoi_chu_de";
                   const isCurrent = slot.ma_goc_id && slot.ma_goc_id === currentId;
                   const key = `${land.ma_goc_id}-${slot.vi_tri}`;
                   if (slot.trang_thai === "chua_xuat_ban") {
@@ -98,10 +103,12 @@ export default function PathMap({ lands, currentId, onStart, onSkip, busy, lockT
                         title="Chưa xuất bản"><span className="sp-node__top">{big ? <Sprout /> : slot.vi_tri}</span></span>
                     );
                   }
+                  const sideCls = OFFSETS[i] < 0 ? " sp-slot--left" : OFFSETS[i] > 0 ? " sp-slot--right" : "";
+                  const popUp = i >= 3;
                   return (
-                    <span key={key} className={`sp-slot${open === key ? " is-open" : ""}`} style={{ left: x, top: y - 30 }}>
+                    <span key={key} className={`sp-slot${sideCls}${open === key ? " is-open" : ""}`} style={{ left: x, top: y - 30 }}>
                       <button type="button" className={`sp-node st-${slot.trang_thai}${big ? " is-big" : ""}${isCurrent ? " is-current" : ""}`}
-                        aria-label={`${big ? "Kiểm tra cuối thửa" : `Bài ${slot.vi_tri}`}: ${slot.ten} – ${STATE_TEXT[slot.trang_thai]}`}
+                        aria-label={`${big ? "Kiểm tra cuối chủ đề" : `Bài ${slot.vi_tri}`}: ${slot.ten} – ${STATE_TEXT[slot.trang_thai]}`}
                         aria-expanded={open === key} onClick={() => setOpen(open === key ? null : key)}>
                         <span className="sp-node__top">{big && slot.trang_thai !== "da_vuot" ? <Sprout /> : slot.trang_thai === "da_xong" ? <Icon name="check" size={26} />
                           : slot.trang_thai === "da_vuot" ? <Icon name="bolt" size={24} /> : slot.vi_tri}</span>
@@ -109,16 +116,16 @@ export default function PathMap({ lands, currentId, onStart, onSkip, busy, lockT
                       </button>
                       {isCurrent && <img className="sp-xiang" src={xiangFull} alt="" />}
                       {open === key && (
-                        <span className="sp-pop" role="dialog" aria-label={slot.ten}>
+                        <span className={`sp-pop${popUp ? " sp-pop--up" : ""}`} role="dialog" aria-label={slot.ten}>
                           <button type="button" className="sp-pop__x" aria-label="Đóng" onClick={() => setOpen(null)}><Icon name="x" size={16} /></button>
-                          <small>Thửa {land.so_thu_tu ?? li + 1} · {big ? "Kiểm tra cuối thửa" : `Bài ${slot.vi_tri}`}</small>
+                          <small>Chủ đề {land.so_thu_tu ?? li + 1} · {big ? "Kiểm tra cuối chủ đề" : `Bài ${slot.vi_tri}`}</small>
                           <b>{slot.ten}</b>
                           {slot.muc_tieu && <span>{slot.muc_tieu}</span>}
                           {slot.trang_thai === "khoa" ? (
                             <em>{lockText || "Chưa mở. Hoàn thành ô trước để mở ô này."}</em>
                           ) : (
                             <>
-                              <em className={`st-${slot.trang_thai}`}>{STATE_TEXT[slot.trang_thai]} · {ruleText(slot)}</em>
+                              <em className={`st-${slot.trang_thai}`}>{STATE_TEXT[slot.trang_thai]} · {ruleText(slot, freeEnergy)}</em>
                               <button type="button" className="xc-btn xc-btn--sm xc-btn--block" disabled={busy} onClick={() => onStart(slot)}>
                                 {busy ? "Đang mở..." : actionLabel(slot)}
                               </button>

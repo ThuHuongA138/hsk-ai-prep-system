@@ -1826,7 +1826,7 @@
           ]
         }
       ],
-      "cuoi_thua_moi": [
+      "cuoi_chu_de_moi": [
         {
           "dang": "chon_mot",
           "nhom": "thoi_gian_lich_hen",
@@ -2256,7 +2256,7 @@
           ]
         }
       ],
-      "cuoi_thua_moi": [
+      "cuoi_chu_de_moi": [
         {
           "dang": "chon_mot",
           "nhom": "thoi_gian_lich_hen",
@@ -2686,7 +2686,7 @@
           ]
         }
       ],
-      "cuoi_thua_moi": [
+      "cuoi_chu_de_moi": [
         {
           "dang": "chon_mot",
           "nhom": "gia_dinh_nghe_nghiep",
@@ -3128,7 +3128,7 @@
           ]
         }
       ],
-      "cuoi_thua_moi": [
+      "cuoi_chu_de_moi": [
         {
           "dang": "sap_xep",
           "nhom": "tro_tu_dong_thai",
@@ -3564,7 +3564,7 @@
           ]
         }
       ],
-      "cuoi_thua_moi": [
+      "cuoi_chu_de_moi": [
         {
           "dang": "chon_mot",
           "nhom": "chao_hoi_giao_tiep",
@@ -3994,7 +3994,7 @@
           ]
         }
       ],
-      "cuoi_thua_moi": [
+      "cuoi_chu_de_moi": [
         {
           "dang": "chon_mot",
           "nhom": "thoi_gian_lich_hen",
@@ -4424,7 +4424,7 @@
           ]
         }
       ],
-      "cuoi_thua_moi": [
+      "cuoi_chu_de_moi": [
         {
           "dang": "chon_mot",
           "nhom": "gia_dinh_nghe_nghiep",
@@ -4934,7 +4934,7 @@
           ]
         }
       ],
-      "cuoi_thua_moi": [
+      "cuoi_chu_de_moi": [
         {
           "dang": "sap_xep",
           "nhom": "lien_tu_quan_he",

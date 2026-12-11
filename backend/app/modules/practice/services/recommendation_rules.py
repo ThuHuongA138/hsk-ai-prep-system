@@ -14,7 +14,7 @@ PRIORITY_LABELS = {
     2: "Ưu tiên 2 · Khắc phục lỗi sai lặp lại",
     3: "Ưu tiên 3 · Luyện tự làm không cần gợi ý",
     4: "Ưu tiên 4 · Ôn nhắc lại chống quên",
-    5: "Ưu tiên 5 · Bài mới phù hợp lộ trình",
+    5: "Bài học đề xuất",
 }
 
 
@@ -23,7 +23,7 @@ def _lesson_tie_key(lesson: dict[str, Any], effective_target: int, match_score: 
     1) Điểm khớp nhóm kiến thức cao hơn
     2) Bài đang làm dở (`dang_lam`) -> chưa đạt (`chua_dat`) -> chưa học (`chua_hoc`) -> khác
     3) Cấp độ gần mục tiêu HSK nhất
-    4) Thứ tự thửa và vị trí bài nhỏ hơn, rồi thứ tự kỹ năng chuẩn.
+    4) Thứ tự chủ đề và vị trí bài nhỏ hơn, rồi thứ tự kỹ năng chuẩn.
     """
     state_rank = {
         "dang_lam": 0,
@@ -38,7 +38,7 @@ def _lesson_tie_key(lesson: dict[str, Any], effective_target: int, match_score: 
         state_rank,
         dist_target,
         int(lesson.get("cap_thu_tu", 1)),
-        int(lesson.get("so_thua") or 999),
+        int(lesson.get("so_chu_de") or 999),
         int(lesson.get("vi_tri") or 99),
         SKILL_ORDER.get(lesson.get("ky_nang", ""), 9),
         int(lesson.get("ma_goc_id", 0)),
@@ -57,6 +57,38 @@ def _open_valid_lessons(candidate_lessons: list[dict[str, Any]]) -> list[dict[st
             continue
         valid.append(ls)
     return valid
+
+
+def match_placement_review_lessons(evidence: list[dict], candidates: list[dict], cap_do_id: int) -> list[dict]:
+    """Gợi ý bài cùng nhóm kiến thức với câu cần xem lại, trong cấp đang học."""
+    open_lessons = [candidate for candidate in _open_valid_lessons(candidates) if candidate["cap_do_id"] == cap_do_id]
+    lessons = {}
+    for item in evidence:
+        group = item["nhom_kien_thuc_id"]
+        if not group or item["dung"] is not False or item["trang_thai_thao_tac"] == "loi_ky_thuat":
+            continue
+        matches = [
+            candidate for candidate in open_lessons
+            if candidate["ky_nang"] == item["ky_nang"]
+            and candidate["nhom_cau_count"].get(group, 0) > 0
+        ]
+        if not matches:
+            continue
+        picked = min(matches, key=lambda candidate: (
+            candidate["trang_thai"] in ("da_xong", "da_vuot"),
+            _lesson_tie_key(candidate, candidate["cap_thu_tu"], candidate["nhom_cau_count"][group]),
+        ))
+        lesson = lessons.setdefault(picked["ma_goc_id"], {
+            "ma_goc_id": picked["ma_goc_id"],
+            "ky_nang": picked["ky_nang"],
+            "cap_do_id": cap_do_id,
+            "ten_cap": picked["ten_cap"],
+            "ten_bai": picked["ten"],
+            "ten_chu_de": picked["ten_chu_de"],
+            "bang_chung": [],
+        })
+        lesson["bang_chung"].append(item["thu_tu"])
+    return list(lessons.values())
 
 
 def select_today_lesson(
@@ -256,7 +288,7 @@ def _format_choice(
         "ten_ky_nang": SKILL_VI.get(lesson["ky_nang"], lesson["ky_nang"]),
         "cap_do_id": int(lesson["cap_do_id"]),
         "ten_cap": lesson["ten_cap"],
-        "ten_thua": lesson.get("ten_thua"),
+        "ten_chu_de": lesson.get("ten_chu_de"),
         "vi_tri": lesson.get("vi_tri"),
         "so_cau": int(lesson.get("so_cau") or 5),
         "trang_thai": lesson.get("trang_thai"),

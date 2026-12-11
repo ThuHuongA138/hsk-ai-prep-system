@@ -1,11 +1,11 @@
-"""Kiểm tra "Vượt đến thửa" (mục 4.2).
+"""Kiểm tra "Vượt đến chủ đề" (mục 4.2).
 
-- Mở khi thửa đích đang khóa; 10 câu rút ngẫu nhiên từ các bài đã đăng của mọi thửa trước thửa đích
+- Mở khi chủ đề đích đang khóa; 10 câu rút ngẫu nhiên từ các bài đã đăng của mọi chủ đề trước chủ đề đích
   (cùng cấp, cùng kỹ năng), chỉ câu có đáp án xác định. Chưa đủ 10 câu → không mở.
 - Không tốn năng lượng; giấu đáp án, giải thích đến khi nộp; được đổi câu trả lời trước khi nộp.
-- Nộp: đúng 10/10 → ghi ap_dung_luc (áp dụng quyền), các thửa trước thành "Đã vượt", mở thửa đích;
-  +20 KN lần đạt đầu của thửa đích. Câu sai/bỏ trống vào Sổ tay. Chưa đạt → giữ nguyên tiến độ.
-- Lưu bằng cột có sẵn: luot_lam.loai_boc_cau = 'vuot_thua', thua_dich_id = phiên bản đang đăng của thửa đích.
+- Nộp: đúng 10/10 → ghi ap_dung_luc (áp dụng quyền), các chủ đề trước thành "Đã vượt", mở chủ đề đích;
+  +20 KN lần đạt đầu của chủ đề đích. Câu sai/bỏ trống vào Sổ tay. Chưa đạt → giữ nguyên tiến độ.
+- Lưu bằng cột có sẵn: luot_lam.loai_boc_cau = 'vuot_chu_de', chu_de_dich_id = phiên bản đang đăng của chủ đề đích.
 - Lượt Bắt đầu cấp / Vượt chặng (level_test_service) dùng chung phần lấy bài, lưu, nộp, Hỏi Xiang ở đây.
 """
 import random
@@ -17,7 +17,6 @@ from app.modules.common.service_errors import ConflictError, NotFoundError, Rule
 from app.modules.common.sql_helpers import in_params
 from app.modules.grading import (
     CHOICE_TYPES,
-    OBJECTIVE_TYPES as GRADABLE,
     correct_option_id,
     is_correct as _is_correct,
     load_questions_by_ids as _load_questions,
@@ -30,16 +29,16 @@ from app.modules.practice.services.level_test_service import ONE_TRY_MSG
 
 SKIP_SIZE = 10
 KN_SKIP = 20
-KINDS = ("vuot_thua", "bat_dau_cap", "vuot_chang")
-KN_REASON = {"vuot_thua": "kn_vuot_thua", "bat_dau_cap": "kn_bat_dau_cap", "vuot_chang": "kn_vuot_chang"}
+KINDS = ("vuot_chu_de", "bat_dau_cap", "vuot_chang")
+KN_REASON = {"vuot_chu_de": "kn_vuot_chu_de", "bat_dau_cap": "kn_bat_dau_cap", "vuot_chang": "kn_vuot_chang"}
 
 
-def _target(db: Session, thua_ma_goc: int) -> dict:
+def _target(db: Session, chu_de_ma_goc: int) -> dict:
     row = db.execute(
         text("""SELECT t.id, t.ma_goc_id, t.ten, t.cap_do_id, t.ky_nang, c.ten AS ten_cap_do
-                FROM bo_de t JOIN cap_do c ON c.id = t.cap_do_id
-                WHERE t.ma_goc_id = :g AND t.loai = 'thua' AND t.trang_thai = 'da_dang'"""),
-        {"g": thua_ma_goc},
+                FROM noi_dung_luyen_thi t JOIN cap_do c ON c.id = t.cap_do_id
+                WHERE t.ma_goc_id = :g AND t.loai = 'chu_de' AND t.loai_chu_de = 'chinh' AND t.trang_thai = 'da_dang'"""),
+        {"g": chu_de_ma_goc},
     ).mappings().first()
     if row is None:
         raise NotFoundError()
@@ -47,45 +46,59 @@ def _target(db: Session, thua_ma_goc: int) -> dict:
 
 
 def _pool(db: Session, target: dict) -> list[int]:
-    """Câu thuộc bài/cuối thửa đang đăng của các thửa đứng trước thửa đích."""
+    """Ưu tiên bộ câu bổ trợ đủ 10 câu, cùng nhóm kiến thức với phần đứng trước chủ đề đích."""
     lands = path_view.build_map(db, 0, target["cap_do_id"], target["ky_nang"])
     roots = [l["ma_goc_id"] for l in lands]
     if target["ma_goc_id"] not in roots:
         raise NotFoundError()
     before = roots[:roots.index(target["ma_goc_id"])]
     if not before:
-        raise ConflictError("Thửa đầu tiên luôn mở, không cần vượt")
+        raise ConflictError("Chủ đề đầu tiên luôn mở, không cần vượt")
     marks, params = in_params("t", before)
+    params.update(cap=target["cap_do_id"], skill=target["ky_nang"])
     rows = db.execute(
         # Dùng phiên bản ĐANG ĐĂNG mới nhất của câu gốc: câu đã sửa lấy bản mới, câu đã ẩn hẳn thì không rút
-        text(f"""SELECT DISTINCT p.id FROM bo_de b
-                 JOIN bo_de_cau_hoi i ON i.bo_de_id = b.id
+        text(f"""WITH truoc_dich AS (
+                 SELECT DISTINCT p.id, p.nhom_kien_thuc_id FROM noi_dung_luyen_thi b
+                 JOIN noi_dung_luyen_thi_cau_hoi i ON i.bo_de_id = b.id
                  JOIN cau_hoi q ON q.id = i.cau_hoi_id
                  JOIN cau_hoi p ON p.id = (SELECT x.id FROM cau_hoi x WHERE x.ma_goc_id = q.ma_goc_id AND x.trang_thai = 'da_dang'
                                            ORDER BY x.phien_ban DESC LIMIT 1)
-                 WHERE b.thua_id IN ({marks}) AND b.loai IN ('bai', 'cuoi_thua') AND b.trang_thai = 'da_dang'
-                   AND p.dang IN ('chon_mot', 'dung_sai', 'chon_bo_chung', 'sap_xep', 'dien_chu')"""),
+                 WHERE b.chu_de_id IN ({marks}) AND b.loai IN ('bai', 'cuoi_chu_de') AND b.trang_thai = 'da_dang'
+                   AND NOT i.la_cau_vi_du
+                   AND p.dang IN ('chon_mot', 'dung_sai', 'chon_bo_chung', 'sap_xep', 'dien_chu')
+                 )
+                 SELECT id, 0 AS bo_tro FROM truoc_dich
+                 UNION ALL
+                 SELECT DISTINCT p.id, 1 AS bo_tro {path_view.SUPPLEMENTAL_QUESTIONS_FROM}
+                   AND t.cap_do_id = :cap AND t.ky_nang = :skill
+                   AND EXISTS (SELECT 1 FROM truoc_dich a WHERE a.nhom_kien_thuc_id = p.nhom_kien_thuc_id)"""),
         params,
     ).all()
-    return [int(r[0]) for r in rows]
+    supplemental = [int(question_id) for question_id, reserve in rows if reserve]
+    return supplemental if len(supplemental) >= SKIP_SIZE else [int(question_id) for question_id, reserve in rows if not reserve]
 
 
-def start_skip(db: Session, thua_ma_goc: int, uid: int) -> int:
+def start_skip(db: Session, chu_de_ma_goc: int, uid: int) -> int:
     try:
         db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
-        target = _target(db, thua_ma_goc)
+        target = _target(db, chu_de_ma_goc)
         level = next((l for l in path_view.levels(db) if l["id"] == target["cap_do_id"]), None)
         if level is None or not path_view.level_open(level, target["ky_nang"], path_view.opened_levels(db, uid, target["ky_nang"])):
             raise ConflictError("Cấp này của kỹ năng chưa mở")
-        land = next((l for l in path_view.build_map(db, uid, target["cap_do_id"], target["ky_nang"])
-                     if l["ma_goc_id"] == target["ma_goc_id"]), None)
+        lands = path_view.build_map(db, uid, target["cap_do_id"], target["ky_nang"])
+        if path_view.topic_skip_locked(db, uid, level, target["ky_nang"], lands):
+            raise ConflictError(
+                "Hãy đạt tất cả bài trong Chủ đề 1 của kỹ năng này để mở Vượt chủ đề 10/10."
+            )
+        land = next((l for l in lands if l["ma_goc_id"] == target["ma_goc_id"]), None)
         if land is None:
             raise NotFoundError()
         if land["mo"]:
-            raise ConflictError("Thửa này đã mở, không cần vượt")
+            raise ConflictError("Chủ đề này đã mở, không cần vượt")
         open_id = db.execute(
-            text("""SELECT l.id FROM luot_lam l JOIN bo_de t ON t.id = l.thua_dich_id
-                    WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'vuot_thua' AND l.trang_thai = 'dang_lam'
+            text("""SELECT l.id FROM luot_lam l JOIN noi_dung_luyen_thi t ON t.id = l.chu_de_dich_id
+                    WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'vuot_chu_de' AND l.trang_thai = 'dang_lam'
                       AND t.ma_goc_id = :g ORDER BY l.id DESC LIMIT 1"""),
             {"u": uid, "g": target["ma_goc_id"]},
         ).scalar_one_or_none()
@@ -93,8 +106,8 @@ def start_skip(db: Session, thua_ma_goc: int, uid: int) -> int:
             db.commit()
             return int(open_id)
         tried = db.execute(
-            text("""SELECT 1 FROM luot_lam l JOIN bo_de t ON t.id = l.thua_dich_id
-                    WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'vuot_thua' AND l.trang_thai IN ('da_nop', 'da_bo')
+            text("""SELECT 1 FROM luot_lam l JOIN noi_dung_luyen_thi t ON t.id = l.chu_de_dich_id
+                    WHERE l.nguoi_dung_id = :u AND l.loai_boc_cau = 'vuot_chu_de' AND l.trang_thai IN ('da_nop', 'da_bo')
                       AND l.bat_dau_luc >= CURDATE() AND t.ma_goc_id = :g LIMIT 1"""),
             {"u": uid, "g": target["ma_goc_id"]},
         ).first()
@@ -102,12 +115,12 @@ def start_skip(db: Session, thua_ma_goc: int, uid: int) -> int:
             raise RuleError(ONE_TRY_MSG)
         pool = _pool(db, target)
         if len(pool) < SKIP_SIZE:
-            raise RuleError("Chưa đủ câu hỏi ở các thửa trước để mở kiểm tra vượt")
+            raise RuleError("Chưa đủ câu hỏi ở các chủ đề trước để mở kiểm tra vượt")
         rng = random.SystemRandom()
         picked = rng.sample(pool, SKIP_SIZE)
         result = db.execute(
-            text("""INSERT INTO luot_lam (nguoi_dung_id, loai_boc_cau, thua_dich_id, trang_thai, vi_tri_hien_tai)
-                    VALUES (:u, 'vuot_thua', :t, 'dang_lam', 1)"""),
+            text("""INSERT INTO luot_lam (nguoi_dung_id, loai_boc_cau, chu_de_dich_id, trang_thai, vi_tri_hien_tai)
+                    VALUES (:u, 'vuot_chu_de', :t, 'dang_lam', 1)"""),
             {"u": uid, "t": target["id"]},
         )
         luot_id = int(result.lastrowid)
@@ -125,13 +138,13 @@ def start_skip(db: Session, thua_ma_goc: int, uid: int) -> int:
 
 def _lock(db: Session, luot_id: int, uid: int, for_update: bool = True) -> dict:
     row = db.execute(
-        text(f"""SELECT l.id, l.nguoi_dung_id, l.trang_thai, l.ap_dung_luc, l.thua_dich_id, l.loai_boc_cau AS loai,
-                        t.ma_goc_id AS thua_ma_goc, t.ten AS thua,
+        text(f"""SELECT l.id, l.nguoi_dung_id, l.trang_thai, l.ap_dung_luc, l.chu_de_dich_id, l.loai_boc_cau AS loai,
+                        t.ma_goc_id AS chu_de_ma_goc, t.ten AS chu_de,
                         COALESCE(t.cap_do_id, l.cap_do_id) AS cap_do_id, COALESCE(t.ky_nang, l.ky_nang) AS ky_nang,
                         c.ten AS ten_cap_do
-                 FROM luot_lam l LEFT JOIN bo_de t ON t.id = l.thua_dich_id
+                 FROM luot_lam l LEFT JOIN noi_dung_luyen_thi t ON t.id = l.chu_de_dich_id
                  JOIN cap_do c ON c.id = COALESCE(t.cap_do_id, l.cap_do_id)
-                 WHERE l.id = :id AND l.loai_boc_cau IN ('vuot_thua', 'bat_dau_cap', 'vuot_chang')
+                 WHERE l.id = :id AND l.loai_boc_cau IN ('vuot_chu_de', 'bat_dau_cap', 'vuot_chang')
                  {' FOR UPDATE' if for_update else ''}"""),
         {"id": luot_id},
     ).mappings().first()
@@ -190,7 +203,7 @@ def get_skip(db: Session, luot_id: int, uid: int) -> dict:
         kn = 0
         if passed:
             kn_row = db.execute(
-                text("SELECT so_luong FROM nhat_ky_thuong WHERE nguoi_dung_id = :u AND luot_lam_id = :l AND ly_do LIKE 'kn\\_%' LIMIT 1"),
+                text("SELECT so_luong FROM nhat_ky_nang_luong_kinh_nghiem WHERE nguoi_dung_id = :u AND luot_lam_id = :l AND ly_do LIKE 'kn\\_%' LIMIT 1"),
                 {"u": uid, "l": luot_id},
             ).scalar_one_or_none()
             kn = int(kn_row or 0)
@@ -198,7 +211,7 @@ def get_skip(db: Session, luot_id: int, uid: int) -> dict:
     return {
         "id": luot_id, "trang_thai": attempt["trang_thai"], "loai": attempt["loai"],
         "cap_ke": _next_level(db, attempt) if attempt["loai"] == "vuot_chang" else None,
-        "thua": {"ma_goc_id": attempt["thua_ma_goc"], "ten": attempt["thua"], "cap_do_id": attempt["cap_do_id"],
+        "chu_de": {"ma_goc_id": attempt["chu_de_ma_goc"], "ten": attempt["chu_de"], "cap_do_id": attempt["cap_do_id"],
                  "ky_nang": attempt["ky_nang"], "ten_cap_do": attempt["ten_cap_do"]},
         "cau_hoi": items, "ket_qua": result,
     }
@@ -258,13 +271,13 @@ def submit_skip(db: Session, luot_id: int, uid: int) -> None:
                 {"tt": trang_thai_tt, "id": a["id"]},
             )
             db.execute(
-                text("""INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
+                text("""INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
                         VALUES (:a, 1, 'code', 'hoan_tat', :pbl, :d)"""),
                 {"a": a["id"], "pbl": pbl, "d": 1 if correct else 0},
             )
             if not correct:  # Kiểm tra vượt: câu sai HOẶC bỏ trống đều vào Sổ tay (khác bài ôn thường)
                 db.execute(
-                    text("""INSERT INTO so_tay (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
+                    text("""INSERT INTO so_tay_cau_sai (nguoi_dung_id, cau_hoi_goc_id, trang_thai, han_on, cap_nhat_luc)
                             VALUES (:u, :g, 'can_on', CURDATE(), NOW())
                             ON DUPLICATE KEY UPDATE trang_thai = 'can_on', han_on = CURDATE(), cap_nhat_luc = NOW()"""),
                     {"u": uid, "g": q["ma_goc_id"]},
@@ -275,15 +288,15 @@ def submit_skip(db: Session, luot_id: int, uid: int) -> None:
                      {', ap_dung_luc = NOW()' if passed else ''} WHERE id = :id"""),
             {"id": luot_id},
         )
-        if passed and attempt["loai"] == "vuot_thua":
+        if passed and attempt["loai"] == "vuot_chu_de":
             db.execute(
-                text("""INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, luot_lam_id, ly_do, so_luong, bo_de_goc_id)
-                        VALUES (:u, :l, 'kn_vuot_thua', :n, :g)"""),
-                {"u": uid, "l": luot_id, "n": KN_SKIP, "g": attempt["thua_ma_goc"]},
+                text("""INSERT IGNORE INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, luot_lam_id, ly_do, so_luong, bo_de_goc_id)
+                        VALUES (:u, :l, 'kn_vuot_chu_de', :n, :g)"""),
+                {"u": uid, "l": luot_id, "n": KN_SKIP, "g": attempt["chu_de_ma_goc"]},
             )
         elif passed:  # Bắt đầu cấp / Vượt chặng: +20 KN lần đạt đầu của từng cấp × kỹ năng
             db.execute(
-                text("""INSERT IGNORE INTO nhat_ky_thuong (nguoi_dung_id, luot_lam_id, ly_do, so_luong, cap_do_id, ky_nang)
+                text("""INSERT IGNORE INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, luot_lam_id, ly_do, so_luong, cap_do_id, ky_nang)
                         VALUES (:u, :l, :r, :n, :c, :k)"""),
                 {"u": uid, "l": luot_id, "r": KN_REASON[attempt["loai"]], "n": KN_SKIP, "c": attempt["cap_do_id"], "k": attempt["ky_nang"]},
             )
@@ -319,7 +332,7 @@ def skip_context(db: Session, luot_id: int, uid: int, cau_hoi_id: int) -> str:
     opts = options[owner]["lua_chon"]
     shown = displayed_choice_labels(q, options, answer.get("seed_xao"), numbered=True)  # đúng thứ tự/nhãn trên màn hình
     label = {o["id"]: f"{lab}. {o['noi_dung'] or '(hình)'}" for lab, o in shown}
-    title = {"vuot_thua": f"Kiểm tra vượt tới thửa {attempt['thua']}",
+    title = {"vuot_chu_de": f"Kiểm tra vượt tới chủ đề {attempt['chu_de']}",
              "bat_dau_cap": f"Kiểm tra bắt đầu cấp {attempt['ten_cap_do']} (câu của cấp thấp hơn)",
              "vuot_chang": f"Kiểm tra vượt cấp {attempt['ten_cap_do']}"}[attempt["loai"]]
     lines = [f"{title} ({attempt['ten_cap_do']}, kỹ năng {attempt['ky_nang']})"]

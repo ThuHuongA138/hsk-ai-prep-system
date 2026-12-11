@@ -42,6 +42,17 @@ class SkillCardsTest(unittest.TestCase):
         self.assertEqual(cs.pass_mark("viet_mo", None), 6.0)
         self.assertEqual(cs.pass_mark("chon_dap_an", None), 1.0)
 
+    def test_placement_feedback_stays_in_assigned_level(self):
+        nghe = {"thu_tu": 1, "cap_thu_tu": 1, "ky_nang": "nghe", "dang": "dien_chu",
+                "nguong_dat": None, "trang_thai_thao_tac": "da_tra_loi", "diem": 1}
+        doc = {**nghe, "thu_tu": 2, "ky_nang": "doc"}
+        higher = {**doc, "thu_tu": 5, "cap_thu_tu": 2, "ky_nang": "viet", "diem": 0}
+        retest = {**nghe, "thu_tu": 12, "diem": 0}
+        self.assertEqual(cs._placement_feedback_at_level([nghe, doc, higher, retest], 1), ([], True))
+        wrong = {**nghe, "diem": 0}
+        self.assertEqual(cs._placement_feedback_at_level([wrong, doc, higher], 1), ([wrong], False))
+        self.assertEqual(cs._placement_feedback_at_level([doc, higher], 1), ([], False))
+
 
 class EvidenceMatrixTest(unittest.TestCase):
     def setUp(self):
@@ -53,12 +64,12 @@ class EvidenceMatrixTest(unittest.TestCase):
         self.addCleanup(self.conn.close)
         self.addCleanup(self.trans.rollback)
         self.uid = self.conn.execute(text("SELECT id FROM nguoi_dung WHERE email = 'hv.thu@xianglingo.test'")).scalar()
-        self.bo_de = self.conn.execute(text("SELECT id FROM bo_de WHERE loai = 'de_thi' LIMIT 1")).scalar()
+        self.noi_dung_luyen_thi = self.conn.execute(text("SELECT id FROM noi_dung_luyen_thi WHERE loai = 'de_thi' LIMIT 1")).scalar()
         self.q = self.conn.execute(text("""
             SELECT id FROM cau_hoi
             WHERE cau_cha_id IS NULL AND ky_nang IS NOT NULL AND nhom_kien_thuc_id IS NOT NULL
               AND dang NOT IN ('viet_mo', 'dich_cau') LIMIT 1""")).scalar()
-        if None in (self.uid, self.bo_de, self.q):
+        if None in (self.uid, self.noi_dung_luyen_thi, self.q):
             self.skipTest("Thiếu tài khoản thử, đề thi hoặc câu hỏi")
 
     def _count(self):
@@ -69,12 +80,12 @@ class EvidenceMatrixTest(unittest.TestCase):
         luot = int(self.conn.execute(text("""
             INSERT INTO luot_lam (nguoi_dung_id, bo_de_id, loai_boc_cau, trang_thai, nop_luc, ly_do_nop)
             VALUES (:u, :b, :lb, 'da_nop', NOW(), 'het_gio')"""),
-            {"u": self.uid, "b": None if loai_boc_cau else self.bo_de, "lb": loai_boc_cau}).lastrowid)
+            {"u": self.uid, "b": None if loai_boc_cau else self.noi_dung_luyen_thi, "lb": loai_boc_cau}).lastrowid)
         ans = int(self.conn.execute(text("""
             INSERT INTO cau_tra_loi (luot_lam_id, cau_hoi_id, thu_tu, seed_xao, trang_thai_thao_tac)
             VALUES (:l, :q, 1, 1, :tt)"""), {"l": luot, "q": self.q, "tt": tt}).lastrowid)
         self.conn.execute(text("""
-            INSERT INTO ket_qua_cham (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
+            INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem)
             VALUES (:a, 1, 'code', 'hoan_tat', 1, :d)"""), {"a": ans, "d": diem})
 
     def test_blank_timeout_answer_is_not_evidence(self):

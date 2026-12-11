@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../auth/context/AuthContext.jsx";
@@ -23,10 +23,28 @@ const orNull = (v) => (v && String(v).trim() ? String(v).trim() : null);
 export default function VocabularyPage() {
   const { token } = useAuth();
   const [params] = useSearchParams();
+  const urlStatus = params.get("trang_thai") || "";
   const { data: levels } = useRequest((signal) => listLevelsAdmin(token, signal), [token]);
-  const [filters, setFilters] = useState({ cap_do_id: "", trang_thai: params.get("trang_thai") || "", q: "" });
+  const [filters, setFilters] = useState({ cap_do_id: "", trang_thai: urlStatus, q: "" });
   const [search, setSearch] = useState("");
+  const [composing, setComposing] = useState(false);
   const [page, setPage] = useState(1);
+  const searchTerm = search.trim();
+  const pendingSearch = !composing && searchTerm !== filters.q;
+
+  useEffect(() => {
+    if (!pendingSearch) return undefined;
+    const timer = setTimeout(() => {
+      setFilters((f) => ({ ...f, q: searchTerm }));
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [pendingSearch, searchTerm]);
+
+  useEffect(() => {
+    setFilters((f) => (f.trang_thai === urlStatus ? f : { ...f, trang_thai: urlStatus }));
+    setPage(1);
+  }, [urlStatus]);
   const [reloadKey, setReloadKey] = useState(0);
   const { data, error, loading } = useRequest(
     (signal) => listWords(token, { ...filters, trang: page, so_dong: PAGE_SIZE }, signal),
@@ -123,9 +141,9 @@ export default function VocabularyPage() {
         <div className="lv-actions">
           <label className="xbtn xbtn--ghost">
             <Icon name="doc" /> Nhập từ tệp CSV
-            <input type="file" accept=".csv,text/csv" hidden onChange={readImport} />
+            <input type="file" accept=".csv,text/csv" hidden disabled={busy} onChange={readImport} />
           </label>
-          <button type="button" className="xbtn" onClick={() => setForm({ ...blank, cap_do_id: levels?.[0]?.id ?? "" })}><Icon name="plus" /> Thêm từ</button>
+          <button type="button" className="xbtn" disabled={busy} onClick={() => setForm({ ...blank, cap_do_id: levels?.[0]?.id ?? "" })}><Icon name="plus" /> Thêm từ</button>
         </div>
       </div>
 
@@ -142,7 +160,7 @@ export default function VocabularyPage() {
           <div className="lv-actions">
             <button type="button" className="xbtn" disabled={busy || importRows.words.length === 0}
               onClick={() => run(() => importWords(token, importRows.words), () => setImportRows(null))}>Nhập {importRows.words.length} từ</button>
-            <button type="button" className="xbtn xbtn--ghost" onClick={() => setImportRows(null)}>Hủy</button>
+            <button type="button" className="xbtn xbtn--ghost" disabled={busy} onClick={() => setImportRows(null)}>Hủy</button>
           </div>
         </div>
       )}
@@ -171,7 +189,7 @@ export default function VocabularyPage() {
             <div className="lv-grid-3">
               <div><label htmlFor="w-vdpy">Pinyin ví dụ</label><input id="w-vdpy" maxLength={1000} value={form.vd_pinyin} onChange={(e) => setForm({ ...form, vd_pinyin: e.target.value })} /></div>
               <div><label htmlFor="w-vdn">Nghĩa ví dụ</label><input id="w-vdn" maxLength={1000} value={form.vd_nghia} onChange={(e) => setForm({ ...form, vd_nghia: e.target.value })} /></div>
-              <MediaInput kind="audio" label="Audio ví dụ" value={form.vd_audio} onChange={(v) => setForm({ ...form, vd_audio: v })} disabled={busy} />
+              <MediaInput kind="audio" label="Audio ví dụ" value={form.vd_audio} onChange={(v) => setForm((f) => (f ? { ...f, vd_audio: v } : f))} disabled={busy} />
             </div>
           </fieldset>
           <div className="lv-actions">
@@ -182,9 +200,15 @@ export default function VocabularyPage() {
       )}
 
       <div className="lv-filters">
-        <form className="lv-searchbox" role="search" onSubmit={(e) => { e.preventDefault(); setFilter("q", search.trim()); }}>
+        <form className="lv-searchbox" role="search" onSubmit={(e) => {
+          e.preventDefault();
+          if (!composing) setFilter("q", searchTerm);
+        }}>
           <Icon name="search" />
-          <input type="search" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Tìm từ" />
+          <input type="search" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa" value={search} maxLength={100}
+            aria-label="Tìm từ" onChange={(e) => setSearch(e.target.value)}
+            onCompositionStart={() => setComposing(true)}
+            onCompositionEnd={(e) => { setSearch(e.currentTarget.value); setComposing(false); }} />
         </form>
         <select aria-label="Cấp độ" value={filters.cap_do_id} onChange={(e) => setFilter("cap_do_id", e.target.value)}>
           <option value="">Mọi cấp</option>
@@ -200,14 +224,20 @@ export default function VocabularyPage() {
         <div className="lv-tr lv-tr--head lv-w-grid" aria-hidden="true">
           <span>Từ</span><span>Nghĩa</span><span>Cấp</span><span>Ví dụ</span><span>Trạng thái</span><span />
         </div>
-        {loading && <p className="lv-empty">Đang tải…</p>}
-        {!loading && data?.muc.length === 0 && <p className="lv-empty">Chưa có từ nào khớp bộ lọc.</p>}
-        {!loading && data?.muc.map((w) => (
+        {(pendingSearch || loading) && <p className="lv-empty">{pendingSearch ? "Đang tìm…" : "Đang tải…"}</p>}
+        {!pendingSearch && !loading && data?.muc.length === 0 && <p className="lv-empty">Chưa có từ nào khớp bộ lọc.</p>}
+        {!pendingSearch && !loading && data?.muc.map((w) => (
           <div className="lv-tr lv-w-grid" key={w.id}>
             <div className="lv-cell-text">
               <span className="lv-cell-title zh lv-word">{w.chu_han}</span>
               <span className="lv-cell-sub">{w.pinyin}{w.so_cau_hoi > 0 && ` · ${w.so_cau_hoi} câu hỏi`}</span>
-              <CreatorTag creator={w.nguoi_tao} />
+              {w.nguoi_tao ? (
+                <CreatorTag creator={w.nguoi_tao} />
+              ) : (
+                <span className="lv-creator">
+                  Quản lý: Giảng viên HSK{w.muc_hsk30 != null && " · Nguồn: Danh mục HSK 3.0"}
+                </span>
+              )}
             </div>
             <span>{w.nghia}</span>
             <span><span className="lv-cell-label">Cấp</span>{w.ten_cap_do}</span>
@@ -225,7 +255,7 @@ export default function VocabularyPage() {
         ))}
       </div>
 
-      {pages > 1 && (
+      {!pendingSearch && pages > 1 && (
         <nav className="lv-pager" aria-label="Phân trang">
           <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Trước</button>
           <span>Trang {page}/{pages} · {total} từ</span>

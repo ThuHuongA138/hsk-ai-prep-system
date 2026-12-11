@@ -1,13 +1,13 @@
-"""Nạp lộ trình Ôn luyện Từ vựng HSK 3 (3 thửa, 60 từ) dưới tên một tài khoản Giảng viên.
+"""Nạp lộ trình Ôn luyện Từ vựng HSK 3 (3 chủ đề, 60 từ) dưới tên một tài khoản Giảng viên.
 
 Nguồn từ: danh sách từ vựng HSK 3 (hệ HSK 2.0, 6 cấp) của 国家汉办/孔子学院总部; chọn 60 từ có nghĩa cụ thể.
 Nghĩa tiếng Việt và câu hỏi do Xianglingo tự soạn (không chép ngân hàng câu hỏi của trang khác).
 
 Cách dùng (trong thư mục backend):  python scripts/seed_hsk3_tu_vung.py <email Giảng viên>
 
-- Mỗi thửa: Bài 1–4 (5 câu: nhìn từ chọn nghĩa) + Kiểm tra cuối thửa (10 câu: nhìn nghĩa chọn từ), đúng mục 4.1.
+- Mỗi chủ đề: Bài 1–4 (5 câu: nhìn từ chọn nghĩa) + Kiểm tra cuối chủ đề (10 câu: nhìn nghĩa chọn từ), đúng mục 4.1.
 - Câu chỉ dùng cho Ôn luyện. Mỗi câu gắn một từ (mục 4.3); từ chưa có thì tạo và xuất bản, đã có thì dùng lại.
-- Thửa cùng tên đã có ở HSK 3 – Từ vựng thì bỏ qua (không nạp trùng).
+- Chủ đề cùng tên đã có ở HSK 3 – Từ vựng thì bỏ qua (không nạp trùng).
 """
 import sys
 from pathlib import Path
@@ -23,7 +23,7 @@ from app.modules.questions.schemas.question_payload import QuestionIn  # noqa: E
 from app.modules.questions.services.question_status import publish_question  # noqa: E402
 from app.modules.questions.services.save_question import create_question  # noqa: E402
 
-# Mỗi thửa 4 bài × 5 từ: (chữ Hán, pinyin, nghĩa)
+# Mỗi chủ đề 4 bài × 5 từ: (chữ Hán, pinyin, nghĩa)
 TU_VUNG = [
     {
         "ten": "Cơ thể, sức khỏe và tính cách",
@@ -108,18 +108,18 @@ def new_question(db, uid: int, payload: dict) -> int:
 def build_land(db, uid: int, level: int, land: dict, lessons: list, final: list[int]) -> None:
     land_id = path_service.create_land(db, SimpleNamespace(cap_do_id=level, ky_nang="tu_vung", ten=land["ten"],
                                                            muc_tieu=land["muc_tieu"]), uid)
-    for pos, (name, qids) in enumerate(lessons + [("Kiểm tra cuối thửa", final)], start=1):
-        lesson_id = path_service.create_lesson(db, SimpleNamespace(thua_id=land_id, vi_tri=pos, ten=name,
+    for pos, (name, qids) in enumerate(lessons + [("Kiểm tra cuối chủ đề", final)], start=1):
+        lesson_id = path_service.create_lesson(db, SimpleNamespace(chu_de_id=land_id, vi_tri=pos, ten=name,
                                                                    muc_tieu=None, tai_lieu_id=None), uid)
         path_service.set_lesson_items(db, lesson_id, [SimpleNamespace(cau_hoi_id=q) for q in qids])
         path_service.lesson_status(db, lesson_id, "dang")
     path_service.land_status(db, land_id, "dang")
-    print(f"→ Từ vựng HSK 3 · {land['ten']}: {sum(len(q) for _, q in lessons)} câu bài + {len(final)} câu cuối thửa, đã đăng")
+    print(f"→ Từ vựng HSK 3 · {land['ten']}: {sum(len(q) for _, q in lessons)} câu bài + {len(final)} câu cuối chủ đề, đã đăng")
 
 
 def land_exists(db, level: int, name: str) -> bool:
     return bool(db.execute(
-        text("SELECT 1 FROM bo_de WHERE loai = 'thua' AND cap_do_id = :c AND ky_nang = 'tu_vung' AND ten = :t LIMIT 1"),
+        text("SELECT 1 FROM noi_dung_luyen_thi WHERE loai = 'chu_de' AND cap_do_id = :c AND ky_nang = 'tu_vung' AND ten = :t LIMIT 1"),
         {"c": level, "t": name},
     ).first())
 

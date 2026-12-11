@@ -1,4 +1,4 @@
-"""Trang Cá nhân của Học viên (mục 3.1, 6.3): hồ sơ, email nhắc, đổi mật khẩu.
+"""Trang Cá nhân của Học viên (mục 3.1, 6.3): hồ sơ và đổi mật khẩu.
 
 - Email chỉ hiển thị, không đổi được. Không trả mat_khau_bam ra ngoài (chỉ trả có/không có mật khẩu).
 - Đổi mật khẩu chỉ cho tài khoản có mật khẩu; tài khoản chỉ đăng nhập Google thì không có mục này.
@@ -37,8 +37,7 @@ def _recent_fails(uid: int) -> deque:
 def get_profile(db: Session, uid: int) -> dict:
     row = db.execute(
         text("""SELECT n.ho_ten, n.email, n.tao_luc, n.mat_khau_bam IS NOT NULL AS co_mat_khau,
-                       n.google_sub IS NOT NULL AS lien_ket_google, n.email_xac_minh_luc IS NOT NULL AS email_da_xac_minh,
-                       n.nhan_email_nhac
+                       n.google_sub IS NOT NULL AS lien_ket_google, n.email_xac_minh_luc IS NOT NULL AS email_da_xac_minh
                 FROM nguoi_dung n WHERE n.id = :u"""),
         {"u": uid},
     ).mappings().one()
@@ -48,7 +47,6 @@ def get_profile(db: Session, uid: int) -> dict:
         "ho_ten": row["ho_ten"], "email": row["email"], "tham_gia_luc": row["tao_luc"],
         "co_mat_khau": bool(row["co_mat_khau"]), "lien_ket_google": bool(row["lien_ket_google"]),
         "email_da_xac_minh": bool(row["email_da_xac_minh"]),
-        "nhan_email_nhac": bool(row["nhan_email_nhac"]),
         "kn": stats["kn"], "chuoi_ngay": stats["chuoi_ngay"]
     }
 
@@ -56,15 +54,6 @@ def get_profile(db: Session, uid: int) -> dict:
 def update_name(db: Session, uid: int, ho_ten: str) -> None:
     try:
         db.execute(text("UPDATE nguoi_dung SET ho_ten = :t WHERE id = :u"), {"t": ho_ten, "u": uid})
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
-
-
-def update_reminder(db: Session, uid: int, on: bool) -> None:
-    try:
-        db.execute(text("UPDATE nguoi_dung SET nhan_email_nhac = :b WHERE id = :u"), {"b": 1 if on else 0, "u": uid})
         db.commit()
     except Exception:
         db.rollback()

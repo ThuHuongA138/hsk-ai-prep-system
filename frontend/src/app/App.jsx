@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import {
   BrowserRouter,
+  matchPath,
   Navigate,
   Route,
   Routes,
@@ -33,9 +34,6 @@ const LessonPage = lazy(() => import("../features/practice/pages/LessonPage.jsx"
 const PracticeHomePage = lazy(() => import("../features/practice/pages/PracticeHomePage.jsx"));
 const PracticeMapPage = lazy(() => import("../features/practice/pages/PracticeMapPage.jsx"));
 const SkipTestPage = lazy(() => import("../features/practice/pages/SkipTestPage.jsx"));
-const StudyHomePage = lazy(() => import("../features/practice/pages/StudyHomePage.jsx"));
-const StudyLevelPage = lazy(() => import("../features/practice/pages/StudyLevelPage.jsx"));
-const StudyLessonPage = lazy(() => import("../features/practice/pages/StudyLessonPage.jsx"));
 
 const NotebookPage = lazy(() => import("../features/notebook/pages/NotebookPage.jsx"));
 const NotebookReviewPage = lazy(() => import("../features/notebook/pages/NotebookReviewPage.jsx"));
@@ -43,7 +41,6 @@ const PlacementResultPage = lazy(() => import("../features/placement/pages/Place
 const PlacementTestPage = lazy(() => import("../features/placement/pages/PlacementTestPage.jsx"));
 const ProfilePage = lazy(() => import("../features/profile/pages/ProfilePage.jsx"));
 const StatisticsPage = lazy(() => import("../features/statistics/pages/StatisticsPage.jsx"));
-const MaterialsPage = lazy(() => import("../features/study_materials/pages/MaterialsPage.jsx"));
 
 const LecturerLayout = lazy(() => import("../layouts/LecturerLayout.jsx"));
 const ContentReportsPage = lazy(() => import("../features/lecturer/pages/ContentReportsPage.jsx"));
@@ -51,6 +48,7 @@ const ExamEditorPage = lazy(() => import("../features/lecturer/pages/ExamEditorP
 const LecturerOverviewPage = lazy(() => import("../features/lecturer/pages/LecturerOverviewPage.jsx"));
 const LessonEditorPage = lazy(() => import("../features/lecturer/pages/LessonEditorPage.jsx"));
 const LevelsPage = lazy(() => import("../features/lecturer/pages/LevelsPage.jsx"));
+const MaterialsPage = lazy(() => import("../features/study_materials/pages/MaterialsPage.jsx"));
 const MaterialEditorPage = lazy(() => import("../features/lecturer/pages/MaterialEditorPage.jsx"));
 const MaterialListPage = lazy(() => import("../features/lecturer/pages/MaterialListPage.jsx"));
 const PracticePathPage = lazy(() => import("../features/lecturer/pages/PracticePathPage.jsx"));
@@ -64,7 +62,6 @@ const AiExamReviewPage = lazy(() => import("../features/lecturer/pages/AiExamRev
 const AiExamStudioPage = lazy(() => import("../features/lecturer/pages/AiExamStudioPage.jsx"));
 const AiQuestionStudioPage = lazy(() => import("../features/lecturer/pages/AiQuestionStudioPage.jsx"));
 const QuestionEditorPage = lazy(() => import("../features/lecturer/pages/QuestionEditorPage.jsx"));
-const QuestionQualityPage = lazy(() => import("../features/lecturer/pages/QuestionQualityPage.jsx"));
 const QuestionListPage = lazy(() => import("../features/lecturer/pages/QuestionListPage.jsx"));
 
 const AdminLayout = lazy(() => import("../layouts/AdminLayout.jsx"));
@@ -85,11 +82,15 @@ function RouteFallback() {
 function useOneTimeTokenFromUrl(pathname) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [token] = useState(() => searchParams.get("token") ?? "");
+  const urlToken = searchParams.get("token") ?? "";
+  const [token, setToken] = useState(() => urlToken);
 
   useEffect(() => {
-    if (searchParams.has("token")) navigate(pathname, { replace: true });
-  }, [searchParams, navigate, pathname]);
+    if (urlToken) {
+      setToken(urlToken);
+      navigate(pathname, { replace: true });
+    }
+  }, [urlToken, navigate, pathname]);
 
   return token;
 }
@@ -98,12 +99,25 @@ function homeOf(user) {
   return homePathForRole(user.vai_tro) ?? "/";
 }
 
+const STUDENT_FULLSCREEN_PATHS = [
+  "/thi-thu/lam-bai/:luotId",
+  "/thi-thu/ket-qua/:luotId",
+  "/so-tay/on/:luotId",
+  "/danh-gia-dau-vao",
+  "/danh-gia-dau-vao/lam-bai/:luotId",
+  "/danh-gia-dau-vao/ket-qua/:luotId",
+  "/on-luyen/vuot/:luotId",
+  "/on-luyen/bai/:luotId",
+];
+
 // Chỉ quay lại trang nội bộ thuộc khu vực của vai trò đăng nhập
 function returnPathFor(user, from) {
   const home = homeOf(user);
   if (typeof from !== "string" || !from.startsWith("/") || from.startsWith("//")) return home;
-  const isUnder = (prefix) => from === prefix || from.startsWith(`${prefix}/`);
-  if (home !== "/" && isUnder(home)) return from;
+  const [pathname] = from.split(/[?#]/, 1);
+  if (/[\\\s]/.test(pathname) || new URL(pathname, window.location.origin).pathname !== pathname) return home;
+  if (home !== "/" && (pathname === home || pathname.startsWith(`${home}/`))) return from;
+  if (user.vai_tro === ROLE.HOC_VIEN && STUDENT_FULLSCREEN_PATHS.some((path) => matchPath(path, pathname))) return from;
   return home;
 }
 
@@ -204,7 +218,7 @@ export default function App() {
             <Route path="/danh-gia-dau-vao/ket-qua/:luotId" element={<RequireRole allowed={[ROLE.HOC_VIEN]}><PlacementResultPage /></RequireRole>} />
             <Route path="/khao-sat" element={<Navigate to="/danh-gia-dau-vao" replace />} />
 
-            {/* Kiểm tra vượt thửa / bắt đầu cấp: toàn màn hình, chỉ Học viên */}
+            {/* Kiểm tra vượt chủ đề / bắt đầu cấp: toàn màn hình, chỉ Học viên */}
             <Route
               path="/on-luyen/vuot/:luotId"
               element={<RequireRole allowed={[ROLE.HOC_VIEN]}><SkipTestPage /></RequireRole>}
@@ -228,11 +242,6 @@ export default function App() {
               <Route index element={<StudentHomePage />} />
               <Route path="thi-thu" element={<MockTestLobbyPage />} />
               <Route path="thi-thu/*" element={<Navigate to="/hoc-vien/thi-thu" replace />} />
-              <Route path="hoc-bai" element={<StudyHomePage />} />
-              <Route path="hoc-bai/nhap-mon" element={<StudyLevelPage mode="nhap_mon" />} />
-              <Route path="hoc-bai/cap/:capId" element={<StudyLevelPage mode="hsk" />} />
-              <Route path="hoc-bai/nhap-mon/:baiSo" element={<StudyLessonPage mode="nhap_mon" />} />
-              <Route path="hoc-bai/cap/:capId/:baiSo" element={<StudyLessonPage mode="hsk" />} />
               <Route path="on-luyen" element={<PracticeHomePage />} />
               <Route path="on-luyen/:kyNang" element={<PracticeMapPage />} />
               <Route path="so-tay-cau-sai" element={<NotebookPage />} />
@@ -257,7 +266,6 @@ export default function App() {
               <Route path="tu-vung" element={<VocabularyPage />} />
               <Route path="cau-hoi" element={<QuestionListPage />} />
               <Route path="cau-hoi/ai" element={<AiQuestionStudioPage />} />
-              <Route path="chat-luong" element={<QuestionQualityPage />} />
               <Route path="cau-hoi/moi" element={<QuestionEditorPage />} />
               <Route path="cau-hoi/:id" element={<QuestionEditorPage />} />
               <Route path="bo-de" element={<LecturerExamListPage />} />

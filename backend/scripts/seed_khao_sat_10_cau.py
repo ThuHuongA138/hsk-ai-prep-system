@@ -226,7 +226,7 @@ def _insert_question(db, cap_id, ky_nang, dang, noi_dung, pinyin, nghia, bien_th
     for idx, bien in enumerate(bien_the, start=1):
         db.execute(
             text("""
-                INSERT INTO phuong_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung)
+                INSERT INTO lua_chon_va_dap_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung)
                 VALUES (:q, 'dap_an_chap_nhan', :t, 0, :nd)
             """),
             {"q": new_id, "t": idx, "nd": bien},
@@ -350,7 +350,7 @@ def probe_vocab_sources(db, levels: dict) -> None:
             text("""
                 SELECT q.id, q.noi_dung, MAX(CASE WHEN pa.la_dap_an_dung = 1 THEN pa.noi_dung END) AS dap_an
                 FROM cau_hoi q
-                JOIN phuong_an pa ON pa.cau_hoi_id = q.id
+                JOIN lua_chon_va_dap_an pa ON pa.cau_hoi_id = q.id
                 WHERE q.cap_do_id = :c AND q.ky_nang = 'tu_vung' AND q.dang = 'chon_mot'
                   AND q.trang_thai = 'da_dang' AND q.cau_cha_id IS NULL AND q.dung_on_luyen = 1
                 GROUP BY q.id, q.noi_dung
@@ -379,7 +379,7 @@ def convert_vocab(db, levels: dict, apply: bool) -> int:
                 SELECT q.id, q.noi_dung, q.pinyin, q.nhom_kien_thuc_id,
                        MAX(CASE WHEN pa.la_dap_an_dung = 1 THEN pa.noi_dung END) AS dap_an
                 FROM cau_hoi q
-                JOIN phuong_an pa ON pa.cau_hoi_id = q.id
+                JOIN lua_chon_va_dap_an pa ON pa.cau_hoi_id = q.id
                 WHERE q.cap_do_id = :c AND q.ky_nang = 'tu_vung' AND q.dang = 'chon_mot'
                   AND q.trang_thai = 'da_dang' AND q.cau_cha_id IS NULL AND q.dung_on_luyen = 1
                 GROUP BY q.id, q.noi_dung, q.pinyin, q.nhom_kien_thuc_id
@@ -434,7 +434,7 @@ def convert_vocab(db, levels: dict, apply: bool) -> int:
             for idx, bien_the in enumerate(bien_the_nghia(nghia), start=1):
                 db.execute(
                     text("""
-                        INSERT INTO phuong_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung)
+                        INSERT INTO lua_chon_va_dap_an (cau_hoi_id, vai_tro, thu_tu, la_dap_an_dung, noi_dung)
                         VALUES (:q, 'dap_an_chap_nhan', :t, 0, :nd)
                     """),
                     {"q": new_id, "t": idx, "nd": bien_the},

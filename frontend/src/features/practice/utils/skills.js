@@ -1,7 +1,7 @@
 export const PRACTICE_SKILLS = [
   { slug: "nghe", label: "Nghe", description: "Nhận biết thông tin qua audio." },
   { slug: "doc", label: "Đọc", description: "Hiểu câu và đoạn văn." },
-  { slug: "viet", label: "Viết", description: "Sắp xếp từ, viết chữ và câu.", minLevel: 3 },
+  { slug: "viet", label: "Viết", description: "Viết chữ Hán, đặt câu và viết đoạn.", minLevel: 2 },
   { slug: "tu-vung", label: "Từ vựng", description: "Nhận diện và sử dụng từ." },
 ];
 

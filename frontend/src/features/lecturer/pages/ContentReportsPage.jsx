@@ -15,16 +15,24 @@ const TABS = [
 ];
 const VERDICT = { da_sua: "Đã sửa", khong_phai_loi: "Không phải lỗi" };
 
+const PAGE_SIZE = 20;
+
 export default function ContentReportsPage() {
   const { token, user } = useAuth();
   const [params, setParams] = useSearchParams();
   const tab = TABS.some((t) => t.key === params.get("tab")) ? params.get("tab") : "moi";
+  const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
-  const { data, error, loading } = useRequest((signal) => listReports(token, { tab }, signal), [token, tab, reloadKey]);
+  const { data, error, loading } = useRequest(
+    (signal) => listReports(token, { tab, trang: page, so_dong: PAGE_SIZE }, signal),
+    [token, tab, page, reloadKey],
+  );
   const [openId, setOpenId] = useState(null);
   const [form, setForm] = useState({ ket_luan: "da_sua", phan_hoi: "", tinh_dung: false });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
+  const total = data?.tong ?? 0;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   async function run(action) {
     setBusy(true);
@@ -52,7 +60,7 @@ export default function ContentReportsPage() {
       <div className="lv-seg" role="tablist" aria-label="Lọc báo lỗi">
         {TABS.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={tab === t.key ? "is-active" : undefined}
-            onClick={() => setParams({ tab: t.key })}>{t.label}</button>
+            onClick={() => { setParams({ tab: t.key }); setPage(1); }}>{t.label}</button>
         ))}
       </div>
 
@@ -101,7 +109,7 @@ export default function ContentReportsPage() {
                   {form.ket_luan === "da_sua" && (
                     <label className="lv-help">
                       <input type="checkbox" checked={form.tinh_dung} onChange={(e) => setForm({ ...form, tinh_dung: e.target.checked })} />{" "}
-                      Lỗi làm học viên bị chấm sai (đề/đáp án/âm thanh): tính câu này là đúng cho học viên, hoàn năng lượng đã trừ, gỡ khỏi Sổ tay
+                      Lỗi làm học viên bị chấm sai (đề/đáp án/âm thanh): tính câu này là đúng cho học viên, hoàn năng lượng đã trừ, gỡ khỏi Sổ tay câu sai
                     </label>
                   )}
                   <div className="lv-actions">
@@ -114,6 +122,13 @@ export default function ContentReportsPage() {
           );
         })}
       </ul>
+      {pages > 1 && (
+        <nav className="lv-pager" aria-label="Phân trang">
+          <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Trước</button>
+          <span>Trang {page}/{pages} · {total} báo lỗi</span>
+          <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>Sau</button>
+        </nav>
+      )}
     </section>
   );
 }

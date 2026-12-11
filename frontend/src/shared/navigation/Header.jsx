@@ -23,7 +23,7 @@ export default function Header() {
             home && <span className="ha-user"><Link className="btn sm" to={home}>Vào trang của tôi</Link></span>
           ) : (
             <span className="ha-user">
-              <Link className="gline hide-sm" to="/dang-nhap">Đăng nhập</Link>
+              <Link className="gline" to="/dang-nhap">Đăng nhập</Link>
               <Link className="btn sm" to="/dang-ky">Đăng ký</Link>
             </span>
           )}

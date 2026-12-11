@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../auth/context/AuthContext.jsx";
@@ -17,7 +17,11 @@ export default function MaterialListPage() {
   const { token } = useAuth();
   const levels = useLevels();
   const [params] = useSearchParams();
-  const [filters, setFilters] = useState({ cap_do_id: "", ky_nang: "", trang_thai: params.get("trang_thai") || "", q: "" });
+  const urlStatus = params.get("trang_thai") || "";
+  const [filters, setFilters] = useState({ cap_do_id: "", ky_nang: "", trang_thai: urlStatus, q: "" });
+  useEffect(() => {
+    setFilters((f) => (f.trang_thai === urlStatus ? f : { ...f, trang_thai: urlStatus }));
+  }, [urlStatus]);
   const [search, setSearch] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [busyId, setBusyId] = useState(null);
@@ -43,8 +47,8 @@ export default function MaterialListPage() {
     <section className="lv-page">
       <div className="lv-page__head">
         <div className="lv-page__intro">
-          <h1>Tài liệu ôn tập</h1>
-          <p>PDF, ảnh và audio đọc thêm (tối đa 20 MB). Học viên chỉ xem sau khi đăng nhập; mỗi bài ôn gắn tối đa một tài liệu.</p>
+          <h1>Tài liệu tra cứu</h1>
+          <p>PDF, ảnh và audio tham khảo (tối đa 20 MB). Tài liệu sau khi đăng sẽ hiển thị tại mục Tài liệu tra cứu của học viên.</p>
         </div>
         <Link className="xbtn" to="/giang-vien/hoc-lieu/moi"><Icon name="plus" /> Thêm tài liệu</Link>
       </div>
@@ -73,7 +77,7 @@ export default function MaterialListPage() {
 
       <div className="lv-table">
         <div className="lv-tr lv-tr--head lv-m-grid" aria-hidden="true">
-          <span>Tài liệu</span><span>Cấp</span><span>Kỹ năng</span><span>Loại</span><span>Dùng trong</span><span>Trạng thái</span><span />
+          <span>Tài liệu</span><span>Cấp</span><span>Kỹ năng</span><span>Loại</span><span>Trạng thái</span><span />
         </div>
         {loading && <p className="lv-empty">Đang tải…</p>}
         {!loading && data?.length === 0 && <p className="lv-empty">Chưa có tài liệu nào.</p>}
@@ -90,7 +94,6 @@ export default function MaterialListPage() {
             <span><span className="lv-cell-label">Cấp</span>{row.ten_cap_do || "—"}</span>
             <span><span className="lv-cell-label">Kỹ năng</span>{SKILL_LABELS[row.ky_nang] || "—"}</span>
             <span><span className="lv-cell-label">Loại</span>{FILE_TYPE_LABELS[row.loai_tep]}</span>
-            <span><span className="lv-cell-label">Dùng trong</span>{row.so_bai ? `${row.so_bai} bài` : "Chưa dùng"}</span>
             <span><StatusBadge status={row.trang_thai} /></span>
             <div className="lv-row-actions">
               <Link className="xbtn xbtn--ghost xbtn--sm" to={`/giang-vien/hoc-lieu/${row.id}`}>Xem / Sửa</Link>

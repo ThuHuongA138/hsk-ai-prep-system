@@ -26,11 +26,6 @@ class NameIn(BaseModel):
         return value
 
 
-class ReminderIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    nhan_email_nhac: bool
-
-
 class PasswordIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     mat_khau_cu: str = Field(..., min_length=1, max_length=128)
@@ -46,12 +41,6 @@ def get_profile(db: Session = Depends(get_db), student: dict = Depends(require_s
 def update_name(body: NameIn, db: Session = Depends(get_db), student: dict = Depends(require_student)):
     run_service(lambda: svc.update_name(db, student["ma_nguoi_dung"], body.ho_ten))
     return {"ho_ten": body.ho_ten}
-
-
-@router.patch("/nhac-hoc")
-def update_reminder(body: ReminderIn, db: Session = Depends(get_db), student: dict = Depends(require_student)):
-    run_service(lambda: svc.update_reminder(db, student["ma_nguoi_dung"], body.nhan_email_nhac))
-    return {"nhan_email_nhac": body.nhan_email_nhac}
 
 
 @router.post("/doi-mat-khau")

@@ -39,7 +39,7 @@
   50% { box-shadow: 0 0 0 2px rgba(255,255,255,.5) inset, 0 6px 14px rgba(0,0,0,.18), 0 0 42px var(--glow); } }
 
 /* Hộp chúc mừng lên bậc */
-.lvup { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(8, 18, 28, .62); overflow: hidden; }
+.lvup { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 84px 16px 20px; background: rgba(8, 18, 28, .62); overflow-x: hidden; overflow-y: auto; }
 .lvup__box { position: relative; z-index: 1; width: min(420px, 100%); padding: 28px 24px 22px; border-radius: 28px; text-align: center;
   background: var(--surface, #fff); color: var(--ink, #1d2731); box-shadow: 0 24px 70px rgba(0,0,0,.35); }
 .lvup__badge { display: flex; justify-content: center; margin-top: -86px; margin-bottom: 8px; }
@@ -50,7 +50,7 @@
 .lvup__btn { min-height: 48px; padding: 0 30px; border: 0; border-radius: 16px; background: var(--teal, #2a958e); color: #fff; font: 800 16px var(--f-body, system-ui);
   cursor: pointer; box-shadow: 0 4px 0 var(--teal-ink, #157a73); }
 .lvup__btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--teal-ink, #157a73); }
-.lvup__confetti { position: absolute; inset: 0; pointer-events: none; }
+.lvup__confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .lvup__confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .lvup__box { animation: lv-pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }

@@ -39,7 +39,6 @@ class SubmitExamIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     het_gio: bool = False
-    thu_bai_vi_pham: bool = False
 
 
 # Chặn tường minh các đường dẫn danh mục đề & bắt đầu theo ID đề cũ (AT42)
@@ -71,6 +70,11 @@ def start_random(
     student: dict = Depends(require_placed_student),
 ):
     return run_service(lambda: svc.start_random_exam(db, student["ma_nguoi_dung"]), _LEVEL_404)
+
+
+@router.post("/on-tong-hop/bat-dau")
+def start_readiness(db: Session = Depends(get_db), student: dict = Depends(require_placed_student)):
+    return run_service(lambda: svc.start_random_exam(db, student["ma_nguoi_dung"], preparation=True), _LEVEL_404)
 
 
 @router.get("/lich-su")
@@ -115,7 +119,6 @@ def submit(
             luot_id,
             student["ma_nguoi_dung"],
             het_gio=bool(body and body.het_gio),
-            thu_bai_vi_pham=bool(body and body.thu_bai_vi_pham),
         ),
         _ATTEMPT_404,
     )

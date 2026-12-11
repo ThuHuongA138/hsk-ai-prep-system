@@ -29,10 +29,33 @@ const WEAK_TYPE_LABEL = {
 
 const SKILL_HZ = { tu_vung: "词", nghe: "听", doc: "读", viet: "写" };
 
+function StageProgress({ label, done, total }) {
+  if (!total) return null;
+  const percent = Math.floor(1000 * done / total) / 10;
+  return (
+    <div className="sd-stage-progress">
+      <div className="sd-stage-progress__summary">
+        <strong>Đã đạt {done}/{total} bài</strong>
+        <span>{percent.toLocaleString("vi-VN")}%</span>
+      </div>
+      <progress
+        max={total}
+        value={done}
+        aria-label={`Tiến độ ${label}`}
+        aria-valuetext={`Đã đạt ${done} trên ${total} bài`}
+      />
+    </div>
+  );
+}
+
 export default function StudentHomePage() {
   const { user, token } = useAuth();
   const navigate = useNavigate();
-  const { data: dash, error, loading } = useRequest((signal) => getPersonalDashboard(token, signal), [token]);
+  const [reloadTick, setReloadTick] = useState(0);
+  const { data: dash, error, loading } = useRequest(
+    (signal) => getPersonalDashboard(token, signal),
+    [token, reloadTick]
+  );
   const [busyLessonId, setBusyLessonId] = useState(null);
   const [busyReview, setBusyReview] = useState(false);
   const [actionErr, setActionErr] = useState("");
@@ -62,27 +85,32 @@ export default function StudentHomePage() {
       const res = await startNotebookReview(token);
       navigate(`/so-tay/on/${res.luot_id}`);
     } catch (err) {
-      setActionErr(err?.message || "Chưa mở được lượt ôn Sổ tay");
+      setActionErr(err?.message || "Chưa mở được lượt ôn Sổ tay câu sai");
       setBusyReview(false);
     }
   }
 
   const trinhDo = dash?.trinh_do_hien_tai;
+  const review = dash?.tien_do_on_luyen;
+  const reviewCompleted = review ? review.da_dat + review.da_vuot : 0;
+  const reviewDone = Boolean(review?.tong_bai && reviewCompleted >= review.tong_bai);
   const allLevels = dash?.muc_tieu?.danh_sach_cap ?? [];
   const todayLesson = dash?.bai_hom_nay;
   const profile = dash?.ho_so_nang_luc;
-  const aiInsights = profile?.nhan_dinh_ai ?? [];
   const skillCards = profile?.ky_nang_4_chieu ?? [];
   const weakSpots = profile?.diem_can_cai_thien ?? [];
   const strengths = profile?.diem_manh ?? [];
+  const showReviewInsights = Boolean(weakSpots.length || strengths.length);
   const placement = dash?.dau_vao_gan_nhat;
+  const hasPlacementReport = placement && placement.co_bien_ban !== false;
   const notebook = dash?.so_tay;
   const openExam = dash?.luot_thi_dang_lam;
   const name = firstName(user?.ho_ten);
   const currentOrder = trinhDo?.thu_tu || 1;
+  const solidHsk1 = currentOrder === 1 && placement?.ten_cap_de_xuat === "HSK 1" && placement.dat_het_cau_trong_cap;
 
   return (
-    <section className="xc sh">
+    <section className="xc">
       {openExam && (
         <div className="sd-alert-exam">
           <div className="sd-alert-exam__info">
@@ -136,18 +164,36 @@ export default function StudentHomePage() {
         </div>
 
         {loading && <p className="sd-hero__loading">Đang tổng hợp lộ trình ưu tiên của bạn…</p>}
-        {error && <p role="alert">{error}</p>}
-        {actionErr && <p role="alert">{actionErr}</p>}
+        {error && (
+          <div className="sd-hero__err" role="alert">
+            <span>{error}</span>
+            <button type="button" className="sd-cta" onClick={() => setReloadTick((k) => k + 1)}>
+              Thử tải lại
+            </button>
+          </div>
+        )}
+        {actionErr && <p className="sd-hero__err" role="alert">{actionErr}</p>}
 
-        {todayLesson ? (
+        {reviewDone ? (
+          <div className="sd-focus">
+            <div className="sd-focus__info">
+              <strong className="sd-focus__title">Ôn luyện {trinhDo.ten}</strong>
+              <StageProgress label={`Ôn luyện ${trinhDo.ten}`} done={reviewCompleted} total={review.tong_bai} />
+            </div>
+            <Link className="sd-cta" to="/hoc-vien/thi-thu">Đến phòng chờ Thi thử <Icon name="arrow" size={18} /></Link>
+          </div>
+        ) : todayLesson && todayLesson.ten_cap === trinhDo?.ten ? (
           <div className="sd-focus">
             <div className="sd-focus__info">
               <span className="sd-focus__badge">{todayLesson.nhan_uu_tien}</span>
               <strong className="sd-focus__title">
                 {todayLesson.ten_cap} · {todayLesson.ten_ky_nang} — {todayLesson.ten_bai}
-                {todayLesson.ten_thua ? ` (${todayLesson.ten_thua})` : ""}
+                {todayLesson.ten_chu_de ? ` (${todayLesson.ten_chu_de})` : ""}
               </strong>
-              <span className="sd-focus__desc">{todayLesson.ly_do}</span>
+              <StageProgress label={`Ôn luyện ${trinhDo.ten}`} done={reviewCompleted} total={review?.tong_bai} />
+              <span className="sd-focus__desc">
+                {todayLesson.ly_do}
+              </span>
             </div>
             <button
               type="button"
@@ -159,14 +205,20 @@ export default function StudentHomePage() {
                 ? "Đang mở bài…"
                 : todayLesson.trang_thai === "dang_lam"
                   ? "Làm tiếp bài dở"
-                  : "Học ngay bài ưu tiên"}{" "}
+                  : "Làm bài ôn gợi ý"}{" "}
               <Icon name="arrow" size={18} />
             </button>
           </div>
-        ) : !loading ? (
+        ) : !loading && !error ? (
           <div className="sd-focus">
             <div className="sd-focus__info">
-              <strong className="sd-focus__title">Chọn một kỹ năng để tiếp tục lộ trình {trinhDo?.ten || "HSK 1"}</strong>
+              <strong className="sd-focus__title">Ôn luyện {trinhDo?.ten || "HSK 1"}</strong>
+              <StageProgress label={`Ôn luyện ${trinhDo?.ten || "HSK 1"}`} done={reviewCompleted} total={review?.tong_bai} />
+              <span className="sd-focus__desc">
+                {review?.tong_bai
+                  ? `Còn ${review.tong_bai - reviewCompleted} bài để hoàn thành Ôn luyện`
+                  : "Cấp này chưa có bài ôn đã xuất bản."}
+              </span>
             </div>
             <Link className="sd-cta" to="/hoc-vien/on-luyen">
               Mở bản đồ ôn luyện <Icon name="arrow" size={18} />
@@ -177,9 +229,9 @@ export default function StudentHomePage() {
 
       {/* KHỐI 2: DẢI 4 KỸ NĂNG HSK KÈM CHỮ HÁN */}
       {skillCards.length > 0 && (
-        <div className="sd-skill-grid" aria-label="Tổng quan 4 kỹ năng HSK">
+        <div className="sd-skill-grid" aria-label="Tổng quan kỹ năng HSK">
           {skillCards.map((sk) => {
-            const isWeak = sk.trang_thai_nhan === "Cần ưu tiên bù";
+            const isWeak = ["Cần ưu tiên bù", "Cần ôn từ Chủ đề 1"].includes(sk.trang_thai_nhan);
             const slug = skillSlug(sk.ky_nang);
             return (
               <Link
@@ -193,14 +245,8 @@ export default function StudentHomePage() {
                   </span>
                   <div className="sd-skill-card__meta">
                     <strong>{sk.ten_ky_nang}</strong>
-                    <small>{sk.trang_thai_nhan}</small>
+                    <small>{solidHsk1 && sk.so_cau_da_lam === 0 ? "Đã mở Vượt 10/10" : sk.trang_thai_nhan}</small>
                   </div>
-                  <span className="sd-skill-card__pct">
-                    {sk.ty_le_vung != null ? `${sk.ty_le_vung}%` : "—"}
-                  </span>
-                </div>
-                <div className="sd-skill-card__bar" aria-hidden="true">
-                  <i style={{ width: `${sk.ty_le_vung != null ? Math.max(8, sk.ty_le_vung) : 0}%` }} />
                 </div>
               </Link>
             );
@@ -210,35 +256,33 @@ export default function StudentHomePage() {
 
       {/* KHỐI 3: HÀNG DƯỚI 2 CỘT (ĐIỂM CẦN BÙ ƯU TIÊN | NHIỆM VỤ & LỐI TẮT) */}
       <div className="sh-lower">
-        {dash && (
+        {dash && (showReviewInsights || hasPlacementReport) && (
           <article className="sd-section-card">
             <div className="sd-section-head">
               <div className="sd-section-head__title">
                 <Icon name="spark" size={18} />
-                <h2>Điểm cần bù ưu tiên</h2>
+                <h2>{showReviewInsights ? "Điểm cần bù ưu tiên" : "Kết quả khảo sát"}</h2>
               </div>
-              {placement && (
+              {hasPlacementReport && (
                 <Link className="sh-link" to={`/danh-gia-dau-vao/ket-qua/${placement.luot_id}`}>
-                  Biên bản đánh giá gốc →
+                  {showReviewInsights ? "Xem lại kết quả khảo sát" : "Xem chi tiết"} →
                 </Link>
               )}
             </div>
 
-            {aiInsights.length > 0 && (
+            {hasPlacementReport && placement.ten_cap_de_xuat && (
               <ul className="sd-insights">
-                {aiInsights.slice(0, 2).map((ins) => (
-                  <li key={ins.thu_tu} className="sd-insight">
-                    <b>
-                      {ins.ten_ky_nang}
-                      {ins.ten_nhom ? ` · ${ins.ten_nhom}` : ""}
-                    </b>
-                    <p className="sd-insight__body">{ins.noi_dung}</p>
-                  </li>
-                ))}
+                <li className="sd-insight">
+                  <b>Tổng quan</b>
+                  <p className="sd-insight__body">
+                    Kết quả đánh giá năng lực: Bạn được xếp vào lộ trình {placement.ten_cap_de_xuat}.
+                    {solidHsk1 && " Bạn đã làm đúng cả hai câu nền tảng HSK 1 và có thể thử Vượt chủ đề (10/10)."}
+                  </p>
+                </li>
               </ul>
             )}
 
-            {weakSpots.length > 0 ? (
+            {showReviewInsights && (weakSpots.length > 0 ? (
               <ul className="sd-weak-list">
                 {weakSpots.map((w, idx) => {
                   const remedy = w.bai_on_khac_phuc;
@@ -254,15 +298,13 @@ export default function StudentHomePage() {
                         </span>
                       </div>
 
-                      {w.phan_tich_ai && <p className="sd-weak-card__ai">{w.phan_tich_ai}</p>}
-
                       {remedy && (
                         <div className="sd-remedy">
                           <div className="sd-remedy__meta">
                             <small>Bài ôn khắc phục</small>
                             <b>
                               {remedy.ten_cap} · {remedy.ten_bai}
-                              {remedy.ten_thua ? ` (${remedy.ten_thua})` : ""}
+                              {remedy.ten_chu_de ? ` (${remedy.ten_chu_de})` : ""}
                             </b>
                           </div>
                           <button
@@ -282,11 +324,11 @@ export default function StudentHomePage() {
               </ul>
             ) : (
               <p className="xc-muted">
-                Chưa phát hiện lỗ hổng nổi bật. Tiếp tục chinh phục bài mới trong lộ trình {trinhDo?.ten || "HSK 1"} nhé.
+                Chưa có nội dung cần ưu tiên củng cố.
               </p>
-            )}
+            ))}
 
-            {strengths.length > 0 && (
+            {showReviewInsights && strengths.length > 0 && (
               <div className="sd-strengths">
                 <p className="sd-note">Chủ điểm đã nắm vững</p>
                 <div className="sd-strength-chips">
@@ -309,7 +351,7 @@ export default function StudentHomePage() {
         )}
 
         <div className="sh-col">
-          <DailyMissions />
+          <DailyMissions recoveryOnly />
 
           <article className="sd-shortcuts">
             <h2 className="sd-shortcuts__title">Lối tắt luyện nhanh</h2>
@@ -325,7 +367,7 @@ export default function StudentHomePage() {
                   <Icon name="book" size={18} />
                 </span>
                 <span className="sd-shortcut-body">
-                  <b>Sổ tay đến hạn ({notebook.den_han} câu)</b>
+                  <b>Sổ tay câu sai · {notebook.den_han} câu đến hạn</b>
                   <small>
                     {busyReview ? "Đang mở lượt ôn…" : `Ôn ngay ${Math.min(5, notebook.den_han)} câu · miễn phí năng lượng`}
                   </small>
@@ -354,8 +396,8 @@ export default function StudentHomePage() {
                 <Icon name="timer" size={18} />
               </span>
               <span className="sd-shortcut-body">
-                <b>Phòng thi thử {trinhDo?.ten || "HSK"}</b>
-                <small>Thi bấm giờ chuẩn cấu trúc, tự chấm sau khi nộp</small>
+                <b>Phòng Thi thử {trinhDo?.ten || "HSK"}</b>
+                <small>{reviewDone ? "Vào phòng chờ Thi thử" : `Hoàn thành 100% bài Ôn luyện ${trinhDo?.ten || "HSK 1"} để mở khóa.`}</small>
               </span>
               <Icon name="arrow" size={17} className="sd-shortcut-go" />
             </Link>

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database.session import get_db
 from app.modules.auth.repositories.find_user_by_id import find_user_by_id
+from app.security.roles import Role
 from app.security.token_verifier import verify_access_token
 
 ACTIVE = 1  # 1 = Hoạt động, 0 = Khóa
@@ -46,6 +47,11 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Tài khoản đã bị khóa",
+        )
+    if user["vai_tro"] == int(Role.HOC_VIEN) and not user["email_da_xac_minh"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"ma_loi": "EMAIL_CHUA_XAC_MINH", "thong_bao": "Vui lòng xác minh email trước khi vào học."},
         )
 
     return {

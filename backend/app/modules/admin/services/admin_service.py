@@ -23,7 +23,7 @@ def overview(db: Session) -> dict:
                SUM(tao_luc >= CURDATE() - INTERVAL 6 DAY) AS moi_7_ngay, SUM(tao_luc >= CURDATE() - INTERVAL 29 DAY) AS moi_30_ngay,
                SUM(vai_tro_id = :hv AND (
                    ks_trang_thai = 'da_tra_loi'
-                   OR EXISTS(SELECT 1 FROM ket_qua_dau_vao k JOIN luot_lam l ON l.id = k.luot_lam_id WHERE l.nguoi_dung_id = nguoi_dung.id)
+                   OR EXISTS(SELECT 1 FROM ket_qua_xep_cap_dau_vao k JOIN luot_lam l ON l.id = k.luot_lam_id WHERE l.nguoi_dung_id = nguoi_dung.id)
                )) AS da_khao_sat
         FROM nguoi_dung"""), {"hv": int(Role.HOC_VIEN)}).mappings().one()
     recent = recent_logs(db, limit=5)
@@ -86,12 +86,9 @@ def _require_reason(reason: str | None) -> None:
 def _release_claims(db: Session, user_id: int) -> int:
     """Trả lại báo lỗi / phúc khảo mà Giảng viên này đã "Nhận xử lý" nhưng chưa kết luận,
     để Giảng viên khác nhận tiếp (tránh việc bị kẹt khi người nhận bị khóa hoặc thôi làm Giảng viên)."""
-    first = db.execute(text("""UPDATE bao_loi SET nguoi_xu_ly_id = NULL, nhan_luc = NULL
-                               WHERE nguoi_xu_ly_id = :u AND xu_ly_luc IS NULL"""), {"u": user_id}).rowcount
-    extra = db.execute(text("""UPDATE bao_loi SET bs_nguoi_xu_ly_id = NULL, bs_nhan_luc = NULL
-                               WHERE bs_nguoi_xu_ly_id = :u AND bs_gui_luc IS NOT NULL AND bs_xu_ly_luc IS NULL"""),
-                       {"u": user_id}).rowcount
-    return int(first or 0) + int(extra or 0)
+    released = db.execute(text("""UPDATE bao_loi_va_phuc_khao SET nguoi_xu_ly_id = NULL, nhan_luc = NULL
+                                  WHERE nguoi_xu_ly_id = :u AND xu_ly_luc IS NULL"""), {"u": user_id}).rowcount
+    return int(released or 0)
 
 
 def _released_note(count: int) -> str:
@@ -128,6 +125,17 @@ def set_role(db: Session, admin_id: int, user_id: int, role_id: int, reason: str
         # Tăng phien_ban_phien để buộc đăng nhập lại với vai trò mới (token cũ mất hiệu lực)
         db.execute(text("UPDATE nguoi_dung SET vai_tro_id = :v, phien_ban_phien = phien_ban_phien + 1 WHERE id = :id"),
                    {"v": role_id, "id": user_id})
+        if role_id == int(Role.HOC_VIEN):
+            db.execute(text("""
+                INSERT INTO nhat_ky_nang_luong_kinh_nghiem (nguoi_dung_id, ly_do, so_luong)
+                SELECT n.id, 'khoi_tao', n.nang_luong
+                FROM nguoi_dung n
+                WHERE n.id = :id AND n.nang_luong > 0
+                  AND NOT EXISTS (SELECT 1 FROM nhat_ky_nang_luong_kinh_nghiem t WHERE t.nguoi_dung_id = n.id)
+                  AND NOT EXISTS (
+                    SELECT 1 FROM cau_tra_loi a JOIN luot_lam l ON l.id = a.luot_lam_id
+                    WHERE l.nguoi_dung_id = n.id AND (a.nang_luong_tru > 0 OR a.nang_luong_hoan > 0)
+                  )"""), {"id": user_id})
         released = _release_claims(db, user_id) if target["vai_tro_id"] == int(Role.GIANG_VIEN) else 0
         _log(db, admin_id, user_id, "doi_vai_tro", target["vai_tro_id"], role_id, reason)
         db.commit()
@@ -160,8 +168,8 @@ def recent_logs(db: Session, hanh_dong: str | None = None, q: str | None = None,
 
 
 ROLE_INFO = {
-    int(Role.HOC_VIEN): "Ôn luyện, Thi thử, Sổ tay, Lịch sử thi, Hỏi Xiang. Tự đăng ký là vai trò này.",
-    int(Role.GIANG_VIEN): "Quản lý cấp độ, câu hỏi, đề thi thử, thửa và bài ôn, từ vựng, tài liệu; chấm Viết; xử lý báo lỗi.",
+    int(Role.HOC_VIEN): "Ôn luyện, Thi thử, Sổ tay câu sai, Lịch sử thi, Hỏi Xiang. Tự đăng ký là vai trò này.",
+    int(Role.GIANG_VIEN): "Quản lý cấp độ, câu hỏi, đề thi thử, chủ đề và bài ôn, từ vựng, tài liệu; chấm Viết; xử lý báo lỗi.",
     int(Role.QUAN_TRI_VIEN): "Quản lý tài khoản và vai trò, xem nhật ký quản trị; không quản lý nội dung chuyên môn.",
 }
 
@@ -192,7 +200,7 @@ def account_detail(db: Session, user_id: int) -> dict:
         SELECT n.id, n.email, n.ho_ten, n.vai_tro_id, v.ten AS ten_vai_tro, n.trang_thai, n.tao_luc,
                n.email_xac_minh_luc, n.mat_khau_bam IS NOT NULL AS co_mat_khau, n.google_sub IS NOT NULL AS co_google,
                n.ks_trang_thai,
-               EXISTS(SELECT 1 FROM ket_qua_dau_vao k JOIN luot_lam l ON l.id = k.luot_lam_id WHERE l.nguoi_dung_id = n.id) AS da_danh_gia
+               EXISTS(SELECT 1 FROM ket_qua_xep_cap_dau_vao k JOIN luot_lam l ON l.id = k.luot_lam_id WHERE l.nguoi_dung_id = n.id) AS da_danh_gia
         FROM nguoi_dung n JOIN vai_tro v ON v.id = n.vai_tro_id WHERE n.id = :id"""), {"id": user_id}).mappings().first()
     if row is None:
         raise NotFoundError()
