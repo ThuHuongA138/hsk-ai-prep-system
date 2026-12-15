@@ -116,7 +116,7 @@ def chat_completion(system_prompt: str, messages: list[dict[str, str]]) -> str:
 
 
 def json_completion(system_prompt: str, user_prompt: str) -> Any:
-    """Gọi AI sinh kết quả định dạng JSON; trả về None nếu AI chưa bật, lỗi mạng hoặc JSON sai cú pháp."""
+# Lỗi mạng or json hong return none
     if not ai_ready():
         return None
     try:

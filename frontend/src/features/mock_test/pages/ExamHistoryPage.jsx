@@ -68,7 +68,7 @@ export default function ExamHistoryPage() {
                   </Link>
                 </>
               ) : (
-                <Link className="xc-btn xc-btn--coral xc-btn--sm" to={`/thi-thu/lam-bai/${a.id}`}>Làm tiếp · {Math.max(1, Math.ceil(a.con_lai_giay / 60))}′</Link>
+                <Link className="xc-btn xc-btn--coral xc-btn--sm" to={`/thi-thu/lam-bai/${a.id}`}>{a.con_lai_giay === 0 ? "Gửi bài đã lưu" : `Làm tiếp · ${Math.ceil(a.con_lai_giay / 60)}′`}</Link>
               )}
             </li>
           ))}

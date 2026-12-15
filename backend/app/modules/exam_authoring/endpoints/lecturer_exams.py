@@ -10,7 +10,7 @@ from app.modules.exam_authoring.services.ai_exam_service import AiExamError, com
 from app.modules.exam_authoring.services.ai_media_service import AiMediaError
 from app.modules.exam_authoring.services import exam_service as svc
 from app.modules.exam_authoring.services import listening_audio
-from app.modules.questions.services.errors import ConflictError, NotFoundError
+from app.modules.common.service_errors import ConflictError, NotFoundError
 from app.modules.questions.services.question_rules import QuestionRuleError
 from app.security.require_lecturer import require_lecturer
 

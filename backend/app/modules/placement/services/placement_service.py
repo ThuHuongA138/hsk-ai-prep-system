@@ -736,36 +736,3 @@ def placement_question_context(db: Session, luot_id: int, uid: int, cau_hoi_id: 
         if q.get(key):
             lines.append(f"{name}: {q[key]}")
     return "\n".join(lines)
-
-
-def defer_placement(db: Session, uid: int) -> None:
-    """Giữ tương thích endpoint cũ: chuyển sang gọi skip_placement khi người dùng muốn bắt đầu từ 0."""
-    raise ConflictError(
-        "Hãy hoàn thành bài khảo sát hoặc bấm 'Bỏ qua khảo sát — Bắt đầu từ con số 0' để vào lộ trình HSK 1."
-    )
-
-
-def save_target_level(db: Session, uid: int, cap_do_id: int | None) -> dict:
-    """Lưu cấp HSK mục tiêu tùy chọn của học viên vào `nguoi_dung.ks_cap_muc_tieu_id`."""
-    try:
-        if cap_do_id is not None:
-            ok = db.execute(
-                text("SELECT 1 FROM cap_do WHERE id = :id AND trang_thai = 'da_dang'"),
-                {"id": cap_do_id},
-            ).first()
-            if not ok:
-                raise RuleError("Cấp độ mục tiêu không hợp lệ")
-        db.execute(
-            text("""
-                UPDATE nguoi_dung
-                SET ks_cap_muc_tieu_id = :cap,
-                    ks_trang_thai = 'da_tra_loi'
-                WHERE id = :u
-            """),
-            {"cap": cap_do_id, "u": uid},
-        )
-        db.commit()
-        return {"cap_muc_tieu_id": cap_do_id}
-    except Exception:
-        db.rollback()
-        raise

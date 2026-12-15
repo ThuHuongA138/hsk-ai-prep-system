@@ -12,7 +12,6 @@ import { mediaUrl, splitOption } from "../../../shared/utils/format.js";
 import XiangChat from "../../ai_tutor/components/XiangChat.jsx";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import DailyMissions from "../../notebook/components/DailyMissions.jsx";
-import ReportQuestionButton from "../../reports/components/ReportQuestionButton.jsx";
 import { pronounceUrl } from "../../search/api/searchApi.js";
 import "../../../shared/styles/catalog.css";
 import "../../mock_test/styles/mockTest.css";
@@ -642,7 +641,6 @@ export default function LessonPage() {
               </p>
             </>
           )}
-          <ReportQuestionButton key={q.id} luotId={luotId} cauHoiId={q.id} writing={["viet_mo", "dich_cau"].includes(q.dang)} />
         </div>
         <div className="sl-acts">
           {canAskXiang && (

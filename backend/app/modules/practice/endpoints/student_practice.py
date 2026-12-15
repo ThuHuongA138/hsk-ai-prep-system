@@ -9,7 +9,7 @@ from app.modules.ai_tutor.services.conversation_store import last_student_messag
 from app.modules.ai_tutor.services import stateless_tutor
 from app.modules.common.schemas import ChatTurnIn as XiangMessage, CheckAnswerIn as CheckIn
 from app.modules.common.service_errors import run_service
-from app.modules.practice.services import competency_service, lesson_service, level_test_service, path_view, skip_service
+from app.modules.practice.services import competency_service, lesson_service, path_view, skip_service
 from app.security.require_placed_student import require_placed_student
 from app.security.require_student import require_student
 
@@ -86,16 +86,6 @@ _LAND_404 = "Không tìm thấy chủ đề"
 @router.post("/vuot/{chu_de_ma_goc}/bat-dau")
 def start_skip(chu_de_ma_goc: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_placed_student)):
     return {"luot_id": run_service(lambda: skip_service.start_skip(db, chu_de_ma_goc, student["ma_nguoi_dung"]), _LAND_404)}
-
-
-@router.post("/cap/{cap_do_id}/{ky_nang}/{loai}/bat-dau")
-def start_level_test(cap_do_id: int = Path(..., ge=1), ky_nang: Literal["nghe", "doc", "tu_vung", "viet"] = Path(...),
-                     loai: Literal["bat-dau-cap", "vuot-chang"] = Path(...),
-                     db: Session = Depends(get_db), student: dict = Depends(require_placed_student)):
-    """Bắt đầu cấp / Vượt chặng (mục 4.2); lượt dùng chung các API /vuot/luot/{id}."""
-    kind = loai.replace("-", "_")
-    return {"luot_id": run_service(lambda: level_test_service.start(db, student["ma_nguoi_dung"], kind, cap_do_id, ky_nang),
-                                   "Không tìm thấy cấp")}
 
 
 @router.get("/vuot/luot/{luot_id}")

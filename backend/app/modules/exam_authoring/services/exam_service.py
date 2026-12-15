@@ -3,6 +3,8 @@
 Phiên bản: bản nháp sửa trực tiếp; đề đã đăng muốn sửa thì tạo bản nháp mới (sao chép danh sách câu).
 Đăng bản mới thì bản đang dùng cũ chuyển đã ẩn; lượt đang làm vẫn giữ phiên bản đã ghim.
 """
+from collections import Counter
+
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -24,12 +26,19 @@ from app.modules.exam_authoring.repositories.exam_rows import (
     update_exam,
     update_root_code,
 )
+from app.modules.exam_authoring.services.hsk_blueprint import BLUEPRINT, level_number
+from app.modules.mock_tests.services.readiness import SOURCE as PREPARATION_SOURCE
 from app.modules.questions.repositories.question_rows import find_question, list_options
-from app.modules.questions.services.errors import ConflictError, NotFoundError
+from app.modules.common.service_errors import ConflictError, NotFoundError
 from app.modules.questions.services.get_question import _shape
 from app.modules.questions.services.question_rules import QuestionRuleError
 
 _DEFAULT_PART = {"nghe": 1, "doc": 2, "viet": 3, "tu_vung": 4}
+_SKILL_NAMES = {"nghe": "Nghe", "doc": "Đọc", "viet": "Viết"}
+# Cấu trúc HSK 2 đã dùng cho các đề có băng Nghe đồng bộ.
+_HSK2_SYNCED_PARTS = {(1, "nghe"): 5, (2, "nghe"): 10, (3, "nghe"): 10,
+                      (4, "doc"): 5, (5, "doc"): 5, (6, "doc"): 10, (7, "doc"): 5,
+                      (8, "viet"): 5, (9, "viet"): 5}
 
 
 def _check_level(db: Session, cap_do_id: int) -> None:
@@ -146,42 +155,64 @@ def set_exam_items(db: Session, bo_de_id: int, items) -> None:
         raise
 
 
+def _check_exam_for_publication(db: Session, bo_de_id: int) -> tuple[dict, bool]:
+    exam = _load_draft(db, bo_de_id)
+    if not exam["thoi_luong_phut"]:
+        raise QuestionRuleError("Cần nhập thời lượng (phút) trước khi đăng")
+    items = list_items(db, bo_de_id)
+    if not any(not item["la_cau_vi_du"] for item in items):
+        raise QuestionRuleError("Đề cần ít nhất 1 câu tính điểm")
+    level = db.execute(text("SELECT ma, ten FROM cap_do WHERE id = :id"),
+                       {"id": exam["cap_do_id"]}).mappings().one()
+    number = level_number(level["ma"], level["ten"])
+    standard = BLUEPRINT.get(number) if exam["nguon"] != PREPARATION_SOURCE else None
+    scored = Counter()
+    scored_parts = Counter()
+    part_skills = {}
+    for item in items:
+        row, parent = _question_scope(db, item["cau_hoi_id"])
+        owner = parent or row
+        if row["trang_thai"] != "da_dang" or owner["trang_thai"] != "da_dang":
+            raise QuestionRuleError(f"Câu #{owner['ma_goc_id']} chưa đăng hoặc đã ẩn: đăng câu đó trước")
+        if not owner["dung_thi_thu"]:
+            raise QuestionRuleError(f"Câu #{owner['ma_goc_id']} chưa bật “Dùng cho Thi thử”")
+        skill = owner["ky_nang"]
+        if standard:
+            part = item["phan"]
+            if part is None:
+                raise QuestionRuleError(f"Câu #{owner['ma_goc_id']} chưa được xếp vào phần thi")
+            if part_skills.setdefault(part, skill) != skill:
+                raise QuestionRuleError(f"Phần {part} có câu thuộc nhiều kỹ năng. Hãy tách các kỹ năng thành phần riêng.")
+        if not item["la_cau_vi_du"]:
+            scored[skill] += 1
+            scored_parts[item["phan"], skill] += 1
+    if standard:
+        expected = Counter()
+        for part in standard["phan"]:
+            expected[part["ky_nang"]] += part["so_cau"]
+        if scored != expected:
+            wanted = ", ".join(f"{_SKILL_NAMES[skill]} {count}" for skill, count in expected.items())
+            actual = ", ".join(f"{_SKILL_NAMES.get(skill, 'Khác')} {count}" for skill, count in scored.items())
+            raise QuestionRuleError(f"Sai cấu trúc {level['ten']}. Cần {wanted} câu tính điểm; hiện có {actual}.")
+        expected_parts = {(part["phan"], part["ky_nang"]): part["so_cau"] for part in standard["phan"]}
+        if scored_parts != expected_parts and (number != 2 or scored_parts != _HSK2_SYNCED_PARTS):
+            raise QuestionRuleError(f"Số câu tính điểm theo từng phần chưa đúng cấu trúc {level['ten']}. "
+                                    "Hãy kiểm tra lại cột Phần trong danh sách câu.")
+    return exam, scored["nghe"] > 0
+
+
 def publish_exam(db: Session, bo_de_id: int) -> None:
-    # Nếu đề có câu Nghe mà chưa có băng Nghe liên tiếp chung, tự ghép 1 băng MP3 liên tiếp trước khi mở giao dịch đăng
-    pre = find_exam(db, bo_de_id)
-    if pre and pre["trang_thai"] == "nhap" and not pre["tep_audio_chung"]:
-        has_listen = db.execute(
-            text("""
-                SELECT EXISTS(
-                    SELECT 1 FROM noi_dung_luyen_thi_cau_hoi i
-                    JOIN cau_hoi q ON q.id = i.cau_hoi_id
-                    LEFT JOIN cau_hoi p ON p.id = q.cau_cha_id
-                    WHERE i.bo_de_id = :id AND i.la_cau_vi_du = 0 AND COALESCE(q.ky_nang, p.ky_nang) = 'nghe'
-                )
-            """),
-            {"id": bo_de_id},
-        ).scalar_one()
-        if has_listen:
+    try:
+        exam, has_listen = _check_exam_for_publication(db, bo_de_id)
+        if has_listen and not exam["tep_audio_chung"]:
             from app.modules.exam_authoring.services import listening_audio
             from app.modules.exam_authoring.services.ai_media_service import AiMediaError
             try:
                 listening_audio.build_for_exam_db(db, bo_de_id)
             except AiMediaError as err:
                 raise QuestionRuleError(err.message) from err
-    try:
-        exam = _load_draft(db, bo_de_id)
-        if not exam["thoi_luong_phut"]:
-            raise QuestionRuleError("Cần nhập thời lượng (phút) trước khi đăng")
-        items = list_items(db, bo_de_id)
-        if not any(not i["la_cau_vi_du"] for i in items):
-            raise QuestionRuleError("Đề cần ít nhất 1 câu tính điểm")
-        for item in items:
-            row, parent = _question_scope(db, item["cau_hoi_id"])
-            owner = parent or row
-            if row["trang_thai"] != "da_dang" or owner["trang_thai"] != "da_dang":
-                raise QuestionRuleError(f"Câu #{owner['ma_goc_id']} chưa đăng hoặc đã ẩn: đăng câu đó trước")
-            if not owner["dung_thi_thu"]:
-                raise QuestionRuleError(f"Câu #{owner['ma_goc_id']} chưa bật “Dùng cho Thi thử”")
+            # Ghép băng kết thúc giao dịch trước. Đọc và khóa đề lại trước khi đăng.
+            exam, _ = _check_exam_for_publication(db, bo_de_id)
         for old_id in published_exam_versions(db, exam["ma_goc_id"]):
             set_exam_status(db, old_id, "da_an")
         set_exam_status(db, bo_de_id, "da_dang")

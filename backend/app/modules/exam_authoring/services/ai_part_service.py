@@ -30,7 +30,7 @@ from app.modules.questions.services.ai_draft_service import (
     _str_list,
     _text,
 )
-from app.modules.questions.services.errors import ConflictError
+from app.modules.common.service_errors import ConflictError
 from app.modules.questions.services.quality_service import find_similar
 from app.modules.questions.services.question_rules import QuestionRuleError, validate_question
 from app.modules.questions.services.question_status import publish_question

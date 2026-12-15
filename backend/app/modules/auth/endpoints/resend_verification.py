@@ -5,8 +5,7 @@ from sqlalchemy.orm import Session
 from app.database.named_lock import LockNotAcquiredError
 from app.database.session import get_db
 from app.modules.auth.services.enforce_request_limit import RateLimitedError
-from app.modules.auth.services.register_user import deliver_verification_email
-from app.modules.auth.services.resend_verification import resend_verification
+from app.modules.auth.services.resend_verification import deliver_resend_verification, resend_verification
 from app.security.client_ip import get_client_ip
 
 router = APIRouter()
@@ -37,6 +36,5 @@ def post_resend_verification(
     except LockNotAcquiredError:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Hệ thống đang bận, vui lòng thử lại")
 
-    if result["gui_email"]:
-        background_tasks.add_task(deliver_verification_email, **result["gui_email"])
+    background_tasks.add_task(deliver_resend_verification, result["email"])
     return {"message": result["message"]}

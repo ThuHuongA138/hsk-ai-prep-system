@@ -17,7 +17,7 @@ from app.modules.questions.services.ai_draft_service import (
     review_drafts,
     suggest_plan,
 )
-from app.modules.questions.services.errors import ConflictError, NotFoundError
+from app.modules.common.service_errors import ConflictError, NotFoundError
 from app.modules.questions.services.get_question import get_question_detail
 from app.modules.questions.services.question_rules import QuestionRuleError
 from app.modules.questions.services.question_status import (

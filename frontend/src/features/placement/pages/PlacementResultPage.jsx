@@ -224,7 +224,7 @@ export default function PlacementResultPage() {
           <div className="plm-card plm-card--center">
             <h1>Phân tích kết quả tạm thời gián đoạn</h1>
             <p className="xc-muted">
-              10 câu trả lời của bạn đã được lưu an toàn. Hãy bấm nút bên dưới để hoàn tất bước chấm điểm và xếp cấp.
+              Câu trả lời của đề chính 11 câu đã được lưu. Hãy bấm nút bên dưới để hoàn tất bước chấm điểm và xếp cấp.
             </p>
             {error && <p role="alert">{error}</p>}
             <div className="plm-err-acts">

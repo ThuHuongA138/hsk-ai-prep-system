@@ -16,7 +16,7 @@ from app.modules.questions.repositories.question_rows import (
     update_question,
     delete_question_row,
 )
-from app.modules.questions.services.errors import ConflictError, NotFoundError
+from app.modules.common.service_errors import ConflictError, NotFoundError
 from app.modules.questions.services.question_rules import (
     QuestionRuleError,
     resolve_audio_verified_flag,

@@ -26,11 +26,9 @@ from app.modules.placement.services.adaptive_rules import (
     RETEST_SIZE,
     TOTAL_QUESTIONS,
     evaluate_placement_level,
-    propose_starting_level_order,
     select_fixed_paper_questions,
     select_retest_questions,
     skill_reached_levels,
-    weak_skills_by_level,
 )
 from app.modules.questions.services.question_rules import (
     PLACEMENT_ALLOWED_TYPES,
@@ -241,24 +239,14 @@ class FixedPlacementUnitTests(unittest.TestCase):
             {"thu_tu": i + 1, "ky_nang": SLOT_SKILLS[i], "trang_thai_thao_tac": "loi_ky_thuat", "dung": False, "cap_thuc_te_thu_tu": lv}
             for i, lv in enumerate(SLOT_LEVELS)
         ]
-        self.assertIn("lỗi kỹ thuật", evaluate_placement_level(tech)["ly_do_xep_cap"])
-        self.assertEqual(propose_starting_level_order(tech), 1)
+        res = evaluate_placement_level(tech)
+        self.assertIn("lỗi kỹ thuật", res["ly_do_xep_cap"])
+        self.assertEqual(res["cap_de_xuat_thu_tu"], 1)
 
-    def test_weak_skills_by_level(self):
+    def test_skill_reached_levels(self):
         def o(kn, lv, dung=True, st="da_tra_loi"):
             return {"ky_nang": kn, "trang_thai_thao_tac": st, "dung": dung, "cap_thuc_te_thu_tu": lv}
 
-        outs = [
-            o("tu_vung", 1),
-            o("tu_vung", 3),
-            o("tu_vung", 4, False),
-            o("doc", 2),
-            o("doc", 3),
-            o("nghe", 2),
-            o("nghe", 3, False),
-        ]
-        self.assertEqual(weak_skills_by_level(outs, 3), ["nghe"])
-        self.assertEqual(weak_skills_by_level([o("nghe", 2, False, "loi_ky_thuat")], 2), [])
         self.assertEqual(skill_reached_levels([o("nghe", 2, False), o("doc", 4)]), {"nghe": 0, "doc": 4})
 
     def test_question_rules_reject_multiple_choice_for_placement(self):

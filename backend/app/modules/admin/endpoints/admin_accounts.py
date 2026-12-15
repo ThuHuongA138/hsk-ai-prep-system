@@ -1,14 +1,18 @@
 import re
 from typing import Literal
+from unicodedata import category
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app.database.named_lock import LockNotAcquiredError
 from app.database.session import get_db
 from app.modules.admin.services import admin_service as svc
 from app.modules.admin.services import lecturer_invite
+from app.modules.auth.services.enforce_request_limit import RateLimitedError
 from app.modules.common.service_errors import run_service
+from app.security.client_ip import get_client_ip
 from app.security.require_admin import require_admin
 
 router = APIRouter(prefix="/quan-tri")
@@ -75,11 +79,22 @@ def get_overview(db: Session = Depends(get_db), _admin: dict = Depends(require_a
     return svc.overview(db)
 
 
+def _search_keyword(q: str | None) -> str | None:
+    if q is not None:
+        q = q.strip()
+        if not q:
+            raise HTTPException(status_code=422, detail="Nhập tên hoặc email để tìm kiếm.")
+        if (any(category(ch)[0] not in "LMN" and ch not in " ._@+'-" for ch in q)
+                or not any(category(ch)[0] in "LN" for ch in q)):
+            raise HTTPException(status_code=422, detail="Từ khóa tìm kiếm chứa ký tự không hợp lệ.")
+    return q
+
+
 @router.get("/tai-khoan")
 def get_accounts(q: str | None = Query(None, max_length=100), vai_tro: int | None = Query(None, ge=1, le=3),
                  trang_thai: Literal["hoat_dong", "khoa"] | None = Query(None), trang: int = Query(1, ge=1),
                  db: Session = Depends(get_db), _admin: dict = Depends(require_admin)):
-    return svc.list_accounts(db, (q or "").strip() or None, vai_tro, trang_thai, trang)
+    return svc.list_accounts(db, _search_keyword(q), vai_tro, trang_thai, trang)
 
 
 @router.post("/tai-khoan/{user_id}/khoa")
@@ -100,7 +115,7 @@ def change_role(body: RoleIn, user_id: int = Path(..., ge=1), db: Session = Depe
 @router.get("/nhat-ky")
 def get_logs(hanh_dong: Literal["khoa", "mo_khoa", "doi_vai_tro", "tao_tai_khoan"] | None = Query(None), q: str | None = Query(None, max_length=100),
              db: Session = Depends(get_db), _admin: dict = Depends(require_admin)):
-    return svc.recent_logs(db, hanh_dong, (q or "").strip() or None)
+    return svc.recent_logs(db, hanh_dong, _search_keyword(q))
 
 
 @router.get("/tai-khoan/{user_id}")
@@ -114,8 +129,21 @@ def create_lecturer(body: LecturerIn, db: Session = Depends(get_db), admin: dict
 
 
 @router.post("/tai-khoan/{user_id}/gui-lai-email")
-def resend_invite(user_id: int = Path(..., ge=1), db: Session = Depends(get_db), admin: dict = Depends(require_admin)):
-    return run_service(lambda: lecturer_invite.resend_invite(db, admin["ma_nguoi_dung"], user_id), _USER_404)
+def resend_invite(request: Request, user_id: int = Path(..., ge=1), db: Session = Depends(get_db),
+                  admin: dict = Depends(require_admin)):
+    try:
+        return run_service(lambda: lecturer_invite.resend_invite(db, admin["ma_nguoi_dung"], user_id,
+                                                                  get_client_ip(request)), _USER_404)
+    except RateLimitedError as error:
+        seconds = error.retry_after_seconds
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Vui lòng chờ {seconds} giây rồi gửi lại." if seconds else "Đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau.",
+            headers={"Retry-After": str(seconds)} if seconds else None,
+        ) from error
+    except LockNotAcquiredError as error:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Hệ thống đang bận, vui lòng thử lại.") from error
 
 
 @router.get("/vai-tro")

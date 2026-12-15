@@ -107,21 +107,6 @@ class PlacementSkillUnlockTest(unittest.TestCase):
         self.assertEqual(state["cur_order"], 1)
         self.assertEqual(state["skill_orders"]["nghe"], {1})
 
-    def test_legacy_skill_test_endpoint_only_resumes_existing_attempts(self):
-        from app.modules.common.service_errors import RuleError
-        from app.modules.practice.services import level_test_service
-
-        db = Mock()
-        lookup = db.execute.return_value.scalar_one_or_none
-        for kind in ("bat_dau_cap", "vuot_chang"):
-            with self.subTest(kind=kind):
-                lookup.return_value = None
-                with self.assertRaises(RuleError):
-                    level_test_service.start(db, 1, kind, 12, "nghe")
-                lookup.return_value = 42
-                self.assertEqual(level_test_service.start(db, 1, kind, 12, "nghe"), 42)
-        db.commit.assert_not_called()
-
     def test_advanced_level_requires_general_unlock_even_when_one_skill_advanced(self):
         state = {"cur_order": 2, "skill_orders": {"nghe": {1, 2, 3}}}
         with patch.object(path_view, "_compute_proficiency_state", return_value=state):

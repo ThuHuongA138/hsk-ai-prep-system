@@ -5,6 +5,7 @@ from app.modules.grading.objective_grader import (
     OBJECTIVE_TYPES,
     TEXT_OBJECTIVE_TYPES,
     correct_option_id,
+    grade_open_writing,
     is_correct,
     normalize_answer_text,
 )
@@ -25,6 +26,7 @@ __all__ = [
     "QUESTION_FIELDS",
     "correct_option_id",
     "displayed_choice_labels",
+    "grade_open_writing",
     "is_correct",
     "load_questions_by_ids",
     "load_set_items",

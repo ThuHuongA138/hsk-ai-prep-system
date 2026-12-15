@@ -15,11 +15,12 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.auth_config import AUTH_TOKEN_TTL_MINUTES
+from app.core.auth_config import AUTH_RESEND_MIN_SECONDS, AUTH_TOKEN_TTL_MINUTES
 from app.database.integrity import is_duplicate_key
 from app.integrations.email.smtp_sender import EmailSendError, send_email
 from app.modules.auth.repositories.find_user_by_email import find_user_by_email
 from app.modules.auth.repositories.save_account_token import issue_account_token
+from app.modules.auth.services.enforce_request_limit import RateLimitedError, check_and_record_request
 from app.modules.auth.services.send_password_reset_email import build_reset_link
 from app.modules.common.service_errors import ConflictError, NotFoundError, RuleError
 from app.security.email_identity import normalize_email
@@ -95,29 +96,44 @@ def create_lecturer(db: Session, admin_id: int, ho_ten: str, email: str) -> dict
             else "Đã tạo tài khoản nhưng chưa gửi được email. Bấm \"Gửi lại email\" sau."}
 
 
-def resend_invite(db: Session, admin_id: int, user_id: int) -> dict:
+def _invite_recipient(db: Session, user_id: int, *, for_update: bool = False):
+    lock = " FOR UPDATE" if for_update else ""
+    row = db.execute(
+        text(f"""SELECT email, ho_ten, vai_tro_id, trang_thai, mat_khau_bam IS NOT NULL AS co_mk,
+                        TIMESTAMPDIFF(SECOND, dl_gui_luc, NOW()) AS giay_tu_khi_cap_link
+                 FROM nguoi_dung WHERE id = :id{lock}"""),
+        {"id": user_id},
+    ).mappings().first()
+    if row is None:
+        raise NotFoundError()
+    if row["vai_tro_id"] != int(Role.GIANG_VIEN):
+        raise RuleError("Chỉ gửi email đặt mật khẩu cho tài khoản Giảng viên")
+    if row["trang_thai"] != "hoat_dong":
+        raise RuleError("Tài khoản đang bị khóa")
+    if not row["co_mk"]:
+        raise RuleError("Tài khoản này đăng nhập bằng Google")
+    elapsed = row["giay_tu_khi_cap_link"]
+    if AUTH_RESEND_MIN_SECONDS > 0 and elapsed is not None and elapsed < AUTH_RESEND_MIN_SECONDS:
+        raise RateLimitedError(AUTH_RESEND_MIN_SECONDS - elapsed)
+    return row
+
+
+def resend_invite(db: Session, admin_id: int, user_id: int, dia_chi_ip: str) -> dict:
     if user_id == admin_id:
         raise RuleError("Không tự sửa tài khoản của mình")
-    token, token_hash = generate_token()
+    email = _invite_recipient(db, user_id)["email"]
+    # Ghi nhận cả lần gửi lỗi vào hạn mức, độc lập với giao dịch thay liên kết.
+    check_and_record_request(db, PURPOSE, email, dia_chi_ip)
     try:
-        row = db.execute(
-            text("SELECT id, email, ho_ten, vai_tro_id, trang_thai, mat_khau_bam IS NOT NULL AS co_mk FROM nguoi_dung WHERE id = :id FOR UPDATE"),
-            {"id": user_id},
-        ).mappings().first()
-        if row is None:
-            raise NotFoundError()
-        if row["vai_tro_id"] != int(Role.GIANG_VIEN):
-            raise RuleError("Chỉ gửi email đặt mật khẩu cho tài khoản Giảng viên")
-        if row["trang_thai"] != "hoat_dong":
-            raise RuleError("Tài khoản đang bị khóa")
-        if not row["co_mk"]:
-            raise RuleError("Tài khoản này đăng nhập bằng Google")
+        row = _invite_recipient(db, user_id, for_update=True)
+        if row["email"] != email:
+            raise ConflictError("Email tài khoản đã thay đổi. Vui lòng kiểm tra và thử lại.")
+        token, token_hash = generate_token()
+        if not _send_invite(email, row["ho_ten"], token):
+            raise RuleError("Chưa gửi được email. Liên kết cũ vẫn dùng được nếu còn hiệu lực.")
         issue_account_token(db, user_id, PURPOSE, token_hash, AUTH_TOKEN_TTL_MINUTES)
         db.commit()
     except Exception:
         db.rollback()
         raise
-    sent = _send_invite(row["email"], row["ho_ten"], token)
-    if not sent:
-        raise RuleError("Chưa gửi được email, kiểm tra cấu hình SMTP rồi thử lại")
     return {"message": "Đã gửi lại email đặt mật khẩu"}

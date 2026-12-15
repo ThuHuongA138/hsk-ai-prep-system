@@ -11,7 +11,6 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.modules.common.sql_helpers import in_params
-from app.modules.mock_tests.services.attempt_service import _close_expired_attempts
 from app.modules.mock_tests.services.readiness import SOURCE as PREP_SOURCE
 from app.modules.placement.services.adaptive_rules import QUOTA_BY_LEVEL, TOTAL_QUESTIONS
 from app.modules.practice.services import path_view
@@ -306,7 +305,6 @@ def _placement_feedback_at_level(rows: list[dict], order: int) -> tuple[list[dic
 
 def get_personal_dashboard(db: Session, uid: int) -> dict:
     """Trả dữ liệu Bảng điều khiển Cá nhân hóa duy nhất cho Trang chủ Học viên (không trùng lặp dữ liệu thừa)."""
-    _close_expired_attempts(db, uid)  # Chốt lượt Thi thử hết giờ trước khi tính, để 2 lần tải ra cùng kết quả
     all_levels = path_view.levels(db)
     level_by_id = {int(l["id"]): l for l in all_levels}
     level_order_by_id = {int(l["id"]): int(l["thu_tu"]) for l in all_levels}

@@ -25,8 +25,8 @@ from app.modules.grading import (
     student_stem,
 )
 from app.modules.practice.services import path_view
-from app.modules.practice.services.level_test_service import ONE_TRY_MSG
 
+ONE_TRY_MSG = "Hôm nay bạn đã làm bài kiểm tra này. Hãy ôn thêm rồi quay lại vào ngày mai"
 SKIP_SIZE = 10
 KN_SKIP = 20
 KINDS = ("vuot_chu_de", "bat_dau_cap", "vuot_chang")

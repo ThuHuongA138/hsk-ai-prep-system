@@ -3,7 +3,7 @@
 - Vai trò: Chỉ cho phép Học viên đã đăng nhập vào phòng chờ chọn cấp HSK (mặc định theo cấp Đánh giá đầu vào)
   và nhận đề thi ngẫu nhiên; từ chối hoàn toàn việc xem danh sách đề hoặc chỉ định mã đề cố định (`AT42`).
 """
-from fastapi import APIRouter, Body, Depends, HTTPException, Path
+from fastapi import APIRouter, Body, Depends, Path
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
@@ -16,7 +16,6 @@ from app.security.require_student import require_student
 router = APIRouter(prefix="/thi-thu")
 _LEVEL_404 = "Không tìm thấy cấp độ HSK"
 _ATTEMPT_404 = "Không tìm thấy lượt làm bài"
-_FORBIDDEN_CATALOG = "Đề thi được bảo mật trước giờ thi; hệ thống cấp đề ngẫu nhiên theo cấp độ HSK sau khi đăng nhập."
 
 
 class StartExamIn(BaseModel):
@@ -39,22 +38,14 @@ class SubmitExamIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     het_gio: bool = False
+    dap_an_luu: list[AnswerIn] = Field(default_factory=list, max_length=500)
 
 
-# Chặn tường minh các đường dẫn danh mục đề & bắt đầu theo ID đề cũ (AT42)
-@router.get("/de", include_in_schema=False)
-def blocked_list_exams():
-    raise HTTPException(status_code=403, detail=_FORBIDDEN_CATALOG)
+class ResumeExamIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
-
-@router.get("/de/{ma_goc_id}", include_in_schema=False)
-def blocked_exam_info(ma_goc_id: int = Path(..., ge=1)):
-    raise HTTPException(status_code=403, detail=_FORBIDDEN_CATALOG)
-
-
-@router.post("/de/{ma_goc_id}/bat-dau", include_in_schema=False)
-def blocked_start_by_exam_id(ma_goc_id: int = Path(..., ge=1)):
-    raise HTTPException(status_code=403, detail=_FORBIDDEN_CATALOG)
+    moc_bat_dau: str = Field(min_length=19, max_length=32)
+    con_lai_giay: int = Field(ge=1)
 
 
 # Học viên: xem phòng chờ Thi thử bảo mật (không chọn cấp) & bắt đầu đề ngẫu nhiên theo trình độ hiện tại
@@ -85,6 +76,19 @@ def history(db: Session = Depends(get_db), student: dict = Depends(require_stude
 @router.get("/luot/{luot_id}")
 def get_attempt(luot_id: int = Path(..., ge=1), db: Session = Depends(get_db), student: dict = Depends(require_student)):
     return run_service(lambda: svc.get_attempt(db, luot_id, student["ma_nguoi_dung"]), _ATTEMPT_404)
+
+
+@router.post("/luot/{luot_id}/tiep-tuc")
+def resume_after_disconnect(
+    body: ResumeExamIn, luot_id: int = Path(..., ge=1),
+    db: Session = Depends(get_db), student: dict = Depends(require_student),
+):
+    def resume():
+        uid = student["ma_nguoi_dung"]
+        svc.resume_after_disconnect(db, luot_id, uid, body.moc_bat_dau, body.con_lai_giay)
+        return svc.get_attempt(db, luot_id, uid)
+
+    return run_service(resume, _ATTEMPT_404)
 
 
 @router.put("/luot/{luot_id}/tra-loi")
@@ -119,6 +123,7 @@ def submit(
             luot_id,
             student["ma_nguoi_dung"],
             het_gio=bool(body and body.het_gio),
+            dap_an_luu=body.dap_an_luu if body else None,
         ),
         _ATTEMPT_404,
     )

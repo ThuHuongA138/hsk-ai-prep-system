@@ -81,7 +81,8 @@ def _answer(db: Session, cau_tra_loi_id: int, for_update: bool = False) -> dict:
         text(f"""
             SELECT a.id, a.luot_lam_id, a.cau_hoi_id, a.van_ban, a.xac_nhan_luc, a.phien_ban_luu,
                    a.trang_thai_thao_tac, a.nang_luong_tru, a.nang_luong_hoan,
-                   l.nguoi_dung_id, u.ho_ten AS hoc_vien, l.bo_de_id, l.trang_thai AS trang_thai_luot, l.nop_luc
+                   l.nguoi_dung_id, u.ho_ten AS hoc_vien, l.bo_de_id, l.trang_thai AS trang_thai_luot, l.nop_luc,
+                   (SELECT bd.loai FROM noi_dung_luyen_thi bd WHERE bd.id = l.bo_de_id) AS loai_bo_de
             FROM cau_tra_loi a JOIN luot_lam l ON l.id = a.luot_lam_id JOIN nguoi_dung u ON u.id = l.nguoi_dung_id
             WHERE a.id = :id{lock}
         """),
@@ -279,6 +280,8 @@ def decide(db: Session, cau_tra_loi_id: int, body, uid: int) -> None:
         question = find_question(db, answer["cau_hoi_id"])
         if question["dang"] not in ("viet_mo", "dich_cau"):
             raise NotFoundError()
+        if answer["trang_thai_luot"] != "da_nop" and (answer["loai_bo_de"] == "de_thi" or answer["xac_nhan_luc"] is None):
+            raise RuleError("Chỉ chấm bài sau khi câu ôn luyện đã được kiểm tra hoặc bài thi đã được nộp.")
         current = db.execute(
             text("SELECT lan FROM v_ket_qua_hien_hanh WHERE cau_tra_loi_id = :id"), {"id": cau_tra_loi_id}
         ).scalar_one_or_none()

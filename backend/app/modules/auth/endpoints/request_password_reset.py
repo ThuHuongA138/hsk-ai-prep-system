@@ -33,6 +33,5 @@ def post_request_password_reset(
     except LockNotAcquiredError:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Hệ thống đang bận, vui lòng thử lại")
 
-    if result["gui_email"]:
-        background_tasks.add_task(deliver_password_reset_email, **result["gui_email"])
+    background_tasks.add_task(deliver_password_reset_email, result["email"])
     return {"message": result["message"]}

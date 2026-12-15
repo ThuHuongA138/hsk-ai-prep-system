@@ -6,6 +6,7 @@ Hình: ảnh chụp đơn giản, cấm chữ/số trong hình (AI vẽ chữ H�
 """
 import io
 import json
+import logging
 import re
 import threading
 import uuid
@@ -170,8 +171,8 @@ def _to_english_scene(desc: str) -> tuple[str, str]:
             with _SCENE_LOCK:
                 _SCENE_CACHE[desc] = (scene, kw)
             return scene, kw
-    except Exception:
-        pass
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Không chuẩn hóa được mô tả tranh bằng AI, dùng mô tả gốc: %s", exc)
     return desc, desc
 
 

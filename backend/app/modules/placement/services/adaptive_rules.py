@@ -248,7 +248,9 @@ def evaluate_placement_level(
     if dung[3] == 0 and dung[4] >= 2:
         raw_target = 4
     while raw_target > 1 and dung[raw_target] == 0:
-        raw_target -= 1
+        # số câu đúng 0 
+        raw_target -= 1 
+        # hạ
 
     # Bước 2: Chốt chặn nền tảng (Adaptive Retest 4 câu cho từng cấp < raw_target có 0 câu đúng).
     retest_by_level: dict[int, list[dict]] = {}
@@ -441,15 +443,6 @@ def _build_placement_reason(
     return f"Bạn đạt {score_txt} ({detail_txt}), đủ điều kiện bắt đầu lộ trình HSK {final_level}.{retest_note}{lock_note}"
 
 
-def propose_starting_level_order(
-    outcomes: list[dict],
-    retest_outcomes: list[dict] | None = None,
-    skipped_survey: bool = False,
-) -> int:
-    """Tính cấp bắt đầu HSK 1–4 từ kết quả khảo sát theo luật tất định."""
-    return int(evaluate_placement_level(outcomes, retest_outcomes, skipped_survey=skipped_survey)["cap_de_xuat_thu_tu"])
-
-
 def skill_reached_levels(outcomes: list[dict]) -> dict[str, int]:
     """Cấp cao nhất (1..4) làm đúng ở từng kỹ năng; 0 = có làm nhưng chưa đúng câu nào."""
     best: dict[str, int] = {}
@@ -460,20 +453,3 @@ def skill_reached_levels(outcomes: list[dict]) -> dict[str, int]:
         reached = int(o.get("cap_thuc_te_thu_tu") or 1) if _is_right_outcome(o) else 0
         best[kn] = max(best.get(kn, 0), reached)
     return best
-
-
-def weak_skills_by_level(outcomes: list[dict], proposed_order: int) -> list[str]:
-    """Kỹ năng yếu = kỹ năng có cấp đạt cao nhất thấp hơn cấp được xếp và có câu sai/bỏ qua ở <= cấp được xếp."""
-    target = int(proposed_order)
-    best = skill_reached_levels(outcomes)
-    missed_within_level: set[str] = set()
-    for o in outcomes:
-        kn = o.get("ky_nang")
-        if not kn or o.get("trang_thai_thao_tac") == "loi_ky_thuat":
-            continue
-        lv = int(o.get("cap_thuc_te_thu_tu") or 1)
-        if lv <= target and not _is_right_outcome(o):
-            missed_within_level.add(kn)
-
-    weak = [kn for kn, lv in best.items() if lv < target and (lv == 0 or kn in missed_within_level)]
-    return sorted(weak, key=lambda kn: best[kn])

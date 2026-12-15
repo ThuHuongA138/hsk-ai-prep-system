@@ -24,7 +24,7 @@ from app.integrations.ai import (
     parse_json_reply,
 )
 from app.modules.questions.schemas.question_payload import AI_DRAFT_TYPES, AiChatIn, AiDraftIn, AiSuggestIn, QuestionIn
-from app.modules.questions.services.errors import ConflictError
+from app.modules.common.service_errors import ConflictError
 from app.modules.questions.services.question_rules import DANG_LABELS, QuestionRuleError, validate_question
 from app.modules.questions.services.quality_service import find_similar
 from app.modules.questions.services.question_status import publish_question

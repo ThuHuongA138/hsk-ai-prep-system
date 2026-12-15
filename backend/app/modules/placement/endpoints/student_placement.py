@@ -35,12 +35,6 @@ class AudioErrorIn(BaseModel):
     cau_hoi_id: int = Field(..., ge=1)
 
 
-class TargetGoalIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    cap_do_id: int | None = Field(None, ge=1)
-
-
 class PlacementAskIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -63,12 +57,6 @@ def start(db: Session = Depends(get_db), student: dict = Depends(require_student
 def skip_all(db: Session = Depends(get_db), student: dict = Depends(require_student)):
     luot_id = run_service(lambda: placement_service.skip_placement(db, student["ma_nguoi_dung"]))
     return {"luot_id": luot_id, "bo_qua": True}
-
-
-@router.post("/de-sau")
-def defer(db: Session = Depends(get_db), student: dict = Depends(require_student)):
-    placement_service.defer_placement(db, student["ma_nguoi_dung"])
-    return {"da_luu": True}
 
 
 @router.get("/luot/{luot_id}")
@@ -138,10 +126,3 @@ def ask_placement_xiang(
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Xiang đang bận, thử lại sau nhé")
     save_exchange(db, luot_id, body.cau_hoi_id, last_student_message([m.model_dump() for m in body.tin_nhan]), reply)
     return {"tra_loi": reply}
-
-
-@router.put("/muc-tieu")
-def update_goal(body: TargetGoalIn, db: Session = Depends(get_db), student: dict = Depends(require_student)):
-    return run_service(
-        lambda: placement_service.save_target_level(db, student["ma_nguoi_dung"], body.cap_do_id)
-    )

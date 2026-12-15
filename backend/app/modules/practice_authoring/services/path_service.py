@@ -122,8 +122,11 @@ def get_path(db: Session, cap_do_id: int, ky_nang: str) -> dict:
 
 def create_land(db: Session, body, uid: int) -> int:
     try:
-        if not db.execute(text("SELECT EXISTS(SELECT 1 FROM cap_do WHERE id = :id)"), {"id": body.cap_do_id}).scalar_one():
+        level = db.execute(text("SELECT thu_tu FROM cap_do WHERE id = :id"), {"id": body.cap_do_id}).scalar_one_or_none()
+        if level is None:
             raise RuleError("Cấp độ không tồn tại")
+        if level == 1 and body.ky_nang == "viet":
+            raise RuleError("Chỉ tạo chủ đề Viết từ HSK 2 trở lên.")
         next_pos = db.execute(
             text("""SELECT COALESCE(MAX(vi_tri), 0) + 1 FROM noi_dung_luyen_thi
                     WHERE loai = 'chu_de' AND cap_do_id = :cap AND ky_nang = :ky FOR UPDATE"""),
@@ -201,14 +204,21 @@ def delete_land(db: Session, bo_de_id: int) -> None:
         row = find_set(db, bo_de_id, ("chu_de",), for_update=True)
         if row["trang_thai"] != "nhap":
             raise ConflictError("Chỉ xóa được chủ đề nháp; chủ đề đã đăng thì dùng Ẩn")
-        if row["phien_ban"] == 1:
+        if row["ma_goc_id"] == row["id"]:
             if db.execute(text("SELECT EXISTS(SELECT 1 FROM noi_dung_luyen_thi WHERE chu_de_id = :g)"), {"g": row["ma_goc_id"]}).scalar_one():
                 raise ConflictError("Chủ đề còn bài, xóa các bài trước")
             if db.execute(text("SELECT EXISTS(SELECT 1 FROM luot_lam WHERE chu_de_dich_id = :g)"), {"g": row["ma_goc_id"]}).scalar_one():
                 raise ConflictError("Chủ đề đã có lượt làm, không xóa được")
             if db.execute(text("SELECT COUNT(*) FROM noi_dung_luyen_thi WHERE ma_goc_id = :g"), {"g": row["ma_goc_id"]}).scalar_one() > 1:
                 raise ConflictError("Không xóa được phiên bản gốc khi đã có phiên bản sau")
-        delete_exam_row(db, row["id"])
+            used = db.execute(text("""
+                SELECT EXISTS(SELECT 1 FROM luot_lam WHERE bo_de_id = :id)
+                    OR EXISTS(SELECT 1 FROM nhat_ky_nang_luong_kinh_nghiem WHERE bo_de_goc_id = :id)
+                    OR EXISTS(SELECT 1 FROM goi_y_lo_trinh WHERE bo_de_id = :id)
+            """), {"id": row["id"]}).scalar_one()
+            if used:
+                raise ConflictError("Chủ đề còn dữ liệu liên quan, không xóa được")
+        delete_draft_root_row(db, row, lambda: delete_exam_row(db, row["id"]))
         db.commit()
     except Exception:
         db.rollback()

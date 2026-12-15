@@ -35,11 +35,16 @@ def overview(db: Session) -> dict:
     }
 
 
+def _contains_pattern(q: str) -> str:
+    keyword = q.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+    return f"%{keyword}%"
+
+
 def list_accounts(db: Session, q: str | None, vai_tro: int | None, trang_thai: str | None, page: int) -> dict:
     where, params = ["1 = 1"], {}
     if q:
-        where.append("(n.email LIKE :q OR n.ho_ten LIKE :q)")
-        params["q"] = f"%{q}%"
+        where.append("(n.email LIKE :q ESCAPE '!' OR n.ho_ten LIKE :q ESCAPE '!')")
+        params["q"] = _contains_pattern(q)
     if vai_tro:
         where.append("n.vai_tro_id = :vt")
         params["vt"] = vai_tro
@@ -108,7 +113,7 @@ def set_locked(db: Session, admin_id: int, user_id: int, lock: bool, reason: str
         released = _release_claims(db, user_id) if lock else 0
         _log(db, admin_id, user_id, "khoa" if lock else "mo_khoa", None, None, reason)
         db.commit()
-        return ("Đã khóa tài khoản" + _released_note(released)) if lock else "Đã mở khóa tài khoản"
+        return ("Khóa tài khoản thành công" + _released_note(released)) if lock else "Đã mở khóa tài khoản"
     except Exception:
         db.rollback()
         raise
@@ -151,8 +156,9 @@ def recent_logs(db: Session, hanh_dong: str | None = None, q: str | None = None,
         where.append("k.hanh_dong = :h")
         params["h"] = hanh_dong
     if q:
-        where.append("(b.email LIKE :q OR b.ho_ten LIKE :q OR a.email LIKE :q OR a.ho_ten LIKE :q)")
-        params["q"] = f"%{q}%"
+        where.append("(b.email LIKE :q ESCAPE '!' OR b.ho_ten LIKE :q ESCAPE '!' "
+                     "OR a.email LIKE :q ESCAPE '!' OR a.ho_ten LIKE :q ESCAPE '!')")
+        params["q"] = _contains_pattern(q)
     rows = db.execute(text(f"""
         SELECT k.id, k.hanh_dong, k.ly_do, k.tao_luc,
                a.ho_ten AS nguoi_thao_tac, a.email AS email_thao_tac,

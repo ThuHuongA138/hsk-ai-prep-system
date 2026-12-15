@@ -14,10 +14,10 @@ import random
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.integrations.ai import XIANG_JSON_SYSTEM_PROMPT, ai_ready, json_completion
+from app.integrations.ai import ai_ready
 from app.modules.common.service_errors import ConflictError, NotFoundError, RuleError
 from app.modules.common.sql_helpers import in_params
-from app.modules.grading import is_correct, load_set_items as load_items, normalize_answer_text
+from app.modules.grading import grade_open_writing, is_correct, load_set_items as load_items
 from app.modules.mock_tests.services import readiness
 from app.modules.mock_tests.services.content import (
     exam_version,
@@ -66,7 +66,7 @@ def _lock_attempt(db: Session, luot_id: int, uid: int) -> dict:
     row = db.execute(
         text(f"""
             SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.trang_thai, l.bat_dau_luc, l.nop_luc, l.ly_do_nop,
-                   l.vi_tri_hien_tai, b.nguon, {_remaining_seconds_sql()} AS con_lai_giay
+                   l.vi_tri_hien_tai, b.nguon, b.thoi_luong_phut, {_remaining_seconds_sql()} AS con_lai_giay
             FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             WHERE l.id = :id AND b.loai = 'de_thi' FOR UPDATE
         """),
@@ -78,52 +78,7 @@ def _lock_attempt(db: Session, luot_id: int, uid: int) -> dict:
 
 
 def _grade_single_exam_writing(q: dict, options: dict, student_text: str) -> tuple[float, str, str, str, str] | None:
-    """Chấm tự động câu Viết đoạn / Đặt câu từ hình (`viet_mo`, `dich_cau`) ngay khi nộp đề thi thử."""
-    max_score = float(q.get("diem_toi_da") or 10.0)
-    must_word = (q.get("tu_bat_buoc") or "").strip()
-    img_desc = (q.get("mo_ta_hinh") or "").strip()
-    ref_vi = (q.get("dich_nghia") or "").strip()
-    accepted = [o["noi_dung"] for o in options.get(q["id"], {}).get("chap_nhan", []) if o.get("noi_dung")]
-    rubric = (q.get("tieu_chi_mo_ta") or "Đúng ngữ pháp HSK, sử dụng đúng từ bắt buộc (nếu có) và phù hợp ngữ cảnh hình/đề.").strip()
-
-    if ai_ready():
-        prompt = (
-            f"Chấm câu Viết trong đề thi HSK ({q['dang']}, thang điểm 0..{max_score:g}):\n"
-            f"- Đề bài: {q.get('noi_dung') or '(viết câu theo tranh/từ gợi ý)'}\n"
-            f"- Mô tả tranh (nếu có): {img_desc}\n"
-            f"- Từ bắt buộc phải dùng (nếu có): {must_word}\n"
-            f"- Câu mẫu tham khảo: {' / '.join(accepted) or ref_vi}\n"
-            f"- Tiêu chí chấm: {rubric}\n"
-            f"- Bài làm của thí sinh: {student_text}\n\n"
-            "Hãy chấm công tâm theo chuẩn giám khảo HSK. Nếu thiếu từ bắt buộc hoặc viết sai hoàn toàn ngữ pháp thì trừ điểm tương ứng.\n"
-            'Chỉ trả JSON: {"diem": <so>, "nhan_xet": "...", "cau_sua": "...", "ly_do_sua": "..."}'
-        )
-        raw = json_completion(XIANG_JSON_SYSTEM_PROMPT, prompt)
-        if isinstance(raw, dict) and isinstance(raw.get("diem"), (int, float)):
-            sc = max(0.0, min(max_score, round(float(raw["diem"]), 2)))
-            return (
-                sc,
-                str(raw.get("nhan_xet") or "Đã chấm tự động theo tiêu chí HSK.").strip()[:500],
-                str(raw.get("cau_sua") or (accepted[0] if accepted else "")).strip()[:500],
-                str(raw.get("ly_do_sua") or "").strip()[:500],
-                "ai",
-            )
-
-    # Dự phòng tất định: chỉ kết luận khi chắc chắn (khớp nguyên văn câu mẫu, hoặc thiếu từ bắt buộc).
-    # Không đoán điểm theo số chữ Hán: trả None để câu ở trạng thái chờ Giảng viên chấm (tính 0 điểm tạm thời, chưa xét Đạt).
-    txt = student_text.strip()
-    norm_in = normalize_answer_text(txt)
-    if any(norm_in == normalize_answer_text(a) for a in ([ref_vi] + accepted) if a):
-        return max_score, "Câu viết chính xác ngữ pháp và đúng trọng tâm đề bài.", accepted[0] if accepted else txt, "", "code"
-    if q["dang"] == "viet_mo" and must_word and must_word not in txt:
-        return (
-            round(max_score * 0.2, 2),
-            f"Câu viết chưa có từ bắt buộc «{must_word}».",
-            accepted[0] if accepted else "",
-            f"Đề yêu cầu đặt câu hoàn chỉnh có sử dụng từ «{must_word}».",
-            "code",
-        )
-    return None
+    return grade_open_writing(q, options, student_text, mode="exam", use_ai=ai_ready())
 
 
 def _prepare_writing_grades(db: Session, bo_de_id: int, luot_id: int) -> dict[int, tuple[str, tuple | None]]:
@@ -147,26 +102,6 @@ def _prepare_writing_grades(db: Session, bo_de_id: int, luot_id: int) -> dict[in
     for ans_id, q, txt in tasks:
         graded[ans_id] = (txt, _grade_single_exam_writing(q, options, txt))
     return graded
-
-
-def _close_expired_attempts(db: Session, uid: int) -> None:
-    """Tự động đóng và chấm hoàn tất mọi lượt Thi thử đã hết giờ của học viên."""
-    expired_rows = db.execute(
-        text(f"""
-            SELECT l.id, l.bo_de_id
-            FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
-            WHERE l.nguoi_dung_id = :u AND b.loai = 'de_thi' AND l.trang_thai = 'dang_lam'
-              AND {_remaining_seconds_sql()} <= 0
-        """),
-        {"u": uid},
-    ).mappings().all()
-    for r in expired_rows:
-        lid = int(r["id"])
-        graded_map = _prepare_writing_grades(db, int(r["bo_de_id"]), lid)
-        attempt = _lock_attempt(db, lid, uid)
-        if attempt["trang_thai"] == "dang_lam" and attempt["con_lai_giay"] <= 0:
-            _submit_locked(db, attempt, "het_gio", graded_map)
-            db.commit()
 
 
 def _valid_exams_for_level(db: Session, cap_do_id: int, *, preparation=False) -> list[dict]:
@@ -243,13 +178,6 @@ def _exam_lock_reason(db: Session, uid: int, level: dict) -> str | None:
 
 def get_exam_lobby(db: Session, uid: int) -> dict:
     """Trả thông tin phòng chờ Thi thử bảo mật: không hiện danh sách HSK 1–4 và không tiết lộ tên cấp trước khi thi."""
-    try:
-        _close_expired_attempts(db, uid)
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
-
     levels = [
         dict(r)
         for r in db.execute(
@@ -278,11 +206,12 @@ def get_exam_lobby(db: Session, uid: int) -> dict:
     ).mappings().first()
 
     active_exam = None
-    if open_row and int(open_row["con_lai_giay"] or 0) > 0:
+    if open_row:
         active_exam = {
             "luot_id": int(open_row["luot_id"]),
             "thoi_luong_phut": int(open_row["thoi_luong_phut"]),
-            "con_lai_giay": int(open_row["con_lai_giay"]),
+            "con_lai_giay": max(0, int(open_row["con_lai_giay"])),
+            "cho_gui_lai": int(open_row["con_lai_giay"]) <= 0,
             "on_tong_hop": open_row["nguon"] == readiness.SOURCE,
         }
 
@@ -320,11 +249,10 @@ def get_exam_lobby(db: Session, uid: int) -> dict:
 
 def start_random_exam(db: Session, uid: int, *, preparation=False) -> dict:
     """Tự động rút 1 đề thi thử ngẫu nhiên hợp lệ theo đúng trình độ hiện tại của học viên (AT17, AT18)."""
-    _close_expired_attempts(db, uid)
     try:
         db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
 
-        # AT18: Nếu đang có phiên thi thử còn thời gian -> trả lại đúng phiên đó (không đổi đề, không đặt lại giờ)
+        # AT18: Trở về lượt đang làm hoặc lượt đã hết giờ đang chờ gửi.
         open_row = db.execute(
             text(f"""
                 SELECT l.id, {_remaining_seconds_sql()} AS con_lai_giay
@@ -334,7 +262,7 @@ def start_random_exam(db: Session, uid: int, *, preparation=False) -> dict:
             """),
             {"u": uid},
         ).mappings().first()
-        if open_row and int(open_row["con_lai_giay"]) > 0:
+        if open_row:
             db.commit()
             return {"luot_id": int(open_row["id"]), "tiep_tuc": True}
 
@@ -458,10 +386,33 @@ def _section_state(items: list[dict], vi_tri_hien_tai: int | None) -> tuple[list
     return ordered_skills, ordered_skills[cur_idx], locked_past
 
 
+def resume_after_disconnect(db: Session, luot_id: int, uid: int, moc_bat_dau: str, con_lai_giay: int) -> None:
+    """Phục hồi đồng hồ luyện thi từ mốc trình duyệt lưu khi mất mạng."""
+    try:
+        attempt = _lock_attempt(db, luot_id, uid)
+        if attempt["trang_thai"] != "dang_lam" or str(attempt["bat_dau_luc"]) != moc_bat_dau:
+            db.rollback()
+            return
+        remaining = int(attempt["con_lai_giay"])
+        duration = int(attempt["thoi_luong_phut"]) * 60
+        if con_lai_giay > duration:
+            raise RuleError("Thời gian còn lại không hợp lệ")
+        pause = con_lai_giay - remaining
+        if pause > 0:
+            db.execute(
+                text("UPDATE luot_lam SET bat_dau_luc = DATE_ADD(bat_dau_luc, INTERVAL :pause SECOND) WHERE id = :id"),
+                {"pause": pause, "id": luot_id},
+            )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+
 def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
     attempt = db.execute(
         text(f"""
-            SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.trang_thai, l.vi_tri_hien_tai,
+            SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.trang_thai, l.vi_tri_hien_tai, l.bat_dau_luc,
                    {_remaining_seconds_sql()} AS con_lai_giay
             FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             WHERE l.id = :id AND b.loai = 'de_thi'
@@ -471,18 +422,10 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
     if attempt is None or int(attempt["nguoi_dung_id"]) != uid:
         raise NotFoundError()
 
-    if attempt["trang_thai"] == "dang_lam" and int(attempt["con_lai_giay"] or 0) <= 0:
-        graded_map = _prepare_writing_grades(db, int(attempt["bo_de_id"]), luot_id)
-        try:
-            locked = _lock_attempt(db, luot_id, uid)
-            if locked["trang_thai"] == "dang_lam" and locked["con_lai_giay"] <= 0:
-                _submit_locked(db, locked, "het_gio", graded_map)
-            db.commit()
-        except Exception:
-            db.rollback()
-            raise
-        raw_exam = exam_version(db, int(attempt["bo_de_id"]))
-        return {"id": luot_id, "trang_thai": "da_nop", "de": _mask_exam_after_submit(raw_exam)}
+    remaining = int(attempt["con_lai_giay"])
+    if attempt["trang_thai"] == "dang_lam" and remaining <= 0:
+        db.rollback()
+        return {"id": luot_id, "trang_thai": "cho_gui_lai"}
 
     raw_exam = exam_version(db, int(attempt["bo_de_id"]))
     if attempt["trang_thai"] != "dang_lam":
@@ -521,6 +464,7 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
         "id": luot_id,
         "trang_thai": "dang_lam",
         "con_lai_giay": int(attempt["con_lai_giay"]),
+        "moc_bat_dau": str(attempt["bat_dau_luc"]),
         "con_lai_phan_giay": clock[2] if clock else None,
         "thoi_luong_phan_giay": clock[1] if clock else None,
         "on_tong_hop": raw_exam["nguon"] == readiness.SOURCE,
@@ -534,20 +478,49 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
     }
 
 
+def _store_exam_answer(db: Session, luot_id: int, body) -> None:
+    answer = db.execute(
+        text("SELECT a.id, q.dang, q.cau_cha_id FROM cau_tra_loi a JOIN cau_hoi q ON q.id = a.cau_hoi_id "
+             "WHERE a.luot_lam_id = :l AND a.cau_hoi_id = :q FOR UPDATE"),
+        {"l": luot_id, "q": body.cau_hoi_id},
+    ).mappings().first()
+    if answer is None:
+        raise RuleError("Câu hỏi không thuộc bài thi này")
+    option_id, van_ban = None, None
+    if answer["dang"] in ("chon_mot", "dung_sai", "chon_bo_chung"):
+        if body.van_ban is not None:
+            raise RuleError("Câu này chọn phương án, không nhập chữ")
+        if body.phuong_an_chon_id is not None:
+            owner = answer["cau_cha_id"] if answer["dang"] == "chon_bo_chung" else body.cau_hoi_id
+            ok = db.execute(
+                text("SELECT 1 FROM lua_chon_va_dap_an WHERE id = :o AND cau_hoi_id = :q AND vai_tro = 'lua_chon'"),
+                {"o": body.phuong_an_chon_id, "q": owner},
+            ).first()
+            if not ok:
+                raise RuleError("Phương án không thuộc câu hỏi")
+            option_id = body.phuong_an_chon_id
+    else:
+        if body.phuong_an_chon_id is not None:
+            raise RuleError("Câu này nhập câu trả lời, không chọn phương án")
+        van_ban = (body.van_ban or "").strip() or None
+    trang_thai_tt = "da_tra_loi" if (option_id is not None or van_ban is not None) else "chua_thao_tac"
+    db.execute(
+        text("""UPDATE cau_tra_loi
+                SET phuong_an_chon_id = :o, van_ban = :v, trang_thai_thao_tac = :tt,
+                    xac_nhan_luc = CASE WHEN :tt = 'da_tra_loi' THEN NOW() ELSE NULL END,
+                    phien_ban_luu = phien_ban_luu + 1
+                WHERE id = :id"""),
+        {"o": option_id, "v": van_ban, "tt": trang_thai_tt, "id": answer["id"]},
+    )
+
+
 def save_answer(db: Session, luot_id: int, uid: int, body) -> dict:
     try:
         attempt = _lock_attempt(db, luot_id, uid)
         if attempt["trang_thai"] != "dang_lam":
             raise ConflictError("Bài đã nộp, không sửa được")
         if attempt["con_lai_giay"] <= 0:
-            bo_de_id = int(attempt["bo_de_id"])
-            db.rollback()
-            graded_map = _prepare_writing_grades(db, bo_de_id, luot_id)
-            attempt2 = _lock_attempt(db, luot_id, uid)
-            if attempt2["trang_thai"] == "dang_lam":
-                _submit_locked(db, attempt2, "het_gio", graded_map)
-                db.commit()
-            raise ConflictError("Đã hết giờ, bài được nộp tự động")
+            raise RuleError("Đã hết giờ làm bài. Hãy gửi bài đã lưu.")
 
         # Kiểm tra khóa phần thi một chiều chuẩn HSK máy tính (严禁跨区)
         items, _, _ = load_items(db, int(attempt["bo_de_id"]), luot_id, resolve=True)
@@ -566,39 +539,7 @@ def save_answer(db: Session, luot_id: int, uid: int, body) -> dict:
         if target_item["ky_nang"] != cur_skill:
             raise RuleError("Vui lòng hoàn thành và chốt phần thi hiện tại trước khi làm phần tiếp theo.")
 
-        answer = db.execute(
-            text("SELECT a.id, q.dang, q.cau_cha_id FROM cau_tra_loi a JOIN cau_hoi q ON q.id = a.cau_hoi_id "
-                 "WHERE a.luot_lam_id = :l AND a.cau_hoi_id = :q FOR UPDATE"),
-            {"l": luot_id, "q": body.cau_hoi_id},
-        ).mappings().first()
-        if answer is None:
-            raise RuleError("Câu hỏi không thuộc bài thi này")
-        option_id, van_ban = None, None
-        if answer["dang"] in ("chon_mot", "dung_sai", "chon_bo_chung"):
-            if body.van_ban is not None:
-                raise RuleError("Câu này chọn phương án, không nhập chữ")
-            if body.phuong_an_chon_id is not None:
-                owner = answer["cau_cha_id"] if answer["dang"] == "chon_bo_chung" else body.cau_hoi_id
-                ok = db.execute(
-                    text("SELECT 1 FROM lua_chon_va_dap_an WHERE id = :o AND cau_hoi_id = :q AND vai_tro = 'lua_chon'"),
-                    {"o": body.phuong_an_chon_id, "q": owner},
-                ).first()
-                if not ok:
-                    raise RuleError("Phương án không thuộc câu hỏi")
-                option_id = body.phuong_an_chon_id
-        else:
-            if body.phuong_an_chon_id is not None:
-                raise RuleError("Câu này nhập câu trả lời, không chọn phương án")
-            van_ban = (body.van_ban or "").strip() or None
-        trang_thai_tt = "da_tra_loi" if (option_id is not None or van_ban is not None) else "chua_thao_tac"
-        db.execute(
-            text("""UPDATE cau_tra_loi
-                    SET phuong_an_chon_id = :o, van_ban = :v, trang_thai_thao_tac = :tt,
-                        xac_nhan_luc = CASE WHEN :tt = 'da_tra_loi' THEN NOW() ELSE NULL END,
-                        phien_ban_luu = phien_ban_luu + 1
-                    WHERE id = :id"""),
-            {"o": option_id, "v": van_ban, "tt": trang_thai_tt, "id": answer["id"]},
-        )
+        _store_exam_answer(db, luot_id, body)
         # Chỉ cập nhật vị trí nếu vị trí đó nằm trong đúng phần đang mở
         valid_cur_nos = {int(it["so_cau"]) for it in items if not it["la_cau_vi_du"] and it["ky_nang"] == cur_skill}
         if body.vi_tri and int(body.vi_tri) in valid_cur_nos:
@@ -619,14 +560,7 @@ def advance_section(db: Session, luot_id: int, uid: int) -> dict:
         if attempt.get("nguon") in _TIMED_SOURCES:
             raise RuleError("Hệ thống tự chuyển phần khi hết thời gian của phần hiện tại.")
         if attempt["con_lai_giay"] <= 0:
-            bo_de_id = int(attempt["bo_de_id"])
-            db.rollback()
-            graded_map = _prepare_writing_grades(db, bo_de_id, luot_id)
-            attempt2 = _lock_attempt(db, luot_id, uid)
-            if attempt2["trang_thai"] == "dang_lam":
-                _submit_locked(db, attempt2, "het_gio", graded_map)
-                db.commit()
-            raise ConflictError("Đã hết giờ, bài được nộp tự động")
+            raise RuleError("Đã hết giờ làm bài. Hãy gửi bài đã lưu.")
 
         items, _, _ = load_items(db, int(attempt["bo_de_id"]), luot_id, resolve=True)
         answers = _answers(db, luot_id)
@@ -734,7 +668,9 @@ def _submit_locked(
     )
 
 
-def submit_attempt(db: Session, luot_id: int, uid: int, het_gio: bool = False) -> dict:
+def submit_attempt(
+    db: Session, luot_id: int, uid: int, het_gio: bool = False, dap_an_luu=None
+) -> dict:
     """Nộp bài Thi thử: chặn nộp tay khi còn câu trống (AT19); cho phép cưỡng chế thu bài khi hết giờ."""
     snap = db.execute(
         text(f"""
@@ -753,7 +689,9 @@ def submit_attempt(db: Session, luot_id: int, uid: int, het_gio: bool = False) -
 
     remaining = int(snap["con_lai_giay"] or 0)
     timed = snap.get("nguon") in _TIMED_SOURCES
-    is_timeout = remaining <= 0 or (not timed and het_gio and remaining <= 5)
+    is_timeout = remaining <= 0
+    if het_gio and not is_timeout:
+        raise RuleError("Bài thi chưa hết giờ. Vui lòng thử gửi lại khi đồng hồ kết thúc.")
     if timed and not is_timeout:
         exam = exam_version(db, int(snap["bo_de_id"]))
         clock = _section_clock(exam, remaining)
@@ -783,6 +721,29 @@ def submit_attempt(db: Session, luot_id: int, uid: int, het_gio: bool = False) -
                 f"Hãy hoàn thành tất cả các câu trước khi nộp bài."
             )
 
+    if dap_an_luu and remaining > 0:
+        raise RuleError("Bài thi chưa hết giờ. Hãy đồng bộ đáp án trước khi nộp.")
+
+    if dap_an_luu:
+        try:
+            attempt = _lock_attempt(db, luot_id, uid)
+            if attempt["trang_thai"] != "dang_lam":
+                db.rollback()
+                return {"trang_thai": attempt["trang_thai"], "ly_do_nop": attempt["ly_do_nop"]}
+            if attempt["con_lai_giay"] <= 0:
+                items, _, _ = load_items(db, int(attempt["bo_de_id"]), luot_id, resolve=True)
+                question_ids = {int(item["cau_hoi_id"]) for item in items if not item["la_cau_vi_du"]}
+                seen = set()
+                for answer in dap_an_luu:
+                    if answer.cau_hoi_id not in question_ids or answer.cau_hoi_id in seen:
+                        raise RuleError("Danh sách đáp án khôi phục không hợp lệ")
+                    seen.add(answer.cau_hoi_id)
+                    _store_exam_answer(db, luot_id, answer)
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+
     # Chấm trước câu Viết bằng AI ngoài khóa giao dịch để không giữ kết nối MySQL
     graded_map = _prepare_writing_grades(db, int(snap["bo_de_id"]), luot_id)
 
@@ -791,7 +752,9 @@ def submit_attempt(db: Session, luot_id: int, uid: int, het_gio: bool = False) -
         if attempt["trang_thai"] != "dang_lam":
             db.commit()
             return {"trang_thai": attempt["trang_thai"], "ly_do_nop": attempt["ly_do_nop"]}
-        timed_out = attempt["con_lai_giay"] <= 0 or (not timed and het_gio and attempt["con_lai_giay"] <= 5)
+        timed_out = attempt["con_lai_giay"] <= 0
+        if het_gio and not timed_out:
+            raise RuleError("Bài thi chưa hết giờ. Vui lòng thử gửi lại khi đồng hồ kết thúc.")
         final_reason = "het_gio" if timed_out else "nop_tay"
         _submit_locked(db, attempt, final_reason, graded_map)
         db.commit()
@@ -940,12 +903,6 @@ def get_result(db: Session, luot_id: int, uid: int) -> dict:
 
 
 def history(db: Session, uid: int) -> list[dict]:
-    try:
-        _close_expired_attempts(db, uid)
-        db.commit()
-    except Exception:
-        db.rollback()
-
     rows = db.execute(
         text(f"""
             SELECT l.id, l.bo_de_id, l.trang_thai, l.bat_dau_luc, l.nop_luc, l.ly_do_nop,

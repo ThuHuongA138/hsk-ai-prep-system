@@ -74,12 +74,14 @@ function Explain({ mode, item }) {
 }
 
 // Hỏi Xiang chỉ mở khi xem lại sau khi nộp (tắt hoàn toàn trong phòng thi)
-function Ask({ mode, item, luotId }) {
+function Ask({ mode, item, luotId, allowReports }) {
   if (mode !== "review" || !luotId || item.la_cau_vi_du) return null;
   return (
     <div className="xp-ask">
       <XiangChat key={item.cau_hoi.id} luotId={luotId} cauHoiId={item.cau_hoi.id} />
-      <ReportQuestionButton luotId={luotId} cauHoiId={item.cau_hoi.id} writing={["viet_mo", "dich_cau"].includes(item.cau_hoi.dang)} />
+      {allowReports && (
+        <ReportQuestionButton luotId={luotId} cauHoiId={item.cau_hoi.id} writing={["viet_mo", "dich_cau"].includes(item.cau_hoi.dang)} />
+      )}
     </div>
   );
 }
@@ -351,7 +353,12 @@ function TextAnswer({ item, mode, onText, disabled, multiline }) {
         placeholder={multiline ? "Nhập đoạn văn chữ Hán bằng bộ gõ Pinyin…" : "Nhập đáp án chữ Hán…"}
         aria-label={`Câu trả lời câu ${item.so_cau}`}
         disabled={disabled || mode === "review"}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => {
+          const nextValue = e.target.value;
+          valueRef.current = nextValue;
+          setValue(nextValue);
+          if (mode === "do" && !navigator.onLine) onText?.(item, nextValue);
+        }}
         onPaste={blockPasteOrDrop}
         onDrop={blockPasteOrDrop}
         onBlur={() => value !== saved && onText(item, value)}
@@ -379,6 +386,7 @@ export function GroupBlock({
   onPick,
   disabled,
   luotId,
+  allowReports,
   showItemAudio = false,
   maxAudioPlays = 1,
   activeQuestionNo = null,
@@ -520,7 +528,7 @@ export function GroupBlock({
             )}
             <Mark mode={mode} item={item} />
             <Explain mode={mode} item={item} />
-            <Ask mode={mode} item={item} luotId={luotId} />
+            <Ask mode={mode} item={item} luotId={luotId} allowReports={allowReports} />
           </div>
         );
       })}
@@ -535,7 +543,7 @@ export function GroupBlock({
   );
 }
 
-export default function ExamPaper({ sections, passages, mode, onPick, onText, disabled, audioUrl, luotId }) {
+export default function ExamPaper({ sections, passages, mode, onPick, onText, disabled, audioUrl, luotId, allowReports }) {
   return (
     <div className="xp-paper">
       {sections.map((section) => (
@@ -568,6 +576,7 @@ export default function ExamPaper({ sections, passages, mode, onPick, onText, di
                     onPick={onPick}
                     disabled={disabled}
                     luotId={luotId}
+                    allowReports={allowReports}
                     showItemAudio={section.ky_nang === "nghe" && !audioUrl}
                   />
                 ) : (
@@ -582,7 +591,7 @@ export default function ExamPaper({ sections, passages, mode, onPick, onText, di
                       showItemAudio={section.ky_nang === "nghe" && !audioUrl}
                     />
                     <Explain mode={mode} item={block.items[0]} />
-                    <Ask mode={mode} item={block.items[0]} luotId={luotId} />
+                    <Ask mode={mode} item={block.items[0]} luotId={luotId} allowReports={allowReports} />
                   </div>
                 )
               )}

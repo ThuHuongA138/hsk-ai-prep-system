@@ -3,6 +3,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.core.auth_config import AUTH_RESEND_MIN_SECONDS, AUTH_TOKEN_TTL_MINUTES
+from app.database.session import SessionLocal
 from app.integrations.email.smtp_sender import EmailSendError
 from app.modules.auth.repositories.find_user_by_email import find_user_by_email
 from app.modules.auth.repositories.save_account_token import issue_account_token
@@ -27,45 +28,26 @@ GENERIC_MESSAGE = (
 
 
 def request_password_reset(db: Session, email: str, dia_chi_ip: str) -> dict:
-    """Trả {"message", "gui_email"}; "gui_email" là dữ liệu nội bộ để gửi nền, không trả cho client."""
+    """Kiểm tra hạn mức trước khi lên lịch gửi nền."""
     email = normalize_email(email)
     check_and_record_request(db, PURPOSE, email, dia_chi_ip)  # Tự commit; lỗi giới hạn ném ra
-    token, bam_token = generate_token()
+    return {"message": GENERIC_MESSAGE, "email": email}
 
-    try:
-        user = find_user_by_email(db, email)
+
+def deliver_password_reset_email(email: str) -> None:
+    with SessionLocal() as db:
+        user = find_user_by_email(db, email, for_update=True)
         if user is None or user["trang_thai"] != ACTIVE:
-            db.rollback()
-            return {"message": GENERIC_MESSAGE, "gui_email": None}
-
-        recipient = {"ma_nguoi_dung": user["ma_nguoi_dung"], "email": user["email"], "ho_ten": user["ho_ten"]}
-
-        if not user["mat_khau_bam"]:
-            # Tài khoản chỉ dùng Google: không tạo token, chỉ gửi hướng dẫn
-            db.rollback()
-            return {"message": GENERIC_MESSAGE, "gui_email": {**recipient, "loai": "google", "token": None}}
-
-        # Cấp token mới, đồng thời vô hiệu các liên kết đặt lại cũ chưa dùng
+            return
+        try:
+            if not user["mat_khau_bam"]:
+                db.rollback()
+                send_google_account_notice(user["email"], user["ho_ten"])
+                return
+            token, bam_token = generate_token()
+            send_password_reset_email(user["email"], user["ho_ten"], token)
+        except EmailSendError:
+            logger.warning("Gửi email đặt lại mật khẩu thất bại, ma_nguoi_dung=%s", user["ma_nguoi_dung"])
+            return
         issue_account_token(db, user["ma_nguoi_dung"], PURPOSE, bam_token, AUTH_TOKEN_TTL_MINUTES)
         db.commit()
-    except Exception:
-        db.rollback()
-        raise
-
-    return {"message": GENERIC_MESSAGE, "gui_email": {**recipient, "loai": "dat_lai", "token": token}}
-
-
-def deliver_password_reset_email(
-    loai: str, ma_nguoi_dung: int, email: str, ho_ten: str, token: str | None
-) -> None:
-    # Chạy nền sau khi đã trả phản hồi; lỗi chỉ ghi log (không ghi token/email)
-    try:
-        if loai == "google":
-            send_google_account_notice(email, ho_ten)
-        else:
-            send_password_reset_email(email, ho_ten, token)
-    except EmailSendError as error:
-        logger.warning(
-            "Gửi email đặt lại mật khẩu thất bại, ma_nguoi_dung=%s, loai=%s, loi=%s",
-            ma_nguoi_dung, loai, error,
-        )

@@ -2,14 +2,14 @@
 do AI chấm (bao_loi.loai = 'cham_sai') và xem phản hồi của Giảng viên.
 
 Quy tắc:
-- Chỉ báo được câu trong lượt làm của chính mình, và chỉ SAU KHI câu đã được kiểm tra (Ôn luyện) hoặc lượt đã nộp
-  (Thi thử): không dùng báo lỗi để dò đáp án trong lúc làm bài.
-- Mỗi câu trả lời chỉ có một báo lỗi đang mở (chỉ mục duy nhất uq_bao_loi_dang_mo trong CSDL).
+- Chỉ gửi yêu cầu cho câu trong lượt Thi thử đã nộp của chính mình.
+- Mỗi loại phản ánh chỉ có một yêu cầu đang mở cho mỗi câu trả lời.
+- Mỗi tài khoản gửi tối đa 5 yêu cầu báo lỗi hoặc phúc khảo mỗi ngày.
 - Báo lỗi đổ về trang "Báo lỗi nội dung" của Giảng viên; kết luận và phản hồi hiện lại cho học viên.
 """
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.database.integrity import is_duplicate_key
 from app.database.session import get_db
 from app.modules.common.service_errors import ConflictError, NotFoundError, RuleError, run_service
+from app.modules.mock_tests.services.readiness import SOURCE as PREPARATION_SOURCE
 from app.modules.questions.schemas.question_payload import _clean_text
 from app.security.require_student import require_student
 
@@ -34,6 +35,7 @@ KIND_VI = {
     "cham_sai_viet": "Xin phúc khảo điểm bài Viết",
 }
 WRITING_TYPES = ("viet_mo", "dich_cau")
+DAILY_REPORT_LIMIT = 5
 
 
 class ReportIn(BaseModel):
@@ -55,15 +57,20 @@ def post_report(body: ReportIn, db: Session = Depends(get_db), student: dict = D
     uid = student["ma_nguoi_dung"]
 
     def action():
+        # Kết thúc giao dịch đọc của bước xác thực. Khóa tài khoản trước khi đọc
+        # hạn mức để các yêu cầu đồng thời đều thấy những lượt vừa được lưu.
+        db.rollback()
+        db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
         row = db.execute(text("""
-            SELECT a.id, a.xac_nhan_luc, l.trang_thai, l.nguoi_dung_id, q.dang
+            SELECT a.id, l.trang_thai, l.nguoi_dung_id, q.dang, b.loai, b.nguon
             FROM cau_tra_loi a JOIN luot_lam l ON l.id = a.luot_lam_id JOIN cau_hoi q ON q.id = a.cau_hoi_id
+            LEFT JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
             WHERE a.luot_lam_id = :l AND a.cau_hoi_id = :q
         """), {"l": body.luot_lam_id, "q": body.cau_hoi_id}).mappings().first()
         if row is None or row["nguoi_dung_id"] != uid:
             raise NotFoundError()
-        if row["xac_nhan_luc"] is None and row["trang_thai"] != "da_nop":
-            raise RuleError("Chỉ báo lỗi sau khi câu đã được kiểm tra hoặc bài đã nộp")
+        if row["loai"] != "de_thi" or row["nguon"] == PREPARATION_SOURCE or row["trang_thai"] != "da_nop":
+            raise RuleError("Chỉ gửi báo lỗi hoặc phúc khảo sau khi đã nộp bài Thi thử.")
         regrade = body.loai_loi == "cham_sai_viet"
         graded_round = None
         if regrade:
@@ -76,6 +83,23 @@ def post_report(body: ReportIn, db: Session = Depends(get_db), student: dict = D
             ).scalar()
             if graded_round is None:
                 raise RuleError("Câu này chưa có kết quả chấm để phúc khảo")
+        today_count = db.execute(text("""
+            SELECT COUNT(*)
+            FROM bao_loi_va_phuc_khao b
+            JOIN cau_tra_loi a ON a.id = b.cau_tra_loi_id
+            JOIN luot_lam l ON l.id = a.luot_lam_id
+            JOIN noi_dung_luyen_thi d ON d.id = l.bo_de_id
+            WHERE l.nguoi_dung_id = :u
+              AND d.loai = 'de_thi' AND COALESCE(d.nguon, '') <> :prep_source
+              AND b.tao_luc >= CURDATE()
+        """), {"u": uid, "prep_source": PREPARATION_SOURCE}).scalar_one()
+        if today_count >= DAILY_REPORT_LIMIT:
+            db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Bạn đã đạt giới hạn {DAILY_REPORT_LIMIT} yêu cầu báo lỗi hoặc phúc khảo hôm nay. "
+                       "Vui lòng thử lại vào ngày mai.",
+            )
         try:
             if regrade:
                 db.execute(

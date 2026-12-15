@@ -13,7 +13,7 @@ import { useNavigate, useNavigationType, useParams } from "react-router-dom";
 import Icon from "../../../shared/components/Icon.jsx";
 import { mediaUrl } from "../../../shared/utils/format.js";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
-import { advanceExamSection, getAttempt, saveAnswer, submitAttempt } from "../api/mockTestApi.js";
+import { advanceExamSection, getAttempt, resumeExam, saveAnswer, submitAttempt } from "../api/mockTestApi.js";
 import { GroupBlock, SingleRow } from "../components/ExamPaper.jsx";
 import ExamShell from "../components/ExamShell.jsx";
 import ProctoredAudioPlayer from "../components/ProctoredAudioPlayer.jsx";
@@ -53,6 +53,28 @@ function clearSessionAudioKeys(id) {
   }
 }
 
+function loadPendingAnswers(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function storePendingAnswers(key, answers) {
+  try {
+    if (Object.keys(answers).length) localStorage.setItem(key, JSON.stringify(answers));
+    else localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isConnectionFailure(error) {
+  return error?.status === 0 || error?.status === 408 || error?.status === 429 || error?.status >= 500;
+}
+
 export default function ExamSessionPage() {
   const { luotId } = useParams();
   const { token, user } = useAuth();
@@ -83,7 +105,21 @@ export default function ExamSessionPage() {
   const restoredInitRef = useRef(false);
   const canvasRef = useRef(null);
   const mountedRef = useRef(true);
-  const retryTimerRef = useRef(null);
+  const [awaitingUpload, setAwaitingUpload] = useState(false);
+  const [sendingUpload, setSendingUpload] = useState(false);
+  const [reconnectVersion, setReconnectVersion] = useState(0);
+  const [pausedSeconds, setPausedSeconds] = useState(null);
+  const [resumedClock, setResumedClock] = useState(false);
+  const pausedClock = useRef(null);
+  const pausedClockKey = useRef(null);
+  const clockRevision = useRef(null);
+  const pendingKey = `xianglingo-exam-pending-${user?.ma_nguoi_dung ?? user?.id}-${luotId}`;
+  const clockKey = pendingKey + "-clock";
+  const pendingAnswers = useRef({});
+  const uploadLocked = useRef(false);
+  const uploadInFlight = useRef(false);
+  const totalDeadline = useRef(null);
+  const expiryFlushed = useRef(false);
   const saveQueueRef = useRef(Promise.resolve());
   const saveSeqByQRef = useRef({});
   const timedSections = data?.con_lai_phan_giay != null;
@@ -98,16 +134,17 @@ export default function ExamSessionPage() {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
     };
   }, []);
 
   const goResult = useCallback(() => {
     submittedRef.current = true;
+    storePendingAnswers(pendingKey, {});
+    storePendingAnswers(clockKey, {});
     if (mountedRef.current) {
       navigate(`/thi-thu/ket-qua/${luotId}`, { replace: true });
     }
-  }, [navigate, luotId]);
+  }, [navigate, luotId, pendingKey, clockKey]);
 
   function handleFontChange(nextScale) {
     setFontScale(nextScale);
@@ -118,25 +155,61 @@ export default function ExamSessionPage() {
     }
   }
 
-  const submit = useCallback(
-    async (isTimeout = false, retryCount = 0) => {
-      if (submittedRef.current) return;
-      submittedRef.current = true;
-      if (retryTimerRef.current) {
-        clearTimeout(retryTimerRef.current);
-        retryTimerRef.current = null;
+  const uploadExpired = useCallback(async () => {
+    if (uploadInFlight.current || submittedRef.current) return;
+    uploadLocked.current = true;
+    setAwaitingUpload(true);
+    setRemaining(0);
+    setConfirmOpen(false);
+    setSectionConfirmOpen(false);
+
+    if (!navigator.onLine) {
+      setError("Đã hết giờ. Hệ thống sẽ gửi bài đã lưu khi có mạng lại.");
+      return;
+    }
+    uploadInFlight.current = true;
+    setSendingUpload(true);
+    setError("");
+    try {
+      await saveQueueRef.current;
+      const answers = Object.values(pendingAnswers.current).map(({ body }) => body);
+      const result = await submitAttempt(token, luotId, true, answers);
+      if (!mountedRef.current) return;
+      if (result.trang_thai === "da_nop") {
+        clearSessionAudioKeys(luotId);
+        goResult();
+      } else {
+        setError("Chưa xác nhận được bài đã nộp. Hãy kiểm tra kết nối rồi thử gửi lại.");
       }
-      // Xả ngay bản nháp chữ đang gõ và đợi mọi PUT lưu câu hoàn tất trước khi nộp
+    } catch (err) {
+      if (mountedRef.current) {
+        setError(isConnectionFailure(err)
+          ? "Chưa xác nhận được bài đã nộp. Hãy kết nối lại rồi gửi bài đã lưu."
+          : err?.message || "Không gửi được bài đã lưu.");
+      }
+    } finally {
+      uploadInFlight.current = false;
+      if (mountedRef.current) setSendingUpload(false);
+    }
+  }, [token, luotId, goResult]);
+
+  const submit = useCallback(
+    async (isTimeout = false) => {
+      if (submittedRef.current || uploadLocked.current) return;
       window.dispatchEvent(new Event("xianglingo:flush-exam-draft"));
       if (isTimeout) {
-        setConfirmOpen(false);
-        setSectionConfirmOpen(false);
+        await uploadExpired();
+        return;
       }
+      submittedRef.current = true;
       setSubmitting(true);
       setError("");
       try {
         await saveQueueRef.current;
-        await submitAttempt(token, luotId, isTimeout);
+        if (Object.keys(pendingAnswers.current).length) {
+          throw new Error("Còn câu trả lời chưa đồng bộ. Hãy kiểm tra kết nối trước khi nộp bài.");
+        }
+        await submitAttempt(token, luotId);
         try {
           localStorage.removeItem(flagKey(luotId));
         } catch {
@@ -150,29 +223,38 @@ export default function ExamSessionPage() {
           goResult();
           return;
         }
-        const canRetry = isTimeout && retryCount < 4 && err?.status !== 401 && err?.status !== 403;
-        if (canRetry) {
-          submittedRef.current = false;
-          setError("Đang kết nối lại để nộp bài tự động…");
-          retryTimerRef.current = setTimeout(() => {
-            if (mountedRef.current) submit(isTimeout, retryCount + 1);
-          }, (retryCount + 1) * 2000);
-          return;
-        }
         submittedRef.current = false;
         setSubmitting(false);
         setConfirmOpen(false);
         setError(err?.message || "Nộp bài thất bại, hãy kiểm tra mạng rồi bấm Nộp bài lại");
       }
     },
-    [token, luotId, goResult]
+    [token, luotId, goResult, uploadExpired]
   );
+
+  const pauseForDisconnect = useCallback(() => {
+    if (uploadLocked.current || submittedRef.current || pausedClock.current || !clockRevision.current || !totalDeadline.current) return;
+    const seconds = Math.max(0, Math.ceil((totalDeadline.current - Date.now()) / 1000));
+    if (!seconds) return;
+    const snapshot = { moc_bat_dau: clockRevision.current, con_lai_giay: seconds };
+    pausedClock.current = snapshot;
+    pausedClockKey.current = clockKey;
+    storePendingAnswers(clockKey, snapshot);
+    setPausedSeconds(seconds);
+    window.dispatchEvent(new Event("xianglingo:flush-exam-draft"));
+  }, [clockKey]);
 
   const applyAttempt = useCallback((attempt) => {
     const seconds = attempt.con_lai_phan_giay ?? attempt.con_lai_giay;
     deadline.current = Date.now() + seconds * 1000;
+    totalDeadline.current = Date.now() + attempt.con_lai_giay * 1000;
+    clockRevision.current = attempt.moc_bat_dau;
+    expiryFlushed.current = false;
     setData(attempt);
-    setItems(attempt.cau_hoi);
+    setItems(attempt.cau_hoi.map((item) => {
+      const pending = pendingAnswers.current[item.cau_hoi.id];
+      return pending ? { ...item, tra_loi: { ...item.tra_loi, ...pending.body } } : item;
+    }));
     setActiveSkill(attempt.ky_nang_hien_tai || null);
     setLockedSkills(attempt.cac_phan_da_khoa || []);
     setCurrent(attempt.vi_tri_hien_tai);
@@ -189,6 +271,15 @@ export default function ExamSessionPage() {
     restoredInitRef.current = false;
     saveQueueRef.current = Promise.resolve();
     saveSeqByQRef.current = {};
+    pendingAnswers.current = loadPendingAnswers(pendingKey);
+    const savedClock = (pausedClockKey.current === clockKey && pausedClock.current) || loadPendingAnswers(clockKey);
+    pausedClock.current = savedClock.moc_bat_dau ? savedClock : null;
+    pausedClockKey.current = clockKey;
+    setPausedSeconds(pausedClock.current?.con_lai_giay ?? null);
+    uploadLocked.current = false;
+    totalDeadline.current = null;
+    setAwaitingUpload(false);
+    setSendingUpload(false);
     setFlags(readFlags(luotId));
     setListeningTapeEnded(false);
     setLowWarnDismissed(false);
@@ -201,9 +292,20 @@ export default function ExamSessionPage() {
     setData(null);
     setItems([]);
 
-    getAttempt(token, luotId, controller.signal)
-      .then((d) => {
+    if (pausedClock.current && !navigator.onLine) return () => controller.abort();
+    const resumeSnapshot = pausedClock.current;
+    const loading = resumeSnapshot
+      ? resumeExam(token, luotId, resumeSnapshot, controller.signal)
+      : getAttempt(token, luotId, controller.signal);
+    loading.then((d) => {
         if (controller.signal.aborted) return;
+        pausedClock.current = null;
+        storePendingAnswers(clockKey, {});
+        setPausedSeconds(null);
+        if (d.trang_thai === "cho_gui_lai") {
+          uploadExpired();
+          return;
+        }
         if (d.trang_thai !== "dang_lam") {
           if (navType === "POP") {
             submittedRef.current = true;
@@ -214,31 +316,44 @@ export default function ExamSessionPage() {
           return;
         }
         applyAttempt(d);
+        if (resumeSnapshot) setResumedClock(true);
       })
       .catch((err) => !controller.signal.aborted && err?.name !== "AbortError" && setError(err?.message || "Không tải được bài thi"));
     return () => controller.abort();
-  }, [token, luotId, goResult, navType, navigate, applyAttempt]);
+  }, [token, luotId, goResult, navType, navigate, applyAttempt, pendingKey, clockKey, reconnectVersion, uploadExpired]);
 
   useEffect(() => {
     if (!data) return undefined;
     const controller = new AbortController();
     let syncing = false;
     const timer = setInterval(async () => {
+      if (!navigator.onLine) pauseForDisconnect();
+      if (pausedClock.current || uploadLocked.current) return;
       const left = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
       setRemaining(left);
-      if (timedSections && left === 1) window.dispatchEvent(new Event("xianglingo:flush-exam-draft"));
-      if (left > 0 || syncing || submittedRef.current) return;
-      if (!timedSections) {
+      if (uploadLocked.current) return;
+      if (left <= 1 && !expiryFlushed.current) {
+        expiryFlushed.current = true;
+        window.dispatchEvent(new Event("xianglingo:flush-exam-draft"));
+      }
+      if (syncing || submittedRef.current) return;
+      if (Date.now() >= totalDeadline.current) {
         clearInterval(timer);
         submit(true);
         return;
       }
+      if (left > 0 || !timedSections || !navigator.onLine) return;
       syncing = true;
       try {
         await saveQueueRef.current;
         if (controller.signal.aborted || submittedRef.current) return;
         const updated = await getAttempt(token, luotId, controller.signal);
         if (controller.signal.aborted || submittedRef.current) return;
+        if (updated.trang_thai === "cho_gui_lai") {
+          clearInterval(timer);
+          uploadExpired();
+          return;
+        }
         if (updated.trang_thai !== "dang_lam") {
           clearSessionAudioKeys(luotId);
           goResult();
@@ -256,7 +371,7 @@ export default function ExamSessionPage() {
       clearInterval(timer);
       controller.abort();
     };
-  }, [data, timedSections, token, luotId, submit, applyAttempt, goResult]);
+  }, [data, timedSections, token, luotId, submit, applyAttempt, goResult, uploadExpired, pauseForDisconnect]);
 
   const toggleFlag = useCallback(
     (no) => {
@@ -293,10 +408,14 @@ export default function ExamSessionPage() {
 
   const persist = useCallback(
     (item, patch, { rollbackOnError = true } = {}) => {
+      if (uploadLocked.current || submittedRef.current) return;
       const qId = item.cau_hoi.id;
+      const body = { cau_hoi_id: qId, ...patch, vi_tri: item.so_cau };
       const previous = item.tra_loi;
       const seq = (saveSeqByQRef.current[qId] || 0) + 1;
       saveSeqByQRef.current[qId] = seq;
+      pendingAnswers.current[qId] = { body, skill: item.ky_nang };
+      const savedOnDevice = storePendingAnswers(pendingKey, pendingAnswers.current);
       setItems((list) =>
         list.map((i) => (i.cau_hoi.id === qId ? { ...i, tra_loi: { ...i.tra_loi, ...patch } } : i))
       );
@@ -306,12 +425,32 @@ export default function ExamSessionPage() {
       const task = saveQueueRef.current.then(async () => {
         try {
           if (saveSeqByQRef.current[qId] !== seq) return;
-          const res = await saveAnswer(token, luotId, { cau_hoi_id: qId, ...patch, vi_tri: item.so_cau });
+          if (!navigator.onLine) {
+            setError(savedOnDevice ? "Đáp án đã lưu trên thiết bị, chờ kết nối." : "Không lưu được vào thiết bị. Hãy giữ trang này mở.");
+            return;
+          }
+          const res = await saveAnswer(token, luotId, body);
+          if (saveSeqByQRef.current[qId] === seq) {
+            delete pendingAnswers.current[qId];
+            storePendingAnswers(pendingKey, pendingAnswers.current);
+          }
           if (mountedRef.current && res.con_lai_phan_giay == null) {
             deadline.current = Date.now() + res.con_lai_giay * 1000;
+            totalDeadline.current = deadline.current;
           }
         } catch (err) {
           if (!mountedRef.current) return;
+          if (isConnectionFailure(err)) {
+            setError(savedOnDevice
+              ? "Đáp án chưa đồng bộ được lưu trên thiết bị này."
+              : "Không lưu được vào bộ nhớ thiết bị. Hãy giữ trang này mở để gửi lại.");
+            return;
+          }
+          if (err?.status === 422 && (uploadLocked.current || Date.now() >= deadline.current)) return;
+          if (saveSeqByQRef.current[qId] === seq) {
+            delete pendingAnswers.current[qId];
+            storePendingAnswers(pendingKey, pendingAnswers.current);
+          }
           if (rollbackOnError && saveSeqByQRef.current[qId] === seq) {
             setItems((list) => list.map((i) => (i.cau_hoi.id === qId ? { ...i, tra_loi: previous } : i)));
           }
@@ -327,8 +466,46 @@ export default function ExamSessionPage() {
       saveQueueRef.current = task;
       return task;
     },
-    [token, luotId, goResult]
+    [token, luotId, goResult, pendingKey]
   );
+
+  useEffect(() => {
+    const reconnect = () => {
+      if (pausedClock.current) {
+        setReconnectVersion((n) => n + 1);
+      } else if (uploadLocked.current) {
+        uploadExpired();
+      } else if (!data) {
+        setReconnectVersion((n) => n + 1);
+      } else if (Date.now() < deadline.current) {
+        for (const item of items) {
+          const pending = pendingAnswers.current[item.cau_hoi.id];
+          if (pending?.skill === activeSkill) {
+            const { phuong_an_chon_id, van_ban } = pending.body;
+            persist(item, { phuong_an_chon_id, van_ban });
+          }
+        }
+      }
+    };
+    window.addEventListener("online", reconnect);
+    window.addEventListener("offline", pauseForDisconnect);
+    return () => {
+      window.removeEventListener("online", reconnect);
+      window.removeEventListener("offline", pauseForDisconnect);
+    };
+  }, [data, items, activeSkill, persist, uploadExpired, pauseForDisconnect]);
+
+  useEffect(() => {
+    if (!resumedClock || !data) return;
+    setResumedClock(false);
+    for (const item of items) {
+      const pending = pendingAnswers.current[item.cau_hoi.id];
+      if (pending?.skill === activeSkill) {
+        const { phuong_an_chon_id, van_ban } = pending.body;
+        persist(item, { phuong_an_chon_id, van_ban });
+      }
+    }
+  }, [resumedClock, data, items, activeSkill, persist]);
 
   const onPick = useCallback(
     (item, optionId) => {
@@ -576,6 +753,30 @@ export default function ExamSessionPage() {
     toggleFlag,
   ]);
 
+  if (pausedSeconds !== null) {
+    return (
+      <ExamShell title="Đã tạm dừng vì mất kết nối">
+        <p>Còn {Math.floor(pausedSeconds / 60)} phút {pausedSeconds % 60} giây. Khi có mạng, hệ thống sẽ khôi phục đồng hồ và cho bạn làm tiếp.</p>
+        {error && <p role="alert" className="lv-alert">{error}</p>}
+        <button type="button" className="xbtn" onClick={() => setReconnectVersion((n) => n + 1)}>
+          Kết nối lại
+        </button>
+      </ExamShell>
+    );
+  }
+
+  if (awaitingUpload) {
+    return (
+      <ExamShell title="Đã hết giờ làm bài">
+        <p>Đáp án chưa đồng bộ được giữ trên thiết bị này. Hệ thống sẽ gửi bài khi thiết bị kết nối lại.</p>
+        {error && <p role="alert" className="lv-alert">{error}</p>}
+        <button type="button" className="xbtn" onClick={uploadExpired} disabled={sendingUpload}>
+          {sendingUpload ? "Đang gửi bài…" : "Gửi bài đã lưu"}
+        </button>
+      </ExamShell>
+    );
+  }
+
   if (error && !data) {
     return (
       <ExamShell title="Phòng thi thử">
@@ -601,7 +802,7 @@ export default function ExamSessionPage() {
   const candidateInfo = {
     name: user?.ho_ten || "Thí sinh dự thi",
     code: `SBD ${String(user?.id || 0).padStart(4, "0")}-${luotId}`,
-    saveText: saving > 0 ? "Đang lưu…" : "✓ Đã lưu",
+    saveText: saving > 0 ? "Đang lưu…" : Object.keys(pendingAnswers.current).length ? "Chưa đồng bộ" : "✓ Đã lưu",
   };
 
   // Thanh tiến trình 3 phần một chiều đặt ngay trung tâm Header chuẩn HSK机考
@@ -1174,7 +1375,7 @@ export default function ExamSessionPage() {
                     onClick={() => setConfirmOpen(false)}
                     disabled={submitting}
                   >
-                    Quay lại rà bài
+                    Quay lại làm bài
                   </button>
                 </div>
               </>

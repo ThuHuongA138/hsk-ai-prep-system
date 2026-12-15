@@ -9,6 +9,7 @@ Chỉ bước Duyệt mới ghi CSDL: lưu + đăng câu (ghi người duyệt),
 Giảng viên chỉ thấy phiên của chính mình.
 """
 import json
+import logging
 import os
 import re
 import threading
@@ -29,7 +30,7 @@ from app.modules.exam_authoring.services.exam_service import create_exam, delete
 from app.modules.exam_authoring.services.hsk_blueprint import BLUEPRINT, KINDS
 from app.modules.questions.schemas.question_payload import _MEDIA_PATH
 from app.modules.questions.services.ai_draft_service import AiDraftError
-from app.modules.questions.services.errors import ConflictError
+from app.modules.common.service_errors import ConflictError
 from app.modules.questions.services.question_rules import QuestionRuleError
 from app.storage.private_files import PRIVATE_DIR
 from app.storage.static_media import UPLOADS_DIR
@@ -420,8 +421,8 @@ def _run(job_id: str) -> None:
                 current = _read(job_id)
                 current.update({"trang_thai": "loi", "loi": message})
                 _write(current)
-        except Exception:
-            pass
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Không ghi được trạng thái lỗi cho job %s: %s", job_id, exc)
     finally:
         _RUNNING.discard(job_id)
 

@@ -8,13 +8,7 @@ from app.integrations.ai.client import (
     parse_json_reply,
 )
 from app.integrations.ai.config import (
-    OPENAI_API_KEY,
-    OPENAI_BASE_URL,
-    OPENAI_MODEL,
     OPENAI_TIMEOUT_SECONDS,
-    TTS_VOICE_HOI,
-    TTS_VOICE_NAM,
-    TTS_VOICE_NU,
     ai_ready,
     current_ai_config,
     image_ready,
@@ -29,16 +23,10 @@ from app.integrations.ai.prompts import XIANG_JSON_SYSTEM_PROMPT, XIANG_POST_CHE
 __all__ = [
     "AiNotConfiguredError",
     "AiProviderError",
-    "OPENAI_API_KEY",
-    "OPENAI_BASE_URL",
-    "OPENAI_MODEL",
     "OPENAI_TIMEOUT_SECONDS",
     "XIANG_JSON_SYSTEM_PROMPT",
     "XIANG_POST_CHECK_SYSTEM_PROMPT",
     "PCM_RATE",
-    "TTS_VOICE_HOI",
-    "TTS_VOICE_NAM",
-    "TTS_VOICE_NU",
     "ai_ready",
     "image_bytes",
     "image_ready",
@@ -51,4 +39,7 @@ __all__ = [
     "chat_completion",
     "get_ai_client",
     "json_completion",
+    "parse_json_reply",
+    "current_ai_config",
+    "is_real_openai_endpoint",
 ]

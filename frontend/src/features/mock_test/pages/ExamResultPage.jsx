@@ -347,6 +347,7 @@ export default function ExamResultPage() {
               passages={data.ngu_lieu}
               mode="review"
               luotId={Number(luotId)}
+              allowReports={!preparation}
               onPick={() => {}}
               onText={() => {}}
               disabled

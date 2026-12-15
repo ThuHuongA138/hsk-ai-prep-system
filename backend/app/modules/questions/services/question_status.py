@@ -12,7 +12,7 @@ from app.modules.questions.repositories.question_rows import (
     published_versions,
     set_status,
 )
-from app.modules.questions.services.errors import ConflictError, NotFoundError
+from app.modules.common.service_errors import ConflictError, NotFoundError
 from app.modules.questions.services.question_rules import QuestionRuleError
 from app.storage.static_media import UPLOADS_DIR
 

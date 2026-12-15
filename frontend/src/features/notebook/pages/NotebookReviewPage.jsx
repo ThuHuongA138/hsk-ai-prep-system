@@ -45,6 +45,7 @@ export default function NotebookReviewPage() {
   const [busy, setBusy] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
+  const [leaveError, setLeaveError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,6 +57,7 @@ export default function NotebookReviewPage() {
     setRevealAnswer(false);
     setChatOpen(false);
     setExitOpen(false);
+    setLeaveError("");
     getNotebookReview(token, luotId, controller.signal)
       .then((res) => {
         if (!controller.signal.aborted) setData(res);
@@ -134,20 +136,27 @@ export default function NotebookReviewPage() {
   }
 
   async function leave(abandon) {
-    if (abandon) {
-      try {
-        await abandonNotebookReview(token, luotId);
-      } catch {
-        /* vẫn thoát */
-      }
+    if (busy) return;
+    if (!abandon) {
+      navigate(BACK);
+      return;
     }
-    navigate(BACK);
+    setBusy(true);
+    setLeaveError("");
+    try {
+      await abandonNotebookReview(token, luotId);
+      navigate(BACK);
+    } catch (err) {
+      setLeaveError(err?.message || "Chưa kết thúc được lượt ôn. Vui lòng thử lại.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   useEffect(() => {
     function onKey(e) {
       if (e.key === "Escape" && exitOpen) {
-        setExitOpen(false);
+        if (!busy) setExitOpen(false);
         return;
       }
       if (!current || busy || exitOpen || ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
@@ -175,7 +184,12 @@ export default function NotebookReviewPage() {
             type="button"
             className="xc-btn xc-btn--plain xc-btn--sm"
             aria-label="Về Sổ tay câu sai"
-            onClick={() => (data && !finished && doneCount > 0 ? setExitOpen(true) : navigate(BACK))}
+            disabled={busy}
+            onClick={() => {
+              setLeaveError("");
+              if (data && !finished && doneCount > 0) setExitOpen(true);
+              else navigate(BACK);
+            }}
           >
             <Icon name="arrowLeft" size={16} /> Sổ tay câu sai
           </button>
@@ -201,15 +215,16 @@ export default function NotebookReviewPage() {
           <div className="xt-dialog__box">
             <h2 id="nb-exit">Rời lượt ôn?</h2>
             <p>Câu đã trả lời vẫn được tính. Lần sau bấm Ôn ngay sẽ làm tiếp lượt này.</p>
+            {leaveError && <p role="alert">{leaveError}</p>}
             <div className="sl-dialog__acts">
-              <button type="button" className="xc-btn xc-btn--sm" onClick={() => setExitOpen(false)}>
+              <button type="button" className="xc-btn xc-btn--sm" disabled={busy} onClick={() => setExitOpen(false)}>
                 Ôn tiếp
               </button>
-              <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" onClick={() => leave(false)}>
+              <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" disabled={busy} onClick={() => leave(false)}>
                 Thoát, giữ lượt
               </button>
-              <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" onClick={() => leave(true)}>
-                Kết thúc lượt
+              <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" disabled={busy} onClick={() => leave(true)}>
+                {busy ? "Đang kết thúc…" : leaveError ? "Thử lại" : "Kết thúc lượt"}
               </button>
             </div>
           </div>

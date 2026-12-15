@@ -9,6 +9,7 @@ import { changeRole, createLecturer, listAccounts, lockAccount, unlockAccount } 
 import AccountDetail from "./AccountDetail.jsx";
 import "../styles/admin.css";
 import { ROLE_NAME, fmtTime } from "../utils/labels.js";
+import { searchErrorFor } from "../utils/search.js";
 
 // Tài khoản (mục 6.7): tìm/lọc, đổi Học viên ↔ Giảng viên, khóa/mở khóa; không sửa mình và Quản trị viên khác
 export default function AccountsPage() {
@@ -21,8 +22,10 @@ export default function AccountsPage() {
     setFilters((f) => (f.vai_tro === vt && f.trang_thai === tt ? f : { ...f, vai_tro: vt, trang_thai: tt, trang: 1 }));
   }, [params]);
   const [search, setSearch] = useState("");
+  const [searchError, setSearchError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [dialog, setDialog] = useState(null); // { row, kind: "khoa" | "mo_khoa" | "vai_tro" }
+  const [lockError, setLockError] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
@@ -46,7 +49,28 @@ export default function AccountsPage() {
   const editable = (row) => Boolean(row && row.id !== user?.ma_nguoi_dung && row.vai_tro_id !== 2);
   const detailRow = detailId ? data?.tai_khoan.find((r) => r.id === detailId) : null;
 
-  function open(row, kind) { setDialog({ row, kind }); setReason(""); }
+  function open(row, kind) {
+    setDialog({ row, kind });
+    setReason("");
+    setLockError("");
+  }
+
+  function submitSearch(e) {
+    e.preventDefault();
+    const q = search.trim();
+    const validationError = searchErrorFor(q);
+    setSearchError(validationError);
+    if (validationError) return;
+    setFilters((f) => ({ ...f, q, trang: 1 }));
+    setReloadKey((k) => k + 1);
+  }
+
+  function changeSearch(e) {
+    const value = e.target.value;
+    setSearch(value);
+    setSearchError("");
+    if (!value && filters.q) setFilters((f) => ({ ...f, q: "", trang: 1 }));
+  }
 
   async function addLecturer(e) {
     e.preventDefault();
@@ -58,6 +82,8 @@ export default function AccountsPage() {
       setMessage({ type: res.da_gui_email ? "ok" : "bad", text: `${res.message}: ${adding.email.trim()}` });
       setAdding(null);
       setAddErr("");
+      setSearch("");
+      setSearchError("");
       setFilters((f) => ({ ...f, vai_tro: "", trang_thai: "", q: "", trang: 1 }));
       setReloadKey((k) => k + 1);
     } catch (err) {
@@ -69,25 +95,37 @@ export default function AccountsPage() {
 
   async function confirm() {
     const { row, kind } = dialog;
+    const cleanReason = reason.trim();
+    if (kind === "khoa" && [...cleanReason].length < 3) {
+      setLockError("Nhập lý do khóa tài khoản (ít nhất 3 ký tự).");
+      return;
+    }
     setBusy(true);
+    setLockError("");
     setMessage({ type: "", text: "" });
     try {
       let res;
-      if (kind === "khoa") res = await lockAccount(token, row.id, reason.trim());
-      else if (kind === "mo_khoa") res = await unlockAccount(token, row.id, reason.trim());
-      else res = await changeRole(token, row.id, row.vai_tro_id === 1 ? 3 : 1, reason.trim());
-      setMessage({ type: "ok", text: `${res.message}: ${row.ho_ten}` });
+      if (kind === "khoa") res = await lockAccount(token, row.id, cleanReason);
+      else if (kind === "mo_khoa") res = await unlockAccount(token, row.id, cleanReason);
+      else res = await changeRole(token, row.id, row.vai_tro_id === 1 ? 3 : 1, cleanReason);
+      setMessage({ type: "ok", text: `${res.message}: ${row.ho_ten}`, fixed: kind === "khoa" });
       setDialog(null);
+      if (kind === "khoa") setDetailId(null);
       setReloadKey((k) => k + 1);
     } catch (err) {
-      setMessage({ type: "bad", text: err?.message || "Thao tác thất bại" });
-      setDialog(null);
+      if (kind === "khoa") {
+        setLockError(err?.message || "Không khóa được tài khoản.");
+      } else {
+        setMessage({ type: "bad", text: err?.message || "Thao tác thất bại" });
+        setDialog(null);
+      }
     } finally {
       setBusy(false);
     }
   }
 
   // Khóa và đổi vai trò ảnh hưởng quyền truy cập nên bắt buộc ghi lý do cho nhật ký kiểm toán; mở khóa thì tùy chọn
+  const locking = dialog?.kind === "khoa";
   const reasonRequired = Boolean(dialog && dialog.kind !== "mo_khoa");
   const title = dialog && (dialog.kind === "khoa" ? "Khóa tài khoản?" : dialog.kind === "mo_khoa" ? "Mở khóa tài khoản?"
     : `Đổi thành ${ROLE_NAME[dialog.row.vai_tro_id === 1 ? 3 : 1]}?`);
@@ -107,9 +145,12 @@ export default function AccountsPage() {
       </div>
 
       <div className="lv-filters">
-        <form className="lv-searchbox" role="search" onSubmit={(e) => { e.preventDefault(); setFilters((f) => ({ ...f, q: search.trim(), trang: 1 })); }}>
+        <form className="lv-searchbox ad-search" role="search" onSubmit={submitSearch}>
           <Icon name="search" />
-          <input type="search" placeholder="Tìm theo tên hoặc email" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Tìm tài khoản" />
+          <input type="search" placeholder="Tìm theo tên hoặc email" value={search} aria-label="Tìm tài khoản"
+            aria-invalid={Boolean(searchError)} aria-describedby={searchError ? "ad-search-error" : undefined}
+            onChange={changeSearch} />
+          <button type="submit" className="xbtn">Tìm kiếm</button>
         </form>
         <select aria-label="Vai trò" value={filters.vai_tro} onChange={(e) => setFilters((f) => ({ ...f, vai_tro: e.target.value, trang: 1 }))}>
           <option value="">Mọi vai trò</option>
@@ -124,15 +165,28 @@ export default function AccountsPage() {
         </select>
       </div>
 
-      {message.text && <p role={message.type === "ok" ? "status" : "alert"} className={message.type === "ok" ? "lv-notice" : "lv-alert"}>{message.text}</p>}
+      {searchError && <p id="ad-search-error" role="alert" className="lv-alert">{searchError}</p>}
+      {message.text && (message.fixed ? (
+        <div className="lv-notice ad-lock-notice">
+          <span role="status">{message.text}</span>
+          <button type="button" className="xbtn xbtn--ghost xbtn--sm" aria-label="Đóng thông báo" onClick={() => setMessage({ type: "", text: "" })}>
+            <Icon name="x" />
+          </button>
+        </div>
+      ) : (
+        <p role={message.type === "ok" ? "status" : "alert"} className={message.type === "ok" ? "lv-notice" : "lv-alert"}>{message.text}</p>
+      ))}
       {error && <p role="alert" className="lv-alert">{error}</p>}
+      {filters.q && !loading && data?.tong > 0 && (
+        <p role="status" className="lv-muted">Tìm thấy {data.tong} tài khoản cho “{filters.q}”.</p>
+      )}
 
       <div className="lv-table">
         <div className="lv-tr lv-tr--head ad-grid" aria-hidden="true">
           <span>Tài khoản</span><span>Vai trò</span><span>Trạng thái</span><span>Ngày tạo</span><span />
         </div>
         {loading && <p className="lv-empty">Đang tải…</p>}
-        {!loading && data?.tai_khoan.length === 0 && <p className="lv-empty">Không có tài khoản phù hợp.</p>}
+        {!loading && data?.tai_khoan.length === 0 && <p className="lv-empty" role="status">Không có tài khoản phù hợp.</p>}
         {!loading && data?.tai_khoan.map((row) => (
           <div className="lv-tr ad-grid" key={row.id}>
             <button type="button" className="lv-cell-main ad-linkbtn" onClick={() => setDetailId(row.id)}>
@@ -169,7 +223,7 @@ export default function AccountsPage() {
       {data && pages > 1 && (
         <div className="ad-pager">
           <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={filters.trang <= 1} onClick={() => setFilters((f) => ({ ...f, trang: f.trang - 1 }))}>Trước</button>
-          <span>Trang {filters.trang}/{pages} · {data.tong} tài khoản</span>
+          <span>Trang {filters.trang}/{pages}{!filters.q && ` · ${data.tong} tài khoản`}</span>
           <button type="button" className="xbtn xbtn--ghost xbtn--sm" disabled={filters.trang >= pages} onClick={() => setFilters((f) => ({ ...f, trang: f.trang + 1 }))}>Sau</button>
         </div>
       )}
@@ -217,12 +271,14 @@ export default function AccountsPage() {
               {reasonRequired ? "Lý do (bắt buộc, ghi vào nhật ký)" : "Lý do (ghi vào nhật ký, không bắt buộc)"}
             </label>
             <input id="ad-reason" maxLength={255} value={reason} required={reasonRequired} autoFocus
-              onChange={(e) => setReason(e.target.value)} />
+              disabled={locking && busy} aria-describedby={locking && lockError ? "ad-lock-error" : undefined}
+              onChange={(e) => { setReason(e.target.value); setLockError(""); }} />
+            {locking && lockError && <p id="ad-lock-error" role="alert" className="lv-alert">{lockError}</p>}
             <div className="ad-modal__acts">
               <button type="button" className="xbtn xbtn--ghost" onClick={() => setDialog(null)} disabled={busy}>Hủy</button>
-              <button type="button" className={`xbtn${dialog.kind === "khoa" ? " xbtn--danger" : ""}`} onClick={confirm}
-                disabled={busy || (reasonRequired && reason.trim().length < 3)}>
-                {busy ? "Đang lưu…" : "Xác nhận"}
+              <button type="button" className={`xbtn${locking ? " xbtn--danger" : ""}`} onClick={confirm}
+                disabled={busy || (!locking && reasonRequired && reason.trim().length < 3)}>
+                {busy ? "Đang lưu…" : locking ? "Xác nhận khóa" : "Xác nhận"}
               </button>
             </div>
           </div>

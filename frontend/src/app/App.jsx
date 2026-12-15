@@ -192,8 +192,6 @@ export default function App() {
               <Route path="quen-mat-khau" element={<ForgotPasswordRoute />} />
               <Route path="dat-lai-mat-khau" element={<ResetPasswordRoute />} />
               <Route path="on-luyen" element={<Navigate to="/hoc-vien/on-luyen" replace />} />
-              <Route path="on-luyen/hoc-thu/*" element={<Navigate to="/hoc-vien/on-luyen" replace />} />
-              <Route path="on-luyen/hsk/*" element={<Navigate to="/hoc-vien/on-luyen" replace />} />
               <Route path="thi-thu" element={<Navigate to="/hoc-vien/thi-thu" replace />} />
               <Route path="thi-thu/*" element={<Navigate to="/hoc-vien/thi-thu" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
@@ -216,7 +214,6 @@ export default function App() {
             <Route path="/danh-gia-dau-vao" element={<RequireRole allowed={[ROLE.HOC_VIEN]}><PlacementTestPage /></RequireRole>} />
             <Route path="/danh-gia-dau-vao/lam-bai/:luotId" element={<RequireRole allowed={[ROLE.HOC_VIEN]}><PlacementTestPage /></RequireRole>} />
             <Route path="/danh-gia-dau-vao/ket-qua/:luotId" element={<RequireRole allowed={[ROLE.HOC_VIEN]}><PlacementResultPage /></RequireRole>} />
-            <Route path="/khao-sat" element={<Navigate to="/danh-gia-dau-vao" replace />} />
 
             {/* Kiểm tra vượt chủ đề / bắt đầu cấp: toàn màn hình, chỉ Học viên */}
             <Route

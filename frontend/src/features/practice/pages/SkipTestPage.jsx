@@ -56,6 +56,7 @@ export default function SkipTestPage() {
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState(null); // "exit" | "submit"
+  const [abandonError, setAbandonError] = useState("");
   const [chatQ, setChatQ] = useState(null); // cau_hoi_id đang hỏi Xiang (chỉ sau khi nộp)
   const saveQueueRef = useRef(Promise.resolve());
   const saveSeqByQRef = useRef({});
@@ -75,6 +76,7 @@ export default function SkipTestPage() {
     setData(null);
     setError("");
     setDialog(null);
+    setAbandonError("");
     setChatQ(null);
     load(controller.signal).catch((err) => err?.name !== "AbortError" && setError(err?.message || "Không tải được bài kiểm tra"));
     return () => controller.abort();
@@ -83,11 +85,11 @@ export default function SkipTestPage() {
   useEffect(() => {
     if (!dialog) return undefined;
     const onKey = (e) => {
-      if (e.key === "Escape") setDialog(null);
+      if (e.key === "Escape" && !busy) setDialog(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [dialog]);
+  }, [dialog, busy]);
 
   const mapUrl = data ? `/hoc-vien/on-luyen/${skillSlug(data.chu_de.ky_nang)}?cap=${data.chu_de.cap_do_id}` : "/hoc-vien/on-luyen";
   useEffect(() => {
@@ -159,15 +161,28 @@ export default function SkipTestPage() {
   }
 
   async function abandon() {
+    if (busy) return;
     setBusy(true);
-    try { await abandonSkip(token, luotId); } finally { setBusy(false); navigate(mapUrl); }
+    setAbandonError("");
+    try {
+      await abandonSkip(token, luotId);
+      navigate(mapUrl);
+    } catch (err) {
+      setAbandonError(err?.message || "Chưa bỏ được lượt. Vui lòng thử lại.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const shell = (body, footer) => (
     <div className="xg xc sl sk" data-theme={theme}>
       <div className="sl-wrap">
         <header className="sl-top">
-          <button type="button" className="sl-x" aria-label="Thoát" onClick={() => (data?.trang_thai === "dang_lam" ? setDialog("exit") : navigate(mapUrl))}>
+          <button type="button" className="sl-x" aria-label="Thoát" disabled={busy} onClick={() => {
+            setAbandonError("");
+            if (data?.trang_thai === "dang_lam") setDialog("exit");
+            else navigate(mapUrl);
+          }}>
             <Icon name="x" />
           </button>
           <span className="sl-progress" role="progressbar" aria-valuemin={0} aria-valuemax={items.length || 1} aria-valuenow={doneCount}
@@ -184,7 +199,7 @@ export default function SkipTestPage() {
           aria-modal="true"
           aria-labelledby="sk-dlg"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setDialog(null);
+            if (e.target === e.currentTarget && !busy) setDialog(null);
           }}
         >
           <div className="xt-dialog__box">
@@ -192,10 +207,13 @@ export default function SkipTestPage() {
               <>
                 <h2 id="sk-dlg">Rời bài kiểm tra?</h2>
                 <p>Câu đã chọn được giữ lại, lần sau bấm "{data && kindText(data).resume}" sẽ làm tiếp. Chưa nộp thì chưa có kết quả.</p>
+                {abandonError && <p role="alert">{abandonError}</p>}
                 <div className="sl-dialog__acts">
-                  <button type="button" className="xc-btn xc-btn--sm" onClick={() => setDialog(null)}>Làm tiếp</button>
-                  <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" onClick={() => navigate(mapUrl)}>Thoát, giữ bài</button>
-                  <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" disabled={busy} onClick={abandon}>Bỏ lượt</button>
+                  <button type="button" className="xc-btn xc-btn--sm" disabled={busy} onClick={() => setDialog(null)}>Làm tiếp</button>
+                  <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" disabled={busy} onClick={() => navigate(mapUrl)}>Thoát, giữ bài</button>
+                  <button type="button" className="xc-btn xc-btn--plain xc-btn--sm" disabled={busy} onClick={abandon}>
+                    {busy ? "Đang bỏ lượt…" : abandonError ? "Thử lại" : "Bỏ lượt"}
+                  </button>
                 </div>
               </>
             ) : (

@@ -9,6 +9,7 @@ from datetime import date
 
 from app.integrations.ai import (
     AiNotConfiguredError,
+    AiProviderError,
     XIANG_POST_CHECK_SYSTEM_PROMPT,
     ai_ready,
     chat_completion,
@@ -57,10 +58,16 @@ def _release(actor_key: str) -> None:
         _busy.discard(actor_key)
 
 
-def remaining_quota(actor_key: str, daily: int = DEFAULT_DAILY_LIMIT) -> int:
-    with _lock:
-        day, count, _ = _usage.get(actor_key, [date.today(), 0, 0.0])
-        return daily - (count if day == date.today() else 0)
+def clean_chat_history(history: list[dict], *, empty_msg: str = "Tin nhắn cuối phải là câu hỏi của người học") -> list[dict]:
+    """Chuẩn hóa tối đa `MAX_TURNS` tin gần nhất, cắt `MAX_CHARS`; tin cuối phải là của học viên."""
+    messages = []
+    for m in history[-MAX_TURNS:]:
+        content = str(m.get("noi_dung", "")).strip()[:MAX_CHARS]
+        if content:
+            messages.append({"role": "user" if m.get("vai") == "hoc_vien" else "assistant", "content": content})
+    if not messages or messages[-1]["role"] != "user":
+        raise ValueError(empty_msg)
+    return messages
 
 
 def ask_stateless_xiang(
@@ -74,13 +81,7 @@ def ask_stateless_xiang(
     """actor_key: định danh học viên theo dạng 'hv:<id>'."""
     if not ai_ready():
         raise AiNotConfiguredError()
-    turns = [m for m in history if m.get("noi_dung", "").strip()][-MAX_TURNS:]
-    if not turns or turns[-1]["vai"] != "hoc_vien":
-        raise ValueError("Tin nhắn cuối phải là câu hỏi của người học")
-    messages = [
-        {"role": "user" if m["vai"] == "hoc_vien" else "assistant", "content": m["noi_dung"].strip()[:MAX_CHARS]}
-        for m in turns
-    ]
+    messages = clean_chat_history(history)
     _acquire(actor_key, daily, out_msg or DEFAULT_LIMIT_MSG)
     try:
         base_prompt = system_prompt or XIANG_POST_CHECK_SYSTEM_PROMPT
@@ -91,4 +92,3 @@ def ask_stateless_xiang(
 
 
 ask = ask_stateless_xiang
-remaining = remaining_quota

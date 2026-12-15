@@ -165,24 +165,12 @@ class EmailVerificationGateTest(unittest.TestCase):
         self.assertEqual(ctx.exception.status_code, 403)
         self.assertEqual(ctx.exception.detail["ma_loi"], "EMAIL_CHUA_XAC_MINH")
 
-    def test_resend_verification_by_email_issues_token_only_when_unverified(self):
+    def test_resend_verification_limits_normalized_email_before_queuing(self):
         db = _FakeDb("")
-        with mock.patch.object(resend_svc, "check_and_record_request"), \
-                mock.patch.object(resend_svc, "find_user_by_email", return_value=self._auth_row(verified=False)), \
-                mock.patch.object(resend_svc, "issue_account_token") as issue_tok:
+        with mock.patch.object(resend_svc, "check_and_record_request") as rate:
             out = resend_svc.resend_verification(db, "HV@example.com", "1.2.3.4")
-        self.assertIsNotNone(out["gui_email"])
-        self.assertEqual(out["gui_email"]["email"], "hv@example.com")
-        issue_tok.assert_called_once()
-        self.assertTrue(db.committed)
-
-        db2 = _FakeDb("")
-        with mock.patch.object(resend_svc, "check_and_record_request"), \
-                mock.patch.object(resend_svc, "find_user_by_email", return_value=self._auth_row(verified=True)), \
-                mock.patch.object(resend_svc, "issue_account_token") as issue_tok2:
-            out2 = resend_svc.resend_verification(db2, "HV@example.com", "1.2.3.4")
-        self.assertIsNone(out2["gui_email"])
-        issue_tok2.assert_not_called()
+        self.assertEqual(out["email"], "hv@example.com")
+        rate.assert_called_once_with(db, "xac_minh_email", "hv@example.com", "1.2.3.4")
 
 
 if __name__ == "__main__":

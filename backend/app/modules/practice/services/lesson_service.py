@@ -9,14 +9,14 @@ import random
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.integrations.ai import XIANG_JSON_SYSTEM_PROMPT, ai_ready, json_completion
+from app.integrations.ai import ai_ready
 from app.modules.common.service_errors import ConflictError, NotFoundError, RuleError
 from app.modules.grading import (
     CHOICE_TYPES,
     correct_option_id,
+    grade_open_writing,
     is_correct as _is_correct,
     load_set_items as load_items,
-    normalize_answer_text,
     shuffle_choice_options as _shuffled,
     student_stem,
 )
@@ -140,48 +140,7 @@ def _pass_mark(q: dict) -> float:
 
 
 def _grade_open_writing(q: dict, options: dict, student_text: str) -> tuple[float, str, str, str, str] | None:
-    """Chấm câu Viết / Dịch trong Ôn luyện theo mô hình hướng dẫn của Cambridge Write & Improve.
-
-    Trả None khi không chấm được một cách tin cậy (AI tắt hoặc lỗi, bài không khớp nguyên văn đáp án):
-    câu được ghi `ket_qua_cham.trang_thai = 'loi'` để Giảng viên chấm, không tính là học viên làm sai."""
-    max_score = float(q.get("diem_toi_da") or 10.0)
-    threshold = _pass_mark(q)
-    ref_ans = (q.get("dich_nghia") or "").strip()
-    accepted = [o["noi_dung"] for o in options[q["id"]]["chap_nhan"] if o.get("noi_dung")]
-    must_word = (q.get("tu_bat_buoc") or "").strip()
-    rubric = (q.get("tieu_chi_mo_ta") or "Đúng ý nghĩa, ngữ pháp HSK và dùng từ tự nhiên.").strip()
-
-    if ai_ready():
-        prompt = (
-            f"Đề bài ({q['dang']}): {q.get('noi_dung') or ''}\n"
-            f"Mô tả tranh (nếu có): {q.get('mo_ta_hinh') or ''}\n"
-            f"Từ bắt buộc (nếu có): {must_word}\n"
-            f"Đáp án/nghĩa tham chiếu: {ref_ans or ' / '.join(accepted)}\n"
-            f"Tiêu chí (0..{max_score:g}, đạt từ {threshold:g}): {rubric}\n"
-            f"Bài làm của học viên: {student_text}\n\n"
-            "Chấm theo phong cách Cambridge Write & Improve: đánh giá khách quan, nêu rõ chỗ cần cải thiện mà giữ tinh thần khích lệ.\n"
-            'Chỉ trả JSON: {"diem": <so>, "nhan_xet": "...", "cau_sua": "...", "ly_do_sua": "..."}'
-        )
-        raw = json_completion(XIANG_JSON_SYSTEM_PROMPT, prompt)
-        if isinstance(raw, dict) and isinstance(raw.get("diem"), (int, float)):
-            sc = max(0.0, min(max_score, round(float(raw["diem"]), 2)))
-            return (
-                sc,
-                str(raw.get("nhan_xet") or "").strip()[:500],
-                str(raw.get("cau_sua") or "").strip()[:500],
-                str(raw.get("ly_do_sua") or "").strip()[:500],
-                "ai",
-            )
-
-    # Dự phòng tất định: chỉ kết luận khi chắc chắn, còn lại để Giảng viên chấm (không đoán điểm bằng so từ)
-    norm_in = normalize_answer_text(student_text)
-    refs = [r for r in ([ref_ans] + accepted) if r]
-    if any(norm_in == normalize_answer_text(r) for r in refs):
-        return max_score, "Câu viết/dịch rõ ràng, chính xác cấu trúc và ý nghĩa.", refs[0], "", "code"
-    if q["dang"] == "viet_mo" and must_word and must_word not in student_text:
-        return (min(2.0, max(0.0, threshold - 1)), f"Bài viết chưa sử dụng từ bắt buộc «{must_word}».", refs[0] if refs else "",
-                f"Hãy đặt câu có chứa từ «{must_word}» đúng vị trí ngữ pháp.", "code")
-    return None
+    return grade_open_writing(q, options, student_text, mode="practice", threshold=_pass_mark(q), use_ai=ai_ready())
 
 
 PENDING_NOTE = "Chưa chấm tự động được câu này. Giảng viên sẽ chấm và kết quả hiện ở bài làm; câu không bị tính sai, không trừ năng lượng."

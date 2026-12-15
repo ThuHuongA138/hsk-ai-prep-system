@@ -209,10 +209,10 @@ export default function MockTestLobbyPage() {
               {activeExam ? (
                 <div className="ibt-resume-alert">
                   <strong>{activeExam.on_tong_hop ? "Đang làm bài Ôn tổng hợp" : "Đang có ca thi chưa nộp bài"}</strong>
-                  <p>
+                  {activeExam.cho_gui_lai ? <p>Đã hết giờ. Hãy quay lại để gửi bản đã lưu trên thiết bị này.</p> : <p>
                     Đồng hồ máy chủ vẫn đang chạy (còn khoảng{" "}
                     <b>{Math.max(1, Math.ceil(activeExam.con_lai_giay / 60))} phút</b>). Bấm nút bên dưới để quay lại đúng câu và phần thi đang làm dở.
-                  </p>
+                  </p>}
                 </div>
               ) : null}
 
@@ -297,7 +297,7 @@ export default function MockTestLobbyPage() {
                   {starting
                     ? "Đang mở niêm phong đề thi…"
                     : activeExam
-                      ? activeExam.on_tong_hop ? "Tiếp tục Ôn tổng hợp" : "Quay lại phòng thi đang làm"
+                      ? activeExam.cho_gui_lai ? "Quay lại để gửi bài đã lưu" : activeExam.on_tong_hop ? "Tiếp tục Ôn tổng hợp" : "Quay lại phòng thi đang làm"
                       : data.san_sang_thi
                         ? "Bắt đầu thi thử"
                         : "Thi thử đang khóa"}{" "}

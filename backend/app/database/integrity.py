@@ -2,7 +2,7 @@ from sqlalchemy.exc import IntegrityError
 
 MYSQL_DUPLICATE_ENTRY = 1062
 
-
+# kiểm coi có phải lỗi trùng kh if kh f 1062-> f - T thì kiểm thông báo yes T no F
 def is_duplicate_key(error: IntegrityError, key_name: str) -> bool:
     """True khi lỗi là MySQL 1062 (trùng giá trị UNIQUE) trên đúng khóa key_name."""
     args = getattr(error.orig, "args", ())

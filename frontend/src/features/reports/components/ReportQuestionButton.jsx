@@ -16,7 +16,7 @@ const KINDS = [
 const REGRADE = ["cham_sai_viet", "Xin phúc khảo điểm bài Viết"];
 
 /**
- * Nút "Báo lỗi câu này" (chỉ hiện sau khi câu đã kiểm tra hoặc bài đã nộp).
+ * Nút "Báo lỗi câu này" chỉ hiện khi xem lại bài Thi thử đã nộp.
  * Câu Viết mở / Dịch câu (writing = true) có thêm lựa chọn "Xin phúc khảo điểm bài Viết" đổ về trang Chấm bài Viết.
  * Báo lỗi nội dung đổ về trang Báo lỗi nội dung của Giảng viên.
  */
