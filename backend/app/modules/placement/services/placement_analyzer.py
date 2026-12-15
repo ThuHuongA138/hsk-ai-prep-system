@@ -418,11 +418,6 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
         return get_placement_result(db, luot_id, uid)  # yêu cầu khác đang phân tích lượt này
 
     try:
-        # Đề mới đã chấm khi gửi từng câu. Tính cấp bắt đầu theo luật tất định.
-            a["nhan_xet"] = nhan_xet
-            a["cau_sua"] = cau_sua
-            a["ly_do_sua"] = ly_do
-
         # Bước 2: Tính cấp bắt đầu đề xuất + ghi chú giới hạn dữ liệu (nếu có bỏ qua / lỗi kỹ thuật / cấp dự phòng)
         outcomes_for_level = []
         limit_notes: list[str] = []
