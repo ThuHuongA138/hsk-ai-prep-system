@@ -34,7 +34,7 @@ export default function StudentLayout() {
     return () => window.removeEventListener("xianglingo:stats", refresh);
   }, []);
 
-  // Kiểm tra cổng Đánh giá đầu vào 10 câu (chặn nháy màn hình học viên trước khi biết trạng thái cổng)
+  // Kiểm tra cổng Đánh giá đầu vào 11 câu (chặn nháy màn hình học viên trước khi biết trạng thái cổng)
   useEffect(() => {
     if (!token) return undefined;
     let active = true;
@@ -84,7 +84,7 @@ export default function StudentLayout() {
     );
   }
 
-  // Chưa hoàn tất bài Đánh giá đầu vào 10 câu & AI phân tích -> đưa thẳng tới bước đánh giá trước khi vào học
+  // Chưa hoàn tất bài Đánh giá đầu vào 11 câu & AI phân tích -> đưa thẳng tới bước đánh giá trước khi vào học
   if (gate.tu_dong_chuyen_huong) {
     return <Navigate to={gate.tu_dong_chuyen_huong} replace />;
   }

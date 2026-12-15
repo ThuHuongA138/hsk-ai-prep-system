@@ -1,5 +1,5 @@
 /**
- * Tầng gọi API cho phân hệ Đánh giá trình độ đầu vào 10 câu (`placement/`).
+ * Tầng gọi API cho phân hệ Đánh giá trình độ đầu vào 11 câu (`placement/`).
  * - Vai trò: Đóng gói mọi HTTP request tới `/api/danh-gia-dau-vao/*`.
  * - Được gọi bởi: `PlacementTestPage.jsx`, `PlacementResultPage.jsx`, `StudentLayout.jsx`.
  */

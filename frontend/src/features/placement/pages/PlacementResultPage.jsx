@@ -1,5 +1,5 @@
 /**
- * Màn hình Kết quả Khảo sát đầu vào đề cố định 10 câu tự luận.
+ * Màn hình Kết quả Khảo sát đầu vào đề cố định 11 câu.
  * Bố cục đúng 3 khối chính:
  *  1) Kết quả xếp cấp HSK, lý do được xếp cấp theo luật cố định và nút chính "Bắt đầu học".
  *  2) Số câu đúng theo từng cấp (HSK 1 – HSK 4) kèm ngưỡng đạt và nhận định tóm tắt.

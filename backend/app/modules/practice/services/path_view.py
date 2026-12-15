@@ -58,7 +58,7 @@ def levels(db: Session) -> list[dict]:
 
 
 def assessed_level_order(db: Session, uid: int, lv: list[dict] | None = None) -> int:
-    """Thứ tự cấp HSK (1..4) từ bài Đánh giá trình độ đầu vào 10 câu của học viên (mặc định 1 nếu chưa đánh giá)."""
+    """Thứ tự cấp HSK (1..4) từ bài Đánh giá trình độ đầu vào 11 câu của học viên (mặc định 1 nếu chưa đánh giá)."""
     if not uid:
         return 1
     lv = lv if lv is not None else levels(db)

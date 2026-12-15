@@ -114,7 +114,7 @@ def _load_attempt_bundle(db: Session, luot_id: int, uid: int) -> tuple[dict, dic
 
 
 def _build_deterministic_insights(ans_rows: list[dict], questions: dict, levels: dict) -> list[dict]:
-    """Sinh bộ nhận định sư phạm chuẩn xác kèm câu bằng chứng thật từ 10 câu làm bài (dự phòng hoặc bổ trợ AI)."""
+    """Sinh bộ nhận định sư phạm chuẩn xác kèm câu bằng chứng thật từ 11 câu làm bài (dự phòng hoặc bổ trợ AI)."""
     by_skill: dict[str, list[dict]] = {"tu_vung": [], "doc": [], "nghe": [], "viet": []}
     for a in ans_rows:
         q = questions[int(a["cau_hoi_id"])]
@@ -568,7 +568,7 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
             db.commit()
             status = "loi"
 
-    # Phần chi tiết 10 câu kèm thống kê số câu đúng theo từng cấp HSK 1–4 và lý do xếp cấp
+    # Phần chi tiết 11 câu kèm thống kê số câu đúng theo từng cấp HSK 1–4 và lý do xếp cấp
     evidence_items = []
     outcomes_for_level = []
     skill_stats = {sk: {"ky_nang": sk, "ten_ky_nang": SKILL_VI[sk], "dung": 0, "tong": 0, "bo_qua": 0} for sk in ("tu_vung", "doc", "nghe", "viet")}

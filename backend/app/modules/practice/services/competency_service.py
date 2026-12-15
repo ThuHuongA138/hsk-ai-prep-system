@@ -491,7 +491,7 @@ def get_personal_dashboard(db: Session, uid: int) -> dict:
                 card["trang_thai_nhan"] = "Cần ôn từ Chủ đề 1"
 
     today_lesson = select_today_lesson(profile_groups, effective_target_order, candidates, total_valid_answers)
-    # Nếu mới hoàn thành khảo sát 10 câu (select_today_lesson rơi vào Ưu tiên 5 chung) mà có bài khớp thẳng điểm yếu -> ưu tiên bài điểm yếu lên đầu!
+    # Nếu mới hoàn thành khảo sát 11 câu (select_today_lesson rơi vào Ưu tiên 5 chung) mà có bài khớp thẳng điểm yếu -> ưu tiên bài điểm yếu lên đầu!
     if prioritized_lessons and (today_lesson is None or today_lesson.get("uu_tien") == 5):
         top_w = prioritized_lessons[0]
         today_lesson = {

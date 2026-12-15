@@ -1,5 +1,5 @@
 /**
- * Bài Đánh giá trình độ đầu vào 10 câu thích ứng (chuẩn Cambridge Assessment).
+ * Bài Đánh giá trình độ đầu vào 11 câu + Adaptive Retest 4 câu.
  * - Làm liền mạch Câu 1 → Câu 10 trên một khung tập trung, sạch sẽ:
  *     + Chưa điền / chưa chọn câu trả lời thì khóa nút Tiếp theo.
  *     + Nếu không biết thì bấm "Bỏ qua": hệ thống lưu trạng thái chưa biết và chuyển NGAY sang câu kế tiếp,
