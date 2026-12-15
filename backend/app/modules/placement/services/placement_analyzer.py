@@ -408,7 +408,7 @@ def _ask_ai_placement_analysis(
 
 
 def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
-    """Chấm các câu mở của lượt cũ và tổng hợp kết quả khảo sát."""
+    """Tổng hợp kết quả khảo sát đầu vào 11 câu và gọi AI viết nhận xét câu sai."""
     attempt, kqdv, ans_rows, questions, options, levels = _load_attempt_bundle(db, luot_id, uid)
     if kqdv["trang_thai_phan_tich"] == "xong":
         db.rollback()
