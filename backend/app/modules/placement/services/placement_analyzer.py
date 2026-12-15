@@ -14,7 +14,6 @@ from app.modules.placement.services.adaptive_rules import (
     TOTAL_QUESTIONS,
     evaluate_placement_level,
 )
-from app.modules.placement.services.short_answer_grading import matches_variants
 from app.modules.practice.services import path_view
 from app.modules.practice.services.recommendation_rules import match_placement_review_lessons
 
@@ -39,15 +38,6 @@ def _claim_analysis(db: Session, luot_id: int) -> bool:
     ).rowcount
     db.commit()
     return bool(claimed)
-
-
-def _grade_legacy_open_answer(q: dict, options: dict, student_text: str) -> tuple[float, str, str]:
-    """Chấm câu mở của lượt cũ bằng đáp án đã lưu cùng câu hỏi."""
-    reference = q.get("dich_nghia") or ""
-    variants = [reference, *(o["noi_dung"] for o in options[q["id"]]["chap_nhan"])]
-    if matches_variants(student_text, variants):
-        return float(q["diem_toi_da"] or 10.0), "Khớp đáp án được chấp nhận.", reference
-    return 0.0, "Câu trả lời chưa khớp đáp án được chấp nhận.", reference
 
 
 def _load_attempt_bundle(db: Session, luot_id: int, uid: int) -> tuple[dict, dict, list[dict], dict, dict, dict]:
@@ -428,36 +418,7 @@ def analyze_placement(db: Session, luot_id: int, uid: int) -> dict:
         return get_placement_result(db, luot_id, uid)  # yêu cầu khác đang phân tích lượt này
 
     try:
-
-        # Đề mới đã chấm khi gửi từng câu. Chỉ cần xử lý câu mở của lượt cũ.
-        for a in ans_rows:
-            q = questions[int(a["cau_hoi_id"])]
-            if q["dang"] not in ("viet_mo", "dich_cau"):
-                continue
-            if a["trang_thai_thao_tac"] != "da_tra_loi" or not a["van_ban"]:
-                continue
-            if a["diem"] is not None and a["cham_phien_ban_luu"] == a["phien_ban_luu"] and a["nguon_cham"] != "ai":
-                continue  # Dùng lại điểm đã chấm cho cùng phiên bản câu trả lời!
-
-            score, nhan_xet, cau_sua = _grade_legacy_open_answer(q, options, a["van_ban"])
-            ly_do = "" if score else "Đối chiếu đáp án được chấp nhận."
-            next_lan = int(db.execute(
-                text("SELECT COALESCE(MAX(lan), 0) + 1 FROM ket_qua_cham_cau_tra_loi WHERE cau_tra_loi_id = :id"),
-                {"id": a["id"]},
-            ).scalar_one())
-            db.execute(
-                text("""
-                    INSERT INTO ket_qua_cham_cau_tra_loi (cau_tra_loi_id, lan, nguon, trang_thai, phien_ban_luu, diem, nhan_xet, cau_sua, ly_do_sua)
-                    VALUES (:id, :lan, 'code', 'hoan_tat', :pbl, :d, :nx, :cs, :ld)
-                """),
-                {
-                    "id": a["id"], "lan": next_lan,
-                    "pbl": int(a["phien_ban_luu"]), "d": score,
-                    "nx": nhan_xet, "cs": cau_sua, "ld": ly_do,
-                },
-            )
-            db.commit()
-            a["diem"] = score
+        # Đề mới đã chấm khi gửi từng câu. Tính cấp bắt đầu theo luật tất định.
             a["nhan_xet"] = nhan_xet
             a["cau_sua"] = cau_sua
             a["ly_do_sua"] = ly_do
@@ -747,15 +708,12 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
         "retest_da_lam": eval_res.get("retest_da_lam", []),
         "ky_nang_khoa_vuot": eval_res.get("ky_nang_khoa_vuot", []),
         "ky_nang_mo_vuot": eval_res.get("ky_nang_mo_vuot", []),
-        "ai_giai_thich": ly_do_xep_cap,
         "thong_ke_theo_cap": [] if is_beginner_track else thong_ke_theo_cap,
         "ly_do_xep_cap": ly_do_xep_cap,
         "phan_1_nhan_dinh": nhan_dinh,
         "phan_2_cap_de_xuat": {
             "cap_do": cap_de_xuat,
             "ly_do_xep_cap": ly_do_xep_cap,
-            "tuyen_bo": ly_do_xep_cap,
-            "kiem_tra_mo_cap": [],
         },
         "phan_3_bai_nen_hoc": bai_de_xuat,
         "phan_4_cap_da_mo": cap_da_mo,
