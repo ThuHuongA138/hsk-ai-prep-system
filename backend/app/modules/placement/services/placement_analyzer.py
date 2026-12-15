@@ -765,6 +765,4 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
         },
         "ky_nang_thong_ke": [] if is_beginner_track else ky_nang_thong_ke,
         "chi_tiet_11_cau": evidence_items,
-        "chi_tiet_10_cau": evidence_items,
-        "chi_tiet_8_cau": evidence_items,
     }

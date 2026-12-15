@@ -171,7 +171,7 @@ export default function PlacementResultPage() {
 
   const requestedSlot = Number(params.get("cau"));
   const requestedSlotReady = !loading && data?.trang_thai_phan_tich === "xong"
-    && (data.chi_tiet_11_cau || data.chi_tiet_10_cau || data.chi_tiet_8_cau || []).some((item) => item.thu_tu === requestedSlot);
+    && (data.chi_tiet_11_cau || []).some((item) => item.thu_tu === requestedSlot);
   useEffect(() => {
     if (requestedSlotReady) jumpToEvidence(requestedSlot);
   }, [requestedSlot, requestedSlotReady, jumpToEvidence]);
@@ -241,7 +241,7 @@ export default function PlacementResultPage() {
   const capDeXuat = data.phan_2_cap_de_xuat?.cap_do;
   const allLevels = data.muc_tieu_hien_tai?.danh_sach_cap || [];
   const levelStats = data.thong_ke_theo_cap || [];
-  const allItems = data.chi_tiet_11_cau || data.chi_tiet_10_cau || data.chi_tiet_8_cau || [];
+  const allItems = data.chi_tiet_11_cau || [];
   const isBeginnerTrack = allItems.length === 0;
   const capOrder = capDeXuat?.thu_tu || 1;
   const reasonText = data.ly_do_xep_cap;
