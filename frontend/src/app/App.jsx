@@ -103,14 +103,12 @@ const STUDENT_FULLSCREEN_PATHS = [
   "/thi-thu/lam-bai/:luotId",
   "/thi-thu/ket-qua/:luotId",
   "/so-tay/on/:luotId",
-  "/danh-gia-dau-vao",
-  "/danh-gia-dau-vao/lam-bai/:luotId",
-  "/danh-gia-dau-vao/ket-qua/:luotId",
   "/on-luyen/vuot/:luotId",
   "/on-luyen/bai/:luotId",
 ];
 
 // Chỉ quay lại trang nội bộ thuộc khu vực của vai trò đăng nhập
+// Lượt khảo sát được xác định lại qua StudentLayout theo tài khoản vừa đăng nhập.
 function returnPathFor(user, from) {
   const home = homeOf(user);
   if (typeof from !== "string" || !from.startsWith("/") || from.startsWith("//")) return home;

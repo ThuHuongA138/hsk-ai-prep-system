@@ -296,6 +296,7 @@
 
 .plm-level-card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -547,8 +548,15 @@
 }
 
 .plm-welcome__sub {
-  margin: 0 0 24px;
+  margin: 0;
   font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.plm-welcome__hint {
+  margin: 12px 0 0;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--ink-2);
 }
@@ -563,7 +571,8 @@
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  padding-top: 24px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
 
@@ -587,5 +596,8 @@
   .plm-welcome__acts {
     flex-direction: column;
     align-items: stretch;
+  }
+  .xc .plm-welcome__acts .xc-btn {
+    white-space: normal;
   }
 }

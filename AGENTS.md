@@ -12,7 +12,7 @@
 ## 2. Bất biến nghiệp vụ — không được sửa
 
 - Luật **vượt cấp `>=`** trong `backend/app/modules/practice/services/path_view.py` là chủ đích thiết kế, không phải lỗi.
-- Bài Đánh giá đầu vào: **10 câu tự luận**, không trắc nghiệm. AI chỉ chấm nhị phân, không tự quyết định cấp; cấp do luật tất định tính.
+- Bài Đánh giá đầu vào: **11 câu chính**, không trắc nghiệm. AI chỉ chấm nhị phân, không tự quyết định cấp; cấp do luật tất định tính.
 - Học viên cũ đã có tiến độ học thật không bị ép làm lại khảo sát.
 
 ## 3. Chạy và kiểm chứng

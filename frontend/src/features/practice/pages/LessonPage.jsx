@@ -252,25 +252,18 @@ export default function LessonPage() {
             </span>
           )}
           {data && (
-            data.bai?.mien_nang_luong ? (
-              <span className="sp-stat sp-stat--energy" title="HSK 1 học và luyện thoải mái, không trừ năng lượng">
-                <Icon name="sprout" size={18} />
-                <b>Miễn năng lượng</b>
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="sp-stat sp-stat--energy"
-                onClick={() => setEnergyOpen(true)}
-                style={{ cursor: "pointer", font: "inherit" }}
-                title="Bấm để mở Nhiệm vụ hồi năng lượng"
-              >
-                <Icon name="sprout" size={18} />
-                <b>
-                  {data.nang_luong}/{data.nang_luong_toi_da}
-                </b>
-              </button>
-            )
+            <button
+              type="button"
+              className="sp-stat sp-stat--energy"
+              onClick={() => setEnergyOpen(true)}
+              style={{ cursor: "pointer", font: "inherit" }}
+              title="Bấm để mở Nhiệm vụ hồi năng lượng"
+            >
+              <Icon name="sprout" size={18} />
+              <b>
+                {data.nang_luong}/{data.nang_luong_toi_da}
+              </b>
+            </button>
           )}
         </header>
         <main className="sl-main">
@@ -317,10 +310,8 @@ export default function LessonPage() {
             <p>
               Câu bỏ qua tính là chưa đạt
               {data?.tieu_hao
-                ? ` và bị trừ 1 năng lượng (đang ${data.nang_luong}/${data.nang_luong_toi_da})`
-                : data?.mien_nang_luong
-                  ? " (HSK 1 miễn năng lượng)"
-                  : " (ôn lại nên không trừ năng lượng)"}
+                ? ` và bị trừ tối đa 1 năng lượng (đang ${data.nang_luong}/${data.nang_luong_toi_da})`
+                : " (ôn lại nên không trừ năng lượng)"}
               . Câu không lưu vào Sổ tay câu sai và không xem được đáp án.
             </p>
             <div className="sl-dialog__acts">
@@ -632,8 +623,6 @@ export default function LessonPage() {
                   ? `−1 năng lượng · còn ${data.nang_luong}/${data.nang_luong_toi_da}. `
                   : data.tieu_hao
                   ? "Năng lượng đang 0, không trừ thêm. "
-                  : data.mien_nang_luong
-                  ? "HSK 1 miễn năng lượng. "
                   : "Ôn lại không trừ năng lượng. "}
                 {fb.bo_qua
                   ? "Câu này không lưu vào Sổ tay câu sai. Bạn sẽ gặp lại trong các bài học tiếp theo."
@@ -650,7 +639,7 @@ export default function LessonPage() {
               aria-pressed={chatOpen}
               onClick={() => setChatOpen((v) => !v)}
             >
-              <img src={xiangFace} alt="" /> Hỏi Xiang
+              <img src={xiangFace} alt="" /> Hỏi AI
             </button>
           )}
           <button type="button" className="xc-btn" onClick={next} disabled={busy} autoFocus>

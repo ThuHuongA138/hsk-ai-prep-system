@@ -227,7 +227,7 @@ def evaluate_placement_level(
         if st == "loi_ky_thuat":
             tech[lv] += 1
             continue
-        tong[lv] += 1
+        tong[lv] += 1   
         weight = WEIGHT_BY_LEVEL[lv]
         valid_max_score += weight
         if st == "bo_qua":
@@ -244,11 +244,12 @@ def evaluate_placement_level(
 
     # Bước 1: Xác định targetLevel từ tổng điểm, bảo đảm có ít nhất 1 câu đúng tại targetLevel
     # (ngoại lệ HSK 3 = 0 nhưng HSK 4 >= 2 vẫn được mở khóa Retest HSK 3 lên HSK 4).
+    # if sai het hsk3 dung hsk4 ít nhất 2 câu thì 
     raw_target = _score_to_target(scaled_score)
     if dung[3] == 0 and dung[4] >= 2:
         raw_target = 4
     while raw_target > 1 and dung[raw_target] == 0:
-        # số câu đúng 0 
+        # số câu đúng 0 cap du kien dung 1 cau ch du 2/3 nen lùi
         raw_target -= 1 
         # hạ
 
@@ -269,6 +270,7 @@ def evaluate_placement_level(
         rows_lv = retest_by_level.get(lv, [])
         if len(rows_lv) < RETEST_SIZE:
             can_retest_cap = lv
+            # chưa đủ kq can lam lại xep trinh do
             break
         r_valid = sum(1 for r in rows_lv if r.get("trang_thai_thao_tac") != "loi_ky_thuat")
         r_right = sum(1 for r in rows_lv if _is_right_outcome(r))
@@ -281,8 +283,10 @@ def evaluate_placement_level(
         })
         if passed:
             passed_retest_levels.append(lv)
+            # lưu vào cấp
         else:
             failed_retest_level = lv
+            
             break
 
     if can_retest_cap is not None:
@@ -315,12 +319,17 @@ def evaluate_placement_level(
     }
     reason = _build_placement_reason(
         final_level,
+        # cấp bd sau khi test
         raw_target,
+        # cấp dự kiến 
         scaled_score,
+        # điểm chính
         valid_max_score,
+        # điểm max hl
         dung,
         disp_tot,
         retest_summary,
+        # tóm tắt retest gồm nao đúng nhiu đạt or ch
         failed_retest_level,
         locked_skills,
         unlocked_skills,
@@ -348,7 +357,9 @@ def evaluate_placement_level(
 def jump_locked_skills_from_placement(
     outcomes: list[dict],
     final_order: int,
+    # cấp bd
     skipped_survey: bool = False,
+    # bỏ qua ks
     failed_retest: bool = False,
 ) -> list[str]:
     """Trả danh sách kỹ năng bị KHÓA nút Vượt 10/10 tại cấp khởi điểm `final_order` (HSK 1..4)."""
@@ -357,23 +368,26 @@ def jump_locked_skills_from_placement(
         return list(available)
 
     locked: list[str] = []
+    # tạo ds kỹ năng bị khóa ban đầu rỗng
     at_level = [
-        o
+        o # kq 1 câu
         for o in outcomes
         if int(o.get("cap_thuc_te_thu_tu") or 1) == int(final_order)
+        # if thuộc bd k f la_retest thì đưa vào at_level
         and not o.get("la_retest")
         and (o.get("thu_tu") is None or int(o["thu_tu"]) <= TOTAL_QUESTIONS)
     ]
 
     for bucket, targets in (("nghe", ("nghe",)), ("doc", ("doc", "tu_vung")), ("viet", ("viet",))):
-        if bucket == "viet" and final_order == 1:
+        if bucket == "viet" and final_order == 1: 
+
             continue
         matched = [
             o
             for o in at_level
             if skill_bucket(o.get("ky_nang")) == bucket and o.get("trang_thai_thao_tac") != "loi_ky_thuat"
         ]
-        # Nếu có câu hợp lệ ở cấp X mà không làm đúng câu nào thuộc nhóm kỹ năng đó -> khóa nút Vượt
+        # if ds có ít nhất 1 câu xét mà k có câu đúng thì locked
         if matched and not any(_is_right_outcome(o) for o in matched):
             locked.extend(targets)
 
@@ -388,16 +402,19 @@ def _threshold_labels(tot: dict[int, int]) -> dict[int, str]:
         4: f"4đ/câu · tổng 22–29đ ({tot[4]} câu)",
     }
 
-
+# GT vis xep cấp
 def _build_placement_reason(
     final_level: int,
     raw_target: int,
     score: int,
     valid_max_score: int,
+    # điểm từng câu 
     d: dict[int, int],
     t: dict[int, int],
     retest_summary: list[dict],
+    # ds kq retest đã xét
     failed_retest_level: int | None,
+    # cấp trượt retest
     locked_skills: list[str],
     unlocked_skills: list[str],
 ) -> str:
@@ -441,15 +458,3 @@ def _build_placement_reason(
         )
 
     return f"Bạn đạt {score_txt} ({detail_txt}), đủ điều kiện bắt đầu lộ trình HSK {final_level}.{retest_note}{lock_note}"
-
-
-def skill_reached_levels(outcomes: list[dict]) -> dict[str, int]:
-    """Cấp cao nhất (1..4) làm đúng ở từng kỹ năng; 0 = có làm nhưng chưa đúng câu nào."""
-    best: dict[str, int] = {}
-    for o in outcomes:
-        kn = o.get("ky_nang")
-        if not kn or o.get("trang_thai_thao_tac") == "loi_ky_thuat":
-            continue
-        reached = int(o.get("cap_thuc_te_thu_tu") or 1) if _is_right_outcome(o) else 0
-        best[kn] = max(best.get(kn, 0), reached)
-    return best

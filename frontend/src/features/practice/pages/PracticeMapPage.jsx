@@ -92,14 +92,14 @@ export default function PracticeMapPage() {
                 <div className="xc-empty"><p>{data.cap_do.ten} đang khóa. Hoàn thành điều kiện lên cấp trước khi vào Ôn luyện.</p></div>
               )}
               {data.chu_de.length > 0 && (
-                <PathMap lands={data.chu_de} currentId={null} onStart={begin} busy={busy} freeEnergy={data.cap_do?.thu_tu === 1}
+                <PathMap lands={data.chu_de} currentId={null} onStart={begin} busy={busy}
                   lockText={`${data.cap_do.ten} chưa mở. Hoàn thành Ôn luyện và đạt Thi thử để lên cấp.`} />
               )}
             </>
           ) : data.chu_de.length === 0 ? (
             <div className="xc-empty"><p>{skill.label} chưa có chủ đề nào được xuất bản ở cấp này.</p></div>
           ) : (
-            <PathMap lands={data.chu_de} currentId={current} onStart={begin} onSkip={skip} skipLocked={Boolean(data?.vuot_bi_khoa)} busy={busy} freeEnergy={data.cap_do?.thu_tu === 1} />
+            <PathMap lands={data.chu_de} currentId={current} onStart={begin} onSkip={skip} skipLocked={Boolean(data?.vuot_bi_khoa)} busy={busy} />
           )}
         </>
       )}

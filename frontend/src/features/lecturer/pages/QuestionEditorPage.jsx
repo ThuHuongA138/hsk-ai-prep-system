@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import {
   createQuestion, deleteQuestion, getQuestion, publishBody, questionAction, updateQuestion,
-  checkSimilar,
 } from "../api/lecturerApi.js";
 import Icon from "../../../shared/components/Icon.jsx";
 import OptionsEditor from "../components/OptionsEditor.jsx";
@@ -119,27 +118,8 @@ export default function QuestionEditorPage() {
     setMeta(data);
   }
 
-  async function handleSave() {
+  function handleSave() {
     if (busy) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    // Câu đơn: cảnh báo nếu gần trùng câu đã có trong ngân hàng (không chặn, Giảng viên tự quyết)
-    if (form.dang !== "ngu_lieu" && payload.noi_dung && payload.cap_do_id) {
-      try {
-        const res = await checkSimilar(token, {
-          noi_dung: payload.noi_dung, cap_do_id: Number(payload.cap_do_id), dang: payload.dang,
-          bo_qua_ma_goc: isNew ? null : meta?.ma_goc_id ?? null,
-        });
-        const hit = res.trung_lap?.[0];
-        if (hit && !window.confirm(`Câu này giống ${Math.round(hit.do_giong * 100)}% câu #${hit.ma_goc_id} đã có:\n"${hit.noi_dung}"\n\nVẫn lưu?`)) {
-          setBusy(false);
-          return;
-        }
-      } catch {
-        // không kiểm tra được thì vẫn cho lưu
-      }
-    }
     run(
       () => (isNew ? createQuestion(token, payload) : updateQuestion(token, id, payload)),
       async (data) => {

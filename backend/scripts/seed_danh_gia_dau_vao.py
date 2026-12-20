@@ -51,7 +51,7 @@ FIXED_PLACEMENT_PAPER: list[dict] = [
         "tieu_chi": "Nêu đủ 9 giờ và buổi sáng.",
         "giai_thich": "上午九点 là 9 giờ sáng. 上午 chỉ buổi sáng và 九点 là 9 giờ.",
         "chap_nhan": ["9 giờ sáng", "chín giờ sáng", "9h sáng", "09:00", "lúc 9 giờ sáng",
-                      "sáng mai lúc 9 giờ", "9 giờ sáng mai"],
+                      "sáng mai lúc 9 giờ", "9 giờ sáng mai", "9 giờ buổi sáng", "9h00 sáng", "9 AM"],
     },
     {
         "cap": "HSK1",
@@ -64,7 +64,8 @@ FIXED_PLACEMENT_PAPER: list[dict] = [
         "dich_nghia": "Bố làm việc ở bệnh viện.",
         "tieu_chi": "Nhận diện từ vựng nơi chốn HSK 1 (医院) và cấu trúc 在…工作.",
         "giai_thich": "医院 (yīyuàn) là bệnh viện; 在医院工作 nghĩa là làm việc ở bệnh viện.",
-        "chap_nhan": ["bệnh viện", "ở bệnh viện", "tại bệnh viện", "nhà thương"],
+        "chap_nhan": ["bệnh viện", "ở bệnh viện", "tại bệnh viện", "nhà thương", "trong bệnh viện",
+                      "bố làm việc ở bệnh viện"],
     },
     # HSK 2 (3 câu: Nghe, Đọc/TV, Viết)
     {
@@ -78,7 +79,8 @@ FIXED_PLACEMENT_PAPER: list[dict] = [
         "dich_nghia": "Điện thoại của bạn ở trên bàn.",
         "tieu_chi": "Xác định vị trí đồ vật là ở trên bàn.",
         "giai_thich": "桌子 (zhuōzi) là cái bàn, 在桌子上 nghĩa là ở trên bàn.",
-        "chap_nhan": ["trên bàn", "ở trên bàn", "trên cái bàn", "trên mặt bàn", "nằm trên bàn"],
+        "chap_nhan": ["trên bàn", "ở trên bàn", "trên cái bàn", "trên mặt bàn", "nằm trên bàn", "đặt trên bàn",
+                      "điện thoại ở trên bàn"],
     },
     {
         "cap": "HSK2",
@@ -92,7 +94,8 @@ FIXED_PLACEMENT_PAPER: list[dict] = [
         "tieu_chi": "Phân biệt 没坐过 và 坐过 để xác định phương tiện là tàu hỏa.",
         "giai_thich": "过 chỉ trải nghiệm đã có. 没坐过飞机 là chưa từng đi máy bay, còn 坐过火车 là đã từng đi tàu hỏa.",
         "chap_nhan": ["tàu hỏa", "tàu hoả", "xe lửa", "đi tàu hỏa", "đi xe lửa",
-                      "đã từng đi tàu hỏa", "đã từng đi xe lửa", "bằng tàu hỏa", "bằng xe lửa"],
+                      "đã từng đi tàu hỏa", "đã từng đi xe lửa", "bằng tàu hỏa", "bằng xe lửa",
+                      "tàu lửa", "đi tàu lửa", "đi bằng tàu hỏa", "đi bằng xe lửa"],
     },
     {
         "cap": "HSK2",
@@ -118,7 +121,8 @@ FIXED_PLACEMENT_PAPER: list[dict] = [
         "tieu_chi": "Nêu được hành động không thể thực hiện là trả lời câu hỏi.",
         "giai_thich": "回答不了 nghĩa là không thể trả lời. 不了 đi sau động từ biểu thị không thể thực hiện.",
         "chap_nhan": ["trả lời", "trả lời câu hỏi", "trả lời câu này", "trả lời câu hỏi này",
-                      "không trả lời được", "không trả lời được câu hỏi", "không thể trả lời câu hỏi", "không trả lời nổi"],
+                      "không trả lời được", "không trả lời được câu hỏi", "không thể trả lời câu hỏi", "không trả lời nổi",
+                      "trả lời câu hỏi đó", "không thể trả lời", "không trả lời được câu hỏi này"],
     },
     {
         "cap": "HSK3",
@@ -130,7 +134,8 @@ FIXED_PLACEMENT_PAPER: list[dict] = [
         "dich_nghia": "Cuộc họp bắt đầu lúc 8 giờ, đến 8 giờ rưỡi Tiểu Lý mới tới. Anh ấy đến muộn.",
         "tieu_chi": "Hiểu 迟到 là đến muộn / đến trễ.",
         "giai_thich": "Tiểu Lý tới sau giờ bắt đầu cuộc họp. 迟到 (chídào) nghĩa là đến muộn.",
-        "chap_nhan": ["đến muộn", "đến trễ", "tới muộn", "tới trễ", "đi muộn", "đến muộn giờ", "đến trễ giờ"],
+        "chap_nhan": ["đến muộn", "đến trễ", "tới muộn", "tới trễ", "đi muộn", "đến muộn giờ", "đến trễ giờ",
+                      "đi trễ", "trễ giờ", "muộn giờ"],
     },
     {
         "cap": "HSK3",
@@ -155,7 +160,8 @@ FIXED_PLACEMENT_PAPER: list[dict] = [
         "dich_nghia": "Ban đầu tôi định đi tàu điện ngầm ra sân bay, nhưng tàu ngừng chạy nên đành đi taxi.",
         "tieu_chi": "Xác định taxi là phương tiện thực tế người nói chọn sau chuyển ngoặt 本来…结果…只好.",
         "giai_thich": "本来 nêu dự định ban đầu (tàu điện ngầm). 只好打车 cho biết cuối cùng người nói đành đi taxi.",
-        "chap_nhan": ["taxi", "đi taxi", "xe taxi", "bằng taxi", "bắt taxi", "gọi taxi", "đi bằng taxi"],
+        "chap_nhan": ["taxi", "đi taxi", "xe taxi", "bằng taxi", "bắt taxi", "gọi taxi", "đi bằng taxi",
+                      "đi xe taxi", "đi bằng xe taxi", "tắc xi", "xe tắc xi"],
     },
     {
         "cap": "HSK4",
@@ -169,7 +175,8 @@ FIXED_PLACEMENT_PAPER: list[dict] = [
         "giai_thich": "无论…都… diễn tả kết quả không đổi dù điều kiện thay đổi; 举行 nghĩa là tổ chức, diễn ra.",
         "chap_nhan": ["trận đấu vẫn diễn ra", "trận đấu vẫn được tổ chức", "trời mưa trận đấu vẫn diễn ra",
                       "có mưa vẫn thi đấu", "dù mưa hay không trận đấu vẫn diễn ra", "vẫn diễn ra",
-                      "vẫn tổ chức", "vẫn thi đấu"],
+                      "vẫn tổ chức", "vẫn thi đấu", "diễn ra", "trận đấu diễn ra", "trận đấu vẫn sẽ diễn ra",
+                      "vẫn diễn ra bình thường", "trận đấu vẫn diễn ra bình thường"],
     },
     {
         "cap": "HSK4",
@@ -197,11 +204,12 @@ RETEST_PLACEMENT_BANK: list[dict] = [
         "nhom": "gia_dinh_nghe_nghiep",
         "noi_dung": "我有一个女儿。",
         "tep_audio": "audio/khao_sat/nghe_hsk1_01.mp3",
-        "cau_hoi": "Người nói có một đứa con như thế nào? Trả lời bằng tiếng Việt.",
+        "cau_hoi": "Người nói đang nói gì? Trả lời bằng tiếng Việt.",
         "dich_nghia": "Tôi có một đứa con gái.",
         "tieu_chi": "Nghe hiểu từ 女儿 (con gái).",
         "giai_thich": "女儿 (nǚ'ér) nghĩa là con gái.",
-        "chap_nhan": ["con gái", "một con gái", "một đứa con gái", "gái"],
+        "chap_nhan": ["Tôi có một đứa con gái.", "con gái", "một con gái", "một đứa con gái", "gái", "bé gái", "một bé gái",
+                      "có một con gái"],
     },
     {
         "cap": "HSK1",
@@ -214,7 +222,7 @@ RETEST_PLACEMENT_BANK: list[dict] = [
         "dich_nghia": "Tôi muốn uống nước.",
         "tieu_chi": "Nghe hiểu động từ 喝 và danh từ 水.",
         "giai_thich": "想喝水 (xiǎng hē shuǐ) nghĩa là muốn uống nước.",
-        "chap_nhan": ["nước", "uống nước", "một chút nước", "nước uống"],
+        "chap_nhan": ["nước", "uống nước", "một chút nước", "nước uống", "muốn uống nước", "uống một chút nước"],
     },
     {
         "cap": "HSK1",
@@ -227,7 +235,8 @@ RETEST_PLACEMENT_BANK: list[dict] = [
         "dich_nghia": "Hôm nay thời tiết rất đẹp.",
         "tieu_chi": "Hiểu 天气很好 là thời tiết rất đẹp / rất tốt.",
         "giai_thich": "天气 (tiānqì) là thời tiết, 很好 là rất đẹp / rất tốt.",
-        "chap_nhan": ["rất đẹp", "đẹp", "rất tốt", "tốt", "thời tiết rất đẹp", "trời rất đẹp", "trời đẹp"],
+        "chap_nhan": ["rất đẹp", "đẹp", "rất tốt", "tốt", "thời tiết rất đẹp", "trời rất đẹp", "trời đẹp",
+                      "thời tiết đẹp", "thời tiết rất tốt", "hôm nay trời rất đẹp"],
     },
     {
         "cap": "HSK1",
@@ -240,7 +249,7 @@ RETEST_PLACEMENT_BANK: list[dict] = [
         "dich_nghia": "Mẹ tôi thích ăn táo.",
         "tieu_chi": "Nhận diện từ 苹果 (táo).",
         "giai_thich": "苹果 (píngguǒ) là quả táo.",
-        "chap_nhan": ["táo", "quả táo", "trái táo", "ăn táo"],
+        "chap_nhan": ["táo", "quả táo", "trái táo", "ăn táo", "thích ăn táo", "mẹ thích ăn táo"],
     },
     # Retest HSK 2: 1 Nghe + 1 Đọc/Từ vựng + 2 Viết
     {
@@ -254,7 +263,8 @@ RETEST_PLACEMENT_BANK: list[dict] = [
         "dich_nghia": "Tôi đã ăn sáng rồi.",
         "tieu_chi": "Nghe hiểu 早饭 (bữa sáng).",
         "giai_thich": "早饭 (zǎofàn) nghĩa là bữa sáng; 已经…过…了 diễn tả việc đã hoàn thành.",
-        "chap_nhan": ["bữa sáng", "ăn sáng", "cơm sáng", "đã ăn sáng", "đã ăn sáng rồi", "sáng"],
+        "chap_nhan": ["bữa sáng", "ăn sáng", "cơm sáng", "đã ăn sáng", "đã ăn sáng rồi", "sáng",
+                      "bữa ăn sáng", "ăn sáng rồi", "đã ăn bữa sáng", "đã ăn bữa sáng rồi"],
     },
     {
         "cap": "HSK2",
@@ -267,7 +277,8 @@ RETEST_PLACEMENT_BANK: list[dict] = [
         "dich_nghia": "Vì trời mưa nên chúng tôi không đi công viên.",
         "tieu_chi": "Hiểu cặp 因为…所以… và từ 公园 (công viên).",
         "giai_thich": "公园 (gōngyuán) là công viên; 没去公园 là không đi công viên.",
-        "chap_nhan": ["công viên", "đi công viên", "đến công viên"],
+        "chap_nhan": ["công viên", "đi công viên", "đến công viên", "tới công viên", "không đi công viên",
+                      "không đến công viên", "không đi đến công viên", "họ không đi công viên"],
     },
     {
         "cap": "HSK2",
@@ -303,7 +314,8 @@ RETEST_PLACEMENT_BANK: list[dict] = [
         "dich_nghia": "Cuối tuần tôi định đưa con đi sở thú.",
         "tieu_chi": "Nghe hiểu 动物园 (sở thú / vườn bách thú).",
         "giai_thich": "动物园 (dòngwùyuán) là sở thú / vườn bách thú.",
-        "chap_nhan": ["sở thú", "đi sở thú", "vườn bách thú", "đi vườn bách thú", "công viên động vật"],
+        "chap_nhan": ["sở thú", "đi sở thú", "vườn bách thú", "đi vườn bách thú", "công viên động vật",
+                      "vườn thú", "đi vườn thú", "đến sở thú", "đưa con đi sở thú"],
     },
     {
         "cap": "HSK3",
@@ -315,7 +327,8 @@ RETEST_PLACEMENT_BANK: list[dict] = [
         "dich_nghia": "Nếu mai không mưa thì chúng tôi đi leo núi.",
         "tieu_chi": "Hiểu câu điều kiện 如果…就… và cụm 去爬山 (đi leo núi).",
         "giai_thich": "爬山 (páshān) nghĩa là leo núi.",
-        "chap_nhan": ["leo núi", "đi leo núi", "trèo núi", "đi trèo núi"],
+        "chap_nhan": ["leo núi", "đi leo núi", "trèo núi", "đi trèo núi", "sẽ đi leo núi", "dự định đi leo núi",
+                      "đi leo núi nếu trời không mưa"],
     },
     {
         "cap": "HSK3",
@@ -326,7 +339,7 @@ RETEST_PLACEMENT_BANK: list[dict] = [
         "dich_nghia": "Tôi đã mua một ít trái cây ở siêu thị.",
         "tieu_chi": "Trật tự trạng ngữ địa điểm đặt trước động từ: S + 在 + Địa điểm + V + O.",
         "giai_thich": "Trong tiếng Trung, địa điểm thực hiện hành động đứng trước động từ: 我 + 在超市 + 买了 + 一些 + 水果.",
-        "chap_nhan": ["我在超市买了一些水果"],
+        "chap_nhan": ["我在超市买了一些水果", "在超市我买了一些水果"],
     },
     {
         "cap": "HSK3",
@@ -337,7 +350,7 @@ RETEST_PLACEMENT_BANK: list[dict] = [
         "dich_nghia": "Anh trai mỗi ngày đều tập thể dục.",
         "tieu_chi": "Trạng ngữ thời gian và phó từ 都 đặt trước động từ.",
         "giai_thich": "哥哥 + 每天 + 都 + 锻炼 + 身体.",
-        "chap_nhan": ["哥哥每天都锻炼身体"],
+        "chap_nhan": ["哥哥每天都锻炼身体", "每天哥哥都锻炼身体"],
     },
 ]
 

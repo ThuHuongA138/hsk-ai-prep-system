@@ -99,13 +99,15 @@ export default function XiangChat({ luotId, cauHoiId, isCorrect = null, defaultO
   if (!open) {
     return (
       <button type="button" className="xx-open" onClick={() => setOpen(true)}>
-        <img src={xiangFace} alt="" /> Hỏi Xiang giải thích
+        <img src={xiangFace} alt="" /> Hỏi AI
       </button>
+      
     );
+    
   }
 
   return (
-    <section className="xx" aria-label="Hỏi Xiang về câu này">
+    <section className="xx" aria-label="Hỏi AI về câu này">
       <header className="xx-head">
         <img src={xiangFace} alt="" />
         <div className="xx-head__meta">
@@ -115,7 +117,7 @@ export default function XiangChat({ luotId, cauHoiId, isCorrect = null, defaultO
         <button
           type="button"
           className="xx-x"
-          aria-label="Đóng Hỏi Xiang"
+          aria-label="Đóng Hỏi AI"
           onClick={() => (onClose ? onClose() : setOpen(false))}
         >
           ×

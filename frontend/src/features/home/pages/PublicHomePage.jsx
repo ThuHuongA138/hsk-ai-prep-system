@@ -1,7 +1,9 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import xiangFull from "../../../assets/images/xiang/home/xiang_full.webp";
 import xiangHead from "../../../assets/images/xiang/home/xiang_head.webp";
+import { useAuth } from "../../auth/context/AuthContext.jsx";
+import { homePathForRole } from "../../auth/utils/roles.js";
 import useHomeEffects from "../hooks/useHomeEffects.js";
 import "../styles/publicHome.css";
 
@@ -22,8 +24,16 @@ function HomeSprite() {
 }
 
 export default function PublicHomePage() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const home = user ? homePathForRole(user.vai_tro) : null;
   const rootRef = useRef(null);
   useHomeEffects(rootRef);
+
+  function switchAccount() {
+    logout();
+    navigate("/dang-nhap");
+  }
 
   return (
     <div className="xl xl-home" ref={rootRef}>
@@ -47,8 +57,12 @@ export default function PublicHomePage() {
           <div className="h-copy">
             <h1 id="hero-title" className="enter" tabIndex="-1">Luyện thi chứng chỉ HSK với AI</h1>
             <div className="h-btns enter d2">
-              <Link className="btn btn-xl" to="/dang-ky">Đăng ký để bắt đầu</Link>
-              <Link className="btn btn-xl plain" to="/dang-nhap">Đăng nhập</Link>
+              <Link className="btn btn-xl" to={home || "/dang-ky"}>{home ? "Vào trang của tôi" : "Đăng ký để bắt đầu"}</Link>
+              {home ? (
+                <button type="button" className="btn btn-xl plain" onClick={switchAccount}>Đổi tài khoản</button>
+              ) : (
+                <Link className="btn btn-xl plain" to="/dang-nhap">Đăng nhập</Link>
+              )}
               <p className="h-note">Đánh giá năng lực đầu vào, ôn luyện đúng điểm yếu theo trình độ HSK 1–4 và làm đề thi thử cùng trợ giảng AI.</p>
             </div>
           </div>
@@ -156,7 +170,7 @@ export default function PublicHomePage() {
           <div className="feat-copy reveal">
             <h2 id="fx-title">Thi thử như phòng thi thật</h2>
             <p>Mô phỏng chuẩn phòng thi HSK 3.0 với đồng hồ máy chủ, khóa phần thi một chiều và đề ngẫu nhiên — mở khóa ngay sau khi bạn hoàn thành lộ trình cấp độ.</p>
-            <Link className="btn exam fx-btn" to="/dang-ky">Đăng ký để bắt đầu lộ trình</Link>
+            <Link className="btn exam fx-btn" to={home || "/dang-ky"}>{home ? "Vào trang của tôi" : "Đăng ký để bắt đầu lộ trình"}</Link>
           </div>
           <div className="feat-art reveal" aria-hidden="true">
             <div className="exam-art">
@@ -223,8 +237,12 @@ export default function PublicHomePage() {
         <div className="wrap" style={{ textAlign: "center" }}>
           <h2 id="cta-title" className="reveal">Bắt đầu luyện thi HSK ở cấp phù hợp</h2>
           <div className="reveal" style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center", marginTop: "26px" }}>
-            <Link className="btn btn-xl" to="/dang-ky" style={{ width: "auto", padding: "0 32px" }}>Tạo tài khoản</Link>
-            <Link className="btn btn-xl plain" to="/dang-nhap" style={{ width: "auto", padding: "0 32px" }}>Đã có tài khoản? Đăng nhập</Link>
+            <Link className="btn btn-xl" to={home || "/dang-ky"} style={{ width: "auto", padding: "0 32px" }}>{home ? "Vào trang của tôi" : "Tạo tài khoản"}</Link>
+            {home ? (
+              <button type="button" className="btn btn-xl plain" onClick={switchAccount}>Đổi tài khoản</button>
+            ) : (
+              <Link className="btn btn-xl plain" to="/dang-nhap" style={{ width: "auto", padding: "0 32px" }}>Đã có tài khoản? Đăng nhập</Link>
+            )}
           </div>
         </div>
         <div className="cta-stage" aria-hidden="true">

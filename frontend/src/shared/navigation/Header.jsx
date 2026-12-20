@@ -7,7 +7,7 @@ import { homePathForRole } from "../../features/auth/utils/roles.js";
 import "./siteShell.css";
 
 export default function Header() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const home = user ? homePathForRole(user.vai_tro) : null;
 
   return (
@@ -20,7 +20,12 @@ export default function Header() {
         <div className="head-actions">
           <DictionaryButton />
           {user ? (
-            home && <span className="ha-user"><Link className="btn sm" to={home}>Vào trang của tôi</Link></span>
+            home && (
+              <span className="ha-user">
+                <button type="button" className="gline" onClick={logout}>Đăng xuất</button>
+                <Link className="btn sm" to={home}>Vào trang của tôi</Link>
+              </span>
+            )
           ) : (
             <span className="ha-user">
               <Link className="gline" to="/dang-nhap">Đăng nhập</Link>

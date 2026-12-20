@@ -28,7 +28,6 @@ from app.modules.placement.services.adaptive_rules import (
     evaluate_placement_level,
     select_fixed_paper_questions,
     select_retest_questions,
-    skill_reached_levels,
 )
 from app.modules.questions.services.question_rules import (
     PLACEMENT_ALLOWED_TYPES,
@@ -242,12 +241,6 @@ class FixedPlacementUnitTests(unittest.TestCase):
         res = evaluate_placement_level(tech)
         self.assertIn("lỗi kỹ thuật", res["ly_do_xep_cap"])
         self.assertEqual(res["cap_de_xuat_thu_tu"], 1)
-
-    def test_skill_reached_levels(self):
-        def o(kn, lv, dung=True, st="da_tra_loi"):
-            return {"ky_nang": kn, "trang_thai_thao_tac": st, "dung": dung, "cap_thuc_te_thu_tu": lv}
-
-        self.assertEqual(skill_reached_levels([o("nghe", 2, False), o("doc", 4)]), {"nghe": 0, "doc": 4})
 
     def test_question_rules_reject_multiple_choice_for_placement(self):
         class DummyOption:

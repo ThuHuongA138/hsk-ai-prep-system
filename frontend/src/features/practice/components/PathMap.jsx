@@ -35,15 +35,15 @@ function actionLabel(slot) {
   return "Bắt đầu";
 }
 
-function ruleText(slot, freeEnergy) {
+function ruleText(slot) {
   const need = slot.loai === "cuoi_chu_de" ? "10 câu, đúng cả 10 mới qua chủ đề." : "5 câu, đúng hết mới qua ô.";
   if (slot.trang_thai === "da_xong") return "Ôn lại không tốn năng lượng và không cộng điểm kinh nghiệm.";
   if (slot.trang_thai === "da_vuot") return "Bài đã tính vào tiến độ mở Thi thử. Ôn lại không tốn năng lượng.";
   if (slot.trang_thai === "dang_lam") return `${need} Bạn đang làm dở, các câu đã kiểm tra được giữ nguyên.`;
-  return freeEnergy ? `${need} HSK 1 miễn năng lượng.` : `${need} Sai hoặc bỏ qua −1 năng lượng.`;
+  return `${need} Sai hoặc bỏ qua −1 năng lượng.`;
 }
 
-export default function PathMap({ lands, currentId, onStart, onSkip, skipLocked = false, busy, lockText, freeEnergy = false }) {
+export default function PathMap({ lands, currentId, onStart, onSkip, skipLocked = false, busy, lockText }) {
   const [open, setOpen] = useState(null);
   const boardRef = useRef(null);
 
@@ -125,7 +125,7 @@ export default function PathMap({ lands, currentId, onStart, onSkip, skipLocked 
                             <em>{lockText || "Chưa mở. Hoàn thành ô trước để mở ô này."}</em>
                           ) : (
                             <>
-                              <em className={`st-${slot.trang_thai}`}>{STATE_TEXT[slot.trang_thai]} · {ruleText(slot, freeEnergy)}</em>
+                              <em className={`st-${slot.trang_thai}`}>{STATE_TEXT[slot.trang_thai]} · {ruleText(slot)}</em>
                               <button type="button" className="xc-btn xc-btn--sm xc-btn--block" disabled={busy} onClick={() => onStart(slot)}>
                                 {busy ? "Đang mở..." : actionLabel(slot)}
                               </button>

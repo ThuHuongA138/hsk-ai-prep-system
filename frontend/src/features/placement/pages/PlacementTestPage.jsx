@@ -53,7 +53,7 @@ function countWords(str) {
 export default function PlacementTestPage() {
   const { luotId: paramLuotId } = useParams();
   const parsedParamId = parseLuotParam(paramLuotId);
-  const { token } = useAuth();
+  const { token, logout } = useAuth();
   const navigate = useNavigate();
   const [theme] = useTheme();
 
@@ -358,6 +358,15 @@ export default function PlacementTestPage() {
     }
   }
 
+  const logoutButton = (
+    <button type="button" className="plm-link-btn" disabled={busy} onClick={() => {
+      logout();
+      navigate("/dang-nhap", { replace: true });
+    }}>
+      Đăng xuất
+    </button>
+  );
+
   if (showWelcome && !luotId) {
     return (
       <div className="xg xc sl" data-theme={theme}>
@@ -368,16 +377,20 @@ export default function PlacementTestPage() {
               <h1 id="plm-welcome-title">Đánh giá đầu vào</h1>
             </div>
             <p className="plm-welcome__sub">
-              Làm 11 câu tự luận & ghép câu (thang 29 điểm: câu HSK 1 = 1 điểm, HSK 2 = 2, HSK 3 = 3, HSK 4 = 4; sai hoặc bỏ qua = 0) để AI xếp đúng trình độ HSK 1–4 và phân tích điểm mạnh, điểm yếu từng kỹ năng. Bạn có thể bấm Chưa biết ở từng câu, hoặc bắt đầu từ con số 0.
+              Làm bài khảo sát để tìm cấp HSK phù hợp và biết kỹ năng nào cần ôn thêm.
+            </p>
+            <p className="plm-welcome__hint">
+              Nếu chưa biết đáp án, hãy chọn <strong>Chưa biết</strong> để sang câu tiếp theo.
             </p>
             {error && <p className="plm-welcome__err" role="alert">{error}</p>}
             <div className="plm-welcome__acts">
               <button type="button" className="xc-btn" disabled={busy} onClick={handleStartTest}>
-                {busy ? "Đang mở bài…" : "Bắt đầu khảo sát (11 câu)"} <Icon name="arrow" size={16} />
+                {busy ? "Đang mở bài…" : "Bắt đầu khảo sát"} <Icon name="arrow" size={16} />
               </button>
               <button type="button" className="xc-btn xc-btn--plain" disabled={busy} onClick={handleSkipSurvey}>
-                Bỏ qua khảo sát — Bắt đầu từ con số 0
+                Bỏ qua khảo sát – Bắt đầu từ HSK 1
               </button>
+              {logoutButton}
             </div>
           </section>
         </div>
@@ -428,6 +441,7 @@ export default function PlacementTestPage() {
                 </div>
               </div>
             )}
+            {logoutButton}
           </section>
         </div>
       </div>
@@ -454,13 +468,7 @@ export default function PlacementTestPage() {
                   >
                     Thử lại
                   </button>
-                  <button
-                    type="button"
-                    className="xc-btn xc-btn--plain"
-                    onClick={() => navigate("/hoc-vien", { replace: true })}
-                  >
-                    Về Trang chủ
-                  </button>
+                  {logoutButton}
                 </div>
               </>
             ) : (
@@ -492,6 +500,7 @@ export default function PlacementTestPage() {
               {step.la_retest ? `Xác nhận nền · ` : ""}Câu {step.thu_tu}/{total}
               {step.cap_hien_thi ? ` · ${step.cap_hien_thi}` : ""} · {SKILL[step.ky_nang] || step.ky_nang}
             </span>
+            {logoutButton}
           </div>
           <div
             className="cb-progress-bar"

@@ -84,22 +84,57 @@ class PracticeAndExamAccessTest(unittest.TestCase):
                     self.assertIn(expected, reason)
                 progress.assert_called_once_with(None, 1, 12)
 
-    def test_open_lesson_keeps_existing_energy_rule(self):
+    def test_open_lesson_requires_energy_at_every_level_for_consuming_attempts(self):
         db = Mock()
         db.execute.return_value.lastrowid = 42
         scope = {"id": 21, "cap_thu_tu": 1}
+        slot = {"trang_thai": "chua_hoc"}
         with (
             patch.object(lesson, "_lesson_scope", return_value=scope),
-            patch.object(lesson, "_slot_state", return_value={"trang_thai": "chua_hoc"}),
+            patch.object(lesson, "_slot_state", return_value=slot),
             patch.object(lesson.path_view, "sync_user_energy", return_value=(0, 5)),
             patch.object(lesson, "out_of_energy_message", return_value="Hết năng lượng"),
             patch.object(lesson, "load_items", return_value=([{"cau_hoi_id": 1}], {}, {})) as items,
         ):
+            for level in (1, 2):
+                scope["cap_thu_tu"] = level
+                with self.subTest(level=level), self.assertRaisesRegex(ConflictError, "Hết năng lượng"):
+                    lesson.start_lesson(db, 21, 1)
+            slot["trang_thai"] = "da_xong"
             self.assertEqual(lesson.start_lesson(db, 21, 1), 42)
-            scope["cap_thu_tu"] = 2
-            with self.assertRaisesRegex(ConflictError, "Hết năng lượng"):
-                lesson.start_lesson(db, 21, 1)
         items.assert_called_once_with(db, 21, resolve=True)
+
+    def test_hsk1_deducts_energy_only_for_wrong_or_skipped_consuming_answers(self):
+        cases = (
+            ("hoc_moi", "sai", 2, 1),
+            ("lam_lai", None, 2, 1),
+            ("hoc_moi", "đúng", 2, 0),
+            ("hoc_moi", "sai", 0, 0),
+            ("on_lai", "sai", 2, 0),
+        )
+        for purpose, answer_text, energy, expected_cut in cases:
+            with self.subTest(purpose=purpose, answer=answer_text, energy=energy):
+                db = Mock()
+                attempt = {"trang_thai": "dang_lam", "bo_de_id": 21, "muc_dich": purpose, "cap_thu_tu": 1}
+                answers = [
+                    {"id": 1, "cau_hoi_id": 1, "thu_tu": 1, "xac_nhan_luc": None},
+                    {"id": 2, "cau_hoi_id": 2, "thu_tu": 2, "xac_nhan_luc": None},
+                ]
+                question = _q(dang="dien_chu", ma_goc_id=1)
+                body = Mock(cau_hoi_id=1, van_ban=answer_text)
+                with (
+                    patch.object(lesson, "_lock", return_value=attempt),
+                    patch.object(lesson, "_answers", return_value=answers),
+                    patch.object(lesson, "load_items", return_value=([], {1: question}, _opts("đúng"))),
+                    patch.object(lesson.path_view, "sync_user_energy", return_value=(energy, 5)),
+                    patch.object(lesson.path_view, "energy_and_kn", return_value={}),
+                    patch.object(lesson, "_word_for_question", return_value=None),
+                    patch.object(lesson, "_feedback") as feedback,
+                ):
+                    lesson.check_answer(db, 42, 1, body)
+                self.assertEqual(feedback.call_args.args[3], expected_cut)
+                updates = [call for call in db.execute.call_args_list if "nang_luong = nang_luong - 1" in str(call.args[0])]
+                self.assertEqual(len(updates), expected_cut)
 
 
 class ExamSectionClockTest(unittest.TestCase):

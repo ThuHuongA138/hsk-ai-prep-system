@@ -17,9 +17,8 @@ from app.modules.questions.services.ai_draft_service import (
     review_drafts,
     suggest_plan,
 )
-from app.modules.common.service_errors import ConflictError, NotFoundError
+from app.modules.common.service_errors import run_service
 from app.modules.questions.services.get_question import get_question_detail
-from app.modules.questions.services.question_rules import QuestionRuleError
 from app.modules.questions.services.question_status import (
     delete_draft_question,
     hide_question,
@@ -37,18 +36,7 @@ class PublishBody(BaseModel):
     xac_nhan_audio: bool = False
 
 
-_NOT_FOUND = HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy câu hỏi")
-
-
-def _run(action):
-    try:
-        return action()
-    except NotFoundError:
-        raise _NOT_FOUND
-    except QuestionRuleError as error:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=error.message)
-    except ConflictError as error:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=error.message)
+_NOT_FOUND = "Không tìm thấy câu hỏi"
 
 
 @router.get("")
@@ -78,7 +66,7 @@ def get_question(
 ):
     item = get_question_detail(db, cau_hoi_id)
     if item is None:
-        raise _NOT_FOUND
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_NOT_FOUND)
     return item
 
 
@@ -127,7 +115,7 @@ def post_ai_approve(body: AiBatchIn, db: Session = Depends(get_db), lecturer: di
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def post_question(body: QuestionIn, db: Session = Depends(get_db), lecturer: dict = Depends(require_lecturer)):
-    new_id = _run(lambda: create_question(db, body, lecturer["ma_nguoi_dung"]))
+    new_id = run_service(lambda: create_question(db, body, lecturer["ma_nguoi_dung"]), _NOT_FOUND)
     return {"id": new_id, "message": "Đã lưu bản nháp"}
 
 
@@ -138,7 +126,7 @@ def put_question(
     db: Session = Depends(get_db),
     lecturer: dict = Depends(require_lecturer),
 ):
-    saved_id = _run(lambda: update_question_content(db, cau_hoi_id, body, lecturer["ma_nguoi_dung"]))
+    saved_id = run_service(lambda: update_question_content(db, cau_hoi_id, body, lecturer["ma_nguoi_dung"]), _NOT_FOUND)
     message = "Đã lưu bản nháp" if saved_id == cau_hoi_id else "Đã tạo phiên bản nháp mới; bản cũ vẫn dùng đến khi đăng bản mới"
     return {"id": saved_id, "message": message}
 
@@ -147,26 +135,29 @@ def put_question(
 def post_publish(cau_hoi_id: int = Path(..., ge=1), body: PublishBody | None = None, db: Session = Depends(get_db),
                  lecturer: dict = Depends(require_lecturer)):
     confirmed = bool(body and body.xac_nhan_audio)
-    _run(lambda: publish_question(db, cau_hoi_id, lecturer["ma_nguoi_dung"], audio_confirmed=confirmed))
+    run_service(
+        lambda: publish_question(db, cau_hoi_id, lecturer["ma_nguoi_dung"], audio_confirmed=confirmed),
+        _NOT_FOUND,
+    )
     return {"message": "Đã đăng câu hỏi"}
 
 
 @router.post("/{cau_hoi_id}/an")
 def post_hide(cau_hoi_id: int = Path(..., ge=1), db: Session = Depends(get_db),
               _lecturer: dict = Depends(require_lecturer)):
-    _run(lambda: hide_question(db, cau_hoi_id))
+    run_service(lambda: hide_question(db, cau_hoi_id), _NOT_FOUND)
     return {"message": "Đã ẩn câu hỏi"}
 
 
 @router.post("/{cau_hoi_id}/hien")
 def post_show(cau_hoi_id: int = Path(..., ge=1), db: Session = Depends(get_db),
               _lecturer: dict = Depends(require_lecturer)):
-    _run(lambda: show_question(db, cau_hoi_id))
+    run_service(lambda: show_question(db, cau_hoi_id), _NOT_FOUND)
     return {"message": "Đã hiện lại câu hỏi"}
 
 
 @router.delete("/{cau_hoi_id}")
 def delete_question(cau_hoi_id: int = Path(..., ge=1), db: Session = Depends(get_db),
                     _lecturer: dict = Depends(require_lecturer)):
-    _run(lambda: delete_draft_question(db, cau_hoi_id))
+    run_service(lambda: delete_draft_question(db, cau_hoi_id), _NOT_FOUND)
     return {"message": "Đã xóa bản nháp"}

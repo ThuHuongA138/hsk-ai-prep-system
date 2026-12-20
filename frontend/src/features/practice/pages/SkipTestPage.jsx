@@ -268,7 +268,7 @@ export default function SkipTestPage() {
                   {k.dich_nghia && <p className="sk-review__note">{k.dich_nghia}</p>}
                   {chatQ !== it.cau_hoi.id ? (
                     <button type="button" className="xx-open sk-ask" onClick={() => setChatQ(it.cau_hoi.id)}>
-                      <img src={xiangFace} alt="" />Hỏi Xiang
+                      <img src={xiangFace} alt="" />Hỏi AI
                     </button>
                   ) : (
                     <div className="sl-q sk-chat">

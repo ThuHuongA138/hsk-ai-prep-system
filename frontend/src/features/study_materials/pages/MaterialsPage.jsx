@@ -24,12 +24,6 @@ const ICON = {
   "Âm thanh": "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z",
 };
 const size = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
-const fold = (s) =>
-  (s || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase();
 
 function Viewer({ item, token, onClose }) {
   const [url, setUrl] = useState(null);
@@ -124,7 +118,6 @@ export default function MaterialsPage() {
   const { data, error, loading } = useRequest((signal) => listMaterials(token, signal), [token, reloadTick]);
   const [cap, setCap] = useState("");
   const [skill, setSkill] = useState("");
-  const [q, setQ] = useState("");
   const [open, setOpen] = useState(null);
   const links = useRequest((signal) => listExternal(token, signal), [token, reloadTick]);
   const closeViewer = useCallback(() => setOpen(null), []);
@@ -139,8 +132,7 @@ export default function MaterialsPage() {
   const shown = items.filter(
     (t) =>
       (!cap || String(t.cap_do_id ?? "chung") === cap) &&
-      (!skill || (t.ky_nang ?? "chung") === skill) &&
-      (!q.trim() || fold(`${t.ten} ${t.mo_ta} ${t.nguon}`).includes(fold(q.trim())))
+      (!skill || (t.ky_nang ?? "chung") === skill)
   );
   const hasGeneral = items.some((t) => !t.cap_do_id);
   const capName = cap && cap !== "chung" ? (levels.find(([id]) => String(id) === cap)?.[1] || "").replace(/\s/g, "") : "";
@@ -148,15 +140,13 @@ export default function MaterialsPage() {
     if (cap === "chung") return false;
     if (capName && !x.cap.includes(capName)) return false;
     if (skill && !x.ky_nang.includes(skill)) return false;
-    if (q.trim() && !fold(`${x.ten} ${x.mo_ta}`).includes(fold(q.trim()))) return false;
     return true;
   });
-  const hasFilter = Boolean(cap || skill || q.trim());
+  const hasFilter = Boolean(cap || skill);
 
   function resetFilters() {
     setCap("");
     setSkill("");
-    setQ("");
   }
 
   return (
@@ -184,39 +174,6 @@ export default function MaterialsPage() {
       {items.length > 0 && (
         <>
           <div className="tl-toolbar">
-            <div className="tl-toolbar__search">
-              <div className="tl-search-wrap">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
-                </svg>
-                <input
-                  className="tl-search"
-                  type="search"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Tìm sổ tay từ vựng, ngữ pháp, mẹo làm bài..."
-                  aria-label="Tìm tài liệu"
-                />
-                {q && (
-                  <button type="button" className="tl-search__clear" onClick={() => setQ("")} aria-label="Xóa từ khóa">
-                    <Icon name="x" size={14} />
-                  </button>
-                )}
-              </div>
-
-              <div className="tl-toolbar__count">
-                <span>
-                  Hiển thị <b>{shown.length}</b>/{items.length} tài liệu
-                </span>
-                {hasFilter && (
-                  <button type="button" className="tl-reset" onClick={resetFilters}>
-                    Đặt lại bộ lọc
-                  </button>
-                )}
-              </div>
-            </div>
-
             <div className="tl-toolbar__groups">
               <div className="tl-filter-group">
                 <span className="tl-filter-label">Cấp độ</span>
@@ -250,6 +207,15 @@ export default function MaterialsPage() {
                   ))}
                 </div>
               </div>
+            </div>
+
+            <div className="tl-toolbar__count">
+              <span>Hiển thị <b>{shown.length}</b>/{items.length} tài liệu</span>
+              {hasFilter && (
+                <button type="button" className="tl-reset" onClick={resetFilters}>
+                  Đặt lại bộ lọc
+                </button>
+              )}
             </div>
           </div>
 

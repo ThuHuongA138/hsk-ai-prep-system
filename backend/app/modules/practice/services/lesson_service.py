@@ -79,8 +79,7 @@ def start_lesson(db: Session, ma_goc_id: int, uid: int) -> int:
         if slot["trang_thai"] == "khoa":
             raise ConflictError("Ô này chưa mở. Hãy hoàn thành ô trước.")
         purpose = {"da_xong": "on_lai", "da_vuot": "on_lai", "chua_dat": "lam_lai"}.get(slot["trang_thai"], "hoc_moi")
-        # HSK 1 (cap_thu_tu <= 1): miễn năng lượng để người mới thoải mái ôn luyện, không bị kẹt.
-        if purpose in CONSUMING and int(lesson.get("cap_thu_tu") or 1) >= 2 and energy <= 0:
+        if purpose in CONSUMING and energy <= 0:
             raise ConflictError(out_of_energy_message(db, uid, max_energy))
         items, questions, _ = load_items(db, lesson["id"], resolve=True)
         if not items:
@@ -108,13 +107,8 @@ def start_lesson(db: Session, ma_goc_id: int, uid: int) -> int:
 def _lock(db: Session, luot_id: int, uid: int) -> dict:
     row = db.execute(
         text("""SELECT l.id, l.nguoi_dung_id, l.bo_de_id, l.muc_dich, l.trang_thai, l.vi_tri_hien_tai, l.bat_dau_luc,
-                       b.ma_goc_id, b.loai, c.thu_tu AS cap_thu_tu
+                       b.ma_goc_id, b.loai
                 FROM luot_lam l JOIN noi_dung_luyen_thi b ON b.id = l.bo_de_id
-                LEFT JOIN noi_dung_luyen_thi t ON t.id = (
-                    SELECT x.id FROM noi_dung_luyen_thi x WHERE x.ma_goc_id = b.chu_de_id AND x.loai = 'chu_de'
-                    ORDER BY (x.trang_thai = 'da_dang') DESC, x.phien_ban DESC LIMIT 1
-                )
-                LEFT JOIN cap_do c ON c.id = t.cap_do_id
                 WHERE l.id = :id AND b.loai IN ('bai', 'cuoi_chu_de') FOR UPDATE"""),
         {"id": luot_id},
     ).mappings().first()
@@ -358,12 +352,11 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
             "ket_qua": _feedback(q, options, a, int(a["nang_luong_tru"]), word_info) if confirmed else None,
         })
     cap_thu_tu = int(land.get("cap_thu_tu") or 1)
-    free_energy = cap_thu_tu <= 1
     return {
         "id": luot_id,
         "trang_thai": attempt["trang_thai"],
         "muc_dich": attempt["muc_dich"],
-        "tieu_hao": attempt["muc_dich"] in CONSUMING and not free_energy,
+        "tieu_hao": attempt["muc_dich"] in CONSUMING,
         "bai": {
             "ma_goc_id": lesson_row["ma_goc_id"],
             "ten": lesson_row["ten"],
@@ -374,7 +367,7 @@ def get_attempt(db: Session, luot_id: int, uid: int) -> dict:
             "cap_do_id": land["cap_do_id"],
             "ten_cap_do": land["ten_cap_do"],
             "cap_thu_tu": cap_thu_tu,
-            "mien_nang_luong": free_energy,
+            "mien_nang_luong": False,
         },
         "cau_hoi": items,
         "ket_qua": _summary(db, attempt, lesson_row, answers, questions) if attempt["trang_thai"] == "da_nop" else None,
@@ -442,8 +435,7 @@ def check_answer(db: Session, luot_id: int, uid: int, body) -> dict:
 
         cut = 0
         if not correct and not pending:
-            # HSK 1 miễn năng lượng; từ HSK 2 trở lên giữ nguyên quy tắc trừ 1 năng lượng khi trả lời sai/bỏ qua.
-            if attempt["muc_dich"] in CONSUMING and int(attempt.get("cap_thu_tu") or 1) >= 2:
+            if attempt["muc_dich"] in CONSUMING:
                 db.execute(text("SELECT id FROM nguoi_dung WHERE id = :u FOR UPDATE"), {"u": uid})
                 energy, _ = path_view.sync_user_energy(db, uid, auto_commit=False)
                 cut = 1 if energy > 0 else 0

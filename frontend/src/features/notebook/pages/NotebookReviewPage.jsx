@@ -270,7 +270,7 @@ export default function NotebookReviewPage() {
           </p>
         ) : noEnergyReason === "tro_giup" ? (
           <p className="sl-note" style={{ color: "var(--coral-ink)", fontWeight: 700 }}>
-            Chưa hồi năng lượng: có câu bạn đã xem lời giải hoặc hỏi Xiang trước đó trong hôm nay nên chưa tính là tự làm đúng.
+            Chưa hồi năng lượng: có câu bạn đã xem lời giải hoặc hỏi AI trước đó trong hôm nay nên chưa tính là tự làm đúng.
             Cần từ 80% câu tự làm đúng.
           </p>
         ) : pct < 80 ? (
@@ -353,7 +353,7 @@ export default function NotebookReviewPage() {
           )}
           {fb.dung && fb.chua_tinh === "tro_giup" && (
             <p className="sl-fb__vi" style={{ fontWeight: 700 }}>
-              Hôm nay bạn đã xem lời giải hoặc hỏi Xiang câu này nên lần đúng này chưa tính củng cố. Hãy ôn lại từ ngày mai nhé.
+              Hôm nay bạn đã xem lời giải hoặc hỏi AI câu này nên lần đúng này chưa tính củng cố. Hãy ôn lại từ ngày mai nhé.
             </p>
           )}
           {fb.dung && fb.chua_tinh === "on_som" && (
@@ -365,7 +365,7 @@ export default function NotebookReviewPage() {
         <div className="sl-acts">
           {!fb.bo_qua && (
             <button type="button" className="xx-open sl-ask" aria-pressed={chatOpen} onClick={() => setChatOpen((v) => !v)}>
-              <img src={xiangFace} alt="" /> Hỏi Xiang
+              <img src={xiangFace} alt="" /> Hỏi AI
             </button>
           )}
           <button type="button" className="xc-btn" onClick={next} autoFocus>

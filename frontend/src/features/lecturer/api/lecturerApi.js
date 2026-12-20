@@ -15,8 +15,6 @@ export const listQuestions = (token, params, signal) =>
 export const getQuestion = (token, id, signal) => http.get(`/api/giang-vien/cau-hoi/${id}`, { token, signal });
 export const createQuestion = (token, body) => http.post("/api/giang-vien/cau-hoi", body, { token });
 // Soạn câu với AI: AI soạn + tự soát lỗi; Giảng viên trao đổi, sửa và duyệt
-// Kiểm tra trùng lặp khi soạn câu
-export const checkSimilar = (token, body) => http.post("/api/giang-vien/cau-hoi-trung", body, { token });
 // Trợ lý AI của Giảng viên (khung hỏi đáp ở mọi trang)
 export const askLecturerAssistant = (token, body) => http.post("/api/giang-vien/tro-ly-ai", body, { token });
 export const aiSuggestPlan = (token, body) => http.post("/api/giang-vien/cau-hoi/ai-goi-y", body, { token });

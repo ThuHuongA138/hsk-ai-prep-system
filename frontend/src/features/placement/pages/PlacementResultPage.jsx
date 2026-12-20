@@ -360,6 +360,7 @@ export default function PlacementResultPage() {
                   const totalDots = Math.max(1, lv.tong || 0);
                   const locked = lv.thu_tu > capOrder;
                   const passed = !locked && lv.dat_nguong;
+                  const retest = retestDone.find((rt) => rt.cap_thu_tu === lv.thu_tu);
                   return (
                     <div
                       key={lv.thu_tu}
@@ -369,7 +370,7 @@ export default function PlacementResultPage() {
                       <div className="plm-level-card__head">
                         <strong className="plm-level-card__title">{lv.ten_cap}</strong>
                         <span className="plm-level-card__score">
-                          {lv.dung}/{lv.tong} câu đúng
+                          Đề chính: {lv.dung}/{lv.tong} câu đúng
                         </span>
                       </div>
 
@@ -383,10 +384,17 @@ export default function PlacementResultPage() {
                       </div>
 
                       <div className="plm-level-card__foot">
-                        <span className="plm-level-card__status">
-                          <Icon name={locked ? "lock" : passed ? "check" : "spark"} size={12} />
-                          {locked ? "Chưa mở khóa" : passed ? "Đạt yêu cầu cấp này" : lv.thu_tu === capOrder ? "Cấp bắt đầu" : "Đã mở khóa"}
-                        </span>
+                        {retest?.dat ? (
+                          <span className="plm-level-card__status">
+                            <Icon name="check" size={12} /> Đạt qua Retest: {retest.dung}/{retest.tong}
+                          </span>
+                        ) : (
+                          <span className="plm-level-card__status">
+                            <Icon name={locked ? "lock" : passed ? "check" : "spark"} size={12} />
+                            {locked ? "Chưa mở khóa" : passed ? "Đạt yêu cầu cấp này" : lv.thu_tu === capOrder ? "Cấp bắt đầu" : "Đã mở khóa"}
+                          </span>
+                        )}
+                        {retest && !retest.dat && <span>Retest chưa đạt: {retest.dung}/{retest.tong}</span>}
                       </div>
                     </div>
                   );
@@ -611,7 +619,7 @@ export default function PlacementResultPage() {
                           </span>
                         </div>
                         <div className="plm-ans-box plm-ans-box--std">
-                          <span className="plm-ans-box__label">Đáp án / Nghĩa chuẩn</span>
+                          <span className="plm-ans-box__label">Đáp án </span>
                           <span className="plm-ans-box__val">{c.cau_sua || c.dap_an_dung || "—"}</span>
                         </div>
                       </div>

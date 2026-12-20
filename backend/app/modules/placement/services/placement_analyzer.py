@@ -166,7 +166,6 @@ def _build_deterministic_insights(ans_rows: list[dict], questions: dict, levels:
 
 def _answer_display_pair(a: dict, q: dict, options: dict) -> tuple[str | None, str | None]:
     chosen_text = a["van_ban"]
-    right_text = q["dich_nghia"] if q["dang"] == "dich_cau" else " / ".join(o["noi_dung"] for o in options[q["id"]]["chap_nhan"])
     if q["dang"] in CHOICE_TYPES:
         opts = options[q["id"]]["lua_chon"]
         chosen_opt = next((o for o in opts if o["id"] == a["phuong_an_chon_id"]), None)
@@ -174,7 +173,22 @@ def _answer_display_pair(a: dict, q: dict, options: dict) -> tuple[str | None, s
         right_opt = next((o for o in opts if o["id"] == right_id), None)
         chosen_text = (chosen_opt["noi_dung"] or "(hình)") if chosen_opt else None
         right_text = (right_opt["noi_dung"] or "(hình)") if right_opt else None
+    elif q["dang"] == "dich_cau":
+        right_text = q["dich_nghia"]
+    else:
+        right_text = next((o["noi_dung"] for o in options[q["id"]]["chap_nhan"] if o["noi_dung"]), None)
     return chosen_text, right_text
+
+
+def _answer_note_for_display(note: str | None) -> str | None:
+    if not note or " / " not in note:
+        return note
+    # Phiếu cũ có thể đã lưu danh sách đáp án trong lời nhận xét tự động.
+    return re.sub(
+        r"((?:đáp án đúng là|Đáp án chuẩn của câu này là) «)([^»]+)»",
+        lambda match: f"{match[1]}{match[2].split(' / ', 1)[0]}»",
+        note,
+    )
 
 
 def _build_diagnostic_rubric(
@@ -539,6 +553,7 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
         dung = diem_val is not None and diem_val >= pass_mark
         chosen_text, right_text = _answer_display_pair(a, q, options)
         nguon_cham = a.get("nguon_cham") or "code"
+        note = _answer_note_for_display(a["nhan_xet"])
         outcomes_for_level.append({
             "ky_nang": q["ky_nang"],
             "thu_tu": int(a["thu_tu"]),
@@ -589,8 +604,8 @@ def get_placement_result(db: Session, luot_id: int, uid: int) -> dict:
             "diem": diem_val,
             "diem_toi_da": max_sc,
             "thoi_gian_lam_giay": a["thoi_gian_lam_giay"],
-            "nhan_xet": a["nhan_xet"],
-            "phan_tich_ai": a["nhan_xet"],
+            "nhan_xet": note,
+            "phan_tich_ai": note,
             "cau_sua": a["cau_sua"],
             "ly_do_sua": a["ly_do_sua"],
             "giai_thich": q["giai_thich"],
